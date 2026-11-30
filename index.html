@@ -8421,6 +8421,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       '.sto2-sec b{font-size:15px}.sto2-card{margin:8px 0}' +
       '.sto2-badge{align-self:flex-start;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid currentColor}.sto2-draft{color:#9a6b00}[data-theme="dark"] .sto2-draft{color:#e0b84f}.sto2-review,.sto2-documented{color:#1b6b8a}.sto2-approved,.sto2-published{color:#1b6b3a}' +
       '.sto2-pending{opacity:.75}.sto2-back{display:inline-block;margin:10px 0;color:inherit;text-decoration:none;font-size:14px}' +
+      '.sto2-pn{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.sto2-pn a{flex:1 1 45%;min-width:0;border:1px solid var(--line,rgba(127,127,127,.28));border-radius:14px;padding:10px 12px;text-decoration:none;color:inherit;font-size:14px;line-height:1.5;text-align:center}.sto2-pn .sto2-pn-lab{display:block;font-size:11.5px;opacity:.7;margin-bottom:2px}' +
       '.sto2-q{font-family:"Scheherazade New","Amiri",serif;font-size:var(--sto2-fs,26px);line-height:2.3;padding:14px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--surface,#fff)}' +
       '.sto2-lab{font-size:12.5px;font-weight:700;margin:14px 0 4px;opacity:.85}.sto2-basmala{font-family:"Scheherazade New","Amiri",serif;font-size:var(--sto2-fs,26px);line-height:2.3;text-align:center;padding:8px 0}.sto2-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sto2-tools button,.sto2-resume{font:inherit;font-size:13.5px;padding:7px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;cursor:pointer}' +
       '.sto2-tools button.on{background:#14513C;color:#fff;border-color:#14513C}.sto2-night{background:#0e1311!important;color:#e6efe8}.sto2-night .sto2-q,.sto2-night .card{background:#161e1a!important;color:#e6efe8;border-color:#2c3a33}' +
@@ -8442,6 +8443,19 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function section(id) {
     var arr = D.stories.filter(function (x) { return x.cat === id && !x.attr; });
     return '<div class="view sto2" id="sto2-root">' + head(secName(id), '#/stories') + (arr.length ? (id === 'quran' ? '<div class="sto2-doc"><b>اختيار المقاطع غير مراجع</b><p class="sub">المقاطع اختارها باحث ولم تُراجع ضد كل ما ورد في القرآن عن كل قصة. لا ندّعي أن القصص مكتملة. النص من تنزيل كما هو.</p></div>' : '') + arr.map(card).join('') + '<div class="sto2-doc sub">هذه مسودات: نص الآيات من مشروع تنزيل كما هو، والشرح المبسّط غير متوفر حتى اعتماد مصدر مرخّص.</div>' : empty()) + '</div>';
+  }
+  /* previous/next inside the same section, in the order that section lists them.
+     Drafts withheld for missing attribution are skipped: they have no reader page. */
+  function siblings(s) {
+    var arr = D.stories.filter(function (x) { return x.cat === s.cat && !x.attr; });
+    var i = arr.map(function (x) { return x.id; }).indexOf(s.id);
+    return { prev: i > 0 ? arr[i - 1] : null, next: (i > -1 && i < arr.length - 1) ? arr[i + 1] : null };
+  }
+  function pager(s) {
+    var b = siblings(s); if (!b.prev && !b.next) return '';
+    return '<nav class="sto2-pn" aria-label="التنقل بين القصص">' +
+      (b.prev ? '<a href="#/stories/' + esc(b.prev.id) + '"><span class="sto2-pn-lab">‹ السابقة</span>' + esc(b.prev.title) + '</a>' : '<span></span>') +
+      (b.next ? '<a href="#/stories/' + esc(b.next.id) + '"><span class="sto2-pn-lab">التالية ›</span>' + esc(b.next.title) + '</a>' : '<span></span>') + '</nav>';
   }
   function reader(s) {
     if (s.attr) return '<div class="view sto2" id="sto2-root">' + head(s.title, '#/stories') + '<div class="sto2-doc"><b>قيد التوثيق</b><p class="sub">هذه المادة موقوفة عن العرض: ربط الآيات بالحدث يحتاج مصدر تفسير وسيرة معتمدًا، ولم يُعتمد بعد.</p></div></div>';
@@ -8467,7 +8481,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       (s.explanation ? '<div class="card">' + esc(s.explanation) + '</div>' : '<div class="sto2-doc"><b>قيد التوثيق</b><p class="sub">لا يوجد شرح من مصدر مرخّص ومعتمد بعد، ولا نكتب شرحًا من عندنا. نص القرآن أعلاه منفصل عن أي شرح.</p></div>') +
       '<div class="sto2-lab">المصدر والدرجة</div><div class="card"><div>المصدر: ' + esc(s.source) + '</div><div>الدرجة: ' + esc(s.grade) + '</div><div>الترخيص: ' + esc(s.licence) + '</div><div>الحالة: ' + esc(ST[s.status]) + ' (غير منشورة)</div></div>' +
       '<div class="sto2-lab">الصوت</div><div class="sto2-doc sub">قيد التوثيق: لا يوجد تسجيل صوتي مرخّص لهذه القصة بعد. لا نستخدم صوتًا مولّدًا للقرآن.</div>' +
-      '<div class="sto2-lab">القراءة دون اتصال</div><div class="sto2-doc sub">النص والمراجع داخل التطبيق نفسه، فتُقرأ دون إنترنت.</div></div>';
+      '<div class="sto2-lab">القراءة دون اتصال</div><div class="sto2-doc sub">النص والمراجع داخل التطبيق نفسه، فتُقرأ دون إنترنت.</div>' + pager(s) + '</div>';
   }
   function admin() {
     return '<div class="view sto2" id="sto2-root">' + head('حالة المحتوى (نسخة التجربة)', '#/stories') +
