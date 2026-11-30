@@ -14810,7 +14810,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     'fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister', 'fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin'];
   var GROUPS = [['الزوجية والوالدان', ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP']], ['الأبناء وأبناؤهم', ['son', 'daughter', 'grandson', 'granddaughter']],
     ['الإخوة والأخوات', ['fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister']], ['الأقارب الآخرون', ['fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin']]];
-  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, err: '' };
+  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, scope: false, err: '' };
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(function (k) { if (k in o) S[k] = o[k]; }); } catch (e) { }
   function num(v) { var x = parseFloat(String(v).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); return isFinite(x) && x > 0 ? x : 0; }
@@ -14857,7 +14857,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     function t(k, lab, sub) { return '<label class="m2-tog"><input type="checkbox" data-m2in="' + k + '"' + (S[k] ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
     return '<h2>الحالات الخاصة</h2><p class="m2-sub">العول والحجب والتعصيب يحسبها المحرك تلقائيًا. هنا ما يحتاج اختيارًا منك.</p><div class="m2-c">' +
       t('radd', 'الرد على أصحاب الفروض', 'إن بقي شيء بعد الفروض ولا عصبة، يُردّ على أصحاب الفروض (غير الزوجين). مسألة اختلف فيها الفقهاء؛ يمكنك إيقافه.') +
-      t('pregnancy', 'يوجد حمل للميت', 'لا يحسبه التطبيق. تحتاج إلى عالم أو قاضٍ.') + t('missing', 'يوجد وارث مفقود', 'خارج النطاق. راجع القاضي.') + t('khuntha', 'يوجد وارث خنثى', 'خارج النطاق.') + '</div>' + nav(true);
+      t('pregnancy', 'يوجد حمل للميت', 'لا يحسبه التطبيق. تحتاج إلى عالم أو قاضٍ.') + t('missing', 'يوجد وارث مفقود', 'خارج النطاق. راجع القاضي.') + t('khuntha', 'يوجد وارث خنثى', 'خارج النطاق.') + '</div>' +
+      '<div class="m2-warn"><b>خارج نطاق الحاسبة</b><div class="m2-sub">لا تحسب هذه الأداة: المناسخات (موت وارث قبل قسمة التركة)، تصحيح المسائل، ذوي الأرحام، ولا مقارنة المذاهب حسابيًا. هذه الحالات تحتاج عالمًا أو قاضيًا. لو كانت مسألتك من هذه الحالات فلا تستخدم النتيجة.</div></div>' +
+      '<label class="m2-ack"><input type="checkbox" data-m2in="scope"' + (S.scope ? ' checked' : '') + '><span>أقر أن مسألتي ليست من المناسخات ولا تصحيح المسائل ولا ذوي الأرحام، وأنها في المذهب الشافعي</span></label>' + nav(!!S.scope);
   }
   function s4() {
     var n = heirsFor().filter(function (k) { return S.h[k]; }).map(function (k) { return esc(E.labels[k]) + (S.h[k] > 1 ? ' ×' + S.h[k] : ''); });
@@ -14932,18 +14934,20 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (a === 'sex') { S.sex = b.getAttribute('data-v'); S.h = {}; save(); MIH.render(); }
     else if (a === 'inc' || a === 'dec') { var mx = MAX[k] || 20, v = (S.h[k] || 0) + (a === 'inc' ? 1 : -1); S.h[k] = Math.max(0, Math.min(mx, v)); save(); var n = document.getElementById('m2n-' + k); if (n) n.textContent = S.h[k]; var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !count(); }
     else if (a === 'back') go(Math.max(0, S.step - 1));
-    else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, err: '' }; go(0); }
+    else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, scope: false, err: '' }; go(0); }
     else if (a === 'next') {
       if (S.step === 0 && !S.ack) return;
       if (S.step === 1) { var bad = ['estate', 'funeral', 'debts', 'will'].filter(function (x) { return S[x] !== '' && !(parseFloat(S[x]) >= 0); }); if (bad.length) { S.err = 'اكتب أرقامًا صحيحة غير سالبة.'; save(); MIH.render(); return; } }
       if (S.step === 2 && !count()) return;
+      if (S.step === 3 && !S.scope) return;
       go(S.step + 1);
     }
   });
   document.addEventListener('input', function (e) { var t = e.target; if (!t || !t.getAttribute || !document.getElementById('m2-root')) return; var k = t.getAttribute('data-m2in'); if (!k) return;
     if (t.type === 'checkbox') return; if (k !== 'madh') { S[k] = t.value; save(); } });
   document.addEventListener('change', function (e) { var t = e.target; if (!t || !t.getAttribute || !document.getElementById('m2-root')) return; var k = t.getAttribute('data-m2in'); if (!k) return;
-    if (t.type === 'checkbox') { S[k] = t.checked; save(); if (k === 'ack') { var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !S.ack; } }
+    if (t.type === 'checkbox') { S[k] = t.checked; save(); if (k === 'ack') { var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !S.ack; }
+    else if (k === 'scope') { var nx2 = document.querySelector('[data-m2="next"]'); if (nx2) nx2.disabled = !S.scope; } }
     else if (k === 'madh') { S.madh = t.value; save(); MIH.render(); } });
 })();
 
