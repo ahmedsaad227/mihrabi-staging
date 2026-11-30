@@ -14805,12 +14805,30 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* madhhab registry: add an entry with supported:true and an engine to extend. Only Shafi'i has an implemented and tested engine today. */
   var MADHABS = [{ id: 'shafii', ar: 'الشافعي', supported: true, engine: function () { return E; } }];
   function madhabList() { return MADHABS.filter(function (m) { return m.supported; }); }
+  /* Explicit scenario selection. Each unsupported scenario carries its own refusal reason; the result screen
+     refuses to print any share when one is chosen. A single blanket acknowledgement is not used. */
+  var SCEN = [
+    { id: 'none', ar: 'لا شيء من هذه الحالات', why: '' },
+    { id: 'munasakhat', ar: 'مناسخات: مات وارث قبل قسمة التركة', why: 'المناسخات تحتاج حساب مسألة ثانية ونقل نصيب الوارث المتوفى إلى ورثته. المحرك لا يمثل وفاة ثانية ولا انتقال نصيب.' },
+    { id: 'tashih', ar: 'أحتاج أصل المسألة والسهام والتصحيح والجامعة', why: 'الحاسبة تعرض الأنصبة كسورًا فقط. أصل المسألة والسهام والتصحيح والجامعة غير معروضة بعد.' },
+    { id: 'dhawu', ar: 'المسألة فيها ذوو أرحام', why: 'توريث ذوي الأرحام خارج نطاق المحرك.' },
+    { id: 'madhhab', ar: 'أريد مقارنة مذاهب', why: 'المذهب الشافعي هو الوحيد المنفَّذ؛ لا يوجد محرك لمقارنة مذاهب.' }
+  ];
+  function refusal() {
+    var s = SCEN.filter(function (x) { return x.id === S.scen; })[0];
+    if (s && s.why) return s.why;
+    var f = [];
+    if (S.pregnancy) f.push('الحمل: لا يمثّله المحرك، وتوزيع التركة مع حمل قائم يحتاج عالمًا أو قاضيًا.');
+    if (S.missing) f.push('المفقود: لا يمثّله المحرك، وحالته تحتاج قاضيًا.');
+    if (S.khuntha) f.push('الخنثى المشكل: لا يمثّله المحرك.');
+    return f.join(' ');
+  }
   var MAX = { husband: 1, wife: 4, father: 1, mother: 1, grandfather: 1, grandmotherM: 1, grandmotherP: 1 };
   var ORDER = ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP', 'son', 'daughter', 'grandson', 'granddaughter',
     'fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister', 'fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin'];
   var GROUPS = [['الزوجية والوالدان', ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP']], ['الأبناء وأبناؤهم', ['son', 'daughter', 'grandson', 'granddaughter']],
     ['الإخوة والأخوات', ['fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister']], ['الأقارب الآخرون', ['fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin']]];
-  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, scope: false, err: '' };
+  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' };
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(function (k) { if (k in o) S[k] = o[k]; }); } catch (e) { }
   function num(v) { var x = parseFloat(String(v).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); return isFinite(x) && x > 0 ? x : 0; }
@@ -14854,31 +14872,38 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }).join('') + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + nav(count() > 0);
   }
   function s3() {
-    function t(k, lab, sub) { return '<label class="m2-tog"><input type="checkbox" data-m2in="' + k + '"' + (S[k] ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
-    return '<h2>الحالات الخاصة</h2><p class="m2-sub">العول والحجب والتعصيب يحسبها المحرك تلقائيًا. هنا ما يحتاج اختيارًا منك.</p><div class="m2-c">' +
-      t('radd', 'الرد على أصحاب الفروض', 'إن بقي شيء بعد الفروض ولا عصبة، يُردّ على أصحاب الفروض (غير الزوجين). مسألة اختلف فيها الفقهاء؛ يمكنك إيقافه.') +
-      t('pregnancy', 'يوجد حمل للميت', 'لا يحسبه التطبيق. تحتاج إلى عالم أو قاضٍ.') + t('missing', 'يوجد وارث مفقود', 'خارج النطاق. راجع القاضي.') + t('khuntha', 'يوجد وارث خنثى', 'خارج النطاق.') + '</div>' +
-      '<div class="m2-warn"><b>خارج نطاق الحاسبة</b><div class="m2-sub">لا تحسب هذه الأداة: المناسخات (موت وارث قبل قسمة التركة)، تصحيح المسائل، ذوي الأرحام، ولا مقارنة المذاهب حسابيًا. هذه الحالات تحتاج عالمًا أو قاضيًا. لو كانت مسألتك من هذه الحالات فلا تستخدم النتيجة.</div></div>' +
-      '<label class="m2-ack"><input type="checkbox" data-m2in="scope"' + (S.scope ? ' checked' : '') + '><span>أقر أن مسألتي ليست من المناسخات ولا تصحيح المسائل ولا ذوي الأرحام، وأنها في المذهب الشافعي</span></label>' + nav(!!S.scope);
+    function tog(k, lab, sub) { return '<label class="m2-tog"><input type="checkbox" data-m2in="' + k + '"' + (S[k] ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
+    function rad(v, lab, sub) { return '<label class="m2-tog"><input type="radio" name="m2radd" data-m2in="radd" data-v="' + v + '"' + (String(S.radd) === v ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
+    return '<h2>الحالات الخاصة</h2><p class="m2-sub">اختر نوع مسألتك صراحةً. العول والحجب والتعصيب يحسبها المحرك تلقائيًا؛ وما ليس مدعومًا يُرفض ولا تُعرض له نتيجة.</p>' +
+      '<div class="m2-c"><b>نوع المسألة</b>' + SCEN.map(function (x) {
+        return '<label class="m2-tog"><input type="radio" name="m2scen" data-m2in="scen" data-v="' + x.id + '"' + (S.scen === x.id ? ' checked' : '') + '><span><b>' + x.ar + '</b>' + (x.why ? '<div class="m2-sub">غير مدعومة: ' + esc(x.why) + '</div>' : '') + '</span></label>';
+      }).join('') + '</div>' +
+      '<div class="m2-c"><b>قاعدة الباقي (مسألة خلافية، اختر واحدة)</b>' +
+      rad('true', 'يُردّ الباقي على أصحاب الفروض', 'قول بالردّ: يُوزّع الباقي على أصحاب الفروض غير الزوجين.') +
+      rad('false', 'الباقي إلى بيت المال', 'قول بلا ردّ: لا يُردّ على أحد، والباقي لبيت المال.') +
+      '<div class="m2-sub">حين تختلف النتيجتان لا تُعرض نتيجة نهائية واحدة، بل يعرض التطبيق القولين معًا.</div></div>' +
+      '<div class="m2-c"><b>حالات لا يمثّلها المحرك</b>' + tog('pregnancy', 'يوجد حمل للميت', 'لا يحسبه التطبيق.') + tog('missing', 'يوجد وارث مفقود', 'خارج النطاق.') + tog('khuntha', 'يوجد وارث خنثى مشكل', 'خارج النطاق.') + '</div>' +
+      nav(!!S.scen && S.radd !== null);
   }
   function s4() {
     var n = heirsFor().filter(function (k) { return S.h[k]; }).map(function (k) { return esc(E.labels[k]) + (S.h[k] > 1 ? ' ×' + S.h[k] : ''); });
     var mn = (madhabList().filter(function (m) { return m.id === S.madh; })[0] || madhabList()[0]).ar;
-    return '<h2>المراجعة</h2><div class="m2-c"><div class="m2-row"><span>صاحب المسألة</span><b>' + (S.sex === 'm' ? 'ذكر' : 'أنثى') + '</b></div><div class="m2-row"><span>المذهب المختار</span><b>' + mn + '</b></div><div class="m2-row"><span>التركة</span><b>' + (num(S.estate) ? fm(num(S.estate)) : 'غير محددة') + '</b></div><div class="m2-row"><span>التجهيز والدين</span><b>' + fm(num(S.funeral) + num(S.debts)) + '</b></div><div class="m2-row"><span>الوصية</span><b>' + fm(num(S.will)) + '</b></div><div class="m2-row"><span>الورثة</span><b>' + n.join('، ') + '</b></div><div class="m2-row"><span>الرد</span><b>' + (S.radd ? 'مفعّل' : 'موقوف') + '</b></div></div>' + nav(true, 'احسب');
+    return '<h2>المراجعة</h2><div class="m2-c"><div class="m2-row"><span>صاحب المسألة</span><b>' + (S.sex === 'm' ? 'ذكر' : 'أنثى') + '</b></div><div class="m2-row"><span>المذهب المختار</span><b>' + mn + '</b></div><div class="m2-row"><span>التركة</span><b>' + (num(S.estate) ? fm(num(S.estate)) : 'غير محددة') + '</b></div><div class="m2-row"><span>التجهيز والدين</span><b>' + fm(num(S.funeral) + num(S.debts)) + '</b></div><div class="m2-row"><span>الوصية</span><b>' + fm(num(S.will)) + '</b></div><div class="m2-row"><span>الورثة</span><b>' + n.join('، ') + '</b></div><div class="m2-row"><span>نوع المسألة</span><b>' + esc(((SCEN.filter(function (x) { return x.id === S.scen; })[0] || {}).ar || 'غير محدد')) + '</b></div><div class="m2-row"><span>قاعدة الباقي</span><b>' + (S.radd === true ? 'الردّ على أصحاب الفروض' : S.radd === false ? 'الباقي إلى بيت المال' : 'غير محددة') + '</b></div></div>' + nav(true, 'احسب');
   }
-  function run() {
+  function runWith(raddVal) {
     var hs = {}; heirsFor().forEach(function (k) { if (S.h[k]) hs[k] = S.h[k]; });
-    var inp = { heirs: hs, radd: S.radd, pregnancy: S.pregnancy, missing: S.missing, khuntha: S.khuntha };
+    var inp = { heirs: hs, radd: raddVal, pregnancy: S.pregnancy, missing: S.missing, khuntha: S.khuntha };
     if (num(S.estate)) { inp.estate = num(S.estate); inp.debts = num(S.funeral) + num(S.debts); inp.will = num(S.will); }
     var M = madhabList().filter(function (m) { return m.id === S.madh; })[0] || madhabList()[0]; try { return M.engine().solve(inp); } catch (e) { return { ok: false, unsupported: [{ ar: 'مدخلات غير صحيحة: ' + String(e.message) }], shares: {}, steps: [], blocked: [], warnings: [] }; }
   }
+  function run() { return runWith(S.radd === false ? false : true); }
   function pct(f) { return Math.round(Number(f.n) / Number(f.d) * 10000) / 100; }
-  function s5() {
-    var r = run(), warn = [];
-    var out = '<h2>النتيجة</h2>' + unrev() + warn.map(function (w) { return '<div class="m2-warn">' + w + '</div>'; }).join('');
+  function sharesHTML(r) {
+    var warn = [];
+    var out = unrev() + warn.map(function (w) { return '<div class="m2-warn">' + w + '</div>'; }).join('');
     if (r.unsupported && r.unsupported.length && !Object.keys(r.shares || {}).length) {
       out += '<div class="m2-c"><b>لا يحسبها التطبيق</b>' + r.unsupported.map(function (u) { return '<div class="m2-sub">• ' + esc(u.ar) + '</div>'; }).join('') + '<div class="m2-sub">لم يُعرض أي رقم لأن الحالة تحتاج إلى عالم أو قاضٍ.</div></div>';
-      return out + '<div class="m2-nav"><button class="m2-btn sec" data-m2="back">رجوع</button><button class="m2-btn" data-m2="reset">مسألة جديدة</button></div>' + foot();
+      return out + nav2();
     }
     var ks = Object.keys(r.shares), flags = [];
     if (r.awl) flags.push('عول'); if (r.radd) flags.push('ردّ'); if (r.umariyyatan) flags.push('العمريتان'); if (r.mushtaraka) flags.push('المشتركة'); if (r.akdariyya) flags.push('الأكدرية');
@@ -14919,7 +14944,29 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var ay = [[4, 11], [4, 12], [4, 176]].map(function (p) { var t = []; for (var i = p[1] === 11 ? 11 : p[1]; i <= p[1]; i++) { var a = MIH.ayahOf && MIH.ayahOf(p[0], i); if (a) t.push(a[0]); } return '<div class="m2-ay" dir="rtl">' + esc(t.join(' ')) + ' <small>(النساء ' + p[1] + ')</small></div>'; }).join('');
     out += '<details class="m2-c"><summary><b>المصادر</b></summary><div class="m2-sub">الأصل في الفروض: سورة النساء 11 و12 و176 (نص القرآن من مشروع تنزيل، CC BY 3.0، دون تعديل).</div>' + ay +
       '<div class="m2-sub">القواعد المنفَّذة: أحكام الفرائض المتداولة في كتب الفقه الشافعي (الحجب والتعصيب والعول والرد والعمريتان والمشتركة والأكدرية). <b>لم يراجعها عالم بعد</b>، وأمثلة الاختبار نتائج كتب مدرسية تنتظر تأكيد مختص.</div></details>';
-    return out + '<div class="m2-nav"><button class="m2-btn sec" data-m2="back">رجوع</button><button class="m2-btn" data-m2="reset">مسألة جديدة</button></div>' + foot();
+    return out;
+  }
+  function nav2() { return '<div class="m2-nav"><button class="m2-btn sec" data-m2="back">رجوع</button><button class="m2-btn" data-m2="reset">مسألة جديدة</button></div>' + foot(); }
+  function fr(x) { return x && x.blockedBy ? 'blocked' : E.str(x ? x.total : { n: 0, d: 1 }); }
+  function sameShares(a, b) {
+    var ka = Object.keys((a && a.shares) || {}).sort(), kb = Object.keys((b && b.shares) || {}).sort();
+    if (ka.join('|') !== kb.join('|')) return false;
+    for (var i = 0; i < ka.length; i++) { if (fr(a.shares[ka[i]]) !== fr(b.shares[ka[i]])) return false; }
+    return E.str(a.baytAlMal || { n: 0, d: 1 }) === E.str(b.baytAlMal || { n: 0, d: 1 });
+  }
+  function s5() {
+    var ref = refusal();
+    if (ref) {
+      return '<h2>النتيجة</h2><div class="m2-c"><b>لا تُعرض نتيجة لهذه المسألة</b><div class="m2-sub">' + esc(ref) + '</div><div class="m2-sub">لم يُحسب أي نصيب. راجع مختصًا شرعيًا أو قاضيًا في هذه الحالة.</div></div>' + nav2();
+    }
+    var a = runWith(true), b = runWith(false);
+    var hasA = Object.keys((a && a.shares) || {}).length, hasB = Object.keys((b && b.shares) || {}).length;
+    if (hasA && hasB && !sameShares(a, b)) {
+      return '<h2>النتيجة</h2><div class="m2-warn"><b>قولان مختلفان، ولا نتيجة واحدة</b><div class="m2-sub">بقي بعد الفروض شيء ولا عصبة له. القول بالردّ يوزّعه على أصحاب الفروض غير الزوجين، والقول الآخر يصرفه إلى بيت المال. المسألة خلافية ولم يحسمها مختص، فيعرض التطبيق القولين معًا بدل نتيجة واحدة.</div></div>' +
+        '<div class="m2-c"><b>أولًا: على قول الردّ</b></div>' + sharesHTML(a) +
+        '<div class="m2-c"><b>ثانيًا: على قول بيت المال (لا ردّ)</b></div>' + sharesHTML(b) + nav2();
+    }
+    return '<h2>النتيجة</h2>' + sharesHTML(S.radd === false ? b : a) + nav2();
   }
   function foot() { return '<p class="m2-foot">هذه الحاسبة أداة تعليمية واسترشادية، وليست فتوى أو حكمًا قضائيًا. يجب مراجعة مختص شرعي وقانوني قبل توزيع التركة فعليًا.</p>'; }
   MIH.views.mawarith = function () {
@@ -14934,12 +14981,12 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (a === 'sex') { S.sex = b.getAttribute('data-v'); S.h = {}; save(); MIH.render(); }
     else if (a === 'inc' || a === 'dec') { var mx = MAX[k] || 20, v = (S.h[k] || 0) + (a === 'inc' ? 1 : -1); S.h[k] = Math.max(0, Math.min(mx, v)); save(); var n = document.getElementById('m2n-' + k); if (n) n.textContent = S.h[k]; var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !count(); }
     else if (a === 'back') go(Math.max(0, S.step - 1));
-    else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, scope: false, err: '' }; go(0); }
+    else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' }; go(0); }
     else if (a === 'next') {
       if (S.step === 0 && !S.ack) return;
       if (S.step === 1) { var bad = ['estate', 'funeral', 'debts', 'will'].filter(function (x) { return S[x] !== '' && !(parseFloat(S[x]) >= 0); }); if (bad.length) { S.err = 'اكتب أرقامًا صحيحة غير سالبة.'; save(); MIH.render(); return; } }
       if (S.step === 2 && !count()) return;
-      if (S.step === 3 && !S.scope) return;
+      if (S.step === 3 && !(S.scen && S.radd !== null)) return;
       go(S.step + 1);
     }
   });
@@ -14947,7 +14994,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (t.type === 'checkbox') return; if (k !== 'madh') { S[k] = t.value; save(); } });
   document.addEventListener('change', function (e) { var t = e.target; if (!t || !t.getAttribute || !document.getElementById('m2-root')) return; var k = t.getAttribute('data-m2in'); if (!k) return;
     if (t.type === 'checkbox') { S[k] = t.checked; save(); if (k === 'ack') { var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !S.ack; }
-    else if (k === 'scope') { var nx2 = document.querySelector('[data-m2="next"]'); if (nx2) nx2.disabled = !S.scope; } }
+      else { MIH.render(); } }
+    else if (t.type === 'radio') { var rv = t.getAttribute('data-v'); S[k] = (k === 'radd') ? (rv === 'true') : rv; save(); MIH.render(); }
     else if (k === 'madh') { S.madh = t.value; save(); MIH.render(); } });
 })();
 
