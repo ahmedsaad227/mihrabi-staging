@@ -10160,8 +10160,10 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
        then put the scroll back exactly where it was. */
     var y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
     var h0 = card.offsetHeight;
+    var r0 = root.offsetHeight; /* the whole reader also keeps its height, so the page cannot get shorter and clamp the scroll */
     card.innerHTML = cardInner(idx, p, cat, z, isAr);
     card.style.minHeight = Math.max(h0, card.offsetHeight) + 'px';
+    var mineEl = document.getElementById('az-mine'); if (mineEl) mineEl.style.minHeight = mineEl.offsetHeight + 'px';
     var mine = document.getElementById('az-mine');
     if (mine) { mine.setAttribute('data-key', 'dhikr:' + idx + ':' + p); mine.innerHTML = ''; }
     root.setAttribute('data-pos', p);
@@ -10184,6 +10186,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = left <= 0 ? '\u2713' : taps;
       var h = btn.querySelector('.az-tap-h'); if (h) h.style.display = taps > 0 ? 'none' : '';
     }
+    root.style.minHeight = Math.max(r0, root.offsetHeight) + 'px';
     if ((window.pageYOffset || document.documentElement.scrollTop || 0) !== y0) window.scrollTo(0, y0);
     requestAnimationFrame(function () { if (Math.abs((window.pageYOffset || 0) - y0) > 1) window.scrollTo(0, y0); });
   }
