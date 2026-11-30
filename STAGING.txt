@@ -1,3 +1,3 @@
-MIHRABI STAGING copy, version v-restyle-2. Not the live site.
-index.html from the icon agent restyle v2 (sha256 5e976070d2dbe8aa3b836b4fa924dbb020f8afe7d29d27dde1099bbd9d13dbe2), built on the current source build.
+MIHRABI STAGING copy, version v-restyle-3. Not the live site.
+index.html from the icon agent restyle v2 (sha256 be1d0f1b1407436c216a466fe65b384cc60f0e754468efcf826f69565498351b), built on the current source build.
 Changes in this copy: al-Muyassar tafsir removed (data file, lazy call, message, credits row); AI points at the staging Worker; live URLs swapped to the staging URL; mushaf font unicode-range includes U+06DF; Quran text font is Scheherazade New (SIL OFL 1.1), licence at fonts/OFL-ScheherazadeNew.txt.
