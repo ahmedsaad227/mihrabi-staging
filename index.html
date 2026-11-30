@@ -8428,7 +8428,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var s = S(), last = s.last && byId(s.last), nq = norm(q || '');
     var hits = nq ? D.stories.filter(function (x) { return norm(x.title + ' ' + x.figure + ' ' + x.ref).indexOf(nq) > -1; }) : [];
     return '<div class="view sto2" id="sto2-root">' + head('قصص من نور') +
-      '<p class="sub">قصص موثّقة بمصادرها. لا تُنشر قصة قبل اعتماد مصدرها وترخيصها. المحتوى الحالي مسودات للاختبار على نسخة التجربة فقط.</p>' +
+      '<p class="sub">القصص قيد التوثيق. كل ما هنا مسودة قيد التحقق، وليس موثّقًا بعد. لا تُعتمد قصة قبل اعتماد مصدرها وترخيصها.</p>' +
       '<input id="sto2-q" class="input" type="search" placeholder="ابحث باسم نبي أو قصة أو سورة" value="' + esc(q || '') + '" style="width:100%;margin:8px 0">' +
       (last ? '<a class="card sto2-card" href="#/stories/' + esc(last.id) + '"><span class="sub">تابع القراءة</span><b>' + esc(last.title) + '</b></a>' : '') +
       '<div id="sto2-hits">' + (nq ? (hits.length ? hits.map(card).join('') : '<div class="sub">لا نتائج</div>') : '') + '</div>' +
