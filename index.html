@@ -14067,7 +14067,10 @@ function computeTashih(parts, opts) {
     perPerson[r.key] = s / r.count;
     total += s;
   }
-  const jamiMeaningful = !!(opts.combined || opts.divideAmounts);
+  /* الجامعة is deliberately NOT emitted: its applicability and wording have not been verified against a
+     permissible reference yet, so the app must not show a number under that name. The field stays null
+     until that check is done, whatever the caller asks for. */
+  const jamiMeaningful = false;
   return {
     ok: true,
     asl: asl.toString(),
@@ -14080,6 +14083,7 @@ function computeTashih(parts, opts) {
     jami_a_reason: jamiMeaningful ? (opts.combined ? 'combined_problems' : 'dividing_amounts') : null,
     siham: Object.fromEntries(Object.entries(finalSiham).map(([k, v]) => [k, v.toString()])),
     per_person: Object.fromEntries(Object.entries(perPerson).map(([k, v]) => [k, v.toString()])),
+    siham_before: Object.values(siham).reduce((a, b) => a + b, 0n).toString(),
     total_siham: total.toString(),
     complete: total === tashih,
   };
@@ -15057,12 +15061,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
           out += '<div class="m2-c"><b>تصحيح المسألة</b>' +
             '<div class="m2-row"><span>أصل المسألة (قبل العول والردّ)</span><b dir="ltr">' + esc(T.asl) + '</b></div>' +
             (T.awl ? '<div class="m2-row"><span>عالت إلى</span><b dir="ltr">' + esc(T.awl_to) + '</b></div>' : '') +
-            '<div class="m2-row"><span>مجموع السهام من ' + esc(T.working) + '</span><b dir="ltr">' + esc(T.total_siham) + '</b></div>' +
+            '<div class="m2-row"><span>السهام قبل التصحيح</span><b dir="ltr">' + esc(T.siham_before) + ' من ' + esc(T.working) + '</b></div>' +
             rowsT +
             (T.multiplier !== '1' ? '<div class="m2-row"><span>معامل التصحيح</span><b dir="ltr">×' + esc(T.multiplier) + '</b></div>' : '') +
             '<div class="m2-row"><span>التصحيح</span><b dir="ltr">' + esc(T.tashih) + '</b></div>' +
-            (T.jami_a ? '<div class="m2-row"><span>الجامعة</span><b dir="ltr">' + esc(T.jami_a) + '</b><span class="m2-grp">تُستعمل لقسمة المبالغ على الورثة</span></div>' : '') +
-            '<div class="m2-sub">أرقام حسابية للتحقق من المسألة بأعداد صحيحة، ولم يراجعها عالم مختص. ' + (T.complete ? 'مجموع السهام يساوي التصحيح.' : 'مجموع السهام أقل من التصحيح لأن جزءًا من التركة لا وارث له.') +
+            '<div class="m2-row"><span>السهام بعد التصحيح</span><b dir="ltr">' + esc(T.total_siham) + ' من ' + esc(T.tashih) + '</b></div>' +
+            /* الجامعة is not shown: its applicability is not source-verified yet, so no number carries that name */
+            '<div class="m2-sub">أرقام حسابية للتحقق من المسألة بأعداد صحيحة، ولم يراجعها عالم مختص. ' + (T.complete ? 'مجموع السهام بعد التصحيح يساوي التصحيح.' : 'مجموع السهام بعد التصحيح أقل من التصحيح لأن جزءًا من التركة لا وارث له.') +
             (T.awl ? ' أصل المسألة قبل العول ' + esc(T.asl) + '، وبعد العول ' + esc(T.awl_to) + '.' : '') + '</div></div>';
         }
       }
