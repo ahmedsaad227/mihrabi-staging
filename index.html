@@ -14001,6 +14001,72 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   if (root && root.MIH) root.MIH.faraid = api; else if (root) { root.MIH = root.MIH || {}; root.MIH.faraid = api; }
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
 
+/* faraid-tashih.js (staging) */
+/* MIHRABI — tashih al-mas'ala (تصحيح المسألة) for the faraid engine.
+   Separate module on purpose: faraid.js keeps its exact-fraction solver untouched, and this file
+   only ADDS the numbers a scholar uses to check a problem: أصل المسألة، سهام كل وارث، التصحيح، الجامعة.
+   All arithmetic is BigInt. No floats anywhere. Status: UNREVIEWED by a scholar; tests below are
+   arithmetic checks, not a fiqh review.
+
+   Definitions used here (textbook, Shafi'i):
+   - أصل المسألة (asl): the smallest number that gives every fixed share a whole number of shares.
+   - سهام (siham): each heir group's shares counted out of the asl.
+   - تصحيح (tashih): the multiplier applied when a group's siham cannot be split among its members
+     without a fraction (e.g. 2 daughters sharing 16 out of 27), so every individual gets whole shares.
+   - الجامعة (jami'a): the number out of which every individual's share is a whole number. For a single
+     problem that is the tashih itself; it differs from the tashih only when problems are combined.
+*/
+'use strict';
+
+function gcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a || 1n; }
+function lcm(a, b) { return (a / gcd(a, b)) * b; }
+
+/* fr: {n:BigInt, d:BigInt}; count: how many people of this heir class. */
+function computeTashih(parts) {
+  if (!Array.isArray(parts) || !parts.length) return { ok: false, error: 'no_parts' };
+  const rows = [];
+  for (const p of parts) {
+    const count = BigInt(p.count === undefined ? 1 : p.count);
+    if (count <= 0n) return { ok: false, error: 'bad_count', key: p.key };
+    const n = BigInt(p.n), d = BigInt(p.d);
+    if (d <= 0n) return { ok: false, error: 'bad_denominator', key: p.key };
+    if (n < 0n) return { ok: false, error: 'negative_share', key: p.key };
+    rows.push({ key: p.key, count, n, d });
+  }
+  let asl = 1n;
+  for (const r of rows) if (r.n !== 0n) asl = lcm(asl, r.d);
+  let mult = 1n;
+  const siham = {};
+  for (const r of rows) {
+    const s = r.n === 0n ? 0n : r.n * (asl / r.d);
+    siham[r.key] = s;
+    if (s !== 0n && r.count > 1n && s % r.count !== 0n) mult = lcm(mult, r.count / gcd(s, r.count));
+  }
+  const tashih = asl * mult;
+  const finalSiham = {}; const perPerson = {};
+  let total = 0n;
+  for (const r of rows) {
+    const s = siham[r.key] * mult;
+    finalSiham[r.key] = s;
+    perPerson[r.key] = s / r.count;
+    total += s;
+  }
+  return {
+    ok: true,
+    asl: asl.toString(),
+    multiplier: mult.toString(),
+    tashih: tashih.toString(),
+    jami_a: tashih.toString(),
+    siham: Object.fromEntries(Object.entries(finalSiham).map(([k, v]) => [k, v.toString()])),
+    per_person: Object.fromEntries(Object.entries(perPerson).map(([k, v]) => [k, v.toString()])),
+    total_siham: total.toString(),
+    complete: total === tashih,
+  };
+}
+
+if (typeof window !== 'undefined') { window.MIH = window.MIH || {}; window.MIH.tashih = { computeTashih: computeTashih }; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { computeTashih, gcd, lcm };
+
 /* views-mawarith.js */
 /* MIHRABI - inheritance (fara'id) calculator.
    Deterministic arithmetic on the fixed shares named in the Quran (4:11, 4:12, 4:176) and
