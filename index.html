@@ -15006,6 +15006,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   function sharesHTML(r) {
     var warn = [];
     var out = unrev() + warn.map(function (w) { return '<div class="m2-warn">' + w + '</div>'; }).join('');
+    if (r.error) {
+      out += '<div class="m2-c"><b>مدخلات غير صحيحة</b><div class="m2-sub">' + esc((r.unsupported && r.unsupported[0] && r.unsupported[0].ar) || 'تعذّر حساب المسألة من هذه المدخلات.') + '</div><div class="m2-sub">لم تُعرض أي أنصبة لأن المدخلات لم تُقرأ كاملة؛ صحّح المدخلات وأعد المحاولة.</div></div>';
+      return out + nav2();
+    }
     if (r.unsupported && r.unsupported.length && !Object.keys(r.shares || {}).length) {
       out += '<div class="m2-c"><b>لا يحسبها التطبيق</b>' + r.unsupported.map(function (u) { return '<div class="m2-sub">• ' + esc(u.ar) + '</div>'; }).join('') + '<div class="m2-sub">لم يُعرض أي رقم لأن الحالة تحتاج إلى عالم أو قاضٍ.</div></div>';
       return out + nav2();
