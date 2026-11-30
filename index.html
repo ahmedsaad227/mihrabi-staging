@@ -14950,6 +14950,22 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }
     out += '<div class="m2-c"><table><tr><th>الوارث</th><th>النصيب</th><th>النسبة</th><th>المبلغ</th><th>السبب</th></tr>' + rows + '</table>' +
       (r.baytAlMal && Number(r.baytAlMal.n) ? '<div class="m2-warn">يبقى ' + esc(E.str(r.baytAlMal)) + ' من التركة بلا وارث مدعوم، ولا يوزّعه التطبيق (بيت المال أو الأرحام خارج النطاق).</div>' : '') + '</div>';
+    try {
+      if (MIH.tashih && MIH.tashih.computeTashih) {
+        var parts = Object.keys(r.shares).map(function (k) { var e = r.shares[k]; return { key: k, n: String(e.total.n), d: String(e.total.d), count: e.count || 1 }; });
+        if (r.baytAlMal && Number(r.baytAlMal.n)) parts.push({ key: 'baytAlMal', n: String(r.baytAlMal.n), d: String(r.baytAlMal.d), count: 1 });
+        var T = MIH.tashih.computeTashih(parts);
+        if (T.ok) {
+          var sih = Object.keys(T.siham).map(function (k) { return '<div class="m2-row"><span>' + esc(k === 'baytAlMal' ? 'بيت المال' : E.labels[k]) + '</span><b dir="ltr">' + esc(T.siham[k]) + '</b></div>'; }).join('');
+          out += '<div class="m2-c"><b>تصحيح المسألة</b>' +
+            '<div class="m2-row"><span>أصل المسألة</span><b dir="ltr">' + esc(T.asl) + '</b></div>' + sih +
+            (T.multiplier !== '1' ? '<div class="m2-row"><span>معامل التصحيح</span><b dir="ltr">×' + esc(T.multiplier) + '</b></div>' : '') +
+            '<div class="m2-row"><span>التصحيح</span><b dir="ltr">' + esc(T.tashih) + '</b></div>' +
+            '<div class="m2-row"><span>الجامعة</span><b dir="ltr">' + esc(T.jami_a) + '</b></div>' +
+            '<div class="m2-sub">أرقام حسابية للتحقق من المسألة بأعداد صحيحة، ولم يراجعها عالم مختص. ' + (T.complete ? 'مجموع السهام يساوي التصحيح.' : 'مجموع السهام أقل من التصحيح لأن جزءًا من التركة لا وارث له.') + '</div></div>';
+        }
+      }
+    } catch (e) {}
     out += recon;
     if (flags.length) out += '<div class="m2-warn"><b>حالات خاصة: </b>' + flags.join('، ') + '</div>';
     (r.warnings || []).forEach(function (w) { out += '<div class="m2-warn">' + esc(w) + '</div>'; });
