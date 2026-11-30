@@ -1,4 +1,3 @@
-MIHRABI STAGING copy, version v-font-scheherazade-1 (restyle v-restyle-1, credits stg-2). Not the live site.
-index.html from the icon agent restyle, sha256 ed0f716674339baae1bee065d468cda75e3861b2d949a02978d30f12820a7709, on top of dist-pages.
-Changes in this copy: al-Muyassar tafsir removed (data file, lazy call, message, credits row); AI points at the staging Worker; mushaf font unicode-range includes U+06DF; Quran text font is Scheherazade New (SIL OFL 1.1), licence at fonts/OFL-ScheherazadeNew.txt.
-Live URLs swapped to https://ahmedsaad227.github.io/mihrabi-staging/.
+MIHRABI STAGING copy, version v-restyle-2. Not the live site.
+index.html from the icon agent restyle v2 (sha256 5e976070d2dbe8aa3b836b4fa924dbb020f8afe7d29d27dde1099bbd9d13dbe2), built on the current source build.
+Changes in this copy: al-Muyassar tafsir removed (data file, lazy call, message, credits row); AI points at the staging Worker; live URLs swapped to the staging URL; mushaf font unicode-range includes U+06DF; Quran text font is Scheherazade New (SIL OFL 1.1), licence at fonts/OFL-ScheherazadeNew.txt.
