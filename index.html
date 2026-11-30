@@ -10257,13 +10257,16 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var h = '<div class="az-card az-short-note"><div class="az-short-b">' + esc(isAr
       ? 'مختارات من أكثر الأذكار قراءةً، من نفس نصوص حصن المسلم دون تغيير. ليست اختصارًا من عالم.'
       : 'A selection of the most commonly recited adhkar, taken unchanged from the Hisn al-Muslim text. Not a scholar\'s abridgment.') + '</div></div>';
-    picks.forEach(function (j) {
+    picks.forEach(function (j, k) {
       var z = cat.i[j]; if (!z) return; var left = counts[j];
-      h += '<div class="az-card az-short-item"><div class="az-text">' + esc(azQ(z.t)) + '</div>' +
+      h += '<div class="az-card az-short-item">' +
+        '<div class="az-short-head"><span class="az-short-ix">' + esc(isAr ? 'ذكر' : 'Dhikr') + ' <span class="num">' + ar(k + 1) + '</span> / <span class="num">' + ar(picks.length) + '</span></span>' +
+        '<span class="az-short-left">' + esc(isAr ? 'عدد المرات' : 'Count') + ' <span class="num" data-sleft="' + j + '">' + ar(z.c - Math.max(0, left)) + '/' + ar(z.c) + '</span></span></div>' +
+        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((1 - Math.max(0, left) / Math.max(1, z.c)) * 100) + '%"></span></div>' +
+        '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
         (z.s ? '<div class="az-src">' + esc(z.s) + '</div>' : '') +
-        '<div class="az-short-count"><div class="az-side-l">' + esc(isAr ? 'عدد المرات' : 'Count') + ': <span class="num" data-sleft="' + j + '">' + ar(z.c - Math.max(0, left)) + '/' + ar(z.c) + '</span></div>' +
-        '<button class="az-tap az-tap-s' + (left <= 0 ? ' is-done' : '') + '" data-az="stap" data-j="' + j + '" aria-label="' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '"><span class="az-tap-n num">' + (left <= 0 ? '✓' : ar(z.c - left)) + '</span></button></div>' +
-        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((1 - Math.max(0, left) / Math.max(1, z.c)) * 100) + '%"></span></div></div>';
+        '<div class="az-short-foot"><button class="az-tap az-tap-s' + (left <= 0 ? ' is-done' : '') + '" data-az="stap" data-j="' + j + '" aria-label="' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '"><span class="az-tap-n num">' + (left <= 0 ? '✓' : ar(z.c - left)) + '</span></button></div>' +
+        '</div>';
     });
     h += '<button class="az-short-back" data-az="tab" data-v="full">' + esc(isAr ? 'ارجع للكاملة' : 'Back to full') + '</button>';
     return h;
@@ -16798,5 +16801,19 @@ MIH.keepAdhanOffline = function (id) {
 };
 
 </script>
+<style id="adhkar-short-fix">
+/* short adhkar: one visible entry per dhikr, counters at the top of the entry */
+.az-short-item{display:block;margin:0 0 16px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:#141d19}
+.az-short-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.az-short-ix{font-size:12px;letter-spacing:.02em;color:var(--muted,#9fb3a8)}
+.az-short-left{font-size:13px;font-weight:700;color:#e9f2ec}
+.az-short-left .num{font-size:16px;color:var(--gold-600,#B8912F)}
+.az-short-item .az-progress{margin:0 0 12px;background:rgba(255,255,255,.10)}
+.az-short-item .az-text{font-size:22px;line-height:2.05}
+.az-short-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.az-short-note{padding:14px 16px;min-height:0}
+.az-short-back{margin:4px 0 18px}
+@media (max-width:420px){.az-short-item .az-text{font-size:20px;line-height:2}}
+</style>
 </body>
 </html>
