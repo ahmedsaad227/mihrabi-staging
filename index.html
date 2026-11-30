@@ -14003,26 +14003,36 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
 /* faraid-tashih.js (staging) */
 /* MIHRABI — tashih al-mas'ala (تصحيح المسألة) for the faraid engine.
-   Separate module on purpose: faraid.js keeps its exact-fraction solver untouched, and this file
-   only ADDS the numbers a scholar uses to check a problem: أصل المسألة، سهام كل وارث، التصحيح، الجامعة.
-   All arithmetic is BigInt. No floats anywhere. Status: UNREVIEWED by a scholar; tests below are
-   arithmetic checks, not a fiqh review.
+   Separate module on purpose: faraid.js keeps its exact-fraction solver, and this file only ADDS the
+   numbers a scholar uses to check a problem.
+   All arithmetic is BigInt. No floats anywhere. Status: UNREVIEWED by a specialist.
 
-   Definitions used here (textbook, Shafi'i):
-   - أصل المسألة (asl): the smallest number that gives every fixed share a whole number of shares.
-   - سهام (siham): each heir group's shares counted out of the asl.
-   - تصحيح (tashih): the multiplier applied when a group's siham cannot be split among its members
-     without a fraction (e.g. 2 daughters sharing 16 out of 27), so every individual gets whole shares.
-   - الجامعة (jami'a): the number out of which every individual's share is a whole number. For a single
-     problem that is the tashih itself; it differs from the tashih only when problems are combined.
+   TERMS, and where each one comes from (do not read this file as authority):
+   - أصل المسألة (asl): the smallest denominator of the ORIGINAL fixed shares, i.e. BEFORE any عول or ردّ.
+     It is computed here from the pre-awl fixed shares the engine hands over (fixedBeforeAwl). Deriving it
+     from the final reduced fractions would give the denominator AFTER عول, which is a different number:
+     in al-Minbariyya the asl is 24 and it is raised by عول to 27.
+   - عول (awl): when the fixed shares sum to more than one, the problem is raised to the sum of the shares.
+     Reported as asl -> awl_to.
+   - سهام (siham): each heir group's shares counted out of the working denominator (after عول, if any).
+   - تصحيح (tashih): the multiplier applied when a group's siham cannot be split among its members without
+     a fraction, so every individual gets whole shares.
+   - الجامعة (jami'a): the denominator that makes every INDIVIDUAL share whole once the problem is combined
+     with another problem (مناسخات) or once a money amount must be divided among the heirs. For a single
+     problem with no amounts to divide it is not a separate number, so this module returns jami_a = null
+     unless the caller asks for one of those two uses. It is never shown as a duplicate of the tashih.
 */
 'use strict';
 
 function gcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a || 1n; }
 function lcm(a, b) { return (a / gcd(a, b)) * b; }
 
-/* fr: {n:BigInt, d:BigInt}; count: how many people of this heir class. */
-function computeTashih(parts) {
+/* parts: [{key, n, d, count}] — the ORIGINAL fixed shares (before عول). working: the fractions actually
+   paid out (after عول/ردّ). counts: people per heir class.
+   opts.combined  true when problems are combined (مناسخات) -> jami'a is meaningful
+   opts.divideAmounts true when a money amount is divided among heirs -> jami'a is meaningful */
+function computeTashih(parts, opts) {
+  opts = opts || {};
   if (!Array.isArray(parts) || !parts.length) return { ok: false, error: 'no_parts' };
   const rows = [];
   for (const p of parts) {
@@ -14031,18 +14041,24 @@ function computeTashih(parts) {
     const n = BigInt(p.n), d = BigInt(p.d);
     if (d <= 0n) return { ok: false, error: 'bad_denominator', key: p.key };
     if (n < 0n) return { ok: false, error: 'negative_share', key: p.key };
-    rows.push({ key: p.key, count, n, d });
+    rows.push({ key: p.key, count, n, d, wn: p.wn === undefined ? n : BigInt(p.wn), wd: p.wd === undefined ? d : BigInt(p.wd) });
   }
+  /* أصل المسألة: from the original fixed shares only */
   let asl = 1n;
   for (const r of rows) if (r.n !== 0n) asl = lcm(asl, r.d);
+  /* working denominator: what is actually paid out (equal to asl when there is no عول) */
+  let work = 1n;
+  for (const r of rows) if (r.wn !== 0n) work = lcm(work, r.wd);
+  const awl = work !== asl;
+  /* سهام out of the working denominator */
   let mult = 1n;
   const siham = {};
   for (const r of rows) {
-    const s = r.n === 0n ? 0n : r.n * (asl / r.d);
+    const s = r.wn === 0n ? 0n : r.wn * (work / r.wd);
     siham[r.key] = s;
     if (s !== 0n && r.count > 1n && s % r.count !== 0n) mult = lcm(mult, r.count / gcd(s, r.count));
   }
-  const tashih = asl * mult;
+  const tashih = work * mult;
   const finalSiham = {}; const perPerson = {};
   let total = 0n;
   for (const r of rows) {
@@ -14051,12 +14067,17 @@ function computeTashih(parts) {
     perPerson[r.key] = s / r.count;
     total += s;
   }
+  const jamiMeaningful = !!(opts.combined || opts.divideAmounts);
   return {
     ok: true,
     asl: asl.toString(),
+    awl: awl,
+    awl_to: awl ? work.toString() : null,
+    working: work.toString(),
     multiplier: mult.toString(),
     tashih: tashih.toString(),
-    jami_a: tashih.toString(),
+    jami_a: jamiMeaningful ? tashih.toString() : null,
+    jami_a_reason: jamiMeaningful ? (opts.combined ? 'combined_problems' : 'dividing_amounts') : null,
     siham: Object.fromEntries(Object.entries(finalSiham).map(([k, v]) => [k, v.toString()])),
     per_person: Object.fromEntries(Object.entries(perPerson).map(([k, v]) => [k, v.toString()])),
     total_siham: total.toString(),
@@ -15018,17 +15039,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       (r.baytAlMal && Number(r.baytAlMal.n) ? '<div class="m2-warn">يبقى ' + esc(E.str(r.baytAlMal)) + ' من التركة بلا وارث مدعوم، ولا يوزّعه التطبيق (بيت المال أو الأرحام خارج النطاق).</div>' : '') + '</div>';
     try {
       if (MIH.tashih && MIH.tashih.computeTashih) {
-        var parts = Object.keys(r.shares).map(function (k) { var e = r.shares[k]; return { key: k, n: String(e.total.n), d: String(e.total.d), count: e.count || 1 }; });
+        var rawT = r.fixedBeforeAwl || null;
+        var parts = Object.keys(r.shares).map(function (k) {
+          var paid = r.shares[k].total, orig = rawT && rawT[k] ? rawT[k] : paid;
+          return { key: k, n: String(orig.n), d: String(orig.d), wn: String(paid.n), wd: String(paid.d), count: r.shares[k].count || 1 };
+        });
         if (r.baytAlMal && Number(r.baytAlMal.n)) parts.push({ key: 'baytAlMal', n: String(r.baytAlMal.n), d: String(r.baytAlMal.d), count: 1 });
-        var T = MIH.tashih.computeTashih(parts);
+        var T = MIH.tashih.computeTashih(parts, { divideAmounts: !!r.amounts });
         if (T.ok) {
-          var sih = Object.keys(T.siham).map(function (k) { return '<div class="m2-row"><span>' + esc(k === 'baytAlMal' ? 'بيت المال' : E.labels[k]) + '</span><b dir="ltr">' + esc(T.siham[k]) + '</b></div>'; }).join('');
+          var nm = function (k) { return k === 'baytAlMal' ? 'بيت المال' : E.labels[k]; };
+          var rowsT = Object.keys(T.siham).map(function (k) {
+            var e = r.shares[k], c = (e && e.count) || 1;
+            var head = '<div class="m2-row"><span>' + esc(nm(k)) + (c > 1 ? ' ×' + c + ' <span class="m2-grp">(إجمالي المجموعة، لا نصيب الفرد)</span>' : '') + '</span><b dir="ltr">' + esc(T.siham[k]) + '</b></div>';
+            if (c > 1) head += '<div class="m2-row"><span>' + esc(nm(k)) + ' الواحد من ' + c + ' <span class="m2-grp">(نصيب الفرد)</span></span><b dir="ltr">' + esc(T.per_person[k]) + '</b></div>';
+            return head;
+          }).join('');
           out += '<div class="m2-c"><b>تصحيح المسألة</b>' +
-            '<div class="m2-row"><span>أصل المسألة</span><b dir="ltr">' + esc(T.asl) + '</b></div>' + sih +
+            '<div class="m2-row"><span>أصل المسألة (قبل العول والردّ)</span><b dir="ltr">' + esc(T.asl) + '</b></div>' +
+            (T.awl ? '<div class="m2-row"><span>عالت إلى</span><b dir="ltr">' + esc(T.awl_to) + '</b></div>' : '') +
+            '<div class="m2-row"><span>مجموع السهام من ' + esc(T.working) + '</span><b dir="ltr">' + esc(T.total_siham) + '</b></div>' +
+            rowsT +
             (T.multiplier !== '1' ? '<div class="m2-row"><span>معامل التصحيح</span><b dir="ltr">×' + esc(T.multiplier) + '</b></div>' : '') +
             '<div class="m2-row"><span>التصحيح</span><b dir="ltr">' + esc(T.tashih) + '</b></div>' +
-            '<div class="m2-row"><span>الجامعة</span><b dir="ltr">' + esc(T.jami_a) + '</b></div>' +
-            '<div class="m2-sub">أرقام حسابية للتحقق من المسألة بأعداد صحيحة، ولم يراجعها عالم مختص. ' + (T.complete ? 'مجموع السهام يساوي التصحيح.' : 'مجموع السهام أقل من التصحيح لأن جزءًا من التركة لا وارث له.') + '</div></div>';
+            (T.jami_a ? '<div class="m2-row"><span>الجامعة</span><b dir="ltr">' + esc(T.jami_a) + '</b><span class="m2-grp">تُستعمل لقسمة المبالغ على الورثة</span></div>' : '') +
+            '<div class="m2-sub">أرقام حسابية للتحقق من المسألة بأعداد صحيحة، ولم يراجعها عالم مختص. ' + (T.complete ? 'مجموع السهام يساوي التصحيح.' : 'مجموع السهام أقل من التصحيح لأن جزءًا من التركة لا وارث له.') +
+            (T.awl ? ' أصل المسألة قبل العول ' + esc(T.asl) + '، وبعد العول ' + esc(T.awl_to) + '.' : '') + '</div></div>';
         }
       }
     } catch (e) {}
