@@ -2500,6 +2500,23 @@ html:root:root .mp-body{text-align:center!important;text-align-last:center!impor
 html:root:root .acc-by,html:root:root .acc-by *{color:var(--ink)!important}
 html:root:root .acc-by svg{color:var(--ink)!important;stroke:var(--ink)!important}
 html:root:root .sp3-by,html:root:root .sp3-by *{background:transparent!important;color:var(--ink)!important}
+
+/* splash v124: readable creator name in both themes, Reem Kufi wordmark */
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#splash .sp3-logo{width:min(44vw,190px)!important}
+#splash .sp3-name{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.25;margin-top:18px;color:#0F4A38;opacity:0;animation:sp3Fade 1s .7s ease forwards}
+#splash .sp3-en{font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;margin-top:2px;padding-left:.42em;color:#8A6A1A;opacity:0;animation:sp3Fade 1s .9s ease forwards}
+#splash .sp3-by{font-weight:700!important;font-size:19px!important;bottom:8vh!important}
+html:root:root #splash .sp3-by,html:root:root #splash .sp3-by *{color:#3F3008!important}
+html:root:root #splash .sp3-by i{background:#B8902F!important}
+html:root:root #splash .sp3-by b{background:#8A6A1A!important}
+html[data-theme="dark"] #splash{background:radial-gradient(circle at 50% 42%,#14473A 0%,#0C2F26 62%,#071F19 100%)!important}
+html[data-theme="dark"] #splash .sp3-name{color:#F4EBD8}
+html[data-theme="dark"] #splash .sp3-en{color:#D9BE7A}
+html[data-theme="dark"] #splash .sp3-by{text-shadow:none!important}
+html:root[data-theme="dark"]:root #splash .sp3-by,html:root[data-theme="dark"]:root #splash .sp3-by *{color:#F4E3B0!important}
+html:root[data-theme="dark"]:root #splash .sp3-by i{background:#D9BE7A!important}
+html:root[data-theme="dark"]:root #splash .sp3-by b{background:#E6CB82!important}
 html:root:root .ai-compose{background:var(--bg)!important;border-top:1px solid var(--line)!important}
 html:root:root .ai-send{background:var(--green-700)!important;color:var(--bg)!important}
 html:root:root[data-theme="dark"] .ai-send{background:#F5F6F2!important;color:#245744!important}
@@ -14676,6 +14693,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var d = document.createElement('div'); d.id = 'splash'; d.setAttribute('role', 'presentation');
     var B = (window.MIH && MIH.BRAND) || { ar: 'مِحرابي', en: 'MIHRABI', by: '' };
     d.innerHTML = '<img class="sp3-logo" src="icon-512.png" alt="' + B.en + '" width="512" height="512" decoding="async">' +
+      '<div class="sp3-name" lang="ar">' + B.ar + '</div><div class="sp3-en">' + B.en + '</div>' +
       (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '');
     document.body.appendChild(d);
     var gone = false;
