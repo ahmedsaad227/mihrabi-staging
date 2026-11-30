@@ -2057,6 +2057,24 @@ select option { background: var(--surface); color: var(--ink); }
 .az-tap-big::after{inset:10px}
 [data-theme="dark"] .az-tap-big{background:conic-gradient(var(--gold-500,#D8B45F) calc(var(--p,0) * 1%), rgba(255,255,255,.24) 0)}
 
+/* 18:10 one compact dock: counter row and actions share a single panel (no gap for the
+   page to show through); the reader reserves room so text and Prev/Next are never covered */
+.az-dock{display:block;inset-inline:12px;margin:0 auto;max-width:560px;padding:6px 10px 4px;pointer-events:auto;
+  background:var(--surface,#fff);border:1px solid rgba(15,61,46,.12);border-radius:22px;box-shadow:0 8px 26px rgba(15,61,46,.16)}
+[data-theme="dark"] .az-dock{background:#18211d;border-color:rgba(255,255,255,.12);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.az-dock .az-dock-row,[data-theme="dark"] .az-dock .az-dock-row{background:transparent;border:0;box-shadow:none;padding:0 4px;border-radius:0}
+.az-dock .az-dock-acts,[data-theme="dark"] .az-dock .az-dock-acts{background:transparent;border:0;box-shadow:none;border-top:1px solid rgba(127,127,127,.22);border-radius:0;padding:2px 0 0;margin-top:2px;gap:0}
+.az-dock .az-dock-acts .az-act{flex-direction:row;justify-content:center;gap:6px;padding:6px 4px;font-size:12.5px}
+.az-dock .az-dock-acts .az-act-i{font-size:15px}
+.az-tap-big{width:88px;height:88px}
+.az-tap-big::after{inset:8px}
+.az-tap-big .az-tap-n{font-size:32px}
+.az-reader{padding-bottom:calc(230px + var(--nav-h,64px) + env(safe-area-inset-bottom,0px))}
+@media (min-width:900px){
+  .az-dock{bottom:16px}
+  .az-reader{padding-bottom:230px}
+}
+
 
 /* tasmee' */
 .tsm{padding-bottom:90px}
