@@ -2043,6 +2043,17 @@ select option { background: var(--surface); color: var(--ink); }
   .az-reader{padding-bottom:150px}
 }
 
+/* 16:31 layout: the actions row sits under the counter inside the fixed bar,
+   and the dhikr text is the big readable thing on the page */
+.az-dock{flex-direction:column;gap:8px}
+.az-dock-acts{pointer-events:auto;display:flex;justify-content:space-around;gap:6px;width:100%;max-width:560px;margin:0 auto;
+  background:var(--surface,#fff);border:1px solid rgba(15,61,46,.12);border-radius:18px;padding:6px 8px;box-shadow:0 6px 20px rgba(15,61,46,.12)}
+[data-theme="dark"] .az-dock-acts{background:#18211d;border-color:rgba(255,255,255,.12);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.az-dock-acts .az-act{flex:1;background:transparent;border:0;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:12px;cursor:pointer}
+.az-dock-acts .az-act-i{font-size:17px;line-height:1}
+.az-reader{padding-bottom:calc(250px + var(--nav-h,64px) + env(safe-area-inset-bottom,0px))}
+.az-reader .az-card .az-text{font-size:23px;line-height:1.95}
+
 
 /* tasmee' */
 .tsm{padding-bottom:90px}
@@ -10097,6 +10108,11 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<div class="az-side"><div class="az-side-l">' + esc(isAr ? '\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0623\u0630\u0643\u0627\u0631' : 'All adhkar') + '</div>' +
           '<div class="az-side-v num" data-all>' + done + '/' + cat.i.length + '</div></div>' +
       '</div>' +
+      '<div class="az-dock-acts">' +
+        '<button class="az-act" data-az="copy"><span class="az-act-i" dir="ltr">\u29c9</span><span>' + esc(isAr ? 'نسخ' : 'Copy') + '</span></button>' +
+        '<button class="az-act" data-az="share"><span class="az-act-i" dir="ltr">\u2197</span><span>' + esc(isAr ? 'مشاركة' : 'Share') + '</span></button>' +
+        '<button class="az-act" data-az="reset"><span class="az-act-i" dir="ltr">\u21ba</span><span>' + esc(isAr ? 'تصفير' : 'Reset') + '</span></button>' +
+      '</div>' +
     '</div>';
   }
 
@@ -10144,12 +10160,6 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       '</div>') +
 
       (view === 'short' ? '' : azDock(idx, p, cat, z, left, done, isAr)) +
-
-      '<div class="az-actions">' +
-        '<button class="az-act" data-az="copy"><span class="az-act-i" dir="ltr">⧉</span><span>' + esc(isAr ? 'نسخ' : 'Copy') + '</span></button>' +
-        '<button class="az-act" data-az="share"><span class="az-act-i" dir="ltr">↗</span><span>' + esc(isAr ? 'مشاركة' : 'Share') + '</span></button>' +
-        '<button class="az-act" data-az="reset"><span class="az-act-i" dir="ltr">↺</span><span>' + esc(isAr ? 'تصفير' : 'Reset') + '</span></button>' +
-      '</div>' +
 
       '<div class="az-mine card" id="az-mine" data-key="dhikr:' + idx + ':' + p + '"></div>' +
 
