@@ -2053,6 +2053,9 @@ select option { background: var(--surface); color: var(--ink); }
 .az-dock-acts .az-act-i{font-size:17px;line-height:1}
 .az-reader{padding-bottom:calc(250px + var(--nav-h,64px) + env(safe-area-inset-bottom,0px))}
 .az-reader .az-card .az-text{font-size:23px;line-height:1.95}
+.az-tap-big{background:conic-gradient(var(--green-700,#14513C) calc(var(--p,0) * 1%), rgba(15,61,46,.22) 0)}
+.az-tap-big::after{inset:10px}
+[data-theme="dark"] .az-tap-big{background:conic-gradient(var(--gold-500,#D8B45F) calc(var(--p,0) * 1%), rgba(255,255,255,.24) 0)}
 
 
 /* tasmee' */
@@ -10116,6 +10119,57 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     '</div>';
   }
 
+  /* one dhikr's card, on its own so a move to the next dhikr can replace just this
+     instead of re-rendering the whole view (his 16:37 spec: the page must not move). */
+  function cardInner(idx, p, cat, z, isAr) {
+    return '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
+      (z.s ? '<div class="az-src">' + esc(z.s) + '</div>' : '') +
+      evidenceBlock(idx, p, isAr) +
+      '<div class="az-progress"><span class="az-bar" style="width:' + Math.round(((p + 1) / cat.i.length) * 100) + '%"></span></div>';
+  }
+
+  /* move to another dhikr in place. No MIH.render(), no scroll call: the card's content,
+     the header count, the nav buttons, the dock and the counter are updated where they
+     stand, so scroll position cannot change. */
+  function swapTo(idx, p) {
+    var cat = MIH.azkar[idx], z = cat && cat.i[p];
+    var root = document.querySelector('.az-reader');
+    var card = root && root.querySelector('.az-card');
+    if (!z || !card) { MIH.render(); return; }
+    var counts = countsFor(idx), isAr = MIH.isAr();
+    /* hold the page still: remember where the reader is, keep the card from getting
+       shorter than it was (a shorter page would force the browser to move the scroll),
+       then put the scroll back exactly where it was. */
+    var y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var h0 = card.offsetHeight;
+    card.innerHTML = cardInner(idx, p, cat, z, isAr);
+    card.style.minHeight = Math.max(h0, card.offsetHeight) + 'px';
+    var mine = document.getElementById('az-mine');
+    if (mine) { mine.setAttribute('data-key', 'dhikr:' + idx + ':' + p); mine.innerHTML = ''; }
+    root.setAttribute('data-pos', p);
+    var sub = root.querySelector('.az-sub');
+    if (sub) sub.textContent = ar(doneCount(idx, counts)) + ' / ' + ar(cat.i.length);
+    var np = root.querySelector('.az-nav-p');
+    if (np) np.textContent = ar(p + 1) + ' / ' + ar(cat.i.length);
+    var prev = root.querySelector('[data-az="prev"]'), next = root.querySelector('[data-az="next"]');
+    if (prev) prev.disabled = p <= 0;
+    if (next) next.disabled = p >= cat.i.length - 1;
+    var tgt = root.querySelector('.az-dock .az-side-v');
+    if (tgt) tgt.textContent = Math.max(1, z.c);
+    var allEl = root.querySelector('[data-all]');
+    if (allEl) allEl.textContent = doneCount(idx, counts) + '/' + cat.i.length;
+    var btn = document.getElementById('az-tap');
+    if (btn) {
+      var left = Math.max(0, counts[p]), target = Math.max(1, z.c), taps = Math.min(target, target - left);
+      btn.style.setProperty('--p', Math.round((taps / target) * 100));
+      btn.classList.toggle('is-done', left <= 0);
+      var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = left <= 0 ? '\u2713' : taps;
+      var h = btn.querySelector('.az-tap-h'); if (h) h.style.display = taps > 0 ? 'none' : '';
+    }
+    if ((window.pageYOffset || document.documentElement.scrollTop || 0) !== y0) window.scrollTo(0, y0);
+    requestAnimationFrame(function () { if (Math.abs((window.pageYOffset || 0) - y0) > 1) window.scrollTo(0, y0); });
+  }
+
   MIH.views.azkarOne = function (param) {
     var idx = parseInt(param, 10) || 0;
     var cat = MIH.azkar[idx];
@@ -10223,10 +10277,9 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var subEl = document.querySelector('.az-reader .az-sub');
       if (subEl) subEl.textContent = ar(doneCount(idx, counts)) + ' / ' + ar(cat.i.length);
       if (leftN <= 0 && p < cat.i.length - 1) {
-        /* the next dhikr replaces this one in place. Nothing here scrolls: a tap never
-           moves the page, which is the bug he reported at 16:11. */
+        /* the next dhikr replaces this one in place: no render, no scroll (his 16:37 spec) */
         setPos(idx, p + 1);
-        rerender();
+        swapTo(idx, p + 1);
       }
       return;
     }
@@ -10242,8 +10295,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       rerenderTop();
       return;
     }
-    if (what === 'next') { setPos(idx, Math.min(cat.i.length - 1, p + 1)); rerenderTop(); return; }
-    if (what === 'prev') { setPos(idx, Math.max(0, p - 1)); rerenderTop(); return; }
+    if (what === 'next') { var pn = Math.min(cat.i.length - 1, p + 1); setPos(idx, pn); swapTo(idx, pn); return; }
+    if (what === 'prev') { var pp = Math.max(0, p - 1); setPos(idx, pp); swapTo(idx, pp); return; }
     if (what === 'reset') {
       if (b.getAttribute('data-arm') !== '1') {
         b.setAttribute('data-arm', '1');
