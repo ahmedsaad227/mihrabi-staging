@@ -10257,17 +10257,28 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var h = '<div class="az-card az-short-note"><div class="az-short-b">' + esc(isAr
       ? 'مختارات من أكثر الأذكار قراءةً، من نفس نصوص حصن المسلم دون تغيير. ليست اختصارًا من عالم.'
       : 'A selection of the most commonly recited adhkar, taken unchanged from the Hisn al-Muslim text. Not a scholar\'s abridgment.') + '</div></div>';
-    picks.forEach(function (j, k) {
-      var z = cat.i[j]; if (!z) return; var left = counts[j];
-      h += '<div class="az-card az-short-item">' +
-        '<div class="az-short-head"><span class="az-short-ix">' + esc(isAr ? 'ذكر' : 'Dhikr') + ' <span class="num">' + ar(k + 1) + '</span> / <span class="num">' + ar(picks.length) + '</span></span>' +
-        '<span class="az-short-left">' + esc(isAr ? 'عدد المرات' : 'Count') + ' <span class="num" data-sleft="' + j + '">' + ar(z.c - Math.max(0, left)) + '/' + ar(z.c) + '</span></span></div>' +
-        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((1 - Math.max(0, left) / Math.max(1, z.c)) * 100) + '%"></span></div>' +
-        '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
-        (z.s ? '<div class="az-src">' + esc(z.s) + '</div>' : '') +
-        '<div class="az-short-foot"><button class="az-tap az-tap-s' + (left <= 0 ? ' is-done' : '') + '" data-az="stap" data-j="' + j + '" aria-label="' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '"><span class="az-tap-n num">' + (left <= 0 ? '✓' : ar(z.c - left)) + '</span></button></div>' +
+    var sk = 0;
+    try { sk = parseInt((MIH.state.azkarShortPos || {})[idx], 10) || 0; } catch (e) { sk = 0; }
+    if (sk < 0) sk = 0;
+    if (sk > picks.length - 1) sk = picks.length - 1;
+    var sj = picks[sk], sz = cat.i[sj];
+    if (sz) {
+      var sleft = counts[sj];
+      h += '<div class="az-short-nav">' +
+          '<button class="az-nav-b" data-az="sprev"' + (sk <= 0 ? ' disabled' : '') + '>‹ ' + esc(isAr ? 'السابق' : 'Previous') + '</button>' +
+          '<span class="az-nav-p num">' + ar(sk + 1) + ' / ' + ar(picks.length) + '</span>' +
+          '<button class="az-nav-b" data-az="snext"' + (sk >= picks.length - 1 ? ' disabled' : '') + '> ' + esc(isAr ? 'التالي' : 'Next') + ' ›</button>' +
+        '</div>' +
+        '<div class="az-card az-short-item" data-k="' + sk + '" data-n="' + picks.length + '">' +
+        '<div class="az-short-head"><span class="az-short-ix">' + esc(isAr ? 'ذكر' : 'Dhikr') + ' <span class="num">' + ar(sk + 1) + '</span> / <span class="num">' + ar(picks.length) + '</span></span>' +
+        '<span class="az-short-left">' + esc(isAr ? 'عدد المرات' : 'Count') + ' <span class="num" data-sleft="' + sj + '">' + ar(sz.c - Math.max(0, sleft)) + '/' + ar(sz.c) + '</span></span></div>' +
+        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((1 - Math.max(0, sleft) / Math.max(1, sz.c)) * 100) + '%"></span></div>' +
+        '<div class="az-short-taprow"><button class="az-tap az-tap-s' + (sleft <= 0 ? ' is-done' : '') + '" data-az="stap" data-j="' + sj + '" aria-label="' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '"><span class="az-tap-n num">' + (sleft <= 0 ? '✓' : ar(sz.c - sleft)) + '</span></button>' +
+        '<span class="az-short-tap-l">' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '</span></div>' +
+        '<div class="az-text">' + esc(azQ(sz.t)) + '</div>' +
+        (sz.s ? '<div class="az-src">' + esc(sz.s) + '</div>' : '') +
         '</div>';
-    });
+    }
     h += '<button class="az-short-back" data-az="tab" data-v="full">' + esc(isAr ? 'ارجع للكاملة' : 'Back to full') + '</button>';
     return h;
   }
@@ -16802,18 +16813,48 @@ MIH.keepAdhanOffline = function (id) {
 
 </script>
 <style id="adhkar-short-fix">
-/* short adhkar: one visible entry per dhikr, counters at the top of the entry */
-.az-short-item{display:block;margin:0 0 16px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:#141d19}
+/* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
+   count control above the text, so neither can be pushed below the fold by a long dhikr. */
+.az-short-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.az-short-nav .az-nav-b{flex:1 1 auto}
+.az-short-item{display:block;margin:0 0 14px;padding:12px 14px 16px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:#141d19}
 .az-short-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
 .az-short-ix{font-size:12px;letter-spacing:.02em;color:var(--muted,#9fb3a8)}
 .az-short-left{font-size:13px;font-weight:700;color:#e9f2ec}
 .az-short-left .num{font-size:16px;color:var(--gold-600,#B8912F)}
-.az-short-item .az-progress{margin:0 0 12px;background:rgba(255,255,255,.10)}
+.az-short-item .az-progress{margin:0 0 10px;background:rgba(255,255,255,.10)}
+.az-short-taprow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.az-short-taprow .az-tap-s{width:56px;height:56px;min-width:56px;padding:0;border-radius:50%;flex:0 0 auto}
+.az-short-taprow .az-tap-s .az-tap-n{font-size:22px;line-height:1}
+.az-short-tap-l{font-size:13px;color:var(--muted,#9fb3a8)}
 .az-short-item .az-text{font-size:22px;line-height:2.05}
-.az-short-foot{display:flex;justify-content:flex-end;margin-top:12px}
 .az-short-note{padding:14px 16px;min-height:0}
-.az-short-back{margin:4px 0 18px}
+.az-short-back{margin:4px 0 22px}
 @media (max-width:420px){.az-short-item .az-text{font-size:20px;line-height:2}}
 </style>
+<script id="adhkar-short-nav">
+/* short adhkar: previous/next inside the selection; counts and saved state are untouched */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-az]');
+  if (!b) return;
+  var w = b.getAttribute('data-az');
+  if (w !== 'sprev' && w !== 'snext') return;
+  var root = document.querySelector('.az-reader');
+  var item = document.querySelector('.az-reader .az-short-item');
+  if (!root || !item) return;
+  var idx = parseInt(root.getAttribute('data-cat'), 10);
+  var k = parseInt(item.getAttribute('data-k'), 10) || 0;
+  var n = parseInt(item.getAttribute('data-n'), 10) || 1;
+  k += (w === 'snext' ? 1 : -1);
+  if (k < 0) k = 0;
+  if (k > n - 1) k = n - 1;
+  var MIH = window.MIH;
+  MIH.state.azkarShortPos = MIH.state.azkarShortPos || {};
+  MIH.state.azkarShortPos[idx] = k;
+  MIH.save();
+  MIH.render();
+  try { window.scrollTo(0, 0); } catch (err) {}
+}, true);
+</script>
 </body>
 </html>
