@@ -14784,6 +14784,134 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   });
 })();
 
+/* mawarith v2 (staging) */
+/* MIHRABI - inheritance calculator v2 (STAGING ONLY). Stepper UI over the existing exact-fraction engine MIH.faraid.
+   No AI, no shares computed here: every number comes from MIH.faraid.solve. Quran text via MIH.ayahOf (Tanzil).
+   Status: UNREVIEWED by a scholar. Only the Shafi'i textbook rules are implemented. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.faraid) return;
+  var E = MIH.faraid, esc = MIH.esc, KEY = 'mih.maw2.v1';
+  var STEPS = ['المرجعية', 'التركة', 'الورثة', 'الحالات الخاصة', 'المراجعة', 'النتيجة'];
+  /* madhhab registry: add an entry with supported:true and an engine to extend. Only Shafi'i has an implemented and tested engine today. */
+  var MADHABS = [{ id: 'shafii', ar: 'الشافعي', supported: true, engine: function () { return E; } }];
+  function madhabList() { return MADHABS.filter(function (m) { return m.supported; }); }
+  var MAX = { husband: 1, wife: 4, father: 1, mother: 1, grandfather: 1, grandmotherM: 1, grandmotherP: 1 };
+  var ORDER = ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP', 'son', 'daughter', 'grandson', 'granddaughter',
+    'fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister', 'fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin'];
+  var GROUPS = [['الزوجية والوالدان', ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP']], ['الأبناء وأبناؤهم', ['son', 'daughter', 'grandson', 'granddaughter']],
+    ['الإخوة والأخوات', ['fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister']], ['الأقارب الآخرون', ['fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin']]];
+  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, err: '' };
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(function (k) { if (k in o) S[k] = o[k]; }); } catch (e) { }
+  function num(v) { var x = parseFloat(String(v).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); return isFinite(x) && x > 0 ? x : 0; }
+  function fm(x) { return String(Math.round(x * 100) / 100); }
+  function css() {
+    if (document.getElementById('m2-css')) return;
+    var s = document.createElement('style'); s.id = 'm2-css';
+    s.textContent = '.m2{--bg:#FAF7EF;--card:#fff;--line:#E6DFCB;--ink:#17372B;--mut:#5B655F;--gold:#B8902F;--goldbg:#F6EBCB;--gr:#17503A;direction:rtl;background:var(--bg);color:var(--ink);padding:12px 12px 90px;border-radius:0;font-family:Cairo,sans-serif}' +
+      '[data-theme="dark"] .m2{--bg:#11271F;--card:#1B3A2E;--line:#2F5446;--ink:#F1EBDA;--mut:#BFC9C2;--gold:#E0BE6A;--goldbg:#2C3D2E;--gr:#E8E0C8}' +
+      '.m2 h1{font-size:24px;margin:6px 0 10px;text-align:center;color:var(--ink)}.m2 .m2-intro{background:var(--goldbg);border:1px solid var(--gold);border-radius:18px;padding:14px;margin:8px 0;line-height:1.8}' +
+      '.m2 .m2-bar{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}.m2 .m2-st{flex:1;text-align:center;font-size:11px;color:var(--mut)}.m2 .m2-st i{display:block;height:6px;border-radius:4px;background:var(--line);margin-bottom:6px}.m2 .m2-st.on{color:var(--ink);font-weight:700}.m2 .m2-st.on i{background:var(--gold)}.m2 .m2-st.done i{background:var(--gr)}' +
+      '.m2 .m2-c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.m2 h2{font-size:19px;margin:12px 0 4px;color:var(--ink)}.m2 .m2-sub{color:var(--mut);font-size:14px;line-height:1.8}' +
+      '.m2 label{display:block;font-weight:700;margin:10px 0 6px}.m2 input[type=number],.m2 select{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}' +
+      '.m2 .m2-seg{display:flex;gap:8px}.m2 .m2-seg button{flex:0 0 auto;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700}.m2 .m2-seg button.on{background:var(--gr);color:#fff;border-color:var(--gr)}[data-theme="dark"] .m2 .m2-seg button.on{background:#E8E0C8;color:#11271F}' +
+      '.m2 .m2-ack{background:var(--goldbg);border:1px solid var(--gold);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:flex-start;font-weight:700}.m2 .m2-ack input{width:24px;height:24px;flex:0 0 24px;margin-top:2px}' +
+      '.m2 .m2-nav{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:78px;z-index:5;background:var(--bg);padding:8px 0}.m2 .m2-btn{flex:1;padding:14px;border-radius:999px;border:0;background:var(--gr);color:#fff;font:inherit;font-weight:700;font-size:17px}[data-theme="dark"] .m2 .m2-btn{background:#E8E0C8;color:#11271F}.m2 .m2-btn.sec{flex:0 0 32%;background:transparent;color:var(--ink);border:1px solid var(--line)}.m2 .m2-btn[disabled]{opacity:.45}' +
+      '.m2 .m2-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.m2 .m2-row:last-child{border:0}.m2 .m2-qty{display:flex;align-items:center;gap:10px}.m2 .m2-qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px}.m2 .m2-qty b{min-width:22px;text-align:center}' +
+      '.m2 .m2-warn{background:var(--goldbg);border:1px solid var(--gold);border-radius:14px;padding:10px;margin:8px 0;line-height:1.7}.m2 .m2-err{color:#9B2C2C;font-weight:700;margin-top:8px}[data-theme="dark"] .m2 .m2-err{color:#FFB4A8}.m2 table{width:100%;border-collapse:collapse}.m2 td,.m2 th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}.m2 .m2-bl{color:var(--mut)}' +
+      '.m2 .m2-tog{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.m2 .m2-tog input{width:22px;height:22px;flex:0 0 22px}.m2 details{margin:8px 0}.m2 .m2-ay{font-family:"Mihrabi Quran","Scheherazade New",serif;font-size:20px;line-height:2.2;margin:6px 0}.m2 .m2-foot{color:var(--mut);font-size:13px;line-height:1.8;text-align:center;margin-top:14px}';
+    document.head.appendChild(s);
+  }
+  function bar() { return '<div class="m2-bar" role="list">' + STEPS.map(function (n, i) { return '<div class="m2-st' + (i === S.step ? ' on' : i < S.step ? ' done' : '') + '" role="listitem"><i></i>' + n + '</div>'; }).join('') + '</div>'; }
+  function nav(canNext, nextLabel) { return '<div class="m2-nav">' + (S.step > 0 ? '<button class="m2-btn sec" data-m2="back">رجوع</button>' : '') + '<button class="m2-btn" data-m2="next"' + (canNext ? '' : ' disabled') + '>' + (nextLabel || 'التالي') + ' ←</button></div>'; }
+  function heirsFor() { return ORDER.filter(function (k) { return !(k === 'husband' && S.sex === 'm') && !(k === 'wife' && S.sex === 'f'); }); }
+  function count() { return heirsFor().reduce(function (n, k) { return n + (S.h[k] || 0); }, 0); }
+  function s0() {
+    return '<h2>المرجعية الشرعية</h2><p class="m2-sub">يمكنك حساب مسألة فعلية أو افتراضية. اختر المذهب إن كنت تعرفه. لن يخمّن الحاسب رأيًا عند وجود خلاف مؤثر.</p><div class="m2-c"><label>جنس صاحب المسألة</label><div class="m2-seg"><button data-m2="sex" data-v="m" class="' + (S.sex === 'm' ? 'on' : '') + '" aria-pressed="' + (S.sex === 'm') + '">ذكر</button><button data-m2="sex" data-v="f" class="' + (S.sex === 'f' ? 'on' : '') + '" aria-pressed="' + (S.sex === 'f') + '">أنثى</button></div>' +
+      '<label for="m2-madh">المذهب</label><select id="m2-madh" data-m2in="madh">' + madhabList().map(function (m) { return '<option value="' + m.id + '"' + (S.madh === m.id ? ' selected' : '') + '>' + m.ar + '</option>'; }).join('') + '</select>' +
+      '<div class="m2-sub" style="margin-top:6px">المذهب الشافعي هو المذهب الوحيد المدعوم والمختبَر حاليًا. تُضاف بقية المذاهب بعد اكتمال محركاتها واختبارها.</div></div>' +
+      '<label class="m2-ack"><input type="checkbox" data-m2in="ack"' + (S.ack ? ' checked' : '') + '><span>أفهم أن النتيجة استرشادية وتحتاج اعتماد مختص عند التطبيق الفعلي</span></label>' + nav(S.ack);
+  }
+  function s1() {
+    function f(id, lab, v, hint) { return '<label for="' + id + '">' + lab + '</label><input id="' + id + '" type="number" min="0" step="any" inputmode="decimal" data-m2in="' + id + '" value="' + esc(v) + '" placeholder="0">' + (hint ? '<div class="m2-sub">' + hint + '</div>' : ''); }
+    return '<h2>التركة</h2><p class="m2-sub">اكتب القيم بأي عملة. يُقدَّم تجهيز الميت والدين ثم الوصية في حدود الثلث ثم الميراث.</p><div class="m2-c">' + f('estate', 'قيمة التركة', S.estate, 'اختياري. بدونه تظهر الأنصبة كسورًا فقط.') + f('funeral', 'تكاليف التجهيز والدفن', S.funeral) + f('debts', 'الديون', S.debts) + f('will', 'الوصية', S.will, 'الوصية لغير وارث في حدود ثلث الباقي، وما زاد يحتاج إجازة الورثة.') + '</div>' + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + nav(true);
+  }
+  function s2() {
+    return '<h2>الورثة</h2><p class="m2-sub">اختر عدد كل وارث. تظهر فقط الأنواع الممكنة لهذا الجنس.</p>' + GROUPS.map(function (g) {
+      var ks = g[1].filter(function (k) { return heirsFor().indexOf(k) > -1; }); if (!ks.length) return '';
+      return '<div class="m2-c"><b>' + g[0] + '</b>' + ks.map(function (k) { var v = S.h[k] || 0; return '<div class="m2-row"><span>' + esc(E.labels[k]) + '</span><span class="m2-qty"><button data-m2="dec" data-k="' + k + '" aria-label="إنقاص ' + esc(E.labels[k]) + '">−</button><b id="m2n-' + k + '">' + v + '</b><button data-m2="inc" data-k="' + k + '" aria-label="زيادة ' + esc(E.labels[k]) + '">+</button></span></div>'; }).join('') + '</div>';
+    }).join('') + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + nav(count() > 0);
+  }
+  function s3() {
+    function t(k, lab, sub) { return '<label class="m2-tog"><input type="checkbox" data-m2in="' + k + '"' + (S[k] ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
+    return '<h2>الحالات الخاصة</h2><p class="m2-sub">العول والحجب والتعصيب يحسبها المحرك تلقائيًا. هنا ما يحتاج اختيارًا منك.</p><div class="m2-c">' +
+      t('radd', 'الرد على أصحاب الفروض', 'إن بقي شيء بعد الفروض ولا عصبة، يُردّ على أصحاب الفروض (غير الزوجين). مسألة اختلف فيها الفقهاء؛ يمكنك إيقافه.') +
+      t('pregnancy', 'يوجد حمل للميت', 'لا يحسبه التطبيق. تحتاج إلى عالم أو قاضٍ.') + t('missing', 'يوجد وارث مفقود', 'خارج النطاق. راجع القاضي.') + t('khuntha', 'يوجد وارث خنثى', 'خارج النطاق.') + '</div>' + nav(true);
+  }
+  function s4() {
+    var n = heirsFor().filter(function (k) { return S.h[k]; }).map(function (k) { return esc(E.labels[k]) + (S.h[k] > 1 ? ' ×' + S.h[k] : ''); });
+    var mn = (madhabList().filter(function (m) { return m.id === S.madh; })[0] || madhabList()[0]).ar;
+    return '<h2>المراجعة</h2><div class="m2-c"><div class="m2-row"><span>صاحب المسألة</span><b>' + (S.sex === 'm' ? 'ذكر' : 'أنثى') + '</b></div><div class="m2-row"><span>المذهب المختار</span><b>' + mn + '</b></div><div class="m2-row"><span>التركة</span><b>' + (num(S.estate) ? fm(num(S.estate)) : 'غير محددة') + '</b></div><div class="m2-row"><span>التجهيز والدين</span><b>' + fm(num(S.funeral) + num(S.debts)) + '</b></div><div class="m2-row"><span>الوصية</span><b>' + fm(num(S.will)) + '</b></div><div class="m2-row"><span>الورثة</span><b>' + n.join('، ') + '</b></div><div class="m2-row"><span>الرد</span><b>' + (S.radd ? 'مفعّل' : 'موقوف') + '</b></div></div>' + nav(true, 'احسب');
+  }
+  function run() {
+    var hs = {}; heirsFor().forEach(function (k) { if (S.h[k]) hs[k] = S.h[k]; });
+    var inp = { heirs: hs, radd: S.radd, pregnancy: S.pregnancy, missing: S.missing, khuntha: S.khuntha };
+    if (num(S.estate)) { inp.estate = num(S.estate); inp.debts = num(S.funeral) + num(S.debts); inp.will = num(S.will); }
+    var M = madhabList().filter(function (m) { return m.id === S.madh; })[0] || madhabList()[0]; try { return M.engine().solve(inp); } catch (e) { return { ok: false, unsupported: [{ ar: 'مدخلات غير صحيحة: ' + String(e.message) }], shares: {}, steps: [], blocked: [], warnings: [] }; }
+  }
+  function pct(f) { return Math.round(Number(f.n) / Number(f.d) * 10000) / 100; }
+  function s5() {
+    var r = run(), warn = [];
+    var out = '<h2>النتيجة</h2>' + warn.map(function (w) { return '<div class="m2-warn">' + w + '</div>'; }).join('');
+    if (r.unsupported && r.unsupported.length && !Object.keys(r.shares || {}).length) {
+      out += '<div class="m2-c"><b>لا يحسبها التطبيق</b>' + r.unsupported.map(function (u) { return '<div class="m2-sub">• ' + esc(u.ar) + '</div>'; }).join('') + '<div class="m2-sub">لم يُعرض أي رقم لأن الحالة تحتاج إلى عالم أو قاضٍ.</div></div>';
+      return out + '<div class="m2-nav"><button class="m2-btn sec" data-m2="back">رجوع</button><button class="m2-btn" data-m2="reset">مسألة جديدة</button></div>' + foot();
+    }
+    var ks = Object.keys(r.shares), flags = [];
+    if (r.awl) flags.push('عول'); if (r.radd) flags.push('ردّ'); if (r.umariyyatan) flags.push('العمريتان'); if (r.mushtaraka) flags.push('المشتركة'); if (r.akdariyya) flags.push('الأكدرية');
+    var rows = ks.map(function (k) { var e = r.shares[k], bl = e.blockedBy;
+      if (bl) return '<tr class="m2-bl"><td>' + esc(E.labels[k]) + (e.count > 1 ? ' ×' + e.count : '') + '</td><td>محجوب</td><td>-</td><td>-</td><td>' + esc(e.rule || '') + '</td></tr>';
+      return '<tr><td>' + esc(E.labels[k]) + (e.count > 1 ? ' ×' + e.count : '') + '</td><td dir="ltr">' + esc(E.str(e.total)) + '</td><td>' + pct(e.total) + '%</td><td>' + (r.amounts && r.amounts[k] !== undefined ? fm(r.amounts[k]) : '-') + '</td><td>' + esc(e.rule || '') + '</td></tr>'; }).join('');
+    out += '<div class="m2-c"><table><tr><th>الوارث</th><th>النصيب</th><th>النسبة</th><th>المبلغ</th><th>السبب</th></tr>' + rows + '</table>' +
+      (r.baytAlMal && Number(r.baytAlMal.n) ? '<div class="m2-warn">يبقى ' + esc(E.str(r.baytAlMal)) + ' من التركة بلا وارث مدعوم، ولا يوزّعه التطبيق (بيت المال أو الأرحام خارج النطاق).</div>' : '') + '</div>';
+    if (flags.length) out += '<div class="m2-warn"><b>حالات خاصة: </b>' + flags.join('، ') + '</div>';
+    (r.warnings || []).forEach(function (w) { out += '<div class="m2-warn">' + esc(w) + '</div>'; });
+    (r.unsupported || []).forEach(function (u) { out += '<div class="m2-warn">' + esc(u.ar) + '</div>'; });
+    out += '<details class="m2-c"><summary><b>خطوات الحساب والقواعد</b></summary>' + r.steps.map(function (x) { return '<div class="m2-sub"><b>' + esc(x.rule) + '</b>: ' + esc(x.text) + '</div>'; }).join('') + '</details>';
+    var ay = [[4, 11], [4, 12], [4, 176]].map(function (p) { var t = []; for (var i = p[1] === 11 ? 11 : p[1]; i <= p[1]; i++) { var a = MIH.ayahOf && MIH.ayahOf(p[0], i); if (a) t.push(a[0]); } return '<div class="m2-ay" dir="rtl">' + esc(t.join(' ')) + ' <small>(النساء ' + p[1] + ')</small></div>'; }).join('');
+    out += '<details class="m2-c"><summary><b>المصادر</b></summary><div class="m2-sub">الأصل في الفروض: سورة النساء 11 و12 و176 (نص القرآن من مشروع تنزيل، CC BY 3.0، دون تعديل).</div>' + ay +
+      '<div class="m2-sub">القواعد المنفَّذة: أحكام الفرائض المتداولة في كتب الفقه الشافعي (الحجب والتعصيب والعول والرد والعمريتان والمشتركة والأكدرية). <b>لم يراجعها عالم بعد</b>، وأمثلة الاختبار نتائج كتب مدرسية تنتظر تأكيد مختص.</div></details>';
+    return out + '<div class="m2-nav"><button class="m2-btn sec" data-m2="back">رجوع</button><button class="m2-btn" data-m2="reset">مسألة جديدة</button></div>' + foot();
+  }
+  function foot() { return '<p class="m2-foot">هذه الحاسبة أداة تعليمية واسترشادية، وليست فتوى أو حكمًا قضائيًا. يجب مراجعة مختص شرعي وقانوني قبل توزيع التركة فعليًا.</p>'; }
+  MIH.views.mawarith = function () {
+    css();
+    var body = [s0, s1, s2, s3, s4, s5][Math.min(S.step, 5)]();
+    return '<div class="view m2" id="m2-root"><h1>حاسبة المواريث</h1><div class="m2-intro">حساب استرشادي دقيق للأنصبة الشرعية مع بيان الاستحقاق والحجب. لا يستعمل الذكاء الاصطناعي في الحساب.</div>' + bar() + body + (S.step < 5 ? foot() : '') + '</div>';
+  };
+  function go(n) { S.step = n; S.err = ''; save(); MIH.render(); try { window.scrollTo(0, 0); } catch (e) { } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-m2]'); if (!b || !document.getElementById('m2-root')) return;
+    var a = b.getAttribute('data-m2'), k = b.getAttribute('data-k');
+    if (a === 'sex') { S.sex = b.getAttribute('data-v'); S.h = {}; save(); MIH.render(); }
+    else if (a === 'inc' || a === 'dec') { var mx = MAX[k] || 20, v = (S.h[k] || 0) + (a === 'inc' ? 1 : -1); S.h[k] = Math.max(0, Math.min(mx, v)); save(); var n = document.getElementById('m2n-' + k); if (n) n.textContent = S.h[k]; var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !count(); }
+    else if (a === 'back') go(Math.max(0, S.step - 1));
+    else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: true, pregnancy: false, missing: false, khuntha: false, err: '' }; go(0); }
+    else if (a === 'next') {
+      if (S.step === 0 && !S.ack) return;
+      if (S.step === 1) { var bad = ['estate', 'funeral', 'debts', 'will'].filter(function (x) { return S[x] !== '' && !(parseFloat(S[x]) >= 0); }); if (bad.length) { S.err = 'اكتب أرقامًا صحيحة غير سالبة.'; save(); MIH.render(); return; } }
+      if (S.step === 2 && !count()) return;
+      go(S.step + 1);
+    }
+  });
+  document.addEventListener('input', function (e) { var t = e.target; if (!t || !t.getAttribute || !document.getElementById('m2-root')) return; var k = t.getAttribute('data-m2in'); if (!k) return;
+    if (t.type === 'checkbox') return; if (k !== 'madh') { S[k] = t.value; save(); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (!t || !t.getAttribute || !document.getElementById('m2-root')) return; var k = t.getAttribute('data-m2in'); if (!k) return;
+    if (t.type === 'checkbox') { S[k] = t.checked; save(); if (k === 'ack') { var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !S.ack; } }
+    else if (k === 'madh') { S.madh = t.value; save(); MIH.render(); } });
+})();
+
 /* views-sections.js */
 /* MIHRABI - local sections: daily deeds, charity log, Ramadan imsakiyya, progress.
    All on-device (localStorage 'mihrabi.sections.v1', included in the backup file). No accounts, no leaderboards.
