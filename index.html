@@ -16813,7 +16813,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     setInterval(function () { try { M.ramTick(); } catch (e) { } }, 20000);
     function drawImage(m) {
       var cv = document.createElement('canvas'), W = 1100, rh = 34, H = 140 + rh * (m.days.length + 1); cv.width = W; cv.height = H; var g = cv.getContext('2d');
-      g.fillStyle = '#0E3B2E'; g.fillRect(0, 0, W, H); g.fillStyle = '#D4AF37'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('إمساكية رمضان ' + m.hy + ' · ' + (M.state.city.ar || M.state.city.en), W / 2, 50);
+      g.fillStyle = '#0E3B2E'; g.fillRect(0, 0, W, H); g.fillStyle = '#D4AF37'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('إمساكية رمضان ' + m.hy + ' هـ / ' + m.days[0].date.y + ' م · ' + (M.state.city.ar || M.state.city.en), W / 2, 50);
       g.fillStyle = '#F5EFD9'; g.font = '16px sans-serif'; g.fillText('الحساب: أم القرى + محرك الصلاة في مِحراب', W / 2, 80);
       var cols = ['اليوم', 'هجري', 'ميلادي', 'الإمساك', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'], cw = W / cols.length;
       g.font = 'bold 16px sans-serif'; cols.forEach(function (c, i) { g.fillText(c, W - cw * (i + .5), 120); });
@@ -16845,7 +16845,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       else if (a === 'ram-img') { m = M.ramMonth(); var cv = drawImage(m); cv.toBlob(function (b) { var f = new File([b], 'imsakiyya-' + m.hy + '.png', { type: 'image/png' }); M.ramLastImage = { size: b.size, w: cv.width, h: cv.height }; if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () { }); else { var u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); } }); }
       else if (a === 'ram-print') { document.body.classList.add('ram-printing'); var cl = function () { document.body.classList.remove('ram-printing'); window.removeEventListener('afterprint', cl); }; window.addEventListener('afterprint', cl); window.print(); }
     });
-    var css = document.createElement('style'); css.textContent = '@media print{body.ram-printing *{visibility:hidden}body.ram-printing #ram-tablecard,body.ram-printing #ram-tablecard *{visibility:visible}body.ram-printing #ram-tablecard{position:absolute;top:0;left:0;width:100%}body.ram-printing #ram-q{display:none}}'; document.head.appendChild(css);
+    var css = document.createElement('style'); css.textContent = '@media print{body.ram-printing *{visibility:hidden}body.ram-printing #ram-tablecard,body.ram-printing #ram-tablecard *{visibility:visible}body.ram-printing #ram-tablecard{position:absolute;top:0;left:0;width:100%}body.ram-printing #ram-q{display:none}body.ram-printing,body.ram-printing #ram-tablecard{background:#fff!important;color:#000!important}body.ram-printing #ram-tablecard th,body.ram-printing #ram-tablecard td{color:#000!important;border-bottom:1px solid #999;padding:3px 4px;font-size:11px}body.ram-printing #ram-tablecard tr th:last-child,body.ram-printing #ram-tablecard tr td:last-child{display:none}body.ram-printing .ram-today td{background:#eee!important;font-weight:700}}'; document.head.appendChild(css);
   })();
   /* the prayer plan: cached for the service worker and handed to the Android shell */
   MIH.planEntries = function (days) {
