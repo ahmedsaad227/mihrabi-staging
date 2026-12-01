@@ -3704,7 +3704,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v150';
+  MIH.VERSION = 'v151';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -16622,8 +16622,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     if (a === 'khatma-toggle') { MIH.khatmaToggle(el.getAttribute('data-j')); render(); return; }
     if (a === 'khatma-next') { MIH.khatmaToggle(el.getAttribute('data-j')); render(); return; }
     if (a === 'khatma-reset') { MIH.khatmaReset(); render(); MIH.toast(t('khatmaResetDone')); return; }
-    if (a === 'adhan-per') { MIH.adhanSetPer(el.getAttribute('data-p'), el.getAttribute('data-v')); render(); return; }
-    if (a === 'adhan-sound') { MIH.state.adhan.sound = el.getAttribute('data-v'); MIH.state.adhan.chosen = true; MIH.save(); MIH.syncAdhanNative(); MIH.keepAdhanOffline(el.getAttribute('data-v')); render(); return; }
+    if (a === 'adhan-per') { MIH.adhanSetPer(el.getAttribute('data-p'), el.getAttribute('data-v')); keepScroll(render); return; }
+    if (a === 'adhan-sound') { MIH.state.adhan.sound = el.getAttribute('data-v'); MIH.state.adhan.chosen = true; MIH.save(); MIH.syncAdhanNative(); MIH.keepAdhanOffline(el.getAttribute('data-v')); keepScroll(render); return; }
     if (a === 'exact-alarm-fix') { MIH.openExactAlarmSettings(); return; }
     if (a === 'bg-enable') {
       MIH.enableBgSync(function (ok) { MIH.toast(ok ? t('bgOn') : t('bgDenied')); render(); });
@@ -16652,7 +16652,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     if (a === 'set') { MIH.state[el.getAttribute('data-key')] = el.value; saveAndRender(); }
     if (a === 'adhan-per-sound') { MIH.adhanSetPerSound(el.getAttribute('data-p'), el.value); MIH.keepAdhanOffline(el.value); }
     if (a === 'lang-sel') { MIH.state.lang = el.value; saveAndRender(); }
-    if (a === 'ab-switch') { var ab3 = MIH.state.alertsBeta = MIH.state.alertsBeta || {}; ab3.on = el.checked; MIH.save(); MIH.writePlan && MIH.writePlan(); render(); return; }
+    if (a === 'ab-switch') { var ab3 = MIH.state.alertsBeta = MIH.state.alertsBeta || {}; ab3.on = el.checked; MIH.save(); MIH.writePlan && MIH.writePlan(); keepScroll(render); return; }
     if (a === 'ann-switch') { var an1 = MIH.state.announce = MIH.state.announce || { on: false, min: 5, p: {} }; an1.on = el.checked; MIH.save(); Array.prototype.forEach.call(document.querySelectorAll('#ann-card select, #ann-card [data-action=ann-p]'), function (x) { x.disabled = !an1.on; }); MIH.writePlan && MIH.writePlan(); return; }
     if (a === 'ann-p') { var an2 = MIH.state.announce = MIH.state.announce || { on: false, min: 5, p: {} }; an2.p = an2.p || {}; an2.p[el.getAttribute('data-k')] = !!el.checked; MIH.save(); MIH.writePlan && MIH.writePlan(); return; }
     if (a === 'ann-min') { var an3 = MIH.state.announce = MIH.state.announce || { on: false, min: 5, p: {} }; an3.min = parseInt(el.value, 10) || 5; MIH.save(); MIH.writePlan && MIH.writePlan(); return; }
