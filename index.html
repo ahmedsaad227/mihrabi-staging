@@ -5733,6 +5733,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         ['#/tasbih', 'i-beads', t('tasbihTitle')],
         ['#/dua', 'i-azkar', t('duaTitle')],
         ['#/hadith', 'i-azkar', t('hadithTitle')],
+        ['#/dhikr-auto', 'i-azkar', MIH.isAr() ? 'الذكر الآلي (تطبيق أندرويد)' : 'Auto spoken dhikr (Android app)'],
         ['#/names', 'i-star', t('namesTitle')]
       ] },
       { k: 'secAudio', items: [
@@ -15610,6 +15611,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
     else if (parts[0] === 'tajweed') { view = 'tajweed'; html = MIH.views.tajweed(parts.slice(1)); }
     else if (parts[0] === 'hadith') { view = 'hadith'; html = MIH.views.hadith(); }
+    else if (parts[0] === 'dhikr-auto') { view = 'dhikrAuto'; html = MIH.views.dhikrAuto(); }
     else if (parts[0] === 'library') { view = 'library'; html = MIH.views.library(); }
     else if (parts[0] === 'reciters') {
       if (parts[1]) { view = 'reciter'; html = MIH.views.reciter(parts[1]); }
@@ -16869,6 +16871,21 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '<div class="card" id="hadith-paused"><div class="h3">' + (ar ? 'القسم متوقف مؤقتًا' : 'Section paused') + '</div><p class="sub">' +
       (ar ? 'أوقفنا هذا القسم مؤقتًا إلى أن يُراجَع إذن إعادة نشر نصوص الأحاديث من مصدرها. لا نعرض نصًا غير مؤكَّد الإذن. هذه ليست مراجعة علمية.' : 'This section is paused until permission to republish the hadith texts from their source is reviewed. We do not show text whose permission is unconfirmed. This is not a scholarly review.') + '</p></div></div>';
   };
+
+  /* automatic spoken dhikr: entry page (the feature is a separate native screen in the Android app) */
+  MIH.views.dhikrAuto = function () {
+    var ar = MIH.isAr(), nat = !!(window.MihrabiNative && window.MihrabiNative.openAutoDhikr);
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + (ar ? 'الذكر الآلي' : 'Auto spoken dhikr') + '</h1></div><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/more">' + (ar ? 'المزيد' : 'More') + '</button></div>' +
+      '<div class="card" id="dhikr-auto-card"><p class="sub">' + (nat
+        ? (ar ? 'تذكير صوتي ينطق الذكر تلقائيًا في الخلفية وعلى شاشة القفل، يعمل بخدمة أندرويد ولا يحتاج فتح التطبيق. لم يُجرَّب بعد على جهاز حقيقي في هذه النسخة التجريبية.' : 'Spoken dhikr reminders run from an Android service, with the screen locked, without the app open. Not yet tested on a real device in this staging build.')
+        : (ar ? 'هذه الميزة تعمل في تطبيق أندرويد فقط. المتصفح لا يستطيع نطق الأذكار في الخلفية أو بعد قفل الشاشة، لذلك لا يوجد هنا زر تشغيل.' : 'This feature works only in the Android app. A browser cannot speak dhikr in the background or with the screen locked, so there is no start button here.')) + '</p>' +
+      (nat ? '<button class="btn" data-action="dhikr-auto-open">' + (ar ? 'فتح الذكر الآلي' : 'Open auto dhikr') + '</button>' : '') + '</div></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action="dhikr-auto-open"]'); if (!b) return;
+    try { if (window.MihrabiNative && window.MihrabiNative.openAutoDhikr()) return; } catch (x) { }
+    b.textContent = MIH.isAr() ? 'تعذّر الفتح' : 'Could not open';
+  });
   /* the prayer plan: cached for the service worker and handed to the Android shell */
   MIH.planEntries = function (days) {
     var out = [];
