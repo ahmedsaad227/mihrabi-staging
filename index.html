@@ -12941,6 +12941,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     S = MIH._ts = { list: list, i: 0, shown: 0, res: null, heard: '', done: [], mode: 'hidden', busy: false, msg: '' };
     load();
   }
+  T.begin = begin; T.load = load;
   function load() {
     var ref = S.list[S.i], v = ayah(ref[0], ref[1]);
     S.ref = ref; S.words = v ? T.words(v[0]) : []; S.shown = 0; S.res = null; S.heard = ''; S.msg = ''; S.typed = false; S.busy = false;
@@ -15152,6 +15153,145 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       else { MIH.render(); } }
     else if (t.type === 'radio') { var rv = t.getAttribute('data-v'); S[k] = (k === 'radd') ? (rv === 'true') : rv; save(); MIH.render(); }
     else if (k === 'madh') { S.madh = t.value; save(); MIH.render(); } });
+})();
+
+
+/* MIH_HIFZ_RANGES: hifz phase 2 (staging). Multi-range sessions (ayah range, juz, page), reorder/delete,
+   saved favourite ranges, resume of the last session. Ranges come from the app's own surah table and
+   MIH_PAGES (page/juz start ayahs). It adds a card to the tasmee setup screen and does not change the
+   single-range start, the comparison, or any other screen. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.tasmee || !MIH.tasmee.begin || !MIH.views || !MIH.views.tasmee) return;
+  var esc = MIH.esc, MAX = 300;
+  function ar() { return MIH.isAr(); }
+  function L(a, e) { return ar() ? a : e; }
+  function num(n) { return MIH.arNum && ar() ? MIH.arNum(n) : String(n); }
+  function st() {
+    var t = MIH.state.tasmee; if (!t || typeof t !== 'object') t = MIH.state.tasmee = {};
+    if (!Array.isArray(t.rng)) t.rng = [];
+    if (!Array.isArray(t.fav)) t.fav = [];
+    return t;
+  }
+  function cnt(s) { return (MIH.quran.s[s - 1] || [0, 0, 0, 0, 0])[4]; }
+  function sname(s) { var m = MIH.quran.s[s - 1] || []; return ar() ? m[0] : (m[2] || m[1]); }
+  /* last ayah before the start [s,a] of the next unit */
+  function before(s, a) { if (a > 1) return [s, a - 1]; if (s <= 1) return null; return [s - 1, cnt(s - 1)]; }
+  function unit(kind, n) {
+    var P = window.MIH_PAGES; if (!P) return null;
+    var tab = kind === 'juz' ? P.j : P.p; if (!tab || n < 1 || n > tab.length) return null;
+    var st0 = tab[n - 1], nx = tab[n], end = nx ? before(nx[0], nx[1]) : [114, cnt(114)];
+    return end ? { s: st0[0], f: st0[1], es: end[0], ef: end[1] } : null;
+  }
+  /* one range -> list of [surah, ayah] */
+  function expand(r) {
+    var out = [], a, s;
+    if (r.t === 'ayah') { for (a = r.f; a <= r.to; a++) out.push([r.s, a]); return out; }
+    var u = unit(r.t, r.n); if (!u) return out;
+    s = u.s; a = u.f;
+    while (s < u.es || (s === u.es && a <= u.ef)) { out.push([s, a]); a++; if (a > cnt(s)) { s++; a = 1; } if (s > 114) break; }
+    return out;
+  }
+  function label(r) {
+    if (r.t === 'ayah') return L('سورة ', 'Surah ') + sname(r.s) + ' ' + num(r.f) + (r.to !== r.f ? '–' + num(r.to) : '');
+    if (r.t === 'juz') return L('الجزء ', 'Juz ') + num(r.n);
+    return L('صفحة ', 'Page ') + num(r.n);
+  }
+  function build(ranges) {
+    var seen = {}, list = [], cut = false;
+    ranges.forEach(function (r) { expand(r).forEach(function (p) {
+      var k = p[0] + ':' + p[1]; if (seen[k]) return; seen[k] = 1;
+      if (list.length >= MAX) { cut = true; return; } list.push(p); }); });
+    return { list: list, cut: cut };
+  }
+  function valid(r) {
+    if (!r || typeof r !== 'object') return false;
+    if (r.t === 'ayah') return r.s >= 1 && r.s <= 114 && r.f >= 1 && r.to >= r.f && r.to <= cnt(r.s);
+    if (r.t === 'juz') return r.n >= 1 && r.n <= 30;
+    if (r.t === 'page') return r.n >= 1 && r.n <= 604;
+    return false;
+  }
+  function saveResume() {
+    var S = MIH._ts, t = st();
+    if (!S) return;
+    if (S.finished) { delete t.resume; MIH.save(); return; }
+    t.resume = { list: S.list, i: S.i, at: Date.now() }; MIH.save();
+  }
+
+  function card() {
+    var t = st(), b = build(t.rng.filter(valid)), res = t.resume;
+    var h = '<div class="card" id="tsr-card"><div class="row-title">' + esc(L('جلسة متعددة النطاقات', 'Multi-range session')) + '</div>' +
+      '<div class="row-sub">' + esc(L('أضف أكثر من نطاق: آيات من سورة، أو جزءًا، أو صفحة، حتى لو لم تكن متتالية.', 'Add several ranges: ayahs of a surah, a juz or a page, even if they are not consecutive.')) + '</div>';
+    if (res && res.list && res.list.length && res.i < res.list.length) {
+      h += '<button class="btn btn-primary" style="width:100%;margin-top:10px" data-tsr="resume">' + esc(L('استكمال آخر جلسة', 'Resume last session')) + ' · ' + num(res.i + 1) + '/' + num(res.list.length) + '</button>';
+    }
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn btn-sm" data-tsr="add-ayah">' + esc(L('أضف الآيات المحددة أعلاه', 'Add the ayahs selected above')) + '</button></div>' +
+      '<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><select id="tsr-juz" aria-label="juz">' +
+      Array.apply(null, Array(30)).map(function (_, i) { return '<option value="' + (i + 1) + '">' + esc(L('الجزء ', 'Juz ')) + num(i + 1) + '</option>'; }).join('') +
+      '</select><button class="btn btn-sm" data-tsr="add-juz">' + esc(L('أضف الجزء', 'Add juz')) + '</button></div>' +
+      '<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="tsr-page" type="number" min="1" max="604" inputmode="numeric" placeholder="1-604" style="width:90px" dir="ltr" aria-label="page">' +
+      '<button class="btn btn-sm" data-tsr="add-page">' + esc(L('أضف الصفحة', 'Add page')) + '</button></div>';
+    if (t.rng.length) {
+      h += '<div style="margin-top:12px">' + t.rng.map(function (r, i) {
+        return '<div class="row" style="display:flex;align-items:center;gap:6px;padding:6px 0"><span style="flex:1">' + num(i + 1) + '. ' + esc(label(r)) + '</span>' +
+          '<button class="btn btn-sm btn-ghost" data-tsr="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="up">↑</button>' +
+          '<button class="btn btn-sm btn-ghost" data-tsr="down" data-i="' + i + '"' + (i === t.rng.length - 1 ? ' disabled' : '') + ' aria-label="down">↓</button>' +
+          '<button class="btn btn-sm btn-ghost" data-tsr="del" data-i="' + i + '" aria-label="delete">✕</button></div>'; }).join('') + '</div>' +
+        '<div class="row-sub" style="margin-top:6px">' + esc(L('إجمالي الآيات: ', 'Total ayahs: ')) + num(b.list.length) + (b.cut ? esc(L(' (الحد الأقصى ' + num(MAX) + ' آية في الجلسة، والباقي لم يُضَف)', ' (limit ' + num(MAX) + ' ayahs per session; the rest is not included)')) : '') + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-primary" style="flex:1" data-tsr="start"' + (b.list.length ? '' : ' disabled') + '>' + esc(L('ابدأ الجلسة', 'Start session')) + '</button>' +
+        '<button class="btn btn-ghost" data-tsr="clear">' + esc(L('مسح', 'Clear')) + '</button></div>' +
+        '<div style="display:flex;gap:6px;margin-top:10px"><input id="tsr-name" type="text" maxlength="40" placeholder="' + esc(L('اسم لحفظ هذه النطاقات', 'Name to save these ranges')) + '" style="flex:1" aria-label="name">' +
+        '<button class="btn btn-sm" data-tsr="fav-save">' + esc(L('احفظ', 'Save')) + '</button></div>';
+    }
+    if (t.fav.length) {
+      h += '<div style="margin-top:12px"><div class="row-title">' + esc(L('نطاقاتي المحفوظة', 'My saved ranges')) + '</div>' + t.fav.map(function (fv, i) {
+        return '<div class="row" style="display:flex;align-items:center;gap:6px;padding:6px 0"><span style="flex:1">' + esc(fv.name) + ' · ' + num(fv.r.length) + '</span>' +
+          '<button class="btn btn-sm" data-tsr="fav-load" data-i="' + i + '">' + esc(L('حمّل', 'Load')) + '</button>' +
+          '<button class="btn btn-sm btn-ghost" data-tsr="fav-del" data-i="' + i + '" aria-label="delete">✕</button></div>'; }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  var orig = MIH.views.tasmee;
+  MIH.views.tasmee = function () {
+    var h = orig();
+    if (MIH._ts) return h;
+    var k = '<div class="card tsm-weak">';
+    var i = h.indexOf(k);
+    return i < 0 ? h : h.slice(0, i) + card() + h.slice(i);
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tsr]');
+    if (!el) { if (e.target.closest && e.target.closest('[data-tsm]')) saveResume(); return; }
+    var w = el.getAttribute('data-tsr'), t = st(), i = parseInt(el.getAttribute('data-i'), 10);
+    if (w === 'add-ayah') {
+      var s = parseInt(MIH.state.tsmS, 10) || 1, n = cnt(s);
+      var f = Math.min(parseInt(MIH.state.tsmFrom, 10) || 1, n), to = Math.min(Math.max(parseInt(MIH.state.tsmTo, 10) || Math.min(n, 3), f), n);
+      t.rng.push({ t: 'ayah', s: s, f: f, to: to });
+    } else if (w === 'add-juz') { var jn = parseInt((document.getElementById('tsr-juz') || {}).value, 10); if (jn >= 1 && jn <= 30) t.rng.push({ t: 'juz', n: jn }); }
+    else if (w === 'add-page') { var pn = parseInt((document.getElementById('tsr-page') || {}).value, 10); if (pn >= 1 && pn <= 604) t.rng.push({ t: 'page', n: pn }); else return; }
+    else if (w === 'up' && i > 0) { var x = t.rng[i]; t.rng[i] = t.rng[i - 1]; t.rng[i - 1] = x; }
+    else if (w === 'down' && i < t.rng.length - 1) { var y = t.rng[i]; t.rng[i] = t.rng[i + 1]; t.rng[i + 1] = y; }
+    else if (w === 'del') t.rng.splice(i, 1);
+    else if (w === 'clear') t.rng = [];
+    else if (w === 'fav-save') {
+      var nm = ((document.getElementById('tsr-name') || {}).value || '').trim().slice(0, 40);
+      if (!nm || !t.rng.length) return;
+      t.fav.push({ name: nm, r: t.rng.filter(valid).map(function (r) { return JSON.parse(JSON.stringify(r)); }) });
+    } else if (w === 'fav-load') { if (t.fav[i]) t.rng = t.fav[i].r.filter(valid).map(function (r) { return JSON.parse(JSON.stringify(r)); }); }
+    else if (w === 'fav-del') t.fav.splice(i, 1);
+    else if (w === 'start') {
+      var b = build(t.rng.filter(valid)); if (!b.list.length) return;
+      MIH.tasmee.begin(b.list); MIH.save(); saveResume(); MIH.render(); return;
+    } else if (w === 'resume') {
+      var r = t.resume; if (!r || !r.list || !r.list.length || r.i >= r.list.length) return;
+      MIH.tasmee.begin(r.list); MIH._ts.i = r.i; MIH.tasmee.load(); MIH.render(); return;
+    } else return;
+    MIH.save(); MIH.render();
+  });
+  MIH.tasmeeRanges = { expand: expand, build: build, unit: unit, label: label };
 })();
 
 /* views-sections.js */
