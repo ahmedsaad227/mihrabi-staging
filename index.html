@@ -16786,7 +16786,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
           var n = Math.min(30, m.days.length), doneN = 0, out = '';
           for (var i = 1; i <= n; i++) {
             var a = M.pageForAyah(JUZ[i - 1][0], JUZ[i - 1][1]), lastDay = i === n, b = (i < 30 && !lastDay) ? M.pageForAyah(JUZ[i][0], JUZ[i][1]) - 1 : 604; var on = !!s.wird[i]; if (on) doneN++;
-            out += '<div class="md-row ram-grid"><input type="checkbox" data-action="ram-wird" data-d="' + i + '"' + (on ? ' checked' : '') + ' aria-label="الجزء ' + i + '"><span class="num">اليوم ' + num(i) + ' · ' + (lastDay && n < 30 ? 'الأجزاء ' + num(i + '–30') : 'الجزء ' + num(i)) + ' · ص ' + num(a) + '–' + num(b) + '</span><button class="chip" data-action="nav" data-to="#/mushaf/' + a + '">افتح المصحف</button></div>';
+            out += '<div class="md-row ram-grid"><input type="checkbox" data-action="ram-wird" data-d="' + i + '"' + (on ? ' checked' : '') + ' aria-label="الجزء ' + i + '"><span class="num">اليوم ' + num(i) + ' · ' + (lastDay && n < 30 ? 'الأجزاء ' + num(i + '–30') : 'الجزء ' + num(i)) + '<br><small class="sub" style="white-space:nowrap">ص ' + num(a) + '–' + num(b) + '</small></span><button class="chip" data-action="nav" data-to="#/mushaf/' + a + '">افتح المصحف</button></div>';
           }
           return '<div class="num" style="margin:6px 0"><b>' + num(doneN) + '</b> من ' + num(n) + ' أجزاء مكتملة</div>' + out;
         })() + '</div>';
