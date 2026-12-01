@@ -12937,14 +12937,46 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   var S = MIH._ts = null; /* the running session */
 
+  /* MIH_HIFZ_2B: the running session is mirrored into localStorage so a refresh does not lose it.
+     Keyed on its own so it never grows MIH.state (which is synced) and never touches other screens. */
+  var SKEY = 'mihrabi.tsm2b.v1';
+  function snap() {
+    if (!S) return null;
+    var items = {}, k;
+    for (k in (S.items || {})) if (S.items[k]) items[k] = S.items[k];
+    items[S.i] = { shown: S.shown || 0, res: S.res || null, revealed: !!S.revealed, hints: S.hints || 0, done: !!S.curDone };
+    return { v: 1, sid: S.sid, list: S.list, i: S.i, items: items, done: S.done || [], hintsTotal: S.hintsTotal || 0, finished: !!S.finished };
+  }
+  function persist() { try { localStorage.setItem(SKEY, JSON.stringify(snap())); } catch (e) { } }
+  function clearSaved() { try { localStorage.removeItem(SKEY); } catch (e) { } }
+  function restore() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (!d || d.finished || !Array.isArray(d.list) || !d.list.length) return false;
+      S = MIH._ts = { list: d.list, i: Math.min(d.i || 0, d.list.length - 1), shown: 0, res: null, heard: '',
+        done: Array.isArray(d.done) ? d.done : [], mode: 'hidden', busy: false, msg: '',
+        sid: d.sid || ('ts' + Date.now().toString(36)), items: d.items || {}, hintsTotal: d.hintsTotal || 0,
+        finished: false, curDone: false };
+      load();
+      return !!S.ref;
+    } catch (e) { return false; }
+  }
+
   function begin(list) {
-    S = MIH._ts = { list: list, i: 0, shown: 0, res: null, heard: '', done: [], mode: 'hidden', busy: false, msg: '' };
+    S = MIH._ts = { list: list, i: 0, shown: 0, res: null, heard: '', done: [], mode: 'hidden', busy: false, msg: '',
+      sid: 'ts' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+      items: {}, hintsTotal: 0, finished: false, curDone: false };
     load();
   }
   T.begin = begin; T.load = load;
   function load() {
     var ref = S.list[S.i], v = ayah(ref[0], ref[1]);
     S.ref = ref; S.words = v ? T.words(v[0]) : []; S.shown = 0; S.res = null; S.heard = ''; S.msg = ''; S.typed = false; S.busy = false;
+    /* 2b: each ayah keeps its own hide state, marks, hints and reveal flag for the whole session */
+    S.revealed = false; S.hints = 0; S.curDone = false;
+    var it = S.items && S.items[S.i];
+    if (it) { S.shown = Math.min(it.shown || 0, S.words.length); S.res = it.res || null; S.revealed = !!it.revealed; S.hints = it.hints || 0; S.curDone = !!it.done; }
+    persist();
   }
 
   /* ---------- views ---------- */
@@ -13005,6 +13037,11 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       return '<button class="' + cls + '" data-tsm="mark" data-i="' + idx + '"' + (S.res ? '' : ' tabindex="-1"') + '><span class="tsm-wt">' + body + '</span>' + extra + '</button>';
     }).join('');
     var okN = S.res ? S.res.filter(function (r) { return r.st === 'ok'; }).length : 0;
+    var listen = '<button class="btn btn-ghost" data-tsm="listen">' + esc(L('اسمع الآية', 'Listen')) + '</button>';
+    var prevB = '<button class="btn btn-ghost" data-tsm="prev"' + (S.i > 0 ? '' : ' disabled') + '>' + esc(L('‹ السابقة', '‹ Previous')) + '</button>';
+    var allOn = (S.shown || 0) >= S.words.length;
+    var allB = '<button class="btn btn-ghost" data-tsm="' + (allOn ? 'hideall' : 'showall') + '">' + esc(allOn ? L('إخفاء الكل', 'Hide all') : L('إظهار الكل', 'Show all')) + '</button>';
+    var revealNote = S.revealed ? '<p class="sub tsm-msg">' + esc(L('هذه الآية مكشوفة: لا تُحسب إتقانًا، ولا تُحذف بها أخطاء محفوظة.', 'This ayah was revealed: it does not count as mastery, and it clears no saved mistake.')) + '</p>' : '';
     var canMic = MIH.voice && MIH.voice.canListen && MIH.voice.canListen();
     var controls = '';
     if (!S.res) {
@@ -13012,6 +13049,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         (canMic ? '<button class="tsm-mic' + (S.busy ? ' on' : '') + '" data-tsm="mic" aria-label="' + esc(L('سمّع بالميكروفون', 'Recite with the microphone')) + '"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') +
         '<button class="btn" data-tsm="type">' + esc(L('اكتب من حفظك', 'Type it')) + '</button>' +
         '<button class="btn btn-ghost" data-tsm="hint"' + (S.shown >= S.words.length ? ' disabled' : '') + '>' + esc(L('كلمة تلميح', 'Hint word')) + '</button>' +
+        allB + listen + prevB +
         '<button class="btn btn-ghost" data-tsm="reveal">' + esc(L('أظهر الآية وصحّح بنفسك', 'Reveal and self-check')) + '</button></div>' +
         (canMic ? '' : '<p class="sub">' + esc(L('الميكروفون غير متاح هنا. استخدم الكتابة أو التلميح أو التصحيح الذاتي.', 'Microphone checking is not available here. Use typing, hints or self-check.')) + '</p>') +
         (S.typed ? '<div class="card"><textarea id="tsm-typed" dir="rtl" rows="3" placeholder="' + esc(L('اكتب الآية من حفظك', 'Type the ayah from memory')) + '" style="width:100%;font:inherit;font-size:18px"></textarea><button class="btn btn-primary" style="margin-top:8px" data-tsm="check-typed">' + esc(L('صحّح', 'Check')) + '</button></div>' : '') +
@@ -13019,8 +13057,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         (S.msg ? '<p class="sub tsm-msg">' + esc(S.msg) + '</p>' : '');
     } else {
       controls = '<div class="tsm-score"><b>' + num(okN) + '/' + num(S.words.length) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>' +
+        revealNote +
         '<p class="sub">' + esc(L('اضغط أي كلمة لتغيير علامتها بين صحيحة وخاطئة.', 'Tap any word to flip its mark between right and wrong.')) + '</p>' +
-        '<div class="tsm-actions"><button class="btn btn-ghost" data-tsm="retry">' + esc(L('أعد المحاولة', 'Try again')) + '</button>' +
+        '<div class="tsm-actions">' + listen + prevB + '<button class="btn btn-ghost" data-tsm="retry">' + esc(L('أعد المحاولة', 'Try again')) + '</button>' +
         '<button class="btn btn-primary" data-tsm="next">' + esc(S.i + 1 < total ? L('الآية التالية', 'Next ayah') : L('إنهاء', 'Finish')) + '</button></div>';
     }
     var ring = Math.round(((k - 1) / total) * 100);
@@ -13031,27 +13070,46 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   }
 
   function summary() {
-    var tot = 0, ok = 0, wrongs = [];
-    S.done.forEach(function (d) { d.res.forEach(function (r, i) { tot++; if (r.st === 'ok') ok++; else wrongs.push(d.words[i]); }); });
+    var tot = 0, ok = 0, wrongs = [], hints = 0, revealedAy = 0, mastered = 0;
+    S.done.forEach(function (d) {
+      hints += d.hints || 0;
+      if (d.revealed) { revealedAy++; return; }
+      var allOk = true;
+      d.res.forEach(function (r, i) { tot++; if (r.st === 'ok') ok++; else { allOk = false; wrongs.push(d.words[i]); } });
+      if (allOk && !(d.hints || 0)) mastered++;
+    });
     var pct = tot ? Math.round(ok * 100 / tot) : 0;
-    var wrongAy = S.done.filter(function (d) { return d.res.some(function (r) { return r.st !== 'ok'; }); });
+    var wrongAy = S.done.filter(function (d) { return !d.revealed && d.res.some(function (r) { return r.st !== 'ok'; }); });
     return '<div class="view tsm"><div class="tsm-hero">' + art() + '<div><h1 class="h1">' + esc(L('انتهى التسميع', 'Session finished')) + '</h1>' +
       '<p class="sub num">' + num(ok) + '/' + num(tot) + ' · ' + num(pct) + '%</p></div></div>' +
+      '<div class="card"><div class="row-title">' + esc(L('إحصاء الجلسة', 'Session report')) + '</div>' +
+      '<div class="row-sub">' + esc(L('آيات متقنة (بلا تلميح ولا كشف): ', 'Ayahs mastered (no hint, no reveal): ')) + num(mastered) + '</div>' +
+      '<div class="row-sub">' + esc(L('تلميحات مستخدمة: ', 'Hints used: ')) + num(hints) + '</div>' +
+      '<div class="row-sub">' + esc(L('آيات مكشوفة (لا تُحسب إتقانًا): ', 'Ayahs revealed (not counted as mastery): ')) + num(revealedAy) + '</div>' +
+      (revealedAy ? '<div class="row-sub">' + esc(L('درجة الكلمات أدناه تحسب الآيات غير المكشوفة فقط.', 'The word score below counts only the ayahs that were not revealed.')) + '</div>' : '') + '</div>' +
       (wrongs.length ? '<div class="card"><div class="row-title">' + esc(L('كلمات تحتاج مراجعة', 'Words to review')) + '</div><div class="tsm-words" dir="rtl" style="margin-top:8px">' +
         wrongs.map(function (w) { return '<span class="tsm-w wrong"><span class="tsm-wt">' + (w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w)) + '</span></span>'; }).join('') + '</div></div>'
-        : '<div class="card"><p>' + esc(L('ما شاء الله، كل الكلمات صحيحة في هذه الجلسة.', 'All words were right in this session.')) + '</p></div>') +
+        : (revealedAy ? '' : '<div class="card"><p>' + esc(L('ما شاء الله، كل الكلمات صحيحة في هذه الجلسة.', 'All words were right in this session.')) + '</p></div>')) +
       '<div class="tsm-actions">' + (wrongAy.length ? '<button class="btn btn-primary" data-tsm="again-wrong">' + esc(L('أعد الآيات التي فيها أخطاء', 'Redo the ayahs with mistakes')) + '</button>' : '') +
       '<button class="btn btn-ghost" data-tsm="exit">' + esc(L('رجوع', 'Back')) + '</button></div></div>';
   }
 
   MIH.views.tasmee = function () {
+    if (!S) restore();
     if (!S) return setup();
     if (S.finished) return summary();
     return session();
   };
 
   /* ---------- actions ---------- */
-  function save(ref, words, res) {
+  /* MIH_HIFZ_2B: one ayah's live state -> the session map, so going back or refreshing restores it */
+  function keep() {
+    if (!S) return;
+    S.items[S.i] = { shown: S.shown || 0, res: S.res || null, revealed: !!S.revealed, hints: S.hints || 0, done: !!S.curDone };
+    persist();
+  }
+  function save(ref, words, res, revealed) {
+    if (revealed) return; /* 2b: revealed means "I did not recite it", so it neither clears nor adds a mistake */
     var m = st().mist;
     res.forEach(function (r, i) {
       var k = key(ref[0], ref[1], i);
@@ -13063,12 +13121,22 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     S.heard = text; S.res = T.compare(S.words, text); S.busy = false; MIH.render();
   }
   function finish() {
-    var tot = 0, ok = 0;
-    S.done.forEach(function (d) { d.res.forEach(function (r) { tot++; if (r.st === 'ok') ok++; }); });
+    var tot = 0, ok = 0, hints = 0, revealed = 0, mastered = 0;
+    S.done.forEach(function (d) {
+      hints += d.hints || 0;
+      if (d.revealed) { revealed++; return; }
+      var allOk = true;
+      d.res.forEach(function (r) { tot++; if (r.st === 'ok') ok++; else allOk = false; });
+      if (allOk && !(d.hints || 0)) mastered++;
+    });
     var f = S.list[0], l = S.list[S.list.length - 1];
-    st().log.push({ s: f[0], f: f[1], t: l[1], n: tot, ok: ok, at: Date.now() });
-    if (st().log.length > 30) st().log = st().log.slice(-30);
-    MIH.save(); S.finished = true; MIH.render();
+    var log = st().log, dup = false;
+    log.forEach(function (g) { if (S.sid && g.sid === S.sid) dup = true; });
+    if (!dup) {
+      log.push({ sid: S.sid, s: f[0], f: f[1], t: l[1], n: tot, ok: ok, hints: hints, revealed: revealed, mastered: mastered, at: Date.now() });
+      if (log.length > 30) st().log = log.slice(-30);
+    }
+    S.finished = true; clearSaved(); MIH.save(); MIH.render();
   }
 
   document.addEventListener('change', function (e) {
@@ -13087,10 +13155,25 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var list = []; for (var a = f; a <= t; a++) list.push([s, a]);
       begin(list); MIH.render();
     } else if (w === 'review') { var wk = weakAyahs().slice(0, 20); if (wk.length) { begin(wk); MIH.render(); } }
-    else if (w === 'exit') { S = MIH._ts = null; MIH.render(); }
+    else if (w === 'exit') { clearSaved(); S = MIH._ts = null; MIH.render(); }
     else if (!S) return;
-    else if (w === 'hint') { S.shown = Math.min(S.words.length, S.shown + 1); MIH.render(); }
-    else if (w === 'reveal') { S.res = S.words.map(function () { return { st: 'ok', heard: '' }; }); S.selfcheck = true; MIH.render(); }
+    else if (w === 'hint') { S.shown = Math.min(S.words.length, S.shown + 1); S.hints = (S.hints || 0) + 1; S.hintsTotal = (S.hintsTotal || 0) + 1; keep(); MIH.render(); }
+    else if (w === 'showall') { S.shown = S.words.length; keep(); MIH.render(); }
+    else if (w === 'hideall') { S.shown = 0; keep(); MIH.render(); }
+    else if (w === 'listen') {
+      var pl = MIH.ayahPlaying && MIH.ayahPlaying();
+      if (pl && pl.s === S.ref[0] && pl.a === S.ref[1] && MIH.stopAyah) MIH.stopAyah();
+      else if (MIH.playAyah) MIH.playAyah(S.ref[0], S.ref[1]);
+    }
+    else if (w === 'prev') {
+      if (S.i > 0) { keep(); S.i--; load(); MIH.render(); try { window.scrollTo(0, 0); } catch (x) { } }
+    }
+    else if (w === 'reveal') {
+      S.res = S.words.map(function () { return { st: 'ok', heard: '' }; });
+      S.selfcheck = true; S.revealed = true; S.shown = S.words.length;
+      S.items[S.i] = { shown: S.shown, res: S.res, revealed: true, hints: S.hints || 0, done: false };
+      persist(); MIH.render();
+    }
     else if (w === 'type') { S.typed = !S.typed; MIH.render(); var ta = document.getElementById('tsm-typed'); if (ta) ta.focus(); }
     else if (w === 'check-typed') { var ta2 = document.getElementById('tsm-typed'); if (ta2 && ta2.value.trim()) applyHeard(ta2.value); }
     else if (w === 'mic') {
@@ -13108,11 +13191,22 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }
     else if (w === 'mark') {
       var i = parseInt(el.getAttribute('data-i'), 10);
-      if (S.res && S.res[i]) { S.res[i] = { st: S.res[i].st === 'ok' ? 'wrong' : 'ok', heard: S.res[i].st === 'ok' ? '' : '' }; MIH.render(); }
+      if (S.res && S.res[i]) { S.res[i] = { st: S.res[i].st === 'ok' ? 'wrong' : 'ok', heard: S.res[i].st === 'ok' ? '' : '' }; keep(); MIH.render(); }
     }
-    else if (w === 'retry') { var keep = S.i; load(); S.i = keep; MIH.render(); }
+    else if (w === 'retry') {
+      var keepI = S.i;
+      if (S.items) delete S.items[keepI];
+      S.done = S.done.filter(function (d) { return !(d.ref[0] === S.ref[0] && d.ref[1] === S.ref[1]); });
+      S.revealed = false; S.hints = 0; S.curDone = false; load(); S.i = keepI; MIH.render();
+    }
     else if (w === 'next') {
-      save(S.ref, S.words, S.res); S.done.push({ ref: S.ref, words: S.words, res: S.res }); MIH.save();
+      if (!S.curDone && S.res) {
+        save(S.ref, S.words, S.res, S.revealed);
+        S.done.push({ ref: S.ref, words: S.words, res: S.res, hints: S.hints || 0, revealed: !!S.revealed });
+        S.curDone = true;
+      }
+      S.items[S.i] = { shown: S.shown || 0, res: S.res || null, revealed: !!S.revealed, hints: S.hints || 0, done: true };
+      MIH.save();
       if (S.i + 1 < S.list.length) { S.i++; load(); MIH.render(); try { window.scrollTo(0, 0); } catch (x) {} } else finish();
     }
     else if (w === 'again-wrong') {
