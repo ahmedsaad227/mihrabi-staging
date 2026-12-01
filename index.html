@@ -6385,10 +6385,9 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     { whatAr: 'نص منهاج الطالبين (بحث مِحراب AI الفقهي)', whatEn: 'Minhaj al-Talibin text (fiqh search)', who: 'يحيى بن شرف النووي (ت 676 هـ). نسخة رقمية من OpenITI، ملف JK001168 المنقّى من الحواشي', lic: 'OpenITI states that texts dated 1900 or earlier are in the public domain. The GitHub repository has no licence file. The text is unproofread and was not reviewed by a scholar. Only page, paragraph and quote markers were removed.', url: 'https://github.com/OpenITI/0700AH/tree/master/data/0676Nawawi/0676Nawawi.MinhajTalibin' },
     { whatAr: 'المساجد القريبة (خريطة)', whatEn: 'Nearby mosques (map data)', who: 'OpenStreetMap contributors via Overpass API', lic: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
     { whatAr: 'النص القرآني (الرسم العثماني)', whatEn: 'Quran text (Uthmani)', who: 'Tanzil Project', lic: 'Free use with attribution', url: 'https://tanzil.net' },
-    { whatAr: 'الترجمة الإنجليزية ١', whatEn: 'English translation 1', who: 'M. M. Pickthall (1930)', lic: 'Public domain', url: 'https://api.alquran.cloud/edition/en.pickthall' },
-    { whatAr: 'الترجمة الإنجليزية ٢', whatEn: 'English translation 2', who: 'Abdullah Yusuf Ali (1934)', lic: 'Public domain', url: 'https://api.alquran.cloud/edition/en.yusufali' },
-    { whatAr: 'الترجمة الإنجليزية ٣', whatEn: 'English translation 3', who: 'Ahmed Ali (1917)', lic: 'Public domain', url: 'https://api.alquran.cloud/edition/en.ahmedali' },
-    { whatAr: 'الترجمة الإندونيسية', whatEn: 'Indonesian translation', who: 'Kemenag RI', lic: 'Government publication', url: 'https://api.alquran.cloud/edition/id.indonesian' },
+    { whatAr: 'الترجمة الإنجليزية ١', whatEn: 'English translation 1', who: 'M. M. Pickthall (1930)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.pickthall' },
+    { whatAr: 'الترجمة الإنجليزية ٢', whatEn: 'English translation 2', who: 'Abdullah Yusuf Ali (1934)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.yusufali' },
+    { whatAr: 'الترجمة الإنجليزية ٣', whatEn: 'English translation 3', who: 'Ahmed Ali (1917)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.ahmedali' },
     { whatAr: 'خط نص القرآن: Scheherazade New', whatEn: 'Quran text font: Scheherazade New', who: 'SIL Global (https://software.sil.org/scheherazade/)', lic: 'SIL Open Font License 1.1: use, study, modify and redistribute freely, including bundled with the app; the reserved font name may not be used for a modified version.', url: 'https://openfontlicense.org' },
     { whatAr: 'التفسير الميسر (أُزيل من نسخة التجربة)', whatEn: 'Tafsir (al-Muyassar) (removed from the trial copy)', who: 'مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم quranenc.com (مفتاح arabic_moyassar)', lic: 'أُزيل نص التفسير الميسر من نسخة التجربة مؤقتًا حتى الحصول على إذن كتابي بالترخيص، فلا يُعرض في التطبيق. (Removed from the trial copy pending written licence permission; not shown in the app.)', url: 'https://quranenc.com/en/home/about/terms' },
     { whatAr: 'الترجمة الفرنسية', whatEn: 'French translation', who: 'Noor International Center (Montada), via quranenc.com (french_montada). Footnotes included as received.', lic: 'QuranEnc states its content is free to copy and republish for all. No separate licence file. Text unedited, not reviewed here.', url: 'https://quranenc.com/en/browse/french_montada' },
@@ -9414,7 +9413,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
     var sources = [
       ['libSrcQuran', 'Tanzil (tanzil.net) ' + t('libVia') + ' AlQuran Cloud', 'CC BY 3.0'],
-      /* MIH_SOURCES_CREDIT */ ['libSrcTr', 'Yusuf Ali · Pickthall · Ahmed Ali · Tanzil (tanzil.net/trans)', t('libTrUnver')],
+      /* MIH_SOURCES_CREDIT */ ['libSrcTr', 'Yusuf Ali · Pickthall · Ahmed Ali · ' + t('libVia') + ' AlQuran Cloud (alquran.cloud), as recorded in the app source table; upstream not verified', t('libTrUnver')],
       ['libSrcTrFr', 'Noor International Center (Montada) ' + t('libVia') + ' QuranEnc (quranenc.com)', t('libTrUnver')],
       ['libSrcTafsir', t('libTafsirRemoved'), '—'],
       ['libSrcAzkar', 'Hisn al-Muslim', t('libPublic')],
