@@ -15389,6 +15389,95 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   MIH.tasmeeRanges = { expand: expand, build: build, unit: unit, label: label };
 })();
 
+
+/* MIH_HIFZ_SCHEDULE: tasmee sessions feed the review schedule (staging). */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.tasmee || !MIH.tasmee.begin || !MIH.views || !MIH.views.tasmee) return;
+  var esc = MIH.esc, HK = 'mihrabi.habits.v1', SK = 'mihrabi.tsm.sched.v1', NEWCAP = 50;
+  function ar() { return MIH.isAr(); }
+  function L(a, e) { return ar() ? a : e; }
+  function num(n) { return MIH.arNum && ar() ? MIH.arNum(n) : String(n); }
+  function dnum(p) { return p.y * 10000 + p.m * 100 + p.d; }
+  function today() { return dnum(MIH.cityNow()); }
+  /* the schedule lives in MIH.state.tasmee.sched (synced with the rest of the app state), not in the old
+     habits store, because the live #/review page does not read that store */
+  function loadH() { var t = MIH.state.tasmee; if (!t || typeof t !== 'object') t = MIH.state.tasmee = {}; if (!Array.isArray(t.sched)) t.sched = []; return { cards: t.sched }; }
+  function saveH(h) { MIH.state.tasmee.sched = h.cards; MIH.save(); }
+  function seen() { try { return JSON.parse(localStorage.getItem(SK) || '[]') || []; } catch (e) { return []; } }
+  function mark(sid) { var a = seen(); a.push(sid); try { localStorage.setItem(SK, JSON.stringify(a.slice(-30))); } catch (e) { } }
+  function find(h, s, a) { for (var i = 0; i < h.cards.length; i++) if (h.cards[i].s === s && h.cards[i].a === a) return h.cards[i]; return null; }
+  function step(c, q) {
+    if (q === 0) { c.int = 0; c.ease = Math.max(1.3, c.ease - 0.2); c.due = today(); c.miss = (c.miss || 0) + 1; return; }
+    c.int = c.int === 0 ? 1 : c.int === 1 ? 3 : Math.round(c.int * c.ease * (q === 1 ? 0.8 : q === 3 ? 1.3 : 1));
+    c.ease = Math.max(1.3, c.ease + (q - 2) * 0.1);
+    c.due = dnum(MIH.addDays(MIH.cityNow(), c.int));
+  }
+  /* returns {added, advanced, due, revealed, skipped} */
+  function schedule(S) {
+    var out = { added: 0, advanced: 0, due: 0, revealed: 0, skipped: 0 };
+    if (!S || !S.sid || seen().indexOf(S.sid) >= 0) return null;
+    var h = loadH();
+    S.done.forEach(function (d) {
+      var c = find(h, d.ref[0], d.ref[1]);
+      if (!c) {
+        if (out.added >= NEWCAP) { out.skipped++; return; }
+        c = { s: d.ref[0], a: d.ref[1], ease: 2.5, int: 0, due: today() }; h.cards.push(c); out.added++;
+      }
+      if (d.revealed) { out.revealed++; return; }
+      var wrong = d.res.some(function (r) { return r.st !== 'ok'; });
+      if (wrong) { step(c, 0); out.due++; }
+      else { step(c, (d.hints || 0) ? 1 : 2); out.advanced++; }
+    });
+    saveH(h); mark(S.sid);
+    return out;
+  }
+  function dueList() { var h = loadH(), t = today(); return h.cards.filter(function (c) { return c.due <= t; }).sort(function (a, b) { return a.due - b.due; }); }
+  function nextDue() {
+    var h = loadH(), t = today(), best = null;
+    h.cards.forEach(function (c) { if (c.due > t && (best === null || c.due < best)) best = c.due; });
+    if (best === null) return null;
+    var a = MIH.cityNow(), b = { y: Math.floor(best / 10000), m: Math.floor(best / 100) % 100, d: best % 100 };
+    return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 864e5);
+  }
+  function card() {
+    var h = loadH(), due = dueList(), nd = nextDue();
+    var line = h.cards.length
+      ? esc(L('مستحق اليوم: ', 'Due today: ')) + num(due.length) + ' · ' + esc(L('إجمالي المجدول: ', 'Scheduled: ')) + num(h.cards.length) + (due.length === 0 && nd !== null ? ' · ' + esc(L('التالي بعد ', 'next in ')) + num(nd) + esc(L(' يوم', ' day(s)')) : '')
+      : esc(L('لا توجد آيات مجدولة بعد. تُضاف آيات الجلسة تلقائيًا عند إنهائها.', 'Nothing scheduled yet. Ayahs are added automatically when a session finishes.'));
+    return '<div class="card" id="tss-card"><div class="row-title">' + esc(L('جدول المراجعة', 'Review schedule')) + '</div><div class="row-sub">' + line + '</div>' +
+      '<div class="row-sub">' + esc(L('الآية المكشوفة لا تتقدم في الجدول. الآية الخاطئة تعود اليوم.', 'A revealed ayah does not advance in the schedule. A wrong ayah comes back today.')) + '</div>' +
+      (due.length ? '<button class="btn btn-primary" style="width:100%;margin-top:8px" data-tss="start">' + esc(L('راجع المستحق اليوم', 'Review what is due')) + ' · ' + num(Math.min(due.length, 20)) + '</button>' : '') + '</div>';
+  }
+  var orig = MIH.views.tasmee;
+  MIH.views.tasmee = function () {
+    var S = MIH._ts;
+    if (S && S.finished) schedule(S);
+    var h = orig();
+    if (MIH._ts) return h;
+    var k = '<div class="card tsm-weak">', i = h.indexOf(k);
+    return i < 0 ? h : h.slice(0, i) + card() + h.slice(i);
+  };
+  if (MIH.views.review) {
+    var origRv = MIH.views.review;
+    MIH.views.review = function () {
+      var h = origRv(), due = dueList(), all = loadH().cards;
+      if (!all.length) return h;
+      var c = '<div class="card" id="tss-rv"><div class="row-title">' + esc(L('آيات من التسميع', 'Ayahs from tasmee\u02BF')) + '</div><div class="row-sub">' +
+        esc(L('مستحق اليوم: ', 'Due today: ')) + num(due.length) + ' · ' + esc(L('إجمالي المجدول: ', 'Scheduled: ')) + num(all.length) + '</div>' +
+        (due.length ? '<button class="btn btn-primary" style="margin-top:8px" data-tss="start">' + esc(L('راجع المستحق اليوم', 'Review what is due')) + '</button>' : '') + '</div>';
+      var k = '<div class="footer-note">', i = h.lastIndexOf(k);
+      return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+    };
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tss="start"]'); if (!el) return;
+    var list = dueList().slice(0, 20).map(function (c) { return [c.s, c.a]; });
+    if (list.length) { MIH.tasmee.begin(list); if (location.hash !== '#/tasmee') location.hash = '#/tasmee'; MIH.render(); }
+  });
+  MIH.tasmeeSchedule = { schedule: schedule, dueList: dueList };
+})();
+
 /* views-sections.js */
 /* MIHRABI - local sections: daily deeds, charity log, Ramadan imsakiyya, progress.
    All on-device (localStorage 'mihrabi.sections.v1', included in the backup file). No accounts, no leaderboards.
