@@ -13056,7 +13056,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         (S.busy ? '<p class="sub">' + esc(L('أسمعك… اقرأ الآية الآن', 'Listening… recite the ayah now')) + '</p><p class="sub" id="tsm-live" dir="rtl"></p>' : '') +
         (S.msg ? '<p class="sub tsm-msg">' + esc(S.msg) + '</p>' : '');
     } else {
-      controls = '<div class="tsm-score"><b>' + num(okN) + '/' + num(S.words.length) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>' +
+      controls = (S.revealed ? '<div class="tsm-score"><b>' + esc(L('الآية مكشوفة، لم تُحسب', 'Ayah revealed, not counted')) + '</b></div>'
+        : '<div class="tsm-score"><b>' + num(okN) + '/' + num(S.words.length) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>') +
         revealNote +
         '<p class="sub">' + esc(L('اضغط أي كلمة لتغيير علامتها بين صحيحة وخاطئة.', 'Tap any word to flip its mark between right and wrong.')) + '</p>' +
         '<div class="tsm-actions">' + listen + prevB + '<button class="btn btn-ghost" data-tsm="retry">' + esc(L('أعد المحاولة', 'Try again')) + '</button>' +
