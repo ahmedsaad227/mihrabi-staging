@@ -3704,7 +3704,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v152';
+  MIH.VERSION = 'v153';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5010,7 +5010,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     if (window.MIH_TAJWEED || MIH._tjLoading) return;
     MIH._tjLoading = true;
     var sc = document.createElement('script'); sc.src = 'data/tajweed.js';
-    sc.onload = function () { if (MIH.render) MIH.render(); };
+    sc.onload = function () { if (MIH.render) { var y0 = window.pageYOffset || 0; MIH.render(); window.scrollTo(0, y0); } };
     sc.onerror = function () { MIH._tjLoading = false; MIH.state.tajweed = false; MIH.toast && MIH.toast('ألوان التجويد تحتاج تحميل الملف مرة، تأكد من الإنترنت'); };
     document.head.appendChild(sc);
   };
@@ -6122,6 +6122,9 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<div class="field"><span class="field-label">' + esc(t('timeFormat')) + '</span>' +
           '<div class="seg"><button data-action="time24" data-v="0" aria-pressed="' + (!MIH.state.time24) + '">' + esc(t('h12')) + '</button>' +
           '<button data-action="time24" data-v="1" aria-pressed="' + (MIH.state.time24) + '">' + esc(t('h24')) + '</button></div></div>' +
+        '<div class="field" id="tj-setting"><span class="field-label">' + esc(MIH.isAr() ? 'ألوان التجويد في المصحف' : 'Tajweed colours in the mushaf') +
+          '<div class="field-hint">' + esc(MIH.isAr() ? 'المصدر: cpfair/quran-tajweed (CC BY 4.0). لم تُراجَع شرعيًا.' : 'Source: cpfair/quran-tajweed (CC BY 4.0). Not scholar-reviewed.') + '</div></span>' +
+          '<button class="btn btn-sm ' + (MIH.state.tajweed ? '' : 'btn-ghost') + '" data-action="ms-tajweed" aria-pressed="' + (!!MIH.state.tajweed) + '">' + esc(MIH.state.tajweed ? (MIH.isAr() ? 'مفعّلة' : 'On') : (MIH.isAr() ? 'غير مفعّلة' : 'Off')) + '</button></div>' +
       '</div>' +
       '<div class="section-head" id="adhan-settings"><h2 class="h2">' + esc(t('adhanTitle')) + '</h2></div>' +
       '<div class="card">' +
