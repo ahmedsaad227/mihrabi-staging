@@ -3704,7 +3704,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v158';
+  MIH.VERSION = 'v159';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5804,12 +5804,9 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   };
 
   MIH.views.qibla = function () {
-    var pos = MIH.qiblaPos || { lat: MIH.state.city.lat, lon: MIH.state.city.lon, label: MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en, src: 'city' };
+    var pos = { lat: MIH.state.city.lat, lon: MIH.state.city.lon, label: MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en, src: 'city' };
     var ar0 = MIH.isAr();
-    var srcText = pos.src === 'gps'
-      ? (ar0 ? 'المصدر: GPS (موقعك الحالي)' : 'Source: GPS (your current position)')
-      : (MIH.state.city.auto ? (ar0 ? 'المصدر: موقعك المحفوظ من الإعدادات (GPS)' : 'Source: your position saved from Settings (GPS)')
-        : (ar0 ? 'المصدر: مدينة محفوظة، مش GPS. اضغط "حدد موقعي" لو مختلفة' : 'Source: saved city, not GPS. Tap "Use my location" if it is different'));
+    var srcText = ar0 ? 'محسوب بدون إنترنت من مدينتك المحفوظة (بدون GPS وبدون مستشعر)' : 'Worked out offline from your saved city (no GPS, no sensor)';
     var bearing = MIH.qiblaBearing(pos.lat, pos.lon);
     var dist = MIH.haversine(pos.lat, pos.lon, 21.4225, 39.8262);
     var dirs = MIH.isAr()
@@ -5852,31 +5849,13 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           '<div class="fact"><b class="num" dir="ltr" id="qibla-fact-deg">' + bearing.toFixed(1) + '°</b><small>' + esc(t('qiblaBearing')) + ' · ' + esc(label) + ' ' + esc(t('fromNorth')) + '</small></div>' +
           '<div class="fact"><b class="num" dir="ltr" id="qibla-dist">' + Math.round(dist).toLocaleString('en-GB') + ' km</b><small>' + esc(t('distance')) + '</small></div>' +
         '</div>' +
-        '<div class="qibla-head">' +
-          '<span class="small muted">' + esc(t('qiblaHeading')) + '</span>' +
-          '<span class="badge" id="compass-state">' + esc(t('qiblaOff')) + '</span>' +
-        '</div>' +
-        '<p class="small muted center" id="compass-hint" style="margin:6px 0 0">' + esc(t('qiblaEnableHint')) + '</p>' +
-        '<div class="rowflex mt-16" style="gap:8px;flex-wrap:wrap">' +
-          '<button class="btn btn-sm" data-action="qibla-enable" id="qibla-enable">' + esc(t('qiblaEnable')) + '</button>' +
-          '<button class="btn btn-sm btn-ghost" data-action="qibla-locate" id="qibla-locate">' + esc(t('qiblaLocate')) + '</button>' +
-        '</div>' +
+        '<p class="small center" id="qibla-offline-note" style="margin:10px 0 0">' + esc(ar0
+          ? 'اتجاه القبلة ' + bearing.toFixed(1) + '° من الشمال الحقيقي (' + label + ')، من ' + pos.label + '. افتح أي بوصلة وخلّي الشمال على ٠ ثم لفّ ' + bearing.toFixed(0) + '° مع عقارب الساعة.'
+          : 'Qibla is ' + bearing.toFixed(1) + '° from true north (' + label + '), from ' + pos.label + '. With any compass, face north (0°) and turn ' + bearing.toFixed(0) + '° clockwise.') + '</p>' +
       '</div>' +
-      (MIH.qiblaBlocked ? '<div class="card mt-16" id="qibla-blocked" style="border:1px solid var(--gold-600)"><b>' + esc(ar0 ? 'الموقع محجوب' : 'Location is blocked') + '</b>' +
-        '<p class="sub" style="margin:6px 0 0">' + esc(ar0
-          ? 'الصفحة بتستخدم المدينة المحفوظة (' + MIH.state.city.ar + '). على iPhone Safari: اضغط aA في شريط العنوان > إعدادات الموقع > الموقع > سماح، وبعدين اضغط "حدد موقعي". على أندرويد كروم: القفل جنب العنوان > الأذونات > الموقع > سماح. أو اختار مدينتك يدوي.'
-          : 'This page is using the saved city (' + MIH.state.city.en + '). iPhone Safari: tap aA in the address bar > Website Settings > Location > Allow, then tap "Use my location". Android Chrome: lock icon > Permissions > Location > Allow. Or pick your city by hand.') + '</p>' +
-        '<div class="rowflex mt-16"><button class="btn btn-sm" data-action="nav" data-to="#/settings">' + esc(ar0 ? 'اختر مدينة' : 'Pick a city') + '</button></div></div>' : '') +
-      '<div class="card mt-16" id="qibla-fallback">' +
-        '<b>' + esc(t('qiblaFallbackTitle')) + '</b>' +
-        '<p class="sub" style="margin:6px 0 0">' + esc(t('qiblaFallbackNote')) + '</p>' +
-        '<div class="qibla-facts">' +
-          '<div class="fact"><b class="num" dir="ltr">' + bearing.toFixed(1) + '°</b><small>' + esc(t('qiblaFromNorth')) + '</small></div>' +
-          '<div class="fact"><b class="num" dir="ltr">' + Math.round(dist).toLocaleString('en-GB') + ' km</b><small>' + esc(t('distance')) + '</small></div>' +
-        '</div>' +
-        '<p class="small muted" style="margin:10px 0 0">' + esc(t('qiblaCalibrate8')) + '</p>' +
-      '</div>' +
-      '<div class="note mt-16"><svg><use href="#i-info"/></svg><span>' + esc(t('qiblaLimit')) + '</span></div>' +
+      
+        
+      '<div class="note mt-16"><svg><use href="#i-info"/></svg><span>' + esc(ar0 ? 'الحساب بالدائرة العظمى من مدينتك المحفوظة (من الإعدادات) إلى الكعبة، ويشتغل بدون إنترنت. لو غيّرت المدينة يتغيّر الاتجاه. المسافة تقريبية.' : 'Calculated as the great-circle direction from your saved city (set in Settings) to the Kaaba, fully offline. Change the city and the direction changes. Distance is approximate.') + '</span></div>' +
       '</div>';
   };
 
@@ -12284,7 +12263,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var el = document.getElementById('wx-status');
     if (el) { el.textContent = msg || ''; el.hidden = !msg; }
   }
-  function inApp() { return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|MicroMessenger|Snapchat/i.test(navigator.userAgent || ''); }
+  function inApp() { if (window.MihrabiNative) return false; return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|MicroMessenger|Snapchat/i.test(navigator.userAgent || ''); }
   function isOpera() { return /OPR\/|Opera|OPT\//.test(navigator.userAgent || ''); }
   MIH.weather = {
     get: load,
@@ -12327,8 +12306,20 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     },
     /* ask the browser for a fix; only ever called from a tap */
     locate: function (cb) {
-      if (!navigator.geolocation) { if (cb) cb('unsupported'); return; }
-      navigator.geolocation.getCurrentPosition(function (pos) {
+      var geo = navigator.geolocation;
+      if (window.MihrabiNative && MihrabiNative.getLocation) {
+        geo = { getCurrentPosition: function (okf, errf) {
+          var done = false, tm;
+          MIH.weather._nl = function (lat, lon, err) {
+            if (done) return; done = true; clearTimeout(tm); MIH.weather._nl = null;
+            if (err) errf({ code: err === 'denied' ? 1 : 2 }); else okf({ coords: { latitude: lat, longitude: lon } });
+          };
+          tm = setTimeout(function () { if (MIH.weather._nl) MIH.weather._nl(null, null, 'timeout'); }, 25000);
+          try { MihrabiNative.getLocation(); } catch (e) { MIH.weather._nl(null, null, 'error'); }
+        } };
+      }
+      if (!geo) { if (cb) cb('unsupported'); return; }
+      geo.getCurrentPosition(function (pos) {
         var w = load();
         w.lat = Math.round(pos.coords.latitude * 1000) / 1000;
         w.lon = Math.round(pos.coords.longitude * 1000) / 1000;
@@ -12484,7 +12475,6 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '<button class="chip" data-action="wx-search">' + esc(ar ? 'بحث' : 'Search') + '</button></div>' +
       '<div class="wx-results" id="wx-results"></div>' +
       '<div class="wx-actions">' +
-        '<button class="chip" data-action="wx-mycity">' + esc(ar ? 'مدينتي' : 'My city') + '</button>' +
         '<button class="chip" data-action="wx-locate">' + esc(ar ? 'استخدم موقعي (GPS)' : 'Use my location (GPS)') + '</button>' +
         '<span class="wx-credit">Open-Meteo</span>' +
       '</div>' +
@@ -12532,7 +12522,10 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (a === 'wx-locate') {
       setStatus(MIH.isAr() ? 'بنطلب إذن الموقع… لو ظهرت رسالة في المتصفح اختار «سماح».' : 'Asking for location permission… choose Allow if the browser asks.');
       MIH.weather.locate(function (err) {
-        var ar = MIH.isAr(), hint = inApp()
+        if (err) MIH.weather.useMyCity();   /* GPS failed: back to the saved city, then say why */
+        var ar = MIH.isAr(), hint = window.MihrabiNative
+          ? (ar ? 'من إعدادات الموبايل > التطبيقات > مِحرابي > الأذونات > الموقع اختار «السماح»، وتأكد إن الموقع (GPS) شغّال.' : 'In phone Settings > Apps > Mihrabi > Permissions > Location choose Allow, and make sure location (GPS) is on.')
+          : inApp()
           ? (ar ? 'إنت فاتح الموقع جوّه تطبيق (مش متصفح كامل)، وده بيمنع الموقع. افتحه في Chrome أو Safari.' : 'You are inside an in-app browser, which blocks location. Open the site in Chrome or Safari.')
           : isOpera()
             ? (ar ? 'في أوبرا: اضغط على القفل جنب العنوان > إعدادات الموقع > الموقع > سماح، وفعّل الموقع في إعدادات أوبرا وإعدادات الموبايل.' : 'In Opera: tap the lock next to the address > Site settings > Location > Allow, and turn location on in Opera and phone settings.')
@@ -16851,8 +16844,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         .catch(function () { MIH.toast(t('myAdhanFail')); });
       return;
     }
-    if (a === 'qibla-enable') { qiblaEnable(); return; }
-    if (a === 'qibla-locate') { qiblaLocate(); return; }
+    if (a === 'qibla-enable') { return; }
+    if (a === 'qibla-locate') { return; }
     if (a === 'my-adhan-play') { MIH.myAdhanPlay(el.getAttribute('data-id')); return; }
     if (a === 'my-adhan-use') {
       var mid = el.getAttribute('data-id');
@@ -17293,6 +17286,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
      iOS only lets a sensor start from a tap, so there the button stays and says so. */
   var qAuto = false;
   function qiblaAuto() {
+    return;   /* offline Qibla: no sensor, no GPS (Ahmed 2026-12-01) */
     if (qAuto) return;
     qAuto = true;
     var needTap = !(window.MihrabiNative && typeof window.MihrabiNative.startCompass === 'function') && window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function';
