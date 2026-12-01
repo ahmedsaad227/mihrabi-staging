@@ -15254,7 +15254,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     return '<div class="view">' + head('إمساكية رمضان', (MIH.isAr() ? c.ar : c.en) + ' · ' + MIH.arNum(st.d + '/' + st.m + '/' + st.y)) +
       cdCard() +
       '<div class="card"><div class="rowflex" style="gap:8px;align-items:center"><span>الإمساك قبل الفجر بـ</span><button class="chip" data-action="sc-imsak" data-v="-1">−</button><b class="num" id="sc-imv">' + MIH.arNum(adj) + '</b><button class="chip" data-action="sc-imsak" data-v="1">+</button><span>دقيقة</span></div></div>' +
-      '<div class="card"><div class="md-row sc-im sc-imh"><b>اليوم</b><b>التاريخ</b><b>الإمساك</b><b>الفجر</b><b>المغرب</b></div>' + rows + '</div>' +
+      (MIH.ramTable ? MIH.ramTable() + (MIH.ramBlocks ? MIH.ramBlocks() : '') : '<div class="card"><div class="md-row sc-im sc-imh"><b>اليوم</b><b>التاريخ</b><b>الإمساك</b><b>الفجر</b><b>المغرب</b></div>' + rows + '</div>') +
       '<div class="card sub">الأوقات محسوبة فلكيًا على جهازك بطريقة الحساب التي اخترتها في الإعدادات. تاريخ أول رمضان يحسبه تقويم التطبيق وقد يختلف يومًا عن الرؤية الرسمية. وقت «الإمساك» اصطلاح بمدة قبل الفجر تضبطها أنت، والفجر هو الحد الشرعي.</div></div>';
   };
   /* ---- progress ---- */
@@ -16702,6 +16702,151 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     setInterval(function () { try { M.adhanAfterTick(); } catch (e) {} }, 20000);
   })();
 
+
+  /* ---------- Ramadan imsakiyah (staging) ---------- */
+  (function () {
+    var M = window.MIH, esc = M.esc;
+    var REM = [
+      ['preImsak', 'قبل الإمساك', -15, 'imsak'], ['fajr', 'أذان الفجر', 0, 'fajr'], ['preIftar', 'قبل المغرب', -10, 'maghrib'],
+      ['iftar', 'الإفطار', 0, 'maghrib'], ['suhoor', 'السحور', -45, 'fajr'], ['tarawih', 'التراويح', 30, 'isha'], ['adhkar', 'أذكار الصباح والمساء', 30, 'fajr+asr']
+    ];
+    var TRK = [['p_fajr', 'الفجر'], ['p_dhuhr', 'الظهر'], ['p_asr', 'العصر'], ['p_maghrib', 'المغرب'], ['p_isha', 'العشاء'], ['adhkar', 'الأذكار'], ['postp', 'أذكار بعد الصلاة'], ['charity', 'الصدقة'], ['qiyam', 'القيام / التراويح']];
+    M.ramUI = M.ramUI || { sel: null };
+    function num(n) { return M.arNum ? M.arNum(n) : String(n); }
+    function st() { var r = M.state.ramadan = M.state.ramadan || {}; r.rem = r.rem || {}; r.track = r.track || {}; r.wird = r.wird || {}; return r; }
+    function sv() { try { M.save(); } catch (e) { } }
+    function sImsak() { try { var s = JSON.parse(localStorage.getItem('mihrabi.sections.v1') || '{}'); return s.imsak === undefined ? 10 : s.imsak; } catch (e) { return 10; } }
+    function dn(p) { return p.y * 10000 + p.m * 100 + p.d; }
+    /* month of Ramadan: the current one if today is in it, else the next. Calendar = Umm al-Qura via Intl (assumption, stated in the page). */
+    M.ramMonth = function (today) {
+      today = today || M.cityNow();
+      var d = M.addDays(today, -30), start = null;
+      for (var i = 0; i < 460; i++) { var h = M.hijriParts(d); if (h && h.m === 9 && h.d === 1) { var e = M.addDays(d, 29); if (dn(e) >= dn(today) || true) { var endH = M.hijriParts(M.addDays(d, 29)); var last = M.addDays(d, endH && endH.m === 9 ? 29 : 28); if (dn(last) >= dn(today)) { start = d; break; } } } d = M.addDays(d, 1); }
+      if (!start) return null;
+      var days = [], x = start, adj = sImsak();
+      for (var k = 0; k < 30; k++) {
+        var hp = M.hijriParts(x); if (!hp || hp.m !== 9) break;
+        var tm = M.times(x);
+        days.push({ i: k + 1, date: x, h: hp, t: { imsak: tm.fajr - adj / 60, fajr: tm.fajr, sunrise: tm.sunrise, dhuhr: tm.dhuhr, asr: tm.asr, maghrib: tm.maghrib, isha: tm.isha } });
+        x = M.addDays(x, 1);
+      }
+      var ti = -1; for (var j = 0; j < days.length; j++) if (dn(days[j].date) === dn(today)) ti = j;
+      return { start: start, days: days, hy: days[0].h.y, today: ti, adj: adj };
+    };
+    function dstr(p) { return num(p.d + '/' + p.m + '/' + p.y); }
+    function hstr(h) { return num(h.d + ' رمضان ' + h.y); }
+    function dayText(m, d) {
+      var c = M.state.city, f = M.fmt, t = d.t;
+      return 'إمساكية رمضان ' + num(m.hy) + ' · ' + (M.isAr() ? c.ar : c.en) + '\n' + 'اليوم ' + num(d.i) + ' · ' + hstr(d.h) + ' · ' + dstr(d.date) + '\n' +
+        'الإمساك ' + f(t.imsak) + ' · الفجر ' + f(t.fajr) + ' · الشروق ' + f(t.sunrise) + ' · الظهر ' + f(t.dhuhr) + ' · العصر ' + f(t.asr) + ' · المغرب ' + f(t.maghrib) + ' · العشاء ' + f(t.isha);
+    }
+    M.ramDayText = dayText;
+    M.ramTable = function () {
+      var m = M.ramMonth(); if (!m) return '<div class="card">تعذّر تحديد شهر رمضان.</div>';
+      var f = M.fmt, sel = M.ramUI.sel; if (sel === null || sel === undefined) sel = m.today >= 0 ? m.today : 0; sel = Math.max(0, Math.min(m.days.length - 1, sel)); M.ramUI.sel = sel;
+      var gy = m.days[0].date.y === m.days[m.days.length - 1].date.y ? num(m.days[0].date.y) : num(m.days[0].date.y + '–' + m.days[m.days.length - 1].date.y);
+      var c = M.state.city, tdy = m.today >= 0 ? m.days[m.today] : null;
+      var hdr = '<div class="card ram-noprint-no"><div class="h3">رمضان ' + num(m.hy) + ' هـ · ' + gy + ' م</div><div class="sub">' + esc(M.isAr() ? c.ar : c.en) + ' · ' + esc(c.tz) + '</div>' +
+        (tdy ? '<div class="num" style="margin-top:6px">اليوم ' + num(tdy.i) + ' من ' + num(m.days.length) + ' · ' + hstr(tdy.h) + ' · ' + dstr(tdy.date) + '</div><div class="rowflex" style="gap:14px;margin-top:6px"><b>الفجر <span class="num">' + esc(f(tdy.t.fajr)) + '</span></b><b>المغرب <span class="num">' + esc(f(tdy.t.maghrib)) + '</span></b></div>'
+          : '<div class="num" style="margin-top:6px">أول يوم: ' + hstr(m.days[0].h) + ' · ' + dstr(m.days[0].date) + ' (لم يبدأ الشهر بعد)</div>') + '</div>';
+      var rows = m.days.map(function (d, k) {
+        var t = d.t, today = k === m.today;
+        return '<tr class="ram-row' + (today ? ' ram-today' : '') + (k === sel ? ' ram-sel' : '') + '" data-i="' + k + '" data-q="' + d.i + ' ' + d.date.d + '/' + d.date.m + '" ' + (today ? 'aria-current="date" ' : '') + 'style="' + (today ? 'background:rgba(212,175,55,.22);font-weight:700' : '') + '">' +
+          '<td class="num">' + num(d.i) + '</td><td class="num">' + num(d.h.d + '/' + d.h.m + '/' + d.h.y) + '</td><td class="num">' + num(d.date.d + '/' + d.date.m + '/' + d.date.y) + '</td>' +
+          ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k2) { return '<td class="num">' + esc(f(t[k2])) + '</td>'; }).join('') + '<td><button class="chip" data-action="ram-pick" data-i="' + k + '" aria-label="تفاصيل اليوم ' + d.i + '">⋯</button></td></tr>';
+      }).join('');
+      var d = m.days[sel], t = d.t;
+      var det = '<div class="card" id="ram-detail"><div class="rowflex" style="justify-content:space-between;gap:8px;align-items:center"><button class="chip" data-action="ram-nav" data-v="-1"' + (sel === 0 ? ' disabled' : '') + '>اليوم السابق</button><b class="num">اليوم ' + num(d.i) + ' · ' + hstr(d.h) + '</b><button class="chip" data-action="ram-nav" data-v="1"' + (sel === m.days.length - 1 ? ' disabled' : '') + '>اليوم التالي</button></div>' +
+        '<div class="num sub" style="margin-top:6px">' + dstr(d.date) + ' · ' + esc(M.weekday(d.date, 'long')) + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">' + [['الإمساك', 'imsak'], ['الفجر', 'fajr'], ['الشروق', 'sunrise'], ['الظهر', 'dhuhr'], ['العصر', 'asr'], ['المغرب', 'maghrib'], ['العشاء', 'isha']].map(function (p) { return '<div class="md-row"><span>' + p[0] + '</span><b class="num">' + esc(f(t[p[1]])) + '</b></div>'; }).join('') + '</div>' +
+        '<div class="rowflex" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" data-action="ram-share">مشاركة أوقات هذا اليوم</button><button class="btn btn-sm btn-ghost" data-action="ram-img">صورة الإمساكية (PNG)</button><button class="btn btn-sm btn-ghost" data-action="ram-print">حفظ كـ PDF / طباعة</button></div></div>';
+      var tbl = '<div class="card" id="ram-tablecard"><input id="ram-q" type="search" inputmode="numeric" placeholder="ابحث عن يوم (رقم اليوم أو 12/2)" aria-label="بحث عن يوم" style="width:100%;margin-bottom:8px">' +
+        '<div style="overflow-x:auto"><table class="times" id="ram-table"><thead><tr><th>اليوم</th><th>هجري</th><th>ميلادي</th><th>الإمساك</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div><div class="sub" id="ram-empty" hidden>لا يوجد يوم مطابق.</div></div>';
+      return hdr + tbl + det;
+    };
+    M.ramBlocks = function () {
+      var m = M.ramMonth(), s = st(); if (!m) return '';
+      var sel = M.ramUI.sel === null || M.ramUI.sel === undefined ? (m.today >= 0 ? m.today : 0) : M.ramUI.sel, d = m.days[Math.min(sel, m.days.length - 1)], key = String(dn(d.date));
+      var notif = window.Notification ? '' : ' (الإشعارات غير مدعومة في هذا المتصفح: يظهر تنبيه داخل الصفحة فقط)';
+      var apk = !!window.MihrabiNative;
+      var rem = '<div class="card"><div class="h3">تذكيرات رمضان</div><div class="sub">' + (apk ? 'التذكيرات هنا تعمل في المتصفح فقط وغير متاحة في تطبيق الأندرويد بعد؛ لم تُجرَّب على الجهاز.' : 'تعمل والصفحة مفتوحة ونشطة فقط؛ إن أُغلق المتصفح أو أُوقف التبويب لن يصل التذكير. لا إشعار خلفي في الويب.' + notif) + '</div>' +
+        REM.map(function (r) { var off = r[2] === 0 ? 'عند الوقت' : (r[2] < 0 ? 'قبل بـ ' + num(-r[2]) + ' د' : 'بعد بـ ' + num(r[2]) + ' د'); return '<label class="md-row" style="gap:10px"><input type="checkbox" data-action="ram-rem" data-k="' + r[0] + '"' + (s.rem[r[0]] ? ' checked' : '') + (apk ? ' disabled' : '') + '><span style="flex:1">' + r[1] + '</span><span class="sub num">' + off + '</span></label>'; }).join('') + '</div>';
+      var done = s.track[key] || {};
+      var trk = '<div class="card"><div class="h3">عبادات يوم ' + num(d.i) + '</div><div class="sub">محفوظة على جهازك فقط.</div>' + TRK.map(function (r) { return '<label class="md-row" style="gap:10px"><input type="checkbox" data-action="ram-trk" data-d="' + key + '" data-k="' + r[0] + '"' + (done[r[0]] ? ' checked' : '') + '><span>' + r[1] + '</span></label>'; }).join('') + '</div>';
+      var plan = '<div class="card"><div class="h3">ختمة القرآن في ' + num(m.days.length) + ' يومًا</div><div class="sub">جزء لكل يوم، من فهرس الأجزاء والصفحات المضمّن في التطبيق (مصحف المدينة، ٦٠٤ صفحة). التقدم محفوظ على جهازك.</div>' +
+        (function () {
+          var JUZ = window.MIH_PAGES && window.MIH_PAGES.j; if (!JUZ || !M.pageForAyah) return '<div class="sub">فهرس الأجزاء غير متاح.</div>';
+          var n = Math.min(30, m.days.length), doneN = 0, out = '';
+          for (var i = 1; i <= n; i++) {
+            var a = M.pageForAyah(JUZ[i - 1][0], JUZ[i - 1][1]), lastDay = i === n, b = (i < 30 && !lastDay) ? M.pageForAyah(JUZ[i][0], JUZ[i][1]) - 1 : 604; var on = !!s.wird[i]; if (on) doneN++;
+            out += '<div class="md-row" style="gap:8px"><input type="checkbox" data-action="ram-wird" data-d="' + i + '"' + (on ? ' checked' : '') + ' aria-label="الجزء ' + i + '"><span style="flex:1" class="num">اليوم ' + num(i) + ' · ' + (lastDay && n < 30 ? 'الأجزاء ' + num(i + '–30') : 'الجزء ' + num(i)) + ' · ص ' + num(a) + '–' + num(b) + '</span><button class="chip" data-action="nav" data-to="#/mushaf/' + a + '">افتح المصحف</button></div>';
+          }
+          return '<div class="num" style="margin:6px 0"><b>' + num(doneN) + '</b> من ' + num(n) + ' أجزاء مكتملة</div>' + out;
+        })() + '</div>';
+      var dua = '<div class="card"><div class="h3">الأدعية</div><div class="sub">أدعية القرآن من نص تنزيل داخل التطبيق، لكل دعاء سورته ورقم آيته. لم أضف دعاء الإفطار أو السحور المنقول بالحديث لأنه لا يوجد في بيانات التطبيق مصدر موثّق له، ولن يُكتب من الذاكرة.</div><button class="btn btn-sm" data-action="nav" data-to="#/dua">أدعية القرآن</button></div>';
+      var note = '<div class="card sub"><b>طريقة الحساب والتقويم.</b> الأوقات من محرك الصلاة نفسه في التطبيق (المدينة والمنطقة الزمنية وطريقة الحساب في الإعدادات)، ولا توجد أوقات ثابتة أو تقديرية. التواريخ الهجرية من تقويم أم القرى عبر المتصفح وهي حساب لا رؤية؛ قد يختلف أول رمضان الرسمي بيوم، وتواريخ الأشهر القادمة غير مؤكدة محليًا. الإمساك احتياط اختياري قبل الفجر بالدقائق المضبوطة أعلاه، ونهاية السحور عند الفجر. تعمل بلا إنترنت لأن الحساب على الجهاز، ولم يُختبر وضع عدم الاتصال بعد.</div>';
+      return rem + trk + plan + dua + note;
+    };
+    /* reminders: pure due check on dated, timezone-aware instants */
+    M.ramDue = function (instant) {
+      var s = st(), m = M.ramMonth(M.cityNow(instant)); if (!m || m.today < 0) return [];
+      var d = m.days[m.today], t = d.t, nowS = (function () { var p = M.cityNow(instant); return p.h * 3600 + p.mi * 60 + p.s; })(), out = [];
+      REM.forEach(function (r) {
+        if (!s.rem[r[0]]) return;
+        var bases = r[3] === 'fajr+asr' ? ['fajr', 'asr'] : [r[3]];
+        bases.forEach(function (b) { var at = Math.round(t[b] * 3600) + r[2] * 60; if (nowS >= at && nowS < at + 120) out.push({ k: r[0] + (bases.length > 1 ? b : ''), label: r[1], date: dn(d.date) }); });
+      });
+      return out;
+    };
+    var fired = {};
+    M.ramTick = function () {
+      var due = M.ramDue(new Date());
+      due.forEach(function (x) {
+        var id = x.date + x.k; if (fired[id]) return; fired[id] = 1;
+        var el = document.getElementById('ram-banner'); if (el) el.remove();
+        el = document.createElement('div'); el.id = 'ram-banner'; el.setAttribute('role', 'status'); el.textContent = 'تذكير رمضان: ' + x.label;
+        el.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:9999;background:#0E3B2E;color:#F5EFD9;border:1px solid #D4AF37;border-radius:12px;padding:12px;text-align:center';
+        document.body.appendChild(el); setTimeout(function () { if (el.parentNode) el.remove(); }, 20000);
+        try { if (window.Notification && Notification.permission === 'granted') new Notification('مِحراب', { body: 'تذكير رمضان: ' + x.label }); } catch (e) { }
+      });
+    };
+    setInterval(function () { try { M.ramTick(); } catch (e) { } }, 20000);
+    function drawImage(m) {
+      var cv = document.createElement('canvas'), W = 1100, rh = 34, H = 140 + rh * (m.days.length + 1); cv.width = W; cv.height = H; var g = cv.getContext('2d');
+      g.fillStyle = '#0E3B2E'; g.fillRect(0, 0, W, H); g.fillStyle = '#D4AF37'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('إمساكية رمضان ' + m.hy + ' · ' + (M.state.city.ar || M.state.city.en), W / 2, 50);
+      g.fillStyle = '#F5EFD9'; g.font = '16px sans-serif'; g.fillText('الحساب: أم القرى + محرك الصلاة في مِحراب', W / 2, 80);
+      var cols = ['اليوم', 'هجري', 'ميلادي', 'الإمساك', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'], cw = W / cols.length;
+      g.font = 'bold 16px sans-serif'; cols.forEach(function (c, i) { g.fillText(c, W - cw * (i + .5), 120); });
+      g.font = '15px sans-serif';
+      m.days.forEach(function (d, k) {
+        var y = 120 + rh * (k + 1), t = d.t; if (k === m.today) { g.fillStyle = 'rgba(212,175,55,.3)'; g.fillRect(0, y - 22, W, rh); g.fillStyle = '#F5EFD9'; }
+        var v = [d.i, d.h.d + '/' + d.h.m, d.date.d + '/' + d.date.m, M.fmt(t.imsak), M.fmt(t.fajr), M.fmt(t.sunrise), M.fmt(t.dhuhr), M.fmt(t.asr), M.fmt(t.maghrib), M.fmt(t.isha)];
+        v.forEach(function (x, i) { g.fillText(String(x), W - cw * (i + .5), y); });
+      });
+      return cv;
+    }
+    document.addEventListener('input', function (e) {
+      if (!e.target || e.target.id !== 'ram-q') return;
+      var q = e.target.value.trim(), rows = document.querySelectorAll('#ram-table .ram-row'), any = false;
+      rows.forEach(function (r) { var dq = ' ' + r.getAttribute('data-q') + ' '; var hit = !q || (/^\d+$/.test(q) ? (' ' + r.getAttribute('data-q').split(' ')[0] + ' ') === ' ' + q + ' ' : dq.indexOf(q) >= 0); r.style.display = hit ? '' : 'none'; if (hit) any = true; });
+      var em = document.getElementById('ram-empty'); if (em) em.hidden = any;
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target, a = el && el.getAttribute && el.getAttribute('data-action'); if (!a || a.indexOf('ram-') !== 0) return; var s = st();
+      if (a === 'ram-rem') { s.rem[el.getAttribute('data-k')] = el.checked; sv(); if (el.checked && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (x) { } } }
+      else if (a === 'ram-trk') { var d = el.getAttribute('data-d'); s.track[d] = s.track[d] || {}; s.track[d][el.getAttribute('data-k')] = el.checked; sv(); }
+      else if (a === 'ram-wird') { s.wird[el.getAttribute('data-d')] = el.checked; sv(); M.render(); }
+    });
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('[data-action^="ram-"]'); if (!el) return; var a = el.getAttribute('data-action'), m;
+      if (a === 'ram-pick') { M.ramUI.sel = parseInt(el.getAttribute('data-i'), 10); M.render(); }
+      else if (a === 'ram-nav') { m = M.ramMonth(); M.ramUI.sel = Math.max(0, Math.min(m.days.length - 1, (M.ramUI.sel || 0) + parseInt(el.getAttribute('data-v'), 10))); M.render(); }
+      else if (a === 'ram-share') { m = M.ramMonth(); var tx = dayText(m, m.days[M.ramUI.sel || 0]); if (navigator.share) navigator.share({ text: tx }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(tx).then(function () { M.toast && M.toast('نُسخ نص اليوم'); }); }
+      else if (a === 'ram-img') { m = M.ramMonth(); var cv = drawImage(m); cv.toBlob(function (b) { var f = new File([b], 'imsakiyya-' + m.hy + '.png', { type: 'image/png' }); M.ramLastImage = { size: b.size, w: cv.width, h: cv.height }; if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () { }); else { var u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); } }); }
+      else if (a === 'ram-print') { document.body.classList.add('ram-printing'); var cl = function () { document.body.classList.remove('ram-printing'); window.removeEventListener('afterprint', cl); }; window.addEventListener('afterprint', cl); window.print(); }
+    });
+    var css = document.createElement('style'); css.textContent = '@media print{body.ram-printing *{visibility:hidden}body.ram-printing #ram-tablecard,body.ram-printing #ram-tablecard *{visibility:visible}body.ram-printing #ram-tablecard{position:absolute;top:0;left:0;width:100%}body.ram-printing #ram-q{display:none}}'; document.head.appendChild(css);
+  })();
   /* the prayer plan: cached for the service worker and handed to the Android shell */
   MIH.planEntries = function (days) {
     var out = [];
