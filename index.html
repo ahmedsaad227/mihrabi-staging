@@ -15463,6 +15463,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     MIH.views.review = function () {
       var h = origRv(), due = dueList(), all = loadH().cards;
       if (!all.length) return h;
+      /* the surah-level card must not read as "nothing scheduled" while ayah sessions are scheduled below */
+      h = h.replace('لم تحدّد سورًا محفوظة بعد. علّم السور التي حفظتها في صفحة الحفظ، وسأجدول مراجعتها.', 'جدول مراجعة السور منفصل عن آيات التسميع أدناه. لم تحدّد سورًا محفوظة بعد؛ علّم ما حفظته في صفحة الحفظ.')
+       .replace('You have not marked any memorised surahs yet. Mark them on the Hifz page and I will schedule their review.', 'The surah review schedule is separate from the tasmee ayahs below. You have not marked any memorised surahs yet; mark them on the Hifz page.');
       var c = '<div class="card" id="tss-rv"><div class="row-title">' + esc(L('آيات من التسميع', 'Ayahs from tasmee\u02BF')) + '</div><div class="row-sub">' +
         esc(L('مستحق اليوم: ', 'Due today: ')) + num(due.length) + ' · ' + esc(L('إجمالي المجدول: ', 'Scheduled: ')) + num(all.length) + '</div>' +
         (due.length ? '<button class="btn btn-primary" style="margin-top:8px" data-tss="start">' + esc(L('راجع المستحق اليوم', 'Review what is due')) + '</button>' : '') + '</div>';
