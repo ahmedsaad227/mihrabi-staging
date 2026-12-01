@@ -5733,7 +5733,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         ['#/tasbih', 'i-beads', t('tasbihTitle')],
         ['#/dua', 'i-azkar', t('duaTitle')],
         ['#/hadith', 'i-azkar', t('hadithTitle')],
-        ['#/dhikr-auto', 'i-azkar', MIH.isAr() ? 'الذكر الآلي (تطبيق أندرويد)' : 'Auto spoken dhikr (Android app)'],
+        ['#/dhikr-auto', 'i-azkar', MIH.isAr() ? 'الذكر الآلي (تطبيق أندرويد)' : 'Auto dhikr (Android app)'],
         ['#/names', 'i-star', t('namesTitle')]
       ] },
       { k: 'secAudio', items: [
@@ -17176,12 +17176,18 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       setTimeout(function () { if (el.parentNode) el.remove(); }, 60000);
       return body;
     };
+    /* the Android native after-prayer reminder is the "post" setting of the alerts card (beta switch on and minutes > 0).
+       While it is on, the in-app web reminder is hidden; when it is off again the box is shown again. State is not changed. */
+    function nativePostOn() { var ab = M.state.alertsBeta || {}; return !!window.MihrabiNative && !!ab.on && (parseInt(ab.post, 10) || 0) > 0; }
+    M.adhanAfterNativeOn = nativePostOn;
+    function syncBox() { var b = document.getElementById('adhan-after-box'); if (b) { var h = nativePostOn(); b.style.display = h ? 'none' : ''; b.setAttribute('data-native-post', h ? '1' : '0'); } }
+    document.addEventListener('change', function (e) { var el = e.target; if (!el || !el.getAttribute) return; var a = el.getAttribute('data-action'); if (a === 'ab-set' || a === 'ab-switch') setTimeout(syncBox, 0); });
     M.adhanAfterField = function () {
       var f = M.adhanAfter();
       var nat = !!window.MihrabiNative;
-      if (nat) return '<div id="adhan-after-box" style="margin-top:14px"><div class="field"><span class="field-label">' + (M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</span><label class="switch"><input type="checkbox" id="adhan-after-on" disabled aria-disabled="true"><span></span></label></div><p class="sub" id="adhan-after-native" style="margin:8px 4px 0">' + (M.isAr() ? 'غير متاح في نسخة أندرويد (APK) حاليًا. هذا التذكير يعمل في المتصفح فقط وبشرط أن تكون صفحة التطبيق مفتوحة ونشطة.' : 'Not available in the Android (APK) app yet. This reminder works in the browser only, and only while the app page is open and active.') + '</p></div>';
+      if (nat) return '<div id="adhan-after-box" style="margin-top:14px' + (nativePostOn() ? ';display:none' : '') + '" data-native-post="' + (nativePostOn() ? '1' : '0') + '"><div class="field"><span class="field-label">' + (M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</span><label class="switch"><input type="checkbox" id="adhan-after-on" disabled aria-disabled="true"><span></span></label></div><p class="sub" id="adhan-after-native" style="margin:8px 4px 0">' + (M.isAr() ? 'غير متاح في نسخة أندرويد (APK) حاليًا. هذا التذكير يعمل في المتصفح فقط وبشرط أن تكون صفحة التطبيق مفتوحة ونشطة.' : 'Not available in the Android (APK) app yet. This reminder works in the browser only, and only while the app page is open and active.') + '</p></div>';
       var dis = f.on ? '' : ' disabled';
-      return '<div id="adhan-after-box" style="margin-top:14px">' +
+      return '<div id="adhan-after-box" style="margin-top:14px' + (nativePostOn() ? ';display:none' : '') + '" data-native-post="' + (nativePostOn() ? '1' : '0') + '">' +
         '<div class="field"><span class="field-label">' + (M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</span>' +
         '<label class="switch"><input type="checkbox" id="adhan-after-on"' + (f.on ? ' checked' : '') + '><span></span></label></div>' +
         '<div class="field"><span class="field-label">' + (M.isAr() ? 'بعد الأذان بـ' : 'Remind me after') + '</span>' +
@@ -17411,7 +17417,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   /* automatic spoken dhikr: entry page (the feature is a separate native screen in the Android app) */
   MIH.views.dhikrAuto = function () {
     var ar = MIH.isAr(), nat = !!(window.MihrabiNative && window.MihrabiNative.openAutoDhikr);
-    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + (ar ? 'الذكر الآلي' : 'Auto spoken dhikr') + '</h1></div><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/more">' + (ar ? 'المزيد' : 'More') + '</button></div>' +
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + (ar ? 'الذكر الآلي – التذكير الصوتي' : 'Auto spoken dhikr – spoken reminder') + '</h1></div><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/more">' + (ar ? 'المزيد' : 'More') + '</button></div>' +
       '<div class="card" id="dhikr-auto-card"><p class="sub">' + (nat
         ? (ar ? 'تذكير صوتي ينطق الذكر تلقائيًا في الخلفية وعلى شاشة القفل، يعمل بخدمة أندرويد ولا يحتاج فتح التطبيق. لم يُجرَّب بعد على جهاز حقيقي في هذه النسخة التجريبية.' : 'Spoken dhikr reminders run from an Android service, with the screen locked, without the app open. Not yet tested on a real device in this staging build.')
         : (ar ? 'هذه الميزة تعمل في تطبيق أندرويد فقط. المتصفح لا يستطيع نطق الأذكار في الخلفية أو بعد قفل الشاشة، لذلك لا يوجد هنا زر تشغيل.' : 'This feature works only in the Android app. A browser cannot speak dhikr in the background or with the screen locked, so there is no start button here.')) + '</p>' +
