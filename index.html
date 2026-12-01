@@ -4418,11 +4418,11 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var start = 0;
       for (var si = 0; si < 114; si++) {
         var cnt = MIH.quran.s[si][4];
-        for (var k = 0; k < cnt; k++) normAyahs.push({ s: si + 1, a: k + 1, t: MIH.norm(MIH.quran.a[start + k][0]) });
+        for (var k = 0; k < cnt; k++) normAyahs.push({ s: si + 1, a: k + 1, t: MIH.loose(MIH.quran.a[start + k][0]) });
         start += cnt;
       }
     }
-    var needle = MIH.norm(q);
+    var needle = MIH.loose(q);
     if (!needle) return [];
     var out = [];
     for (var i = 0; i < normAyahs.length && out.length < limit; i++) {
@@ -15478,6 +15478,40 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   MIH.tasmeeSchedule = { schedule: schedule, dueList: dueList };
 })();
 
+
+/* MIH_SURAH_INDEX: the surah index must not stay filtered by a search left in the box (staging). */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH || !MIH.views || !MIH.views.quran || typeof MIH.save !== 'function' || typeof MIH.norm !== 'function') return;
+  var T = ['_q', '_lq', '_aq'];                 /* quran, list and azkar search boxes: transient */
+  var origSave = MIH.save;
+
+  /* 1) never write a transient search box into the saved state */
+  MIH.save = function () {
+    var st = MIH.state, had = {}, keep = {};
+    if (!st) return origSave();
+    T.forEach(function (k) {
+      had[k] = Object.prototype.hasOwnProperty.call(st, k);
+      keep[k] = st[k];
+      delete st[k];
+    });
+    try { origSave(); } finally {
+      T.forEach(function (k) { if (had[k]) st[k] = keep[k]; else delete st[k]; });
+    }
+  };
+
+  /* 2) opening the index (or the Quran tab) starts from the full list; boot.js renders on the same event */
+  window.addEventListener('hashchange', function () {
+    if (/^#\/quran(\/index)?\/?$/.test(location.hash) && MIH.state && MIH.state._q) MIH.state._q = '';
+  });
+
+  /* 3) search form that ignores a doubled letter on both sides (shadda vs. two letters) */
+  MIH.loose = function (s) {
+    return MIH.norm(s).replace(/([\u0621-\u064A])\1+/g, '$1');
+  };
+})();
+
 /* views-sections.js */
 /* MIHRABI - local sections: daily deeds, charity log, Ramadan imsakiyya, progress.
    All on-device (localStorage 'mihrabi.sections.v1', included in the backup file). No accounts, no leaderboards.
@@ -15739,6 +15773,15 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   var nav = document.getElementById('nav');
 
   MIH.state = MIH.load();
+  /* MIH_SURAH_INDEX: a search box value saved by an older build must not filter the index (staging). */
+  (function () {
+    var st = MIH.state, hit = false;
+    if (!st) return;
+    ['_q', '_lq', '_aq'].forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(st, k)) { delete st[k]; hit = true; }
+    });
+    if (hit) { try { MIH.save(); } catch (e) { } }
+  })();
   if (!MIH.state.themeV3) { if (MIH.state.theme === 'auto') MIH.state.theme = 'dark'; MIH.state.themeV3 = true; MIH.save(); }
   MIH.exactAlarm = function () {
     try {
