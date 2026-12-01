@@ -4664,12 +4664,12 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 
   /* search across the whole mushaf, diacritic-insensitive */
   MIH.quranSearch = function (q, limit) {
-    var needle = MIH.norm(String(q || '').trim());
+    var needle = MIH.loose(String(q || '').trim());
     if (needle.length < 2) return [];
     var out = [];
     var a = MIH.quran.a;
     for (var i = 0; i < a.length; i++) {
-      if (MIH.norm(a[i][0]).indexOf(needle) > -1) {
+      if (MIH.loose(a[i][0]).indexOf(needle) > -1) {
         out.push({ s: a[i][1], a: a[i][2], text: a[i][0] });
         if (out.length >= (limit || 60)) break;
       }
@@ -15512,6 +15512,172 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   };
 })();
 
+
+/* MIH_QURAN_INDEX: the mushaf opens on the surah index, with index / bookmarks tabs (staging). */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH || !MIH.views || typeof MIH.esc !== 'function' || !MIH.quran) return;
+  var esc = MIH.esc;
+  var t = function (k) { return MIH.t(k); };
+  function ar() { return MIH.isAr(); }
+  function L(a, e) { return ar() ? a : e; }
+  function loose(s) { return (MIH.loose || MIH.norm)(s); }
+  function marks() { return (MIH.state.bookmarks || []).slice(); }
+  function nameOf(b) { return (b.n && String(b.n).trim()) ? String(b.n) : (MIH.surahName(b.s) + ' · ' + t('ayah') + ' ' + b.a); }
+  function posOf(b) { return MIH.surahName(b.s) + ' · ' + t('ayah') + ' ' + b.a; }
+  var EDIT = null;                                   /* {s,a} while a bookmark name is being edited */
+  var NORM = null;
+
+  function searchAyahs(q, limit) {
+    if (!NORM) {
+      NORM = [];
+      var start = 0;
+      for (var si = 0; si < 114; si++) {
+        var cnt = MIH.quran.s[si][4];
+        for (var k = 0; k < cnt; k++) NORM.push({ s: si + 1, a: k + 1, t: loose(MIH.quran.a[start + k][0]) });
+        start += cnt;
+      }
+    }
+    var needle = loose(q);
+    if (!needle) return [];
+    var out = [];
+    for (var i = 0; i < NORM.length && out.length < limit; i++) if (NORM[i].t.indexOf(needle) > -1) out.push(NORM[i]);
+    return out;
+  }
+
+  function surahRows(q) {
+    var rows = [];
+    for (var i = 0; i < 114; i++) {
+      var s = MIH.quran.s[i];
+      if (q) {
+        var hay = MIH.norm(s[0]) + ' ' + s[1].toLowerCase() + ' ' + s[2].toLowerCase();
+        if (hay.indexOf(MIH.norm(q).toLowerCase()) === -1) continue;
+      }
+      rows.push(i + 1);
+    }
+    return rows.map(function (n) {
+      var sx = MIH.quran.s[n - 1];
+      var meta = (ar() ? (sx[3] === 'Meccan' ? t('meccan') : t('medinan')) : sx[3]) + ' · ' + sx[4] + ' ' + t('ayah');
+      return '<button class="surah-row" data-action="nav" data-to="#/quran/' + n + '">' +
+        '<span class="surah-num num">' + n + '</span>' +
+        '<span class="row-main"><span class="surah-name">' + esc(ar() ? sx[0] : sx[1]) + '</span>' +
+        '<span class="surah-meta">' + esc(meta) + '</span></span>' +
+        (MIH.surahRowExtras ? MIH.surahRowExtras(n, sx[3] === 'Meccan') : '') +
+        '<svg class="chev"><use href="#i-chev"/></svg></button>';
+    }).join('');
+  }
+
+  function indexHtml(lr, q) {
+    var rows = surahRows(q);
+    var hits = q ? searchAyahs(q, 60) : [];
+    var hitHtml = q ? ('<div class="section-head"><h2 class="h2">' + esc(t('searchQuran')) + '</h2><span class="badge num">' + hits.length + (hits.length === 60 ? '+' : '') + '</span></div>' +
+      '<div class="card" style="padding:6px 16px">' + (hits.length ? hits.map(function (h) {
+        var raw = MIH.quran.a[MIH.surahStart(h.s) + h.a - 1][0];
+        var snippet = raw.length > 110 ? raw.slice(0, 110) + '…' : raw;
+        return '<button class="row" data-action="nav" data-to="#/quran/' + h.s + '/' + h.a + '">' +
+          '<span class="row-main"><span class="row-title">' + esc(MIH.surahName(h.s)) + ' · ' + esc(t('ayah')) + ' ' + h.a + '</span>' +
+          '<span class="row-sub" style="font-family:var(--font-quran);font-size:16px;line-height:1.9">' + esc(snippet) + '</span></span>' +
+          '<svg class="chev"><use href="#i-chev"/></svg></button>';
+      }).join('') : '<p class="sub" style="padding:10px 0">' + esc(L('لا نتائج', 'No results')) + '</p>') + '</div>') : '';
+
+    return '<div class="card card-cont" style="margin-top:14px">' +
+        '<div class="hero-label">' + esc(t('quranContinue')) + '</div>' +
+        '<div class="h2" style="margin-top:6px">' + esc(MIH.surahName(lr.s)) + ' · ' + t('ayah') + ' ' + lr.a + '</div>' +
+        '<div class="sub" style="margin-top:2px">' + esc(MIH.quran.s[lr.s - 1][2]) + '</div>' +
+        '<button class="btn btn-gold mt-16" data-action="nav" data-to="#/quran/' + lr.s + '/' + lr.a + '">' + esc(t('wirdContinue')) + '</button>' +
+      '</div>' +
+      '<div class="card" style="padding:6px 16px;margin-top:12px"><button class="row" data-action="nav" data-to="#/mushaf/' + (lr && lr.at ? MIH.pageForAyah(lr.s, lr.a) : 1) + '">' +
+        '<span class="row-main"><span class="row-title">' + esc(t('mushafPages')) + '</span><span class="row-sub">' + esc(t('mushafPagesSub')) + '</span></span>' +
+        '<svg class="chev"><use href="#i-chev"/></svg></button></div>' +
+      '<div class="mt-16" style="position:relative">' +
+        '<input type="search" aria-label="' + esc(t('searchQuran')) + '" placeholder="' + esc(t('searchQuran')) + '" value="' + esc(q) + '" data-action="quran-search">' +
+      '</div>' +
+      hitHtml +
+      '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + rows.length + '</span></div>' +
+      '<div class="card" style="padding:6px 16px">' + (rows || '<p class="sub">' + esc(L('لا سورة بهذا الاسم', 'No surah by that name')) + '</p>') + '</div>';
+  }
+
+  function marksHtml(bm, lr) {
+    var rows = bm.map(function (b) {
+      var editing = EDIT && EDIT.s === b.s && EDIT.a === b.a;
+      var body = editing
+        ? '<div style="padding:10px 0 6px">' +
+            '<input id="bm-name" type="text" maxlength="40" value="' + esc(b.n || '') + '" placeholder="' + esc(L('اسم العلامة (اختياري)', 'Bookmark name (optional)')) + '" aria-label="' + esc(L('اسم العلامة', 'Bookmark name')) + '" style="width:100%">' +
+            '<div style="display:flex;gap:8px;margin-top:8px">' +
+              '<button class="btn btn-sm" data-action="bm-save" data-s="' + b.s + '" data-a="' + b.a + '">' + esc(L('حفظ', 'Save')) + '</button>' +
+              '<button class="btn btn-sm btn-ghost" data-action="bm-cancel">' + esc(L('إلغاء', 'Cancel')) + '</button>' +
+            '</div></div>'
+        : '<button class="row" data-action="nav" data-to="#/mushaf-flow/' + b.s + '/' + b.a + '">' +
+            '<span class="row-main"><span class="row-title">' + esc(nameOf(b)) + '</span>' +
+            '<span class="row-sub">' + esc(posOf(b)) + '</span></span>' +
+            '<svg class="chev"><use href="#i-chev"/></svg></button>' +
+          '<div style="display:flex;gap:8px;padding:0 0 10px">' +
+            '<button class="btn btn-sm btn-ghost" data-action="bm-rename" data-s="' + b.s + '" data-a="' + b.a + '">' + esc(L('إعادة تسمية', 'Rename')) + '</button>' +
+            '<button class="btn btn-sm btn-ghost" data-action="bm-del" data-s="' + b.s + '" data-a="' + b.a + '">' + esc(L('حذف', 'Delete')) + '</button>' +
+          '</div>';
+      return '<div class="bm-item" data-s="' + b.s + '" data-a="' + b.a + '" style="border-bottom:1px solid var(--line)">' + body + '</div>';
+    }).join('');
+
+    return '<div class="section-head" style="margin-top:14px"><h2 class="h2">' + esc(L('العلامات المرجعية', 'Bookmarks')) + '</h2><span class="badge num">' + bm.length + '</span></div>' +
+      (bm.length
+        ? '<div class="card" style="padding:2px 16px">' + rows + '</div>'
+        : '<div class="card"><p class="sub">' + esc(L('لا علامات بعد. افتح أي آية في المصحف واضغط أيقونة العلامة، أو أضف علامة عند موضع قراءتك الحالي.', 'No bookmarks yet. Open a verse in the mushaf and tap the bookmark icon, or add one at your current reading position.')) + '</p></div>') +
+      '<button class="btn btn-primary mt-16" data-action="bm-add-here" data-s="' + lr.s + '" data-a="' + lr.a + '">' + esc(L('أضف علامة عند موضع القراءة الحالي', 'Add a bookmark at the current reading position')) + '</button>' +
+      '<p class="sub" style="margin-top:10px">' + esc(L('موضع القراءة الحالي: ', 'Current reading position: ')) + esc(posOf(lr)) + '</p>';
+  }
+
+  MIH.views.quranIndex = function (tab) {
+    tab = tab === 'marks' ? 'marks' : 'index';
+    var lr = MIH.state.lastRead || { s: 1, a: 1 };
+    var q = tab === 'index' ? (MIH.state._q || '') : '';
+    var head = '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('quran')) + '</h1>' +
+        '<p class="sub">' + esc(t('surahs')) + ' · 114</p></div>' +
+        '<span class="badge badge-green">' + esc(t('offlineReady')) + '</span></div>' +
+      '<div class="seg" role="tablist" aria-label="' + esc(L('المصحف', 'Mushaf')) + '">' +
+        '<button role="tab" data-action="nav" data-to="#/quran/index" aria-pressed="' + (tab === 'index') + '">' + esc(L('الفهرس', 'Index')) + '</button>' +
+        '<button role="tab" data-action="nav" data-to="#/quran/marks" aria-pressed="' + (tab === 'marks') + '">' + esc(L('العلامات المرجعية', 'Bookmarks')) + '</button>' +
+      '</div>';
+    return '<div class="view">' + head + (tab === 'marks' ? marksHtml(marks(), lr) : indexHtml(lr, q)) + '</div>';
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a.indexOf('bm-') !== 0) return;
+    var s = parseInt(el.getAttribute('data-s'), 10), an = parseInt(el.getAttribute('data-a'), 10);
+    var bm = MIH.state.bookmarks || [];
+    if (a === 'bm-rename') {
+      EDIT = { s: s, a: an }; MIH.render();
+      var inp = document.getElementById('bm-name');
+      if (inp) { inp.focus(); if (inp.select) inp.select(); }
+      return;
+    }
+    if (a === 'bm-cancel') { EDIT = null; MIH.render(); return; }
+    if (a === 'bm-save') {
+      var f = document.getElementById('bm-name');
+      var name = f ? String(f.value || '').trim().slice(0, 40) : '';
+      bm.forEach(function (b) { if (b.s === s && b.a === an) { if (name) b.n = name; else delete b.n; } });
+      MIH.state.bookmarks = bm; EDIT = null; MIH.save(); MIH.render();
+      MIH.toast(L('تم حفظ اسم العلامة', 'Bookmark name saved'));
+      return;
+    }
+    if (a === 'bm-del') {
+      MIH.state.bookmarks = bm.filter(function (b) { return !(b.s === s && b.a === an); });
+      EDIT = null; MIH.save(); MIH.render();
+      MIH.toast(L('تم حذف العلامة', 'Bookmark deleted'));
+      return;
+    }
+    if (a === 'bm-add-here') {
+      if (!bm.some(function (b) { return b.s === s && b.a === an; })) { bm.push({ s: s, a: an }); MIH.state.bookmarks = bm; MIH.save(); }
+      MIH.render();
+      MIH.toast(L('تمت إضافة العلامة', 'Bookmark added'));
+      return;
+    }
+  });
+})();
+
 /* views-sections.js */
 /* MIHRABI - local sections: daily deeds, charity log, Ramadan imsakiyya, progress.
    All on-device (localStorage 'mihrabi.sections.v1', included in the backup file). No accounts, no leaderboards.
@@ -15906,7 +16072,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
          Quran tab resumes where he stopped. The index is only at #/quran/index. */
       var lv = MIH.state.lastView || null;
       var wantFlow = (MIH.state.readMode === 'flow');
-      if (parts[1] === 'index') { view = 'quran'; html = MIH.views.quran(); }
+      if (parts[1] === 'index' || parts[1] === 'marks') { view = 'quran'; html = (MIH.views.quranIndex || MIH.views.quran)(parts[1]); }
       else if (parts.length >= 3 && parts[2]) {
         var qs = parseInt(parts[1], 10) || 1, qa = parseInt(parts[2], 10) || 1;
         window.location.replace(wantFlow ? '#/mushaf-flow/' + qs + '/' + qa : '#/mushaf/' + MIH.pageForAyah(qs, qa));
@@ -15918,11 +16084,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         return '';
       }
       else {
-        var back = lv && lv.mode === 'flow' ? '#/mushaf-flow/' + lv.s + '/' + lv.a
-          : lv && lv.mode === 'page' ? '#/mushaf/' + lv.page
-          : '#/mushaf/' + (MIH.state.lastRead && MIH.state.lastRead.at ? MIH.pageForAyah(MIH.state.lastRead.s, MIH.state.lastRead.a) : 1);
-        window.location.replace(back);
-        return '';
+        /* MIH_QURAN_INDEX: the mushaf opens on the surah index; the last position is offered there */
+        view = 'quran'; html = (MIH.views.quranIndex || MIH.views.quran)('index');
       }
     }
     else if (parts[0] === 'azkar') {
