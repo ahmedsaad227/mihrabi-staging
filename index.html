@@ -13027,7 +13027,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var shown = S.res || idx < S.shown;
       if (shown) {
         body = w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w);
-        if (r) cls += ' ' + r.st;
+        if (r && !S.revealed) cls += ' ' + r.st;
         else cls += ' shown';
       } else {
         body = '<span class="tsm-blank" style="width:' + Math.max(2.2, T.norm(w).length * 0.62) + 'ch"></span>';
@@ -13041,7 +13041,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var prevB = '<button class="btn btn-ghost" data-tsm="prev"' + (S.i > 0 ? '' : ' disabled') + '>' + esc(L('‹ السابقة', '‹ Previous')) + '</button>';
     var allOn = (S.shown || 0) >= S.words.length;
     var allB = '<button class="btn btn-ghost" data-tsm="' + (allOn ? 'hideall' : 'showall') + '">' + esc(allOn ? L('إخفاء الكل', 'Hide all') : L('إظهار الكل', 'Show all')) + '</button>';
-    var revealNote = S.revealed ? '<p class="sub tsm-msg">' + esc(L('هذه الآية مكشوفة: لا تُحسب إتقانًا، ولا تُحذف بها أخطاء محفوظة.', 'This ayah was revealed: it does not count as mastery, and it clears no saved mistake.')) + '</p>' : '';
+    var revealNote = S.revealed ? '<p class="sub">' + esc(L('هذه الآية مكشوفة: لا تُحسب إتقانًا، ولا تُحذف بها أخطاء محفوظة.', 'This ayah was revealed: it does not count as mastery, and it clears no saved mistake.')) + '</p>' : '';
     var canMic = MIH.voice && MIH.voice.canListen && MIH.voice.canListen();
     var controls = '';
     if (!S.res) {
@@ -13059,7 +13059,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       controls = (S.revealed ? '<div class="tsm-score"><b>' + esc(L('الآية مكشوفة، لم تُحسب', 'Ayah revealed, not counted')) + '</b></div>'
         : '<div class="tsm-score"><b>' + num(okN) + '/' + num(S.words.length) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>') +
         revealNote +
-        '<p class="sub">' + esc(L('اضغط أي كلمة لتغيير علامتها بين صحيحة وخاطئة.', 'Tap any word to flip its mark between right and wrong.')) + '</p>' +
+        (S.revealed ? '' : '<p class="sub">' + esc(L('اضغط أي كلمة لتغيير علامتها بين صحيحة وخاطئة.', 'Tap any word to flip its mark between right and wrong.')) + '</p>') +
         '<div class="tsm-actions">' + listen + prevB + '<button class="btn btn-ghost" data-tsm="retry">' + esc(L('أعد المحاولة', 'Try again')) + '</button>' +
         '<button class="btn btn-primary" data-tsm="next">' + esc(S.i + 1 < total ? L('الآية التالية', 'Next ayah') : L('إنهاء', 'Finish')) + '</button></div>';
     }
