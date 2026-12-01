@@ -3704,7 +3704,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v155';
+  MIH.VERSION = 'v156';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -13836,6 +13836,12 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function solve(input) {
     input = input || {};
     var c = {}; HEIRS.forEach(function (k) { c[k] = Math.max(0, Math.floor(+((input.heirs || {})[k]) || 0)); });
+    /* an unknown heir key must never be dropped silently: a typo would otherwise produce a confident
+       distribution for a different set of heirs. Options live outside `heirs` (radd, estate, debts, will,
+       pregnancy, missing, khuntha), so anything else inside `heirs` is a caller error. */
+    var unknownHeirs = Object.keys(input.heirs || {}).filter(function (k) { return HEIRS.indexOf(k) === -1 && +((input.heirs || {})[k]) > 0; });
+    if (unknownHeirs.length) return { ok: false, error: 'unknown_heir', unknown: unknownHeirs, shares: {}, steps: [], blocked: [],
+      unsupported: [{ id: 'unknown_heir', ar: 'أسماء وارثين غير معروفة: ' + unknownHeirs.join('، ') }], warnings: [], sum: F(0) };
     var opts = { radd: input.radd !== false };
     var steps = [], unsupported = [], blocked = [], shares = {}, warnings = [];
     var say = function (rule, text) { steps.push({ rule: rule, text: text }); };
@@ -14040,12 +14046,17 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     /* totals */
     var fixedTotal = ZERO; Object.keys(fixed).forEach(function (k) { fixedTotal = add(fixedTotal, fixed[k]); });
     var rest = sub(ONE, fixedTotal);
-    var awl = false, radd = false, bayt = ZERO;
+    var awl = false, radd = false, bayt = ZERO, residue = null;
     var out = {};
     var asabaKeys = Object.keys(asabaBy);
     var hasAsabaHeir = asabaKeys.length > 0;
+    var fixedBeforeAwl = null;
     if (cmp(fixedTotal, ONE) > 0 && !akdariyya) {
       awl = true;
+      /* keep the pre-awl fixed shares so the caller can report the original أصل المسألة and the عول separately.
+         Additive only: nothing below reads this field, so no result changes. */
+      fixedBeforeAwl = {};
+      Object.keys(fixed).forEach(function (k) { fixedBeforeAwl[k] = fixed[k]; });
       say('العول', 'مجموع الفروض ' + str(fixedTotal) + ' أكبر من الواحد، فتُنسب الأنصبة إلى المجموع');
       Object.keys(fixed).forEach(function (k) { fixed[k] = div(fixed[k], fixedTotal); });
       fixedTotal = ONE; rest = ZERO;
@@ -14091,9 +14102,18 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         radders.forEach(function (k) { fixed[k] = mul(avail, div(fixed[k], rsum)); });
         rest = ZERO;
       } else if (radders.length === 0 && (fixed.husband || fixed.wife)) {
-        bayt = rest; say('الباقي', 'لا وارث غير الزوجين: الباقي ' + str(rest) + ' لبيت المال أو الأرحام، وهذا خارج نطاق التطبيق، راجع عالما أو قاضيا');
-        unsupported.push({ id: 'arham', ar: 'ذوو الأرحام وبيت المال: غير مدعومين' });
-      } else { bayt = rest; say('الباقي', 'يبقى ' + str(rest) + ' بلا راد: لبيت المال في القول القديم'); }
+        /* The fixed shares are allocated. The residue has no eligible heir among the categories this engine
+           supports. It is named here and its destination is stated, so the screen cannot show "arham unsupported"
+           next to a remainder that was quietly relabelled as if arham had taken it. */
+        bayt = rest;
+        residue = { n: rest.n, d: rest.d, destination: 'baytAlMal', reason: 'no_supported_heir' };
+        say('الباقي', 'أُعطيت الفروض لأصحابها، وبقي ' + str(rest) + ' لا يستحقه أحد من الورثة المدعومين في التطبيق، فيُصرف إلى بيت المال. وذوو الأرحام (الأقارب الذين ليسوا من أصحاب الفروض ولا العصبة) غير مدعومين هنا ولم يُعطوا شيئًا؛ والمسألة تحتاج عالمًا أو قاضيًا.');
+        unsupported.push({ id: 'arham', ar: 'ذوو الأرحام غير مدعومين في التطبيق: لا يُعطون شيئًا، والباقي يُصرف إلى بيت المال.' });
+      } else {
+        bayt = rest;
+        residue = { n: rest.n, d: rest.d, destination: 'baytAlMal', reason: 'no_radd_old_saying' };
+        say('الباقي', 'يبقى ' + str(rest) + ' ولا عاصب له ولا ردّ في هذا القول، فيُصرف إلى بيت المال (القول القديم عند الشافعية).');
+      }
     }
     var ids = HEIRS.filter(function (k) { return c[k] > 0; });
     ids.forEach(function (k) {
@@ -14108,7 +14128,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var ok = cmp(sum2, ONE) === 0;
     var amounts = {};
     if (input.estate !== undefined) { ids.forEach(function (k) { var v = mul(shares[k].total, net); amounts[k] = Number(v.n * 100n / v.d) / 100; }); }
-    return { ok: ok, shares: shares, blocked: blocked, steps: steps, unsupported: unsupported, awl: awl, radd: radd, umariyyatan: umar, mushtaraka: mushtaraka, akdariyya: akdariyya, baytAlMal: bayt, net: net, amounts: amounts, warnings: warnings, sum: sum2,
+    return { ok: ok, shares: shares, blocked: blocked, steps: steps, unsupported: unsupported, fixedBeforeAwl: fixedBeforeAwl, awl: awl, radd: radd, umariyyatan: umar, mushtaraka: mushtaraka, akdariyya: akdariyya, baytAlMal: bayt, residue: residue, net: net, amounts: amounts, warnings: warnings, sum: sum2,
       note: 'غير مراجَع من عالم. الحالات المركبة أو المختلف فيها تحتاج إلى عالم أو قاضٍ.', str: str, labels: AR };
   }
   var api = { solve: solve, HEIRS: HEIRS, labels: AR, str: str, F: F };
@@ -15154,12 +15174,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         '<div class="m2-row"><span>الوصية المنفَّذة</span><b>' + fm(willDone) + (willWanted > willDone ? ' (من أصل ' + fm(willWanted) + '، والزائد يحتاج إجازة الورثة)' : '') + '</b></div>' +
         '<div class="m2-row"><span>صافي التركة القابلة للتوزيع</span><b>' + fm(dist) + '</b></div>' +
         '<div class="m2-row"><span>مجموع أنصبة الورثة</span><b>' + fm(sumAmt) + '</b></div>' +
-        '<div class="m2-row"><span>التحقق</span><b>' + (Math.abs(diff) < 0.01 ? 'مطابق: لا زيادة ولا نقص' : (diff > 0 ? 'يتبقى ' + fm(diff) + ' بلا وارث مدعوم (بيت المال أو الأرحام خارج النطاق)' : 'فرق ' + fm(-diff) + ' يحتاج مراجعة')) + '</b></div></div>';
+        '<div class="m2-row"><span>التحقق</span><b>' + (Math.abs(diff) < 0.01 ? 'مطابق: لا زيادة ولا نقص' : (diff > 0 ? 'يتبقى ' + fm(diff) + ' لا يستحقه وارث مدعوم، ويُصرف إلى بيت المال' : 'فرق ' + fm(-diff) + ' يحتاج مراجعة')) + '</b></div></div>';
     } else {
       recon = '<div class="m2-c"><b>الملخص النهائي</b><div class="m2-sub">لم تُدخل قيمة للتركة، فالأنصبة معروضة ككسور فقط. أدخل التركة والديون لعرض المبالغ والتحقق من مجموع الأنصبة.</div><div class="m2-row"><span>مجموع الأنصبة ككسر</span><b dir="ltr">' + esc(E.str(r.sum || { n: 0, d: 1 })) + '</b></div></div>';
     }
     out += '<div class="m2-c"><table><tr><th>الوارث</th><th>النصيب</th><th>النسبة</th><th>المبلغ</th><th>السبب</th></tr>' + rows + '</table>' +
-      (r.baytAlMal && Number(r.baytAlMal.n) ? '<div class="m2-warn">يبقى ' + esc(E.str(r.baytAlMal)) + ' من التركة بلا وارث مدعوم، ولا يوزّعه التطبيق (بيت المال أو الأرحام خارج النطاق).</div>' : '') + '</div>';
+      (r.residue && Number(r.residue.n) ? '<div class="m2-warn"><b>الباقي: ' + esc(E.str(r.residue)) + '</b> لا يستحقه أحد من الورثة المدعومين في التطبيق، فيُصرف إلى بيت المال. لم يُعطَ ذوو الأرحام شيئًا لأنهم غير مدعومين هنا.</div>' : (r.baytAlMal && Number(r.baytAlMal.n) ? '<div class="m2-warn">الباقي ' + esc(E.str(r.baytAlMal)) + ' لا يستحقه وارث مدعوم، فيُصرف إلى بيت المال.</div>' : '')) + '</div>';
     try {
       if (MIH.tashih && MIH.tashih.computeTashih) {
         var rawT = r.fixedBeforeAwl || null;
