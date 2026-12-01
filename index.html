@@ -4563,7 +4563,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         (surah !== 1 && surah !== 9 ? '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
         html.join('') +
       '</div>' +
-      '<div class="footer-note">' + (MIH.isAr() ? 'النص العثماني: مشروع تنزيل (tanzil.net) عبر AlQuran Cloud · ' : 'Uthmani text: Tanzil via AlQuran Cloud · ') +
+      '<div class="footer-note">' + (MIH.isAr() ? 'النص العثماني: ' + 'Tanzil (tanzil.net) · CC BY 3.0 · عبر AlQuran Cloud (حسب سجل المشروع، غير متحقَّق منه بشكل مستقل)' + ' · ' : 'Uthmani text: ' + 'Tanzil (tanzil.net) · CC BY 3.0 · via AlQuran Cloud (as recorded by the project, not independently verified)' + ' · ') +
         '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/credits">' + esc(t('credits')) + '</button></div>' +
       (MIH.abBar ? MIH.abBar() : '') +
       MIH.mushafSheet(surah) +
@@ -6384,7 +6384,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     { whatAr: 'روابط الموسوعة الفقهية الكويتية (روابط فقط، لا نص مضمَّن)', whatEn: 'Kuwaiti Fiqh Encyclopedia (links only, no text included)', who: 'وزارة الأوقاف والشؤون الإسلامية، الكويت. عبر IslamHouse', lic: 'IslamHouse states no licence on the book page. Its FAQ says it publishes open-rights works that may be shared unchanged with credit. The app only links to the PDFs on IslamHouse and does not store or reproduce any text.', url: 'https://islamhouse.com/ar/books/191979/' },
     { whatAr: 'نص منهاج الطالبين (بحث مِحراب AI الفقهي)', whatEn: 'Minhaj al-Talibin text (fiqh search)', who: 'يحيى بن شرف النووي (ت 676 هـ). نسخة رقمية من OpenITI، ملف JK001168 المنقّى من الحواشي', lic: 'OpenITI states that texts dated 1900 or earlier are in the public domain. The GitHub repository has no licence file. The text is unproofread and was not reviewed by a scholar. Only page, paragraph and quote markers were removed.', url: 'https://github.com/OpenITI/0700AH/tree/master/data/0676Nawawi/0676Nawawi.MinhajTalibin' },
     { whatAr: 'المساجد القريبة (خريطة)', whatEn: 'Nearby mosques (map data)', who: 'OpenStreetMap contributors via Overpass API', lic: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
-    { whatAr: 'النص القرآني (الرسم العثماني)', whatEn: 'Quran text (Uthmani)', who: 'Tanzil Project', lic: 'Free use with attribution', url: 'https://tanzil.net' },
+    { whatAr: 'النص القرآني (الرسم العثماني)', whatEn: 'Quran text (Uthmani)', who: 'Tanzil Project', lic: 'CC BY 3.0 · via AlQuran Cloud (as recorded by the project, not independently verified)', url: 'https://tanzil.net' },
     { whatAr: 'الترجمة الإنجليزية ١', whatEn: 'English translation 1', who: 'M. M. Pickthall (1930)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.pickthall' },
     { whatAr: 'الترجمة الإنجليزية ٢', whatEn: 'English translation 2', who: 'Abdullah Yusuf Ali (1934)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.yusufali' },
     { whatAr: 'الترجمة الإنجليزية ٣', whatEn: 'English translation 3', who: 'Ahmed Ali (1917)', lic: 'Licence not yet verified (the app source table records AlQuran Cloud as the source; upstream not verified)', url: 'https://api.alquran.cloud/edition/en.ahmedali' },
@@ -9412,7 +9412,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }).join('');
 
     var sources = [
-      ['libSrcQuran', 'Tanzil (tanzil.net) ' + t('libVia') + ' AlQuran Cloud', 'CC BY 3.0'],
+      ['libSrcQuran', 'Tanzil (tanzil.net)', MIH.isAr() ? 'CC BY 3.0 · عبر AlQuran Cloud (حسب سجل المشروع، غير متحقَّق منه بشكل مستقل)' : 'CC BY 3.0 · via AlQuran Cloud (as recorded by the project, not independently verified)'],
       /* MIH_SOURCES_CREDIT */ ['libSrcTr', 'Yusuf Ali · Pickthall · Ahmed Ali · ' + t('libVia') + ' AlQuran Cloud (alquran.cloud), as recorded in the app source table; upstream not verified', t('libTrUnver')],
       ['libSrcTrFr', 'Noor International Center (Montada) ' + t('libVia') + ' QuranEnc (quranenc.com)', t('libTrUnver')],
       ['libSrcTafsir', t('libTafsirRemoved'), '—'],
