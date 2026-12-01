@@ -16738,8 +16738,15 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     function dayText(m, d) {
       var c = M.state.city, f = M.fmt, t = d.t;
       return 'إمساكية رمضان ' + num(m.hy) + ' · ' + (M.isAr() ? c.ar : c.en) + '\n' + 'اليوم ' + num(d.i) + ' · ' + hstr(d.h) + ' · ' + dstr(d.date) + '\n' +
-        'الإمساك ' + f(t.imsak) + ' · الفجر ' + f(t.fajr) + ' · الشروق ' + f(t.sunrise) + ' · الظهر ' + f(t.dhuhr) + ' · العصر ' + f(t.asr) + ' · المغرب ' + f(t.maghrib) + ' · العشاء ' + f(t.isha);
+        'الإمساك ' + f(t.imsak) + ' · الفجر ' + f(t.fajr) + ' · الشروق ' + f(t.sunrise) + ' · الظهر ' + f(t.dhuhr) + ' · العصر ' + f(t.asr) + ' · المغرب ' + f(t.maghrib) + ' · العشاء ' + f(t.isha) + '\n' + ctxLines(m).join('\n');
     }
+    function ctxLines(m) {
+      var c = M.state.city, ml = (window.PrayerTimes.METHOD_LABELS || {})[M.state.method] || {}, mn = ml.ar || ml.en || String(M.state.method);
+      return ['المدينة: ' + (c.ar || c.en) + ' · المنطقة الزمنية: ' + c.tz, 'طريقة الحساب: ' + mn + ' · المذهب (العصر): ' + (M.state.madhab === 'hanafi' ? 'حنفي' : 'شافعي (الجمهور)'),
+        'الإمساك احتياط اختياري قبل الفجر بـ ' + m.adj + ' دقيقة؛ نهاية السحور عند الفجر.',
+        'التواريخ الهجرية محسوبة بتقويم أم القرى (حساب لا رؤية)؛ قد يختلف أول رمضان بيوم، وليست مؤكدة برؤية الهلال.'];
+    }
+    M.ramCtx = ctxLines;
     M.ramDayText = dayText;
     M.ramTable = function () {
       var m = M.ramMonth(); if (!m) return '<div class="card">تعذّر تحديد شهر رمضان.</div>';
@@ -16770,16 +16777,16 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       var notif = window.Notification ? '' : ' (الإشعارات غير مدعومة في هذا المتصفح: يظهر تنبيه داخل الصفحة فقط)';
       var apk = !!window.MihrabiNative;
       var rem = '<div class="card"><div class="h3">تذكيرات رمضان</div><div class="sub">' + (apk ? 'التذكيرات هنا تعمل في المتصفح فقط وغير متاحة في تطبيق الأندرويد بعد؛ لم تُجرَّب على الجهاز.' : 'تعمل والصفحة مفتوحة ونشطة فقط؛ إن أُغلق المتصفح أو أُوقف التبويب لن يصل التذكير. لا إشعار خلفي في الويب.' + notif) + '</div>' +
-        REM.map(function (r) { var off = r[2] === 0 ? 'عند الوقت' : (r[2] < 0 ? 'قبل بـ ' + num(-r[2]) + ' د' : 'بعد بـ ' + num(r[2]) + ' د'); return '<label class="md-row" style="gap:10px"><input type="checkbox" data-action="ram-rem" data-k="' + r[0] + '"' + (s.rem[r[0]] ? ' checked' : '') + (apk ? ' disabled' : '') + '><span style="flex:1">' + r[1] + '</span><span class="sub num">' + off + '</span></label>'; }).join('') + '</div>';
+        REM.map(function (r) { var off = r[2] === 0 ? 'عند الوقت' : (r[2] < 0 ? 'قبل بـ ' + num(-r[2]) + ' د' : 'بعد بـ ' + num(r[2]) + ' د'); return '<label class="md-row ram-grid"><input type="checkbox" data-action="ram-rem" data-k="' + r[0] + '"' + (s.rem[r[0]] ? ' checked' : '') + (apk ? ' disabled' : '') + '><span>' + r[1] + '</span><span class="sub num">' + off + '</span></label>'; }).join('') + '</div>';
       var done = s.track[key] || {};
-      var trk = '<div class="card"><div class="h3">عبادات يوم ' + num(d.i) + '</div><div class="sub">محفوظة على جهازك فقط.</div>' + TRK.map(function (r) { return '<label class="md-row" style="gap:10px"><input type="checkbox" data-action="ram-trk" data-d="' + key + '" data-k="' + r[0] + '"' + (done[r[0]] ? ' checked' : '') + '><span>' + r[1] + '</span></label>'; }).join('') + '</div>';
+      var trk = '<div class="card"><div class="h3">عبادات يوم ' + num(d.i) + '</div><div class="sub">محفوظة على جهازك فقط.</div>' + TRK.map(function (r) { return '<label class="md-row ram-grid"><input type="checkbox" data-action="ram-trk" data-d="' + key + '" data-k="' + r[0] + '"' + (done[r[0]] ? ' checked' : '') + '><span>' + r[1] + '</span><span></span></label>'; }).join('') + '</div>';
       var plan = '<div class="card"><div class="h3">ختمة القرآن في ' + num(m.days.length) + ' يومًا</div><div class="sub">جزء لكل يوم، من فهرس الأجزاء والصفحات المضمّن في التطبيق (مصحف المدينة، ٦٠٤ صفحة). التقدم محفوظ على جهازك.</div>' +
         (function () {
           var JUZ = window.MIH_PAGES && window.MIH_PAGES.j; if (!JUZ || !M.pageForAyah) return '<div class="sub">فهرس الأجزاء غير متاح.</div>';
           var n = Math.min(30, m.days.length), doneN = 0, out = '';
           for (var i = 1; i <= n; i++) {
             var a = M.pageForAyah(JUZ[i - 1][0], JUZ[i - 1][1]), lastDay = i === n, b = (i < 30 && !lastDay) ? M.pageForAyah(JUZ[i][0], JUZ[i][1]) - 1 : 604; var on = !!s.wird[i]; if (on) doneN++;
-            out += '<div class="md-row" style="gap:8px"><input type="checkbox" data-action="ram-wird" data-d="' + i + '"' + (on ? ' checked' : '') + ' aria-label="الجزء ' + i + '"><span style="flex:1" class="num">اليوم ' + num(i) + ' · ' + (lastDay && n < 30 ? 'الأجزاء ' + num(i + '–30') : 'الجزء ' + num(i)) + ' · ص ' + num(a) + '–' + num(b) + '</span><button class="chip" data-action="nav" data-to="#/mushaf/' + a + '">افتح المصحف</button></div>';
+            out += '<div class="md-row ram-grid"><input type="checkbox" data-action="ram-wird" data-d="' + i + '"' + (on ? ' checked' : '') + ' aria-label="الجزء ' + i + '"><span class="num">اليوم ' + num(i) + ' · ' + (lastDay && n < 30 ? 'الأجزاء ' + num(i + '–30') : 'الجزء ' + num(i)) + ' · ص ' + num(a) + '–' + num(b) + '</span><button class="chip" data-action="nav" data-to="#/mushaf/' + a + '">افتح المصحف</button></div>';
           }
           return '<div class="num" style="margin:6px 0"><b>' + num(doneN) + '</b> من ' + num(n) + ' أجزاء مكتملة</div>' + out;
         })() + '</div>';
@@ -16812,9 +16819,9 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     };
     setInterval(function () { try { M.ramTick(); } catch (e) { } }, 20000);
     function drawImage(m) {
-      var cv = document.createElement('canvas'), W = 1100, rh = 34, H = 140 + rh * (m.days.length + 1); cv.width = W; cv.height = H; var g = cv.getContext('2d');
+      var cv = document.createElement('canvas'), W = 1100, rh = 34, H = 140 + rh * (m.days.length + 1) + 130; cv.width = W; cv.height = H; var g = cv.getContext('2d'); g.direction = 'rtl';
       g.fillStyle = '#0E3B2E'; g.fillRect(0, 0, W, H); g.fillStyle = '#D4AF37'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('إمساكية رمضان ' + m.hy + ' هـ / ' + m.days[0].date.y + ' م · ' + (M.state.city.ar || M.state.city.en), W / 2, 50);
-      g.fillStyle = '#F5EFD9'; g.font = '16px sans-serif'; g.fillText('الحساب: أم القرى + محرك الصلاة في مِحراب', W / 2, 80);
+      g.fillStyle = '#F5EFD9'; g.font = '16px sans-serif'; g.fillText(ctxLines(m)[0], W / 2, 80);
       var cols = ['اليوم', 'هجري', 'ميلادي', 'الإمساك', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'], cw = W / cols.length;
       g.font = 'bold 16px sans-serif'; cols.forEach(function (c, i) { g.fillText(c, W - cw * (i + .5), 120); });
       g.font = '15px sans-serif';
@@ -16823,6 +16830,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         var v = [d.i, d.h.d + '/' + d.h.m, d.date.d + '/' + d.date.m, M.fmt(t.imsak), M.fmt(t.fajr), M.fmt(t.sunrise), M.fmt(t.dhuhr), M.fmt(t.asr), M.fmt(t.maghrib), M.fmt(t.isha)];
         v.forEach(function (x, i) { g.fillText(String(x), W - cw * (i + .5), y); });
       });
+      g.font = '15px sans-serif'; g.fillStyle = '#F5EFD9'; var fy = 120 + rh * (m.days.length + 1) + 24;
+      ctxLines(m).slice(1).forEach(function (l, i) { g.fillText(l, W / 2, fy + i * 26); });
       return cv;
     }
     document.addEventListener('input', function (e) {
@@ -16843,9 +16852,14 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       else if (a === 'ram-nav') { m = M.ramMonth(); M.ramUI.sel = Math.max(0, Math.min(m.days.length - 1, (M.ramUI.sel || 0) + parseInt(el.getAttribute('data-v'), 10))); M.render(); }
       else if (a === 'ram-share') { m = M.ramMonth(); var tx = dayText(m, m.days[M.ramUI.sel || 0]); if (navigator.share) navigator.share({ text: tx }).catch(function () { }); else if (navigator.clipboard) navigator.clipboard.writeText(tx).then(function () { M.toast && M.toast('نُسخ نص اليوم'); }); }
       else if (a === 'ram-img') { m = M.ramMonth(); var cv = drawImage(m); cv.toBlob(function (b) { var f = new File([b], 'imsakiyya-' + m.hy + '.png', { type: 'image/png' }); M.ramLastImage = { size: b.size, w: cv.width, h: cv.height }; if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () { }); else { var u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); } }); }
-      else if (a === 'ram-print') { document.body.classList.add('ram-printing'); var cl = function () { document.body.classList.remove('ram-printing'); window.removeEventListener('afterprint', cl); }; window.addEventListener('afterprint', cl); window.print(); }
+      else if (a === 'ram-print') { m = M.ramMonth(); var f = M.fmt, old = document.getElementById('ram-printdoc'); if (old) old.remove(); var doc = document.createElement('div'); doc.id = 'ram-printdoc';
+        doc.innerHTML = '<h1>إمساكية رمضان ' + num(m.hy) + ' هـ / ' + num(m.days[0].date.y) + ' م</h1>' + ctxLines(m).slice(0, 2).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') +
+          '<table><thead><tr><th>اليوم</th><th>هجري</th><th>ميلادي</th><th>الإمساك</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody>' +
+          m.days.map(function (d, k) { var t = d.t; return '<tr' + (k === m.today ? ' class="pt"' : '') + '><td>' + num(d.i) + '</td><td>' + num(d.h.d + '/' + d.h.m + '/' + d.h.y) + '</td><td>' + num(d.date.d + '/' + d.date.m + '/' + d.date.y) + '</td>' + ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k2) { return '<td>' + esc(f(t[k2])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+          ctxLines(m).slice(2).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
+        document.body.appendChild(doc); document.body.classList.add('ram-printing'); var cl = function () { document.body.classList.remove('ram-printing'); var d2 = document.getElementById('ram-printdoc'); if (d2) d2.remove(); window.removeEventListener('afterprint', cl); }; window.addEventListener('afterprint', cl); window.print(); }
     });
-    var css = document.createElement('style'); css.textContent = '@media print{body.ram-printing *{visibility:hidden}body.ram-printing #ram-tablecard,body.ram-printing #ram-tablecard *{visibility:visible}body.ram-printing #ram-tablecard{position:absolute;top:0;left:0;width:100%}body.ram-printing #ram-q{display:none}body.ram-printing,body.ram-printing #ram-tablecard{background:#fff!important;color:#000!important}body.ram-printing #ram-tablecard th,body.ram-printing #ram-tablecard td{color:#000!important;border-bottom:1px solid #999;padding:3px 4px;font-size:11px}body.ram-printing #ram-tablecard tr th:last-child,body.ram-printing #ram-tablecard tr td:last-child{display:none}body.ram-printing .ram-today td{background:#eee!important;font-weight:700}}'; document.head.appendChild(css);
+    var css = document.createElement('style'); css.textContent = '#ram-printdoc{display:none}.ram-grid{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px}.ram-grid input[type=checkbox]{width:20px;height:20px;margin:0;justify-self:center}@media print{body.ram-printing>*:not(#ram-printdoc){display:none!important}body.ram-printing #ram-printdoc{display:block;background:#fff;color:#000;direction:rtl;padding:0}#ram-printdoc h1{font-size:16px;margin:0 0 4px}#ram-printdoc p{font-size:10px;margin:2px 0}#ram-printdoc table{width:100%;border-collapse:collapse;font-size:10px}#ram-printdoc th,#ram-printdoc td{border:1px solid #888;padding:2px 3px;text-align:center}#ram-printdoc tr.pt td{background:#ddd;font-weight:700}body.ram-printing{background:#fff!important}}'; document.head.appendChild(css);
   })();
   /* the prayer plan: cached for the service worker and handed to the Android shell */
   MIH.planEntries = function (days) {
