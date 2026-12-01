@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v154-s31';
+const CACHE = 'mihrabi-v155-s32';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -52,6 +52,7 @@ const PAGES_MAX = 150;
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
+  if (/\.apk$/i.test(u.pathname)) return; /* let the browser download the app file, never answer it with the page */
   if (/\/pages\/\d{3}\.webp$/.test(u.pathname)) {
     e.respondWith(caches.open(PAGES_CACHE).then(c => c.match(e.request).then(hit => {
       if (hit) return hit;
