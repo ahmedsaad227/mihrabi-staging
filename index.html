@@ -15524,7 +15524,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   function L(a, e) { return ar() ? a : e; }
   function loose(s) { return (MIH.loose || MIH.norm)(s); }
   function marks() { return (MIH.state.bookmarks || []).slice(); }
-  function nameOf(b) { return (b.n && String(b.n).trim()) ? String(b.n) : (MIH.surahName(b.s) + ' · ' + t('ayah') + ' ' + b.a); }
+  function nameOf(b) { return (b.n && String(b.n).trim()) ? String(b.n) : MIH.surahName(b.s); }
+  function subOf(b) { return (b.n && String(b.n).trim()) ? posOf(b) : (t('ayah') + ' ' + b.a); }
   function posOf(b) { return MIH.surahName(b.s) + ' · ' + t('ayah') + ' ' + b.a; }
   var EDIT = null;                                   /* {s,a} while a bookmark name is being edited */
   var NORM = null;
@@ -15547,7 +15548,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   }
 
   function surahRows(q) {
-    var rows = [];
+    var rows = [], count = 0;
     for (var i = 0; i < 114; i++) {
       var s = MIH.quran.s[i];
       if (q) {
@@ -15556,7 +15557,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       }
       rows.push(i + 1);
     }
-    return rows.map(function (n) {
+    count = rows.length;
+    var html = rows.map(function (n) {
       var sx = MIH.quran.s[n - 1];
       var meta = (ar() ? (sx[3] === 'Meccan' ? t('meccan') : t('medinan')) : sx[3]) + ' · ' + sx[4] + ' ' + t('ayah');
       return '<button class="surah-row" data-action="nav" data-to="#/quran/' + n + '">' +
@@ -15566,6 +15568,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         (MIH.surahRowExtras ? MIH.surahRowExtras(n, sx[3] === 'Meccan') : '') +
         '<svg class="chev"><use href="#i-chev"/></svg></button>';
     }).join('');
+    return { html: html, count: count };
   }
 
   function indexHtml(lr, q) {
@@ -15594,8 +15597,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         '<input type="search" aria-label="' + esc(t('searchQuran')) + '" placeholder="' + esc(t('searchQuran')) + '" value="' + esc(q) + '" data-action="quran-search">' +
       '</div>' +
       hitHtml +
-      '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + rows.length + '</span></div>' +
-      '<div class="card" style="padding:6px 16px">' + (rows || '<p class="sub">' + esc(L('لا سورة بهذا الاسم', 'No surah by that name')) + '</p>') + '</div>';
+      '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + rows.count + '</span></div>' +
+      '<div class="card" style="padding:6px 16px">' + (rows.html || '<p class="sub">' + esc(L('لا سورة بهذا الاسم', 'No surah by that name')) + '</p>') + '</div>';
   }
 
   function marksHtml(bm, lr) {
@@ -15610,7 +15613,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
             '</div></div>'
         : '<button class="row" data-action="nav" data-to="#/mushaf-flow/' + b.s + '/' + b.a + '">' +
             '<span class="row-main"><span class="row-title">' + esc(nameOf(b)) + '</span>' +
-            '<span class="row-sub">' + esc(posOf(b)) + '</span></span>' +
+            '<span class="row-sub">' + esc(subOf(b)) + '</span></span>' +
             '<svg class="chev"><use href="#i-chev"/></svg></button>' +
           '<div style="display:flex;gap:8px;padding:0 0 10px">' +
             '<button class="btn btn-sm btn-ghost" data-action="bm-rename" data-s="' + b.s + '" data-a="' + b.a + '">' + esc(L('إعادة تسمية', 'Rename')) + '</button>' +
