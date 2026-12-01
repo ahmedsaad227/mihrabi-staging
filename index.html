@@ -4197,7 +4197,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<div class="field" style="display:block"><span class="field-label">' + esc(t('adhanPick')) + '</span>' + MIH.adhanPicker() + '</div>' +
         '<div class="field"><span class="field-label">' + esc(t('adhanOn')) + '</span>' +
           '<label class="switch"><input type="checkbox" data-action="adhan-on"' + (MIH.state.adhan.on ? ' checked' : '') + '><span></span></label></div>' +
-        (MIH.adhanVolField ? MIH.adhanVolField() : '') +
+        (MIH.adhanVolField ? MIH.adhanVolField() : '') + (MIH.adhanAfterField ? MIH.adhanAfterField() : '') +
         '<div class="rowflex" style="justify-content:flex-end">' +
           '<button class="btn btn-sm btn-ghost" data-action="play" data-track="' + esc(MIH.state.adhan.sound) + '">' + esc(t('adhanTest')) + '</button>' +
         '</div>' +
@@ -6127,7 +6127,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<div class="field" style="display:block"><span class="field-label">' + esc(t('adhanPick')) + '</span>' + MIH.adhanPicker() + '</div>' +
         '<div class="field"><span class="field-label">' + esc(t('adhanOn')) + '</span>' +
           '<label class="switch"><input type="checkbox" data-action="adhan-on"' + (MIH.state.adhan.on ? ' checked' : '') + '><span></span></label></div>' +
-        (MIH.adhanVolField ? MIH.adhanVolField() : '') +
+        (MIH.adhanVolField ? MIH.adhanVolField() : '') + (MIH.adhanAfterField ? MIH.adhanAfterField() : '') +
         '<div class="rowflex" style="justify-content:flex-end;gap:8px">' +
           '<button class="btn btn-sm btn-ghost" data-action="play" data-track="' + esc(MIH.state.adhan.sound) + '">' + esc(t('adhanTest')) + '</button>' +
           '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/audio">' + esc(t('audioLibrary')) + '</button>' +
@@ -16574,6 +16574,133 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     }).then(function () { MIH.bgSync.state = 'on'; cb(true); })
       .catch(function () { MIH.bgSync.state = 'denied'; cb(false); });
   };
+
+
+  /* ---------- تذكير بعد الأذان: after-adhan reminder (browser/PWA; the APK keeps its own alert plan) ---------- */
+  (function () {
+    var M = window.MIH;
+    var MINS = [5, 10, 15, 20, 30, 45, 60];
+    var KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    function num(n) { return M.arNum ? M.arNum(n) : String(n); }
+    /* state + migration: an old save has no adhan.after, so every field is filled here */
+    M.adhanAfter = function () {
+      var a = M.state.adhan = M.state.adhan || {};
+      var f = a.after;
+      if (!f || typeof f !== 'object') { f = a.after = {}; }
+      if (typeof f.on !== 'boolean') f.on = false;
+      if (MINS.indexOf(f.min) < 0) f.min = 15;
+      if (!f.p || typeof f.p !== 'object') f.p = {};
+      for (var i = 0; i < KEYS.length; i++) if (typeof f.p[KEYS[i]] !== 'boolean') f.p[KEYS[i]] = true;
+      if (!Array.isArray(f.fired)) f.fired = [];
+      return f;
+    };
+    /* the real instant (ms) of a prayer on a given calendar date in the selected city's timezone.
+       t0 is the engine's local wall-clock hours for that date; the offset is read for that date's own instant (DST-safe, refined once) */
+    M.adhanAfterInstant = function (d, t0) {
+      var tz = M.state.city.tz;
+      var naive = Date.UTC(d.y, d.m - 1, d.d) + Math.round(t0 * 60) * 60000;
+      var o0 = M.tzOffsetHours(new Date(naive), tz);
+      var inst = naive - o0 * 3600000;
+      var o1 = M.tzOffsetHours(new Date(inst), tz);
+      return naive - o1 * 3600000;
+    };
+    /* which prayers of calendar date d are due at instant nowMs: window is [adhan + minutes, +2 min) */
+    M.adhanAfterDue = function (d, times, nowMs) {
+      var f = M.adhanAfter();
+      if (!f.on) return [];
+      var out = [];
+      for (var i = 0; i < KEYS.length; i++) {
+        var k = KEYS[i];
+        if (!f.p[k]) continue;
+        var t0 = times ? times[k] : null;
+        if (typeof t0 !== 'number' || !isFinite(t0)) continue;
+        var target = M.adhanAfterInstant(d, t0) + f.min * 60000;
+        if (nowMs >= target && nowMs < target + 120000) out.push(k);
+      }
+      return out;
+    };
+    M.adhanAfterFire = function (k, min) {
+      var name = M.t(k) || k;
+      var body = M.isAr()
+        ? 'مرّ ' + num(min) + ' دقيقة على أذان ' + name + '. أذكار ما بعد الصلاة في مِحرابي.'
+        : num(min) + ' minutes since the ' + name + ' adhan. Post-prayer dhikr in Mihrabi.';
+      if (window.Notification && Notification.permission === 'granted') {
+        try { new Notification((M.t('app') || 'Mihrabi') + ' — ' + name, { body: body, icon: 'icons/icon-192.png', tag: 'adhan-after-' + k }); } catch (e) {}
+      }
+      /* own banner with inline colours: the shared dhikr banner rendered pale text on a cream box (unreadable), and shared CSS must not change */
+      var old = document.getElementById('adhan-after-banner'); if (old) old.remove();
+      var el = document.createElement('div');
+      el.id = 'adhan-after-banner'; el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#0f3d2e;color:#ffffff;border:1px solid #d4af37;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.6';
+      el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:#ffffff">' + M.esc(M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</b><button type="button" id="adhan-after-close" aria-label="' + (M.isAr() ? 'إغلاق' : 'Close') + '" style="background:none;border:0;color:#ffffff;font-size:18px;padding:4px 8px">✕</button></div><div style="color:#ffffff;margin-top:4px">' + M.esc(body) + '</div>';
+      document.body.appendChild(el);
+      el.querySelector('#adhan-after-close').addEventListener('click', function () { el.remove(); });
+      setTimeout(function () { if (el.parentNode) el.remove(); }, 60000);
+      return body;
+    };
+    M.adhanAfterField = function () {
+      var f = M.adhanAfter();
+      var nat = !!window.MihrabiNative;
+      if (nat) return '<div id="adhan-after-box" style="margin-top:14px"><div class="field"><span class="field-label">' + (M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</span><label class="switch"><input type="checkbox" id="adhan-after-on" disabled aria-disabled="true"><span></span></label></div><p class="sub" id="adhan-after-native" style="margin:8px 4px 0">' + (M.isAr() ? 'غير متاح في نسخة أندرويد (APK) حاليًا. هذا التذكير يعمل في المتصفح فقط وبشرط أن تكون صفحة التطبيق مفتوحة ونشطة.' : 'Not available in the Android (APK) app yet. This reminder works in the browser only, and only while the app page is open and active.') + '</p></div>';
+      var dis = f.on ? '' : ' disabled';
+      return '<div id="adhan-after-box" style="margin-top:14px">' +
+        '<div class="field"><span class="field-label">' + (M.isAr() ? 'تذكير بعد الأذان' : 'After-adhan reminder') + '</span>' +
+        '<label class="switch"><input type="checkbox" id="adhan-after-on"' + (f.on ? ' checked' : '') + '><span></span></label></div>' +
+        '<div class="field"><span class="field-label">' + (M.isAr() ? 'بعد الأذان بـ' : 'Remind me after') + '</span>' +
+        '<select id="adhan-after-min"' + dis + '>' + MINS.map(function (v) {
+          return '<option value="' + v + '"' + (f.min === v ? ' selected' : '') + '>' + num(v) + ' ' + (M.isAr() ? 'دقيقة' : 'min') + '</option>';
+        }).join('') + '</select></div>' +
+        KEYS.map(function (k) {
+          return '<div class="field"><span class="field-label">' + M.esc(M.t(k) || k) + '</span>' +
+            '<label class="switch"><input type="checkbox" data-action="adhan-after-p" data-k="' + k + '"' + (f.p[k] ? ' checked' : '') + dis + '><span></span></label></div>';
+        }).join('') +
+        '<p class="sub" style="margin:8px 4px 0">' + (M.isAr()
+          ? 'يعمل فقط عندما تكون صفحة التطبيق مفتوحة ونشطة على الشاشة. لا يضمن المتصفح تشغيل المؤقتات في الخلفية أو بعد إغلاق الصفحة، حتى لو ثبّتّ التطبيق، والتنبيه في الخلفية لم يُتحقق منه. الإشعار خارج الصفحة يحتاج إذن الإشعارات.'
+          : 'Works only while the app page is open and active. Browsers do not guarantee timers in the background or after the page is closed, even if installed, and background delivery is unverified. A notification outside the page needs notification permission.') + '</p></div>';
+    };
+    function repaint() {
+      var f = M.adhanAfter();
+      Array.prototype.forEach.call(document.querySelectorAll('#adhan-after-box select, #adhan-after-box [data-action="adhan-after-p"]'), function (x) { x.disabled = !f.on; });
+    }
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (!el) return;
+      if (el.id === 'adhan-after-on') { M.adhanAfter().on = !!el.checked; M.save(); repaint(); return; }
+      if (el.id === 'adhan-after-min') { M.adhanAfter().min = parseInt(el.value, 10) || 15; M.save(); return; }
+      if (el.getAttribute && el.getAttribute('data-action') === 'adhan-after-p') {
+        var f = M.adhanAfter();
+        f.p[el.getAttribute('data-k')] = !!el.checked;
+        M.save();
+      }
+    });
+    /* fires once per prayer per day; the APK runs its own plan, so skip it there */
+    M.adhanAfterTick = function () {
+      if (window.MihrabiNative) return [];
+      var f = M.adhanAfter();
+      if (!f.on) return [];
+      var nowMs = Date.now(), today = M.cityNow(new Date(nowMs)), fired = [];
+      /* yesterday's REAL prayer times (engine, for yesterday's date) cover a reminder that lands after midnight; the key keeps the originating date */
+      var days = [M.addDays(today, -1), { y: today.y, m: today.m, d: today.d }];
+      for (var s = 0; s < days.length; s++) {
+        var d = days[s], times;
+        try { times = M.times(d); } catch (e) { continue; }
+        var due = M.adhanAfterDue(d, times, nowMs);
+        var origin = d.y + '-' + d.m + '-' + d.d;
+        for (var i = 0; i < due.length; i++) {
+          var key = origin + ':' + due[i];
+          if (f.fired.indexOf(key) >= 0) continue;
+          f.fired.push(key);
+          if (f.fired.length > 40) f.fired = f.fired.slice(-40);
+          f.last = { origin: origin, k: due[i], deliveredOn: today.y + '-' + today.m + '-' + today.d };
+          M.save();
+          M.adhanAfterFire(due[i], f.min);
+          fired.push(due[i]);
+        }
+      }
+      return fired;
+    };
+    setInterval(function () { try { M.adhanAfterTick(); } catch (e) {} }, 20000);
+  })();
 
   /* the prayer plan: cached for the service worker and handed to the Android shell */
   MIH.planEntries = function (days) {
