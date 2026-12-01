@@ -3309,7 +3309,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       libSurahs: 'سورة', libAyahs: 'آية', libSections: 'قسمًا', libNames: 'اسمًا', libItems: 'بندًا', libHadith: 'حديثًا',
       libHifzSub: 'متابعة الحفظ ووضع التسميع', libRecitersSub: 'تلاوة كاملة لأكثر من مئة قارئ (بثّ من الإنترنت)', libWirdSub: 'ورد يومي ومحاسبة النفس', libKhatmaSub: 'ختمة فردية بثلاثين جزءًا', libAudioSub: 'أذان وتلاوات بتراخيصها',
       libSources: 'المصادر والتراخيص', libVia: 'عبر', libPublic: 'ملكية عامة', libAudioNames: 'تسجيلات الأذان والتلاوات',
-      libSrcQuran: 'نص القرآن (الرسم العثماني)', libSrcTr: 'الترجمات الأربع', libSrcTafsir: 'التفسير (أُزيل)',
+      libSrcQuran: 'نص القرآن (الرسم العثماني)', libSrcTr: 'الترجمات الإنجليزية', libSrcTrFr: 'الترجمة الفرنسية', libTrUnver: 'الترخيص لم يُتحقَّق منه بعد · لم تُراجَع علميًا', libSrcTafsir: 'التفسير (أُزيل)',
       libTafsirRemoved: 'أُزيل من التطبيق: لا ترخيص يمكن التحقق منه للنسخة الرقمية', libSrcAzkar: 'الأذكار',
       libSrcNames: 'أسماء الله الحسنى', libSrcHadith: 'الحديث', libSrcAudio: 'الصوتيات', libSrcFonts: 'الخطوط',
       libNote: 'كل نص ديني هنا مأخوذ من مصدره المذكور بدون تعديل، ولم يُراجَع بعد من متخصص. المراجعة الشرعية مسؤولية صاحب التطبيق.',
@@ -3414,7 +3414,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       libSurahs: 'surahs', libAyahs: 'ayahs', libSections: 'sections', libNames: 'names', libItems: 'items', libHadith: 'hadith',
       libHifzSub: 'Memorisation tracking and reciting mode', libWirdSub: 'Daily wird and self-accounting', libKhatmaSub: 'A personal khatma in thirty juz', libAudioSub: 'Adhan and recitations with their licences',
       libSources: 'Sources and licences', libVia: 'via', libPublic: 'public domain', libAudioNames: 'Adhan and recitation recordings',
-      libSrcQuran: 'Quran text (Uthmani script)', libSrcTr: 'The four translations', libSrcTafsir: 'Tafsir',
+      libSrcQuran: 'Quran text (Uthmani script)', libSrcTr: 'English translations', libSrcTrFr: 'French translation', libTrUnver: 'licence not yet verified · not scholar-reviewed', libSrcTafsir: 'Tafsir',
       libTafsirRemoved: 'Removed from the app: no verifiable licence for the digitised edition', libSrcAzkar: 'Azkar',
       libSrcNames: 'The 99 names', libSrcHadith: 'Hadith', libSrcAudio: 'Audio', libSrcFonts: 'Fonts',
       libNote: 'Every religious text here is taken from its stated source unedited, and none of it has been reviewed by a specialist yet. The scholarly review is the owner’s responsibility.',
@@ -9414,7 +9414,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
     var sources = [
       ['libSrcQuran', 'Tanzil (tanzil.net) ' + t('libVia') + ' AlQuran Cloud', 'CC BY 3.0'],
-      ['libSrcTr', 'Yusuf Ali · Pickthall · Ahmed Ali · Indonesian', t('libPublic')],
+      /* MIH_SOURCES_CREDIT */ ['libSrcTr', 'Yusuf Ali · Pickthall · Ahmed Ali · Tanzil (tanzil.net/trans)', t('libTrUnver')],
+      ['libSrcTrFr', 'Noor International Center (Montada) ' + t('libVia') + ' QuranEnc (quranenc.com)', t('libTrUnver')],
       ['libSrcTafsir', t('libTafsirRemoved'), '—'],
       ['libSrcAzkar', 'Hisn al-Muslim', t('libPublic')],
       ['libSrcNames', 'divinenamesofallah (Forhad Khan)', 'MIT'],
