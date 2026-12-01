@@ -3704,7 +3704,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v156';
+  MIH.VERSION = 'v157';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -14136,6 +14136,255 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   if (root && root.MIH) root.MIH.faraid = api; else if (root) { root.MIH = root.MIH || {}; root.MIH.faraid = api; }
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
 
+/* faraid-munasakhat.js (staging) */
+/* MIHRABI — مناسخات (munasakhat) chain model, stage 3: independent estates, deductions, share transfer.
+   NOT wired into the app and NOT a fiqh authority. Status: arithmetic model with tests, no scholar review.
+   الجامعة is deliberately absent until its definition is source-verified.
+
+   Rules this implements, each with the reference it rests on (kept in `BASIS` and returned as `basis`):
+   - Every later death has its OWN estate, its own deductions (funeral, debts, will) and its own heirs;
+     the second problem is solved as a fully independent مسألة (alukah 112479).
+   - The share a person inherits from an earlier problem is that person's property from the moment of death
+     (al-Suyuti, al-Ashbah wa'l-Naza'ir: يملك الإرث بمجرد الموت على الصحيح), so it joins that person's
+     estate and his own debts and will are met from the whole estate, inherited part included.
+   - Order of taking: funeral, then debts, then the will out of a third of what remains, then the heirs
+     (islamweb 36020: تجهيزه ثم قضاء ديونه ثم الوصية من ثلث الباقي).
+   - If the estate cannot cover the debts, the available amount goes to the debts and the heirs get nothing;
+     the unpaid remainder is reported as a shortfall, never silently dropped (islamweb 490612).
+   - Fractions of the ORIGINAL estate are reported separately from money belonging to another estate; the
+     two are never merged into one total.
+   - Deductions are one claim on one fund, so attributing them to a component is a REPORTING convention:
+     each component bears the deductions pro rata. That keeps provenance additive and is labelled as a
+     convention, not a ruling.
+   - Anything the engine leaves unallocated (بيت المال / الأرحام, or the non-radd position) is reported as
+     `unallocated` with its reason. It is not treated as a broken result.
+
+   Arithmetic is BigInt rational: nothing silently rounds.
+*/
+'use strict';
+
+const BASIS = [
+  { id: 'ordering', claim: 'أول ما يؤخذ من التركة تجهيزه ثم قضاء ديونه ثم الوصية من ثلث الباقي',
+    url: 'https://www.islamweb.net/ar/fatwa/36020/' },
+  { id: 'debt_first', claim: 'لا يوزع شيء على الورثة قبل سداد الدين؛ وإن لم تفِ التركة وُزّع الموجود على الدائنين بالمحاصة',
+    url: 'https://www.islamweb.net/ar/fatwa/490612/' },
+  { id: 'no_division_before_debt', claim: 'لا تقسم التركة قبل قضاء الدين، ثم الوصية، ثم الباقي للورثة',
+    url: 'https://www.islamweb.net/ar/fatwa/131123/' },
+  { id: 'ownership_at_death', claim: 'يملك الوارث الإرث بمجرد الموت على الصحيح، فيكون نصيبه جزءًا من تركته هو',
+    url: 'https://www.islamweb.net/ar/library/content/36/316/' },
+  { id: 'independent_masala', claim: 'مسألة الميت الثاني تُحل مستقلة تمامًا',
+    url: 'https://www.alukah.net/sharia/0/112479/' },
+];
+
+const ROLES = ['husband','wife','son','daughter','grandson','granddaughter','father','mother','grandfather',
+  'grandmotherM','grandmotherP','fullBrother','fullSister','paternalBrother','paternalSister',
+  'maternalBrother','maternalSister','fullNephew','paternalNephew','fullUncle','paternalUncle','fullCousin','paternalCousin'];
+
+function gcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a || 1n; }
+function fr(n, d) { n = BigInt(n); d = BigInt(d); if (d < 0n) { n = -n; d = -d; } const k = gcd(n, d) || 1n; return { n: n / k, d: d / k }; }
+function addFr(a, b) { return fr(a.n * b.d + b.n * a.d, a.d * b.d); }
+function mulFr(a, b) { return fr(a.n * b.n, a.d * b.d); }
+function subFr(a, b) { return fr(a.n * b.d - b.n * a.d, a.d * b.d); }
+function cmpFr(a, b) { const x = a.n * b.d, y = b.n * a.d; return x === y ? 0 : (x > y ? 1 : -1); }
+function minFr(a, b) { return cmpFr(a, b) <= 0 ? a : b; }
+function strFr(f) { return f.d === 1n ? String(f.n) : f.n + '/' + f.d; }
+function money(f) { return Number(f.n) / Number(f.d); }
+function parseFr(s) { const q = String(s).split('/'); return fr(q[0], q[1] === undefined ? 1 : q[1]); }
+
+/* chain = {
+     persons: [{id, label?}],
+     deathOrder: [personId, ...],                       // earliest first, required
+     problems: [{ id, deceased, heirs:{role:count}, heirsById:{role:personId},
+                  estate?, debts?, funeral?, will?, radd? }]   // each problem's own estate
+   } */
+function computeChain(chain, solve) {
+  if (!chain || !Array.isArray(chain.problems) || !chain.problems.length) return { ok: false, error: 'no_problems' };
+  /* an explicit death order is required: inferring it from the problem list would silently hide a cycle */
+  if (!Array.isArray(chain.deathOrder) || !chain.deathOrder.length) return { ok: false, error: 'missing_death_order' };
+  const order = chain.deathOrder;
+  const seenDeath = new Set();
+  for (const id of order) {
+    if (seenDeath.has(id)) return { ok: false, error: 'duplicate_death', person: id };
+    seenDeath.add(id);
+  }
+  if (order.length !== chain.problems.length) return { ok: false, error: 'order_problem_mismatch' };
+  for (let i = 0; i < chain.problems.length; i++) {
+    if (chain.problems[i].deceased !== order[i]) return { ok: false, error: 'death_order_mismatch', at: i };
+  }
+
+  const personsList = Array.isArray(chain.persons) ? chain.persons : [];
+  const personIds = new Set();
+  for (const x of personsList) {
+    if (!x || !x.id) return { ok: false, error: 'bad_person' };
+    if (personIds.has(x.id)) return { ok: false, error: 'duplicate_person_id', person: x.id };
+    personIds.add(x.id);
+  }
+  if (personIds.size) for (const id of order) if (!personIds.has(id)) return { ok: false, error: 'unknown_person', person: id };
+
+  const deadBefore = new Set();
+  const inherited = new Map();          // personId -> [{fromProblem, fraction, amountExact, parts}]
+  const problems = [];
+
+  for (let i = 0; i < chain.problems.length; i++) {
+    const p = chain.problems[i];
+    const byId = p.heirsById || {};
+    const seenPeople = new Set();
+    for (const role of Object.keys(p.heirs || {})) {
+      if (p.heirs[role] <= 0) return { ok: false, error: 'bad_count', problem: p.id, role };
+      if (ROLES.indexOf(role) === -1) return { ok: false, error: 'unknown_heir', problem: p.id, role };
+      /* a role name is not an identity: in a chain the same role in two problems can be two different people */
+      if (chain.problems.length > 1 && !byId[role]) return { ok: false, error: 'missing_person_id', problem: p.id, role };
+      const pid = byId[role] || role;
+      /* a counted role in a chain is several people: heirsById may name one id or a list of ids */
+      const ids = Array.isArray(pid) ? pid : [pid];
+      if (Array.isArray(pid) && ids.length !== Number(p.heirs[role])) return { ok: false, error: 'count_person_mismatch', problem: p.id, role, count: p.heirs[role], persons: ids.length };
+      for (const one of ids) {
+        if (personIds.size && !personIds.has(one)) return { ok: false, error: 'unknown_person', problem: p.id, role, person: one };
+        if (one === p.deceased) return { ok: false, error: 'self_heir', problem: p.id, person: one };
+        if (deadBefore.has(one)) return { ok: false, error: 'heir_already_dead', problem: p.id, person: one };
+        if (seenPeople.has(one)) return { ok: false, error: 'duplicate_person', problem: p.id, person: one };
+        seenPeople.add(one);
+      }
+    }
+
+    /* ---- gross assets: the deceased's own estate plus what he inherited, each part kept separately ---- */
+    const own = BigInt(Math.round(Number(p.estate || 0)));
+    const fromEarlier = inherited.get(p.deceased) || [];
+    const grossParts = [];
+    if (own > 0n) grossParts.push({ source: 'own', fromProblem: null, amount: fr(own, 1) });
+    for (const c of fromEarlier) grossParts.push({ source: c.fromProblem, fromProblem: c.fromProblem, amount: parseFr(c.amountExact) });
+    let gross = fr(0, 1);
+    for (const g of grossParts) gross = addFr(gross, g.amount);
+
+    /* ---- deductions in the documented order: funeral, then debts, then the will from a third of the rest ---- */
+    const funeral = fr(BigInt(Math.round(Number(p.funeral || 0))), 1);
+    const debts = fr(BigInt(Math.round(Number(p.debts || 0))), 1);
+    const debtClaim = addFr(funeral, debts);
+    const debtPaid = minFr(debtClaim, gross);
+    const debtShortfall = subFr(debtClaim, debtPaid);
+    const afterDebts = subFr(gross, debtPaid);
+    const third = fr(afterDebts.n, afterDebts.d * 3n);
+    const willWanted = fr(BigInt(Math.round(Number(p.will || 0))), 1);
+    const willAllowed = minFr(willWanted, third);
+    const distributable = subFr(afterDebts, willAllowed);
+
+    /* deductions are one claim on one fund; splitting them across the components pro rata is a reporting
+       convention that keeps provenance additive. Nothing is decided by it. */
+    /* part' = part x distributable / gross, exact */
+    const distParts = grossParts.map(g => ({
+      source: g.source, fromProblem: g.fromProblem,
+      amount: gross.n === 0n ? fr(0, 1) : mulFr(g.amount, fr(distributable.n * gross.d, distributable.d * gross.n)),
+    }));
+
+    const r = solve({
+      heirs: p.heirs, estate: Number(own) || undefined,
+      debts: p.debts, funeral: p.funeral, will: p.will, radd: p.radd,
+    });
+    if (!r || !r.ok) return { ok: false, error: 'problem_unsolved', problem: p.id, unsupported: (r && r.unsupported) || [] };
+
+    const rows = [];
+    let distributed = fr(0, 1);
+    for (const role of Object.keys(r.shares || {})) {
+      const e = r.shares[role];
+      const pid = byId[role] || role;
+      const fraction = { n: e.total.n, d: e.total.d };
+      const count = BigInt(Math.max(1, Math.floor(Number(p.heirs[role] || 1))));
+      const amountExact = mulFr(fraction, distributable);
+      const perPersonExact = fr(amountExact.n, amountExact.d * count);
+      distributed = addFr(distributed, amountExact);
+      const parts = distParts
+        .map(g => ({ source: g.source, fromProblem: g.fromProblem, amountExact: strFr(mulFr(fraction, g.amount)) }))
+        .filter(x => x.amountExact !== '0');
+      rows.push({ role, personId: pid, count: String(count), blockedBy: e.blockedBy || null, fraction: strFr(fraction),
+        amountExact: strFr(amountExact), amount: money(amountExact),
+        perPersonExact: strFr(perPersonExact), perPersonAmount: money(perPersonExact), dividesEvenly: perPersonExact.d === 1n,
+        parts });
+      if (!e.blockedBy && fraction.n > 0n) {
+        if (Array.isArray(pid)) {
+          /* the role total belongs to several people: each one inherits only their own part */
+          const per = fr(fraction.n, fraction.d * count);
+          const perAmount = mulFr(per, distributable);
+          const perParts = parts.map(g => ({ source: g.source, fromProblem: g.fromProblem, amountExact: strFr(fr(parseFr(g.amountExact).n, parseFr(g.amountExact).d * count)) }));
+          for (const one of pid) {
+            if (!inherited.has(one)) inherited.set(one, []);
+            inherited.get(one).push({ fromProblem: p.id, fraction: strFr(per), amountExact: strFr(perAmount), parts: perParts });
+          }
+        } else {
+          if (!inherited.has(pid)) inherited.set(pid, []);
+          inherited.get(pid).push({ fromProblem: p.id, fraction: strFr(fraction), amountExact: strFr(amountExact), parts });
+        }
+      }
+    }
+
+    /* ---- what is left over is named, not treated as an error ---- */
+    const remainder = subFr(distributable, distributed);
+    let unallocated = null;
+    if (cmpFr(remainder, fr(0, 1)) < 0) {
+      return { ok: false, error: 'not_conserved', problem: p.id, distributable: strFr(distributable), distributed: strFr(distributed) };
+    }
+    if (cmpFr(remainder, fr(0, 1)) > 0) {
+      const engineUnsupported = (r.unsupported || []).map(u => u.id);
+      const engineBaytAlMal = r.baytAlMal ? mulFr({ n: r.baytAlMal.n, d: r.baytAlMal.d }, distributable) : null;
+      if (engineBaytAlMal && cmpFr(engineBaytAlMal, remainder) !== 0) {
+        return { ok: false, error: 'remainder_mismatch', problem: p.id, remainder: strFr(remainder), engine: strFr(engineBaytAlMal) };
+      }
+      /* The engine itself flags bayt al-mal / الأرحام as out of scope: that remainder is an UNRESOLVED
+         religious outcome, not an allocation this model can make. It is reported with a status and the
+         problem is marked partial; it never becomes a supported full result. */
+      if (engineUnsupported.indexOf('arham') !== -1) {
+        unallocated = { amountExact: strFr(remainder), status: 'unresolved', reason: 'bayt_al_mal_or_arham',
+          note: 'الباقي لبيت المال أو الأرحام، والمحرك نفسه يعدّ ذلك غير مدعوم؛ لا يُوزَّع ولا يُعرض كنتيجة كاملة' };
+      } else if (engineBaytAlMal) {
+        unallocated = { amountExact: strFr(remainder), status: 'reported_by_engine', reason: 'bayt_al_mal',
+          note: 'الباقي لبيت المال في القول القديم عند الشافعية؛ يذكره المحرك ولا يوزّعه التطبيق' };
+      } else {
+        return { ok: false, error: 'not_conserved', problem: p.id, distributable: strFr(distributable), distributed: strFr(distributed), remainder: strFr(remainder) };
+      }
+    }
+
+    problems.push({
+      id: p.id, deceased: p.deceased,
+      ownEstate: String(own),
+      grossBase: strFr(gross), distributable: strFr(distributable),
+      grossParts: grossParts.map(g => ({ source: g.source, fromProblem: g.fromProblem, amountExact: strFr(g.amount) })),
+      distributableParts: distParts.map(g => ({ source: g.source, fromProblem: g.fromProblem, amountExact: strFr(g.amount) })),
+      deductions: {
+        funeral: strFr(funeral), debts: strFr(debts),
+        paid: strFr(debtPaid), shortfall: strFr(debtShortfall),
+        willWanted: strFr(willWanted), willAllowed: strFr(willAllowed),
+        willCappedAtThird: cmpFr(willWanted, third) > 0,
+        willBase: strFr(afterDebts),
+        /* only the third is modelled. Whether a will is valid at all is not checked here. */
+        willValidity: 'not_modeled',
+        willValidityNote: 'الحدّ بالثلث لا يصحّح الوصية: لا يفحص النموذج وصية لوارث ولا جهالة الموصى له ولا صحة الوصية أصلًا',
+      },
+      inheritedIn: fromEarlier.map(x => ({ fromProblem: x.fromProblem, fraction: x.fraction, amountExact: x.amountExact, parts: x.parts || [] })),
+      heirs: rows,
+      unallocated,
+      status: unallocated ? 'partial' : 'allocated',
+      supported: !unallocated,
+      note: 'fractions are of this problem only; inherited components are listed separately and are never added into a fraction of another estate; deduction parts are a pro-rata reporting convention, not a ruling',
+    });
+    deadBefore.add(p.deceased);
+  }
+
+  /* per-person summary: own estate, what they inherited (separately), and where their share went */
+  const persons = {};
+  for (const id of personIds) persons[id] = { id, ownEstate: null, inherited: inherited.get(id) || [], problems: [] };
+  for (const pr of problems) {
+    if (persons[pr.deceased]) persons[pr.deceased].ownEstate = pr.ownEstate;
+    for (const h of pr.heirs) if (persons[h.personId]) persons[h.personId].problems.push({ problem: pr.id, role: h.role, fraction: h.fraction, amountExact: h.amountExact });
+  }
+  const partial = problems.filter(pr => pr.status === 'partial').map(pr => pr.id);
+  return { ok: true, problems, persons, basis: BASIS,
+    /* a chain containing any unallocated remainder is not a supported full result */
+    supported: partial.length === 0,
+    partialProblems: partial,
+    note: 'الجامعة not produced: definition unverified. Inherited amounts are exact fractions of the estate they came from. A chain with an unallocated remainder is reported as partial, not as a supported result.' };
+}
+
+if (typeof window !== 'undefined') { window.MIH = window.MIH || {}; window.MIH.munasakhat = { computeChain: computeChain, BASIS: BASIS }; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { computeChain, BASIS };
 /* faraid-tashih.js (staging) */
 /* MIHRABI — tashih al-mas'ala (تصحيح المسألة) for the faraid engine.
    Separate module on purpose: faraid.js keeps its exact-fraction solver, and this file only ADDS the
@@ -15049,7 +15298,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
      refuses to print any share when one is chosen. A single blanket acknowledgement is not used. */
   var SCEN = [
     { id: 'none', ar: 'لا شيء من هذه الحالات', why: '' },
-    { id: 'munasakhat', ar: 'مناسخات: مات وارث قبل قسمة التركة', why: 'المناسخات تحتاج حساب مسألة ثانية ونقل نصيب الوارث المتوفى إلى ورثته. المحرك لا يمثل وفاة ثانية ولا انتقال نصيب.' },
+    { id: 'munasakhat', ar: 'مناسخات: مات وارث قبل قسمة التركة', why: 'المناسخات الحرة (أي سلسلة تُدخلها بنفسك) غير مدعومة بعد: لا تُقبل إلا سلسلة منشورة موثّقة. المثال المنشور متاح من زر أسفل هذا الاختيار.' },
     { id: 'tashih', ar: 'أحتاج أصل المسألة والسهام والتصحيح', why: '' },
     { id: 'dhawu', ar: 'المسألة فيها ذوو أرحام', why: 'توريث ذوي الأرحام خارج نطاق المحرك.' },
     { id: 'madhhab', ar: 'أريد مقارنة مذاهب', why: 'المذهب الشافعي هو الوحيد المنفَّذ؛ لا يوجد محرك لمقارنة مذاهب.' }
@@ -15068,7 +15317,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     'fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister', 'fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin'];
   var GROUPS = [['الزوجية والوالدان', ['husband', 'wife', 'father', 'mother', 'grandfather', 'grandmotherM', 'grandmotherP']], ['الأبناء وأبناؤهم', ['son', 'daughter', 'grandson', 'granddaughter']],
     ['الإخوة والأخوات', ['fullBrother', 'fullSister', 'paternalBrother', 'paternalSister', 'maternalBrother', 'maternalSister']], ['الأقارب الآخرون', ['fullNephew', 'paternalNephew', 'fullUncle', 'paternalUncle', 'fullCousin', 'paternalCousin']]];
-  var S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' };
+  var S = { example: false, step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' };
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(function (k) { if (k in o) S[k] = o[k]; }); } catch (e) { }
   function num(v) { var x = parseFloat(String(v).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })); return isFinite(x) && x > 0 ? x : 0; }
@@ -15118,6 +15367,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       '<div class="m2-c"><b>نوع المسألة</b>' + SCEN.map(function (x) {
         return '<label class="m2-tog"><input type="radio" name="m2scen" data-m2in="scen" data-v="' + x.id + '"' + (S.scen === x.id ? ' checked' : '') + '><span><b>' + x.ar + '</b>' + (x.why ? '<div class="m2-sub">غير مدعومة: ' + esc(x.why) + '</div>' : '') + '</span></label>';
       }).join('') + '</div>' +
+      (S.scen === 'munasakhat' ? '<div class="m2-c"><b>مثال منشور موثّق</b><div class="m2-sub">سلسلة من أربع وفيات منقولة من مصدر منشور، تُعرض للتحقق. لا تُدخل سلسلة أخرى.</div><button class="m2-btn" data-m2="mexample">اعرض المثال الموثّق (islamweb 172271)</button></div>' : '') +
       '<div class="m2-c"><b>قاعدة الباقي (مسألة خلافية، اختر واحدة)</b>' +
       rad('true', 'يُردّ الباقي على أصحاب الفروض', 'قول بالردّ: يُوزّع الباقي على أصحاب الفروض غير الزوجين.') +
       rad('false', 'الباقي إلى بيت المال', 'قول بلا ردّ: لا يُردّ على أحد، والباقي لبيت المال.') +
@@ -15246,6 +15496,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   function foot() { return '<p class="m2-foot">هذه الحاسبة أداة تعليمية واسترشادية، وليست فتوى أو حكمًا قضائيًا. يجب مراجعة مختص شرعي وقانوني قبل توزيع التركة فعليًا.</p>'; }
   MIH.views.mawarith = function () {
     css();
+    if (S.example) return '<div class="view m2" id="m2-root"><h1>مناسخات: مثال منشور</h1>' + exampleHTML() + '</div>';
     var body = [s0, s1, s2, s3, s4, s5][Math.min(S.step, 5)]();
     return '<div class="view m2" id="m2-root"><h1>حاسبة المواريث</h1><div class="m2-intro">حساب استرشادي وفق قواعد المذهب الشافعي، مع بيان الاستحقاق والحجب. <b>لم يراجعه عالم بعد</b>، ولا يستعمل الذكاء الاصطناعي في الحساب.</div>' + bar() + body + (S.step < 5 ? foot() : '') + '</div>';
   };
@@ -15256,6 +15507,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     if (a === 'sex') { S.sex = b.getAttribute('data-v'); S.h = {}; save(); MIH.render(); }
     else if (a === 'inc' || a === 'dec') { var mx = MAX[k] || 20, v = (S.h[k] || 0) + (a === 'inc' ? 1 : -1); S.h[k] = Math.max(0, Math.min(mx, v)); save(); var n = document.getElementById('m2n-' + k); if (n) n.textContent = S.h[k]; var nx = document.querySelector('[data-m2="next"]'); if (nx) nx.disabled = !count(); }
     else if (a === 'back') go(Math.max(0, S.step - 1));
+    else if (a === 'mexample') { S.example = true; save(); MIH.render(); try { window.scrollTo(0, 0); } catch (x) { } }
+    else if (a === 'meback') { S.example = false; save(); MIH.render(); try { window.scrollTo(0, 0); } catch (x) { } }
     else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' }; go(0); }
     else if (a === 'next') {
       if (S.step === 0 && !S.ack) return;
@@ -15272,6 +15525,63 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       else { MIH.render(); } }
     else if (t.type === 'radio') { var rv = t.getAttribute('data-v'); S[k] = (k === 'radd') ? (rv === 'true') : rv; save(); MIH.render(); }
     else if (k === 'madh') { S.madh = t.value; save(); MIH.render(); } });
+  /* ---------- مناسخات: مثال منشور موثّق ----------
+     Source: islamweb.net/ar/fatwa/172271 — "مسألة في المناسخات", published 28-1-2012 (5 Rabi' al-Awwal 1433).
+     Compared on fractions and asl only: the fatwa's riyal figures are rounded, so they are not used here.
+     Free-form chains stay refused; only this published chain is shown. */
+  var FATWA = {
+    url: 'https://www.islamweb.net/ar/fatwa/172271/',
+    date: '28-1-2012 (5 ربيع الأول 1433)',
+    chain: {
+      persons: [{ id: 'h' }, { id: 'wife' }, { id: 's1' }, { id: 's2' }, { id: 's3' }, { id: 'd1' }, { id: 'd2' }],
+      deathOrder: ['h', 's1', 's2', 'd2'],
+      problems: [
+        { id: 'P1', deceased: 'h', estate: 64000, heirs: { wife: 1, son: 3, daughter: 2 },
+          heirsById: { wife: 'wife', son: ['s1', 's2', 's3'], daughter: ['d1', 'd2'] } },
+        { id: 'P2', deceased: 's1', estate: 0, heirs: { mother: 1, fullBrother: 2, fullSister: 1 },
+          heirsById: { mother: 'wife', fullBrother: ['s2', 's3'], fullSister: 'd1' } },
+        { id: 'P3', deceased: 's2', estate: 0, heirs: { mother: 1, fullBrother: 1, fullSister: 1 },
+          heirsById: { mother: 'wife', fullBrother: 's3', fullSister: 'd1' } },
+        { id: 'P4', deceased: 'd2', estate: 0, heirs: { mother: 1, fullBrother: 1, paternalSister: 1 },
+          heirsById: { mother: 'wife', fullBrother: 's3', paternalSister: 'd1' } }
+      ]
+    }
+  };
+  function oneShare(h) {
+    var q = String(h.fraction).split('/'), n = Number(q[0]), d = Number(q[1] || 1) * Number(h.count || 1);
+    function g(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+    var k = g(n, d); return (n / k) + '/' + (d / k);
+  }
+  function exampleHTML() {
+    var out = unrev();
+    out += '<div class="m2-warn"><b>مثال منشور، لا حاسبة حرة</b><div class="m2-sub">هذه سلسلة مناسخات واحدة منقولة من مصدر منشور، تُعرض للتحقق. لا يمكن إدخال سلسلة أخرى: المناسخات الحرة تبقى مرفوضة حتى يوجد مصدر لكل حالة.</div></div>';
+    if (!MIH.munasakhat || !MIH.munasakhat.computeChain) {
+      return out + '<div class="m2-warn">نموذج المناسخات غير محمَّل في هذه النسخة.</div>' + '<div class="m2-nav"><button class="m2-btn sec" data-m2="meback">رجوع</button></div>' + foot();
+    }
+    var r;
+    try { r = MIH.munasakhat.computeChain(FATWA.chain, E.solve); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
+    if (!r || !r.ok) {
+      return out + '<div class="m2-warn">تعذّر حساب المثال: ' + esc(String((r && r.error) || 'خطأ')) + '</div>' + '<div class="m2-nav"><button class="m2-btn sec" data-m2="meback">رجوع</button></div>' + foot();
+    }
+    var titles = ['الوفاة الأولى: الزوج', 'الثانية: أحد الأبناء', 'الثالثة: ابن آخر', 'الرابعة: إحدى البنات'];
+    r.problems.forEach(function (p, i) {
+      out += '<div class="m2-c"><b>' + esc(titles[i] || p.id) + '</b>';
+      out += '<div class="m2-sub">التركة القابلة للتوزيع: <b dir="ltr">' + esc(p.distributable) + '</b>' + (i ? ' (نصيب الميت من المسألة السابقة فقط)' : '') + '</div>';
+      out += '<table><tr><th>الوارث</th><th>النصيب</th><th>ملاحظة</th></tr>';
+      p.heirs.forEach(function (h) {
+        var nm = esc((E.labels && E.labels[h.role]) || h.role);
+        if (h.blockedBy) { out += '<tr class="m2-bl"><td>' + nm + '</td><td>محجوب</td><td>الحاجب: ' + esc((E.labels && E.labels[h.blockedBy]) || h.blockedBy) + '</td></tr>'; return; }
+        if (String(h.fraction) === '0' || String(h.fraction) === '0/1') return;
+        out += '<tr><td>' + nm + (Number(h.count) > 1 ? ' ×' + h.count + ' <span class="m2-grp">(لكل واحد)</span>' : '') + '</td><td dir="ltr">' + esc(oneShare(h)) + '</td><td>' + (Number(h.count) > 1 ? 'لكل فرد، والمجموع ' + esc(h.fraction) : '') + '</td></tr>';
+      });
+      out += '</table></div>';
+    });
+    out += '<div class="m2-warn"><b>المسألة الرابعة: الأم 1/6 لا 1/3</b><div class="m2-sub">خُفّضت الأم إلى السدس لأن الأخت لأب المحجوبة تُعدّ أختًا في هذا الباب، وهو قول المصدر المذكور. ومن أهل العلم من لا يعدّ المحجوب هنا فتعود الأم إلى الثلث؛ التطبيق يعمل بقول المصدر ويذكر ذلك صراحة.</div></div>';
+    out += '<div class="m2-c"><b>المصدر</b><div class="m2-sub">islamweb.net/ar/fatwa/172271 — «مسألة في المناسخات»، منشورة ' + esc(FATWA.date) + '. قوبلت الكسور وأصل كل مسألة فقط، ولم تُقابل مبالغ الريال لأنها مقرّبة في المصدر.</div><div class="m2-sub">أصول المسائل في المصدر: 64 ثم 6 ثم 18 ثم 6.</div></div>';
+    out += '<div class="m2-nav"><button class="m2-btn sec" data-m2="meback">رجوع</button></div>' + foot();
+    return out;
+  }
+
 })();
 
 
