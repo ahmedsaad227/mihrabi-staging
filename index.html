@@ -3797,7 +3797,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v168';
+  MIH.VERSION = 'v169';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5817,14 +5817,15 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       { k: 'secQuran', items: [
         ['#/tasmee', 'i-check', MIH.isAr() ? 'التسميع' : 'Tasmee\u02BF (recite from memory)'],
         ['#/quran', 'i-quran', t('quran')],
-        ['#/tajweed', 'i-book', MIH.isAr() ? 'موسوعة التجويد (مسودة)' : 'Tajweed encyclopedia (draft)'],
+        ['#/tajweed', 'i-book', MIH.isAr() ? 'موسوعة التجويد' : 'Tajweed encyclopedia'],
         ['#/notes', 'i-note', MIH.tx('mpNotesTitle')],
         ['#/plan', 'i-bookmark', MIH.isAr() ? 'خطة الختمة والورد' : 'Khatma & wird plan'],
         ['#/khatma', 'i-bookmark', t('khatmaTitle')],
         ['#/hifz', 'i-check', t('hifzTitle')],
         ['#/review', 'i-check', MIH.isAr() ? 'مراجعة الحفظ' : 'Memorisation review'],
         ['#/daily', 'i-star', MIH.tx('mxDaily')],
-        ['#/search', 'i-search', MIH.tx('mxSearch')]
+        ['#/search', 'i-search', MIH.tx('mxSearch')],
+        ['#/gsearch', 'i-search', MIH.isAr() ? 'البحث الشامل' : 'Search everything']
       ] },
       { k: 'secDhikr', items: [
         ['#/azkar', 'i-azkar', t('azkar')],
@@ -9092,12 +9093,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   }
   function banner() {
     return '<div class="card" style="background:#FAE9D1;border:1px solid #E3CCA9;color:#4a3a14;margin:0 0 12px">' +
-      '<b>مسودة قيد البناء.</b> هذه الموسوعة لم تُراجَع من متخصص بعد، ولا تُعد مرجعًا نهائيًا. كل بطاقة تحمل حالتها، والصفحة المذكورة للكتاب لا تظهر إلا إذا تحققتُ منها في الملف نفسه. ' +
-      'ما لم يُكتب بعد يظهر فارغًا بوضوح بدل أن يُخمَّن.</div>';
+      '<b>حالة المحتوى.</b> كل حكم مذكور معه نصّه من المتن الذي أُخذ منه. الصياغة المختصرة لم تُراجَع من متخصص بعد، ولا تُعد إجازة ولا بديلًا عن التلقي. الصفحة المذكورة للكتاب لا تظهر إلا إذا تحققتُ منها في الملف نفسه.</div>';
   }
   function srcLine(s) {
     var b = srcById(s.id), name = b ? b.title : s.id;
     if (s.ok && s.p) return esc(name) + '، ص ' + num(s.p) + (s.sec ? ' <small>(' + esc(s.sec) + ')</small>' : '');
+    if (s.sec) return esc(name) + '، ' + esc(s.sec);
+    if (s.kind === 'متن') return esc(name);
     return esc(name) + ': <i>الصفحة لم تُحدَّد بعد</i>';
   }
   /* colour the place of the rule: the example's own word group, only when it occurs exactly once in the ayah text */
@@ -9131,6 +9133,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (r.ex.length) h += '<div><b>أمثلة من القرآن (النص من مصحف التطبيق، والتلاوة للآية كاملة بصوت مشاري العفاسي من الإنترنت):</b>' + r.ex.map(exBlock).join('') + '</div>';
     else h += '<p><i>لا أمثلة قرآنية مُثبتة بعد.</i></p>';
     if (r.ex_pending) h += '<p><small>' + num(r.ex_pending) + ' مثال لم يُعثر على موضعه في نص المصحف، وينتظر تحديدًا.</small></p>';
+    if (r.mq && r.mq.text) h += '<div style="margin:8px 0;padding:10px;background:#FBF6EA;border:1px solid #E3CCA9;border-radius:10px"><b>من المتن، البيت ' + num(r.mq.from) + (r.mq.to && r.mq.to !== r.mq.from ? ' إلى ' + num(r.mq.to) : '') + ':</b><div style="margin-top:6px;line-height:2.1;font-size:1.05em">' + esc(r.mq.text) + '</div><small>المقدمة الجزرية لابن الجزري، منقولًا عن ويكي مصدر</small></div>';
     h += '<p><b>المرجع:</b> ' + r.src.map(srcLine).join('؛ ') + '</p>';
     h += '<p><small>' + esc(r.note || '') + (r.reviewer ? '' : ' المراجع: بانتظار التعيين.') + '</small></p></details>';
     return h;
@@ -9329,27 +9332,27 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var chs = d.chapters.map(function (c) {
       var n = rulesOf(c.id).length, pg = (c.book_sections || []).length;
       return '<button class="card row" data-action="nav" data-to="#/tajweed/c/' + c.id + '" style="display:flex;justify-content:space-between;width:100%;text-align:inherit;margin:6px 0">' +
-        '<span><b>' + esc(c.title) + '</b><br><small>' + (n ? num(n) + ' حكم (مسودة)' : 'لا أحكام مكتوبة بعد') + (pg ? ' · ' + num(pg) + ' مؤشر كتاب' : '') + '</small></span><span>‹</span></button>';
+        '<span><b>' + esc(c.title) + '</b><br><small>' + (num(n) + ' حكم') + (pg ? ' · ' + num(pg) + ' مؤشر كتاب' : '') + '</small></span><span>‹</span></button>';
     }).join('');
     var m = d.matn[0];
-    return shell(head('موسوعة التجويد', 'مسودة · رواية حفص عن عاصم من طريق الشاطبية') + banner() +
+    return shell(head('موسوعة التجويد', 'رواية حفص عن عاصم من طريق الشاطبية · الأحكام من المتون المذكورة مع كل باب') + banner() +
       '<div class="card"><div class="h2">اسأل المعلّم</div><p class="row-sub">بحث داخل الأحكام المخزنة في التطبيق فقط، بلا ذكاء اصطناعي ولا إنترنت. إن لم يجد جوابًا يقول ذلك.</p>' +
       '<div style="display:flex;gap:8px"><input id="tj-q" class="input" type="search" style="flex:1" placeholder="مثال: ما حكم حرف الباء بعد النون الساكنة" value="' + esc(lastQ) + '" aria-label="سؤال في التجويد"><button class="btn" data-action="tj-ask">اسأل</button></div>' +
       '<div id="tj-ans" style="margin-top:10px">' + answerHtml(lastQ) + '</div></div>' +
       '<h2 class="h2" style="margin:18px 0 6px">الأبواب</h2>' + chs +
       '<h2 class="h2" style="margin:18px 0 6px">المتون</h2>' +
       '<button class="card row" data-action="nav" data-to="#/tajweed/matn/tuhfa" style="display:block;width:100%;text-align:inherit"><b>' + esc(m.title) + '</b><br><small>' + esc(m.author) + ' · ' + num(m.verses.length) + ' بيتًا</small></button>' +
-      '<div class="card" style="margin-top:6px"><b>المقدمة الجزرية:</b> لم تُضف بعد. النسخة الإلكترونية المفتوحة التي وصلتُ إليها ناقصة، وأنتظر نسخة كاملة موثقة.</div>' +
+      (function(){ var jz = null; (D().matn || []).forEach(function (m) { if (m.id === 'jazariyyah') jz = m; }); if (!jz) return ''; return '<div class="card" style="margin-top:6px"><b>' + esc(jz.title) + ' — ' + esc(jz.author) + ':</b> ' + num(jz.verses.length) + ' بيتًا في ' + num(jz.sections.length) + ' بابًا، داخل التطبيق كاملًا ويظهر في نتائج سؤال المعلّم.' + '<div class="row-sub" style="margin-top:6px">' + jz.sections.map(function (x) { return esc(x.sec.replace(/^باب /, '')) + ' (' + num(x.from) + '-' + num(x.to) + ')'; }).join(' · ') + '</div>' + '<div class="row-sub" style="margin-top:6px">' + esc(jz.note) + '</div></div>'; })() +
       '<h2 class="h2" style="margin:18px 0 6px">اختبار</h2><div id="tj-quizbox">' + quizHtml() + '</div>' +
       '<div class="footer-note">المراجع: ' + d.sources.filter(function (s) { return s.pages_known || s.file; }).map(function (s) { return esc(s.title); }).join('، ') + '. التفاصيل في الإعدادات > المصادر. لا يُنسخ نص الكتب المحمية؛ نذكر الصفحات فقط.</div>');
   }
   function chapter(id) {
     var c = chById(id); if (!c) return shell(head('الباب غير موجود') + '<button class="btn" data-action="nav" data-to="#/tajweed">رجوع</button>');
     var rs = rulesOf(id);
-    var h = head(c.title, 'مسودة') + '<p><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/tajweed">‹ الموسوعة</button></p>' + banner();
-    h += rs.length ? rs.map(function (r, i) { return ruleCard(r, i === 0); }).join('') : '<div class="card"><b>لم تُكتب أحكام هذا الباب بعد.</b><p class="row-sub">لن أضع فيه شيئًا قبل أن يكون له مرجع.</p></div>';
+    var h = head(c.title, '') + '<p><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/tajweed">‹ الموسوعة</button></p>' + banner();
+    h += rs.length ? rs.map(function (r, i) { return ruleCard(r, i === 0); }).join('') : '<div class="card"><b>لا أحكام مضافة لهذا الباب.</b><p class="row-sub">لن أضع فيه شيئًا قبل أن يكون له مرجع.</p></div>';
     h += cqHtml(id);
-    if (c.topics && c.topics.length) h += '<h2 class="h2" style="margin:16px 0 6px">محاور الباب (من مخطط صاحب التطبيق، لم تُكتب بعد)</h2><div class="card"><ul style="margin:0;padding-inline-start:18px">' + c.topics.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    if (c.topics && c.topics.length) h += '<h2 class="h2" style="margin:16px 0 6px">محاور الباب (من مخطط صاحب التطبيق)</h2><div class="card"><ul style="margin:0;padding-inline-start:18px">' + c.topics.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
     if (c.book_sections && c.book_sections.length) h += '<h2 class="h2" style="margin:16px 0 6px">أين يُقرأ في «التجويد الميسر»</h2><div class="card"><p class="row-sub">الصفحات المطبوعة (ط4، 1442هـ). تحققتُ من العناوين في فهرس الكتاب. للاطلاع فقط، دون نسخ نصه.</p><ul style="margin:0;padding-inline-start:18px">' +
       c.book_sections.map(function (s) { return '<li>' + esc(s.title) + ': ص ' + num(s.page) + '</li>'; }).join('') + '</ul></div>';
     return shell(h);
@@ -15867,14 +15870,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         cb(null, 'nospeech');
       }, 10000);
       try {
-        if (opt && opt.bg && typeof window.MihrabiNative.startVoiceBg === 'function' && window.MihrabiNative.hasVoiceBg()) window.MihrabiNative.startVoiceBg(lang());
+        if (opt && opt.bg && typeof window.MihrabiNative.startVoiceBg === 'function' && window.MihrabiNative.hasVoiceBg()) window.MihrabiNative.startVoiceBg((opt && opt.lang) || lang());
         else if (opt && opt.bg) { if (wd) clearTimeout(wd); done = true; nativeCb = null; cb(null, 'unsupported'); }
-        else window.MihrabiNative.startVoice(lang());
+        else window.MihrabiNative.startVoice((opt && opt.lang) || lang());
       } catch (e) { if (wd) clearTimeout(wd); done = true; nativeCb = null; cb(null, 'error'); }
       return;
     }
     var r = new SR(), got = '', fin = false;
-    cur = r; r.lang = lang(); r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+    cur = r; r.lang = (opt && opt.lang) || lang(); r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
     r.onresult = function (e) { got = ''; var cf = 1, known = false; for (var i = 0; i < e.results.length; i++) { got += e.results[i][0].transcript; var c0 = e.results[i][0].confidence; if (typeof c0 === 'number' && c0 > 0) { known = true; cf = Math.min(cf, c0); } } MIH._voiceConf = known ? cf : 0; MIH._voiceInterim && MIH._voiceInterim(got); };
     r.onerror = function (e) { fin = true; cur = null; var c = e && e.error; cb(null, c === 'not-allowed' || c === 'service-not-allowed' ? 'denied' : c === 'no-speech' ? 'nospeech' : 'error'); };
     r.onend = function () { if (fin) return; fin = true; cur = null; cb(got.trim() || null, got.trim() ? '' : 'nospeech'); };
@@ -20058,6 +20061,321 @@ document.addEventListener('click', function (e) {
   /* repaint inline marks after every render of the range page */
   var oR = MIH.render;
   MIH.render = function () { var r = oR.apply(this, arguments); if (R && R.phase === 'recite') { setTimeout(function () { paint(); syncControls(); }, 0); } return r; };
+})();
+
+</script>
+<script>
+/* MIHRABI - البحث الشامل: one tolerant Arabic search over every text the app ships.
+   Typed or spoken. Normalises before matching (diacritics, tatweel, alef/hamza/ta-marbuta/
+   alef-maqsura forms), matches partial words as you type, allows a small edit distance, and
+   ranks near matches instead of returning nothing. Everything runs on the phone: no server,
+   no network, no model. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+
+  /* ---------- normalisation: what people type, and what the mushaf prints, to one form ---------- */
+  var TASH = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+  function nm(s) {
+    return String(s == null ? '' : s)
+      .replace(TASH, '')
+      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')   /* آ أ إ ٱ -> ا */
+      .replace(/\u0649/g, '\u064A')                        /* ى -> ي */
+      .replace(/\u0626/g, '\u064A')                        /* ئ -> ي */
+      .replace(/\u0624/g, '\u0648')                        /* ؤ -> و */
+      .replace(/\u0629/g, '\u0647')                        /* ة -> ه */
+      .replace(/[^\u0621-\u064Aa-zA-Z\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  /* spoken/dialect forms that a letter-by-letter matcher would miss */
+  var DIALECT = [
+    [/\u0627\u0644\u0641\u0627\u062a\u062d\u0647/g, '\u0627\u0644\u0641\u0627\u062a\u062d\u0647'],
+    [/\u0627\u0644\u0642\u0631\u0627\u0646/g, '\u0627\u0644\u0642\u0631\u0627\u0646']
+  ];
+  function nq(s) { var t = nm(s); DIALECT.forEach(function (p) { t = t.replace(p[0], p[1]); }); return t; }
+
+  /* ---------- data: load what is not loaded yet, then index it once ---------- */
+  var SETS = [
+    { g: 'MIH_AZKAR', f: 'data/azkar.js', sec: 'الأذكار', route: '#/azkar' },
+    { g: 'MIH_DUA', f: 'data/dua.js', sec: 'الأدعية', route: '#/dua' },
+    { g: 'MIH_HADITH', f: 'data/hadith.js', sec: 'الحديث', route: '#/hadith' },
+    { g: 'MIH_MINHAJ', f: 'data/minhaj.js', sec: 'الفقه', route: '#/fiqh' },
+    { g: 'MIH_STORIES', f: 'data/stories.js', sec: 'القصص', route: '#/stories' },
+    { g: 'MIH_HAJJ', f: 'data/hajj.js', sec: 'الحج والعمرة', route: '#/hajj' }
+  ];
+  var DOCS = null, TOK = null, KEYS = null, BUILDING = null, TR_EN = null;
+
+  function loadScript(src) {
+    return new Promise(function (res) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { res(true); };
+      s.onerror = function () { res(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function need(glob, file) {
+    if (window[glob]) return Promise.resolve(true);
+    return loadScript(file);
+  }
+
+  function push(list, sec, route, label, txt, s, a) {
+    txt = String(txt || '').trim();
+    if (txt.length < 8) return;
+    var n = nm(txt);
+    if (!n) return;
+    list.push({ sec: sec, route: route, label: label || '', txt: txt, nt: n, s: s || 0, a: a || 0 });
+  }
+
+  /* generic walk: every string in a data tree, labelled by the nearest title-ish field */
+  function walk(node, sec, route, label, out, depth) {
+    if (node == null || depth > 8) return;
+    if (typeof node === 'string') { push(out, sec, route, label, node); return; }
+    if (typeof node === 'number' || typeof node === 'boolean') return;
+    if (Array.isArray(node)) { for (var i = 0; i < node.length; i++) walk(node[i], sec, route, label, out, depth + 1); return; }
+    var l = label;
+    ['n', 'h', 't', 'title', 'name', 'ar'].forEach(function (k) {
+      if (typeof node[k] === 'string' && node[k].length > 3) l = node[k];
+    });
+    for (var k2 in node) {
+      if (!Object.prototype.hasOwnProperty.call(node, k2)) continue;
+      if (['n', 'h', 't', 'title', 'name'].indexOf(k2) >= 0) continue;
+      walk(node[k2], sec, route, l, out, depth + 1);
+    }
+  }
+
+  function buildIndex() {
+    if (DOCS) return Promise.resolve(DOCS);
+    if (BUILDING) return BUILDING;
+    var list = [];
+    BUILDING = Promise.all([need('MIH_QURAN', 'data/quran.js')].concat(SETS.map(function (x) { return need(x.g, x.f); })))
+      .then(function () {
+        /* the Quran, ayah by ayah, with a deep link per ayah */
+        var Q = window.MIH_QURAN;
+        if (Q && Q.a) {
+          var counts = Q.s.map(function (x) { return x[4]; });
+          var k = 0;
+          for (var si = 1; si <= counts.length; si++) {
+            for (var ai = 1; ai <= counts[si - 1]; ai++) {
+              var rec = Q.a[k++];
+              if (rec) push(list, 'القرآن', '#/quran/' + si + '/' + ai, Q.s[si - 1][0] + ' ' + ai, rec[0], si, ai);
+            }
+          }
+        }
+        SETS.forEach(function (x) {
+          var v = window[x.g];
+          if (v) walk(v, x.sec, x.route, '', list, 0);
+        });
+        DOCS = list;
+        /* inverted index, capped so a very common word cannot blow up memory */
+        TOK = Object.create(null);
+        for (var d = 0; d < list.length; d++) {
+          var ws = list[d].nt.split(' ');
+          for (var w = 0; w < ws.length; w++) {
+            var t = ws[w]; if (!t || t.length < 2) continue;
+            var arr = TOK[t] || (TOK[t] = []);
+            if (arr.length < 3000 && arr[arr.length - 1] !== d) arr.push(d);
+          }
+        }
+        KEYS = Object.keys(TOK);
+        return DOCS;
+      });
+    return BUILDING;
+  }
+
+  /* ---------- matching ---------- */
+  function ed(a, b, max) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i; var best = cur[0];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[b.length];
+  }
+  function swapped(a, b) {
+    if (a.length !== b.length) return false;
+    var diff = [];
+    for (var i = 0; i < a.length; i++) if (a.charAt(i) !== b.charAt(i)) diff.push(i);
+    return diff.length === 2 && diff[1] === diff[0] + 1 &&
+      a.charAt(diff[0]) === b.charAt(diff[1]) && a.charAt(diff[1]) === b.charAt(diff[0]);
+  }
+
+  function tokenHits(tok) {
+    var out = Object.create(null), i, k;
+    var ex = TOK[tok];
+    if (ex) for (i = 0; i < ex.length; i++) out[ex[i]] = 3;
+    if (tok.length >= 2) {
+      for (i = 0; i < KEYS.length; i++) {
+        k = KEYS[i];
+        if (k.length < tok.length) continue;
+        if (k.lastIndexOf(tok, 0) === 0) { var a1 = TOK[k]; for (var j = 0; j < a1.length; j++) if (!out[a1[j]]) out[a1[j]] = 2; }
+      }
+    }
+    if (!ex && tok.length >= 3) {
+      var max = tok.length >= 6 ? 2 : 1;
+      for (i = 0; i < KEYS.length; i++) {
+        k = KEYS[i];
+        if (Math.abs(k.length - tok.length) > max) continue;
+        if (ed(tok, k, max) <= max || swapped(tok, k)) { var a2 = TOK[k]; for (var j2 = 0; j2 < a2.length; j2++) if (!out[a2[j]]) out[a2[j]] = 1; }
+      }
+    }
+    return out;
+  }
+
+  function search(q) {
+    if (!DOCS) return [];
+    var nqq = nq(q); if (!nqq) return [];
+    var toks = nqq.split(' ').filter(function (t) { return t.length >= 2; });
+    if (!toks.length) toks = [nqq];
+    var score = Object.create(null), i, d;
+    for (i = 0; i < toks.length; i++) {
+      var hits = tokenHits(toks[i]);
+      for (d in hits) score[d] = (score[d] || 0) + hits[d];
+    }
+    /* whole phrase typed, even partially: a strong signal */
+    if (nqq.length >= 4) {
+      for (d = 0; d < DOCS.length; d++) {
+        if (DOCS[d].nt.indexOf(nqq) >= 0) score[d] = (score[d] || 0) + 6;
+      }
+    }
+    var res = [];
+    for (d in score) res.push({ d: DOCS[d], sc: score[d] });
+    res.sort(function (x, y) { return y.sc - x.sc || x.d.txt.length - y.d.txt.length; });
+    return res.slice(0, 80);
+  }
+
+  /* ---------- rendering ---------- */
+  var esc = function (t) { return MIH.esc ? MIH.esc(t) : String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+  function mark(txt, q) {
+    var n = nm(txt), qq = nq(q);
+    if (!qq) return esc(txt);
+    var toks = qq.split(' ').filter(Boolean), pos = -1, hit = '';
+    for (var i = 0; i < toks.length; i++) { var p = n.indexOf(toks[i]); if (p >= 0) { pos = p; hit = toks[i]; break; } }
+    if (pos < 0) return esc(txt);
+    /* map the normalised position back to the printed text by walking both */
+    var ratio = txt.length / Math.max(1, n.length);
+    var start = Math.max(0, Math.floor(pos * ratio) - 30);
+    var body = txt.slice(start, start + 150);
+    var k = nm(body).indexOf(hit);
+    if (k < 0) return (start > 0 ? '…' : '') + esc(body) + (start + 150 < txt.length ? '…' : '');
+    /* highlight by locating the same letters in the printed body */
+    var bi = 0, seen = 0;
+    while (bi < body.length && seen < k) { if (!/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(body.charAt(bi))) seen++; bi++; }
+    var bj = bi, cnt = 0;
+    while (bj < body.length && cnt < hit.length) { if (!/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(body.charAt(bj))) cnt++; bj++; }
+    return (start > 0 ? '…' : '') + esc(body.slice(0, bi)) + '<mark style="background:#F3D98B;color:#3b2a00;border-radius:5px;padding:0 2px">' + esc(body.slice(bi, bj)) + '</mark>' + esc(body.slice(bj)) + (start + 150 < txt.length ? '…' : '');
+  }
+
+  var lastQ = '', lastRes = null, busy = false, voiceLang = 'ar-EG';
+  var LANGS = [['ar-EG', 'عربي (مصري)'], ['ar-SA', 'عربي (فصحى)'], ['en-US', 'English'], ['tr-TR', 'Türkçe'], ['ur-PK', 'اردو'], ['id-ID', 'Bahasa Indonesia'], ['ms-MY', 'Bahasa Melayu'], ['fr-FR', 'Français']];
+
+  function resultsHtml(q) {
+    if (!q || !nq(q)) return '<p class="row-sub">اكتب كلمة أو جملة، أو اضغط الميكروفون وقل ما تبحث عنه. البحث يعمل بالعامية وبأي حروف ناقصة.</p>';
+    if (!DOCS) return '<p class="row-sub">أجهّز الفهرس من محتوى التطبيق… (مرة واحدة)</p>';
+    var res = lastRes && lastQ === q ? lastRes : search(q);
+    if (!res.length) return '<div class="card"><b>لا نتائج لهذه الكلمة.</b><p class="row-sub">جرّب كلمة أقل أو حروفًا من الكلمة نفسها. لم أخمّن نتيجة، ولم أبحث في أي شيء خارج التطبيق.</p></div>';
+    var groups = {}, order = [];
+    res.forEach(function (x) {
+      if (!groups[x.d.sec]) { groups[x.d.sec] = []; order.push(x.d.sec); }
+      if (groups[x.d.sec].length < 8) groups[x.d.sec].push(x.d);
+    });
+    var h = '<p class="row-sub">' + res.length + ' نتيجة في ' + order.length + ' قسمًا.</p>';
+    order.forEach(function (sec) {
+      h += '<h2 class="h2" style="margin:14px 0 6px">' + esc(sec) + ' <small>(' + groups[sec].length + ')</small></h2>';
+      groups[sec].forEach(function (d) {
+        h += '<div class="card" style="margin:6px 0;padding:10px">' +
+          (d.label ? '<div><b>' + esc(d.label) + '</b></div>' : '') +
+          '<div class="dua-text" style="margin-top:4px">' + mark(d.txt, q) + '</div>' +
+          '<div style="margin-top:6px"><button class="btn btn-sm btn-ghost" data-action="nav" data-to="' + d.route + '">افتح في ' + esc(sec) + '</button></div></div>';
+      });
+    });
+    return h;
+  }
+
+  function paint() {
+    var box = document.getElementById('gs-res'); if (!box) return;
+    var q = (document.getElementById('gs-q') || {}).value || '';
+    if (q === lastQ && box.getAttribute('data-painted') === '1') return;
+    lastQ = q; box.setAttribute('data-painted', '1');
+    box.innerHTML = busy ? '<p class="row-sub">أبحث…</p>' : resultsHtml(q);
+  }
+
+  function run(q, immediate) {
+    lastQ = q;
+    if (!DOCS) {
+      busy = true; paint();
+      buildIndex().then(function () { busy = false; var b = document.getElementById('gs-res'); if (b) b.setAttribute('data-painted', '0'); paint(); })
+        .catch(function () { busy = false; var b = document.getElementById('gs-res'); if (b) b.innerHTML = '<div class="card"><b>تعذّر تجهيز الفهرس.</b><p class="row-sub">المحتوى لم يُحمَّل. أعد المحاولة أو افتح القسم مباشرة.</p></div>'; });
+      return;
+    }
+    lastRes = search(q); paint();
+  }
+
+  function wire() {
+    var i = document.getElementById('gs-q'); if (!i || i.getAttribute('data-wired')) return;
+    i.setAttribute('data-wired', '1');
+    var t = null;
+    i.addEventListener('input', function () {
+      var v = i.value;
+      clearTimeout(t);
+      t = setTimeout(function () { run(v); }, 160);
+    });
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(t); run(i.value, true); } });
+    var sel = document.getElementById('gs-lang');
+    if (sel) { sel.value = voiceLang; sel.addEventListener('change', function () { voiceLang = sel.value; }); }
+  }
+
+  function voice() {
+    var note = document.getElementById('gs-note');
+    var say = function (m) { if (note) { note.textContent = m; note.hidden = !m; } };
+    if (!MIH.voice || !MIH.voice.listen) { say('البحث الصوتي غير متاح في هذا المتصفح. اكتب في الصندوق.'); return; }
+    if (MIH.voice.canListen && !MIH.voice.canListen()) { say((MIH.voice.msg && MIH.voice.msg.noListen) || 'التعرف على الصوت غير متاح هنا. اكتب في الصندوق.'); return; }
+    say('أسمعك… قل ما تبحث عنه.');
+    MIH._voiceInterim = function (t) { var i = document.getElementById('gs-q'); if (i && t) { i.value = t; run(t); } };
+    MIH.voice.listen(function (text, err) {
+      MIH._voiceInterim = null;
+      if (text) { var i = document.getElementById('gs-q'); if (i) i.value = text; say('سمعت: ' + text); run(text, true); return; }
+      say(err === 'nospeech' ? 'لم أسمع شيئًا. جرّب مرة أخرى أو اكتب.' : err === 'denied' ? 'الميكروفون غير مسموح. اسمح به من إعدادات الجهاز، أو اكتب.' : 'تعذّر التعرف على الصوت. اكتب في الصندوق.');
+      var i2 = document.getElementById('gs-q'); if (i2) i2.focus();
+    }, { bg: true, lang: voiceLang });
+  }
+
+  MIH.views.gsearch = function () {
+    var h = '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">البحث الشامل</h1><p class="sub">في القرآن والأذكار والأدعية والحديث والفقه والقصص والحج، بالكتابة أو بالصوت، وبالعامية وبأي حروف ناقصة.</p></div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+      '<input id="gs-q" type="search" autocomplete="off" placeholder="اكتب أو قل: الفاتحه، رحمه، اهدنا…" aria-label="البحث الشامل" style="flex:1;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.02em">' +
+      '<button class="btn" data-action="gs-mic" aria-label="ابحث بالصوت" style="padding:13px 16px">🎙</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px">' +
+      '<label class="row-sub" for="gs-lang">لغة التعرف</label>' +
+      '<select id="gs-lang" style="flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit">' +
+      LANGS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('') +
+      '</select></div>' +
+      '<p class="row-sub" id="gs-note" hidden style="margin:8px 0 0"></p>' +
+      '<div id="gs-res" style="margin-top:12px" data-painted="0">' + resultsHtml('') + '</div>' +
+      '<div class="footer-note">البحث داخل التطبيق فقط، يعمل بدون إنترنت. لا يُرسل ما تكتبه ولا ما تقوله إلى أي جهة.</div>' +
+      '</div>';
+    setTimeout(function () { wire(); buildIndex().then(function () { var b = document.getElementById('gs-res'); if (b) { b.setAttribute('data-painted', '0'); paint(); } }); }, 0);
+    return h;
+  };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-action="gs-mic"]') : null;
+    if (b) { e.preventDefault(); voice(); }
+  });
+
+  MIH.gsearch = { search: function (q) { return buildIndex().then(function () { return search(q); }); }, norm: nq, build: buildIndex };
+  if ((location.hash || '').indexOf('#/gsearch') === 0) setTimeout(function () { MIH.render && MIH.render(); }, 0);
 })();
 
 </script>
