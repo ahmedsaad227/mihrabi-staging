@@ -4515,7 +4515,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v176';
+  MIH.VERSION = 'v177';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -9559,7 +9559,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function put(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function norm(x) { return String(x || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); }
   function byId(id) { return D.stories.filter(function (s) { return s.id === id; })[0]; }
-  function cnt(sec) { return D.stories.filter(function (s) { return s.cat === sec && !s.attr; }).length; }
+  function cnt(sec) { return D.stories.filter(function (s) { return s.cat === sec && !s.attr && s.status === 'published'; }).length; }
   function secName(id) { var c = D.sections.filter(function (x) { return x.id === id; })[0]; return c ? c.ar : id; }
   function badge(s) { var lb = ST[s]; return lb ? '<span class="sto2-badge sto2-' + s + '">' + esc(lb) + '</span>' : ''; }
   function head(title, back) { return (back ? '<a class="sto2-back" href="' + back + '">\u2039 رجوع</a>' : '') + '<h1 class="h1 sto2-h">' + esc(title) + '</h1>'; }
