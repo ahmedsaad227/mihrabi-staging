@@ -9596,13 +9596,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       '</div>';
   }
   function section(id) {
-    var arr = D.stories.filter(function (x) { return x.cat === id && !x.attr; });
+    var arr = D.stories.filter(function (x) { return x.cat === id && !x.attr && x.status === 'published'; });
     return '<div class="view sto2" id="sto2-root">' + head(secName(id), '#/stories') + (arr.length ? (id === 'quran' ? '<div class="sto2-doc"><b>اختيار المقاطع غير مراجع</b><p class="sub">المقاطع اختارها باحث ولم تُراجع ضد كل ما ورد في القرآن عن كل قصة. لا ندّعي أن القصص مكتملة. النص من تنزيل كما هو.</p></div>' : '') + arr.map(card).join('') + '<div class="sto2-doc sub">هذه مسودات: نص الآيات من مشروع تنزيل كما هو، والشرح المبسّط غير متوفر حتى اعتماد مصدر مرخّص.</div>' : empty()) + '</div>';
   }
   /* previous/next inside the same section, in the order that section lists them.
      Drafts withheld for missing attribution are skipped: they have no reader page. */
   function siblings(s) {
-    var arr = D.stories.filter(function (x) { return x.cat === s.cat && !x.attr; });
+    var arr = D.stories.filter(function (x) { return x.cat === s.cat && !x.attr && x.status === 'published'; });
     var i = arr.map(function (x) { return x.id; }).indexOf(s.id);
     return { prev: i > 0 ? arr[i - 1] : null, next: (i > -1 && i < arr.length - 1) ? arr[i + 1] : null };
   }
