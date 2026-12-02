@@ -4515,7 +4515,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v179';
+  MIH.VERSION = 'v180';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -19377,7 +19377,54 @@ MIH.render = render;
     if (badge) { badge.className = 'badge'; badge.textContent = ar ? 'غير متاحة' : 'Unavailable'; }
     var hint = document.getElementById('compass-hint'); if (hint) hint.textContent = '';
     qSoft('');
+    qDiag();
   }
+  /* what the phone itself reports, and a dial that can be turned by hand */
+  var qDomCount = 0, qNativeOk = null;
+  function qDiag() {
+    var ar = MIH.isAr();
+    var host = document.getElementById('qibla-unavail');
+    var box = document.getElementById('qibla-diag');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'qibla-diag';
+      box.className = 'card mt-16';
+      if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
+      else { var v = document.querySelector('.view'); if (v) v.appendChild(box); }
+    }
+    var names = qSensorNames();
+    var pos = MIH.qiblaBlocked ? (ar ? 'الموقع محجوب' : 'position blocked') : (ar ? 'الموقع متاح' : 'position allowed');
+    var lines = [
+      (ar ? 'المستشعرات اللي الموبايل بيقول إنها موجودة: ' : 'Sensors the phone reports: ') + (names.length ? names.join(ar ? '، ' : ', ') : (ar ? 'مفيش ولا واحد' : 'none')),
+      (ar ? 'بوصلة التطبيق: ' : 'App compass: ') + (window.MihrabiNative && window.MihrabiNative.startCompass ? (ar ? 'موجودة' : 'present') : (ar ? 'مش موجودة' : 'absent')),
+      (ar ? 'بدأت البوصلة: ' : 'Compass started: ') + (qNativeOk === null ? (ar ? 'لم تُطلب بعد' : 'not asked') : (qNativeOk ? (ar ? 'أيوه' : 'yes') : (ar ? 'لأ' : 'no'))),
+      (ar ? 'قراءات وصلت للصفحة: ' : 'Readings received: ') + qDomCount,
+      pos
+    ];
+    var hasNorth = false;
+    for (var qi = 0; qi < names.length; qi++) { if (/Magnet|Rotation|Compass/i.test(names[qi])) hasNorth = true; }
+    if (hasNorth && host) host.hidden = true;   /* the phone does list a compass sensor: never say it has none */
+    var html = '<b>' + (ar ? 'اللي الجهاز بيقوله' : 'What this phone reports') + '</b>' +
+      '<p class="sub" style="margin:6px 0 0">' + lines.map(function (x) { return MIH.esc(x); }).join('<br>') + '</p>' +
+      '<div class="rowflex" style="gap:8px;align-items:center;margin-top:12px">' +
+        '<button class="btn btn-sm" id="qibla-m-minus" type="button">\u2039</button>' +
+        '<input id="qibla-manual" type="range" min="0" max="359" step="1" value="' + Math.round(qHeading == null ? 0 : qHeading) + '" style="flex:1">' +
+        '<button class="btn btn-sm" id="qibla-m-plus" type="button">\u203a</button>' +
+      '</div>' +
+      '<p class="sub" style="margin:8px 0 0">' + (ar ? 'لفّ المؤشر بإيدك لحد ما السهم الدهبي يبقى قصادك.' : 'Turn the dial by hand until the gold arrow points straight ahead of you.') + '</p>';
+    box.innerHTML = html;
+    var sl = document.getElementById('qibla-manual');
+    if (sl) sl.oninput = function () { MIH.qiblaManual(parseFloat(sl.value) || 0); };
+    var mi = document.getElementById('qibla-m-minus'), pl = document.getElementById('qibla-m-plus');
+    if (mi) mi.onclick = function () { MIH.qiblaManual(((qHeading == null ? 0 : qHeading) - 5 + 360) % 360); if (sl) sl.value = Math.round(qHeading); };
+    if (pl) pl.onclick = function () { MIH.qiblaManual(((qHeading == null ? 0 : qHeading) + 5 + 360) % 360); if (sl) sl.value = Math.round(qHeading); };
+  }
+  MIH.qiblaManual = function (deg) {
+    var d = ((parseFloat(deg) || 0) % 360 + 360) % 360;
+    qHeading = d; qNoHeading = false;
+    var ub = document.getElementById('qibla-unavail'); if (ub) ub.hidden = true;
+    qiblaPaint();
+  };
   function qScreenAngle() {
     var a = 0;
     if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') a = window.screen.orientation.angle;
@@ -19474,6 +19521,7 @@ MIH.render = render;
     if (NB && typeof NB.startCompass === 'function') {
       var ok = false;
       try { ok = !!NB.startCompass(); } catch (e) { ok = false; }
+      qNativeOk = ok;
       if (ok) {
         qSetHint(t('qiblaCalibrate8'));
         qSoft('');
@@ -19496,6 +19544,7 @@ MIH.render = render;
       if (compassHandler) return;
       compassHandler = function (ev) {
         var h = qHeadingFrom(ev);
+        qDomCount++;
         if (h == null) return;
         qSoft('');
         if (qHeading == null) qHeading = h;
