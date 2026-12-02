@@ -2593,6 +2593,10 @@ html:root:root .mpf2[data-v="A"] .mp-sura-name,html:root:root .mpf2[data-v="B"] 
 .hj .hj-pn{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
 .hj .hj-resume-t{font-size:17px;font-weight:700;color:var(--ink);margin:0 0 10px}
 .hj .hj-tabs{display:flex;gap:8px;margin:0 0 10px}
+.hj .hj-lg{width:100%;margin:6px 0}
+.hj .hj-lgu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.hj .hj-lgu .hj-lg{flex:1 1 40%;width:auto}
+.hj .hj-lgu-n{flex:0 0 100%;font-weight:700}
 .hj .hj-tabs .chip.on{background:var(--hjA);border-color:var(--hjA);color:var(--hjT)}
 .hj .hj-cnt{text-align:center}
 .hj .hj-cnt-n{font-size:64px;font-weight:700;line-height:1.1;color:var(--ink)}
@@ -2643,6 +2647,12 @@ html:root:root .mpf2[data-v="A"] .mp-sura-name,html:root:root .mpf2[data-v="B"] 
 #adhan-screen .as-c a{color:#D9C084}
 #adhan-screen.as-novid .as-v{display:none}
 </style>
+<style id="mih-recfav-css">
+.rec-star{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:24px;line-height:1;color:var(--gold-500,#C9A24A);cursor:pointer}
+.rec-star.on{color:var(--gold-500,#C9A24A)}
+.rec-favbar{display:flex;align-items:center;gap:6px;margin-top:10px}
+</style>
+<style id="mih-tr-css">.tsm .tr-end{color:var(--gold-500,#C9A24A);font-size:.8em}</style>
 <style id="mihrabi-motion">:root{--mo-fast:.18s;--mo-base:.22s;--mo-slow:.3s}.chip,.prayer-pill{transition:transform var(--mo-fast) var(--ease),background var(--mo-base) var(--ease),border-color var(--mo-base) var(--ease)}.chip:active,.prayer-pill:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}.chip:active,.prayer-pill:active{transform:none}}</style></head>
 <body>
 <div id="boot-shell" style="position:fixed;inset:0;z-index:300;background:#FBF0DC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;color:#1F4A33;text-align:center;padding:24px"><img src="data:image/png;base64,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" width="120" height="120" alt="" style="border-radius:26px"><div style="font-size:18px;font-weight:700">محرابي</div><div id="boot-msg" style="font-size:14px;color:#4F6057">جارٍ التحميل… Loading…</div></div>
@@ -2659,6 +2669,7 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-mp-ros" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="20" cy="20" r="17.2" fill="none" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.4 2.6"/><path d="M20 1.5 22.6 6 20 8.4 17.4 6zM20 38.5 22.6 34 20 31.6 17.4 34zM1.5 20 6 17.4 8.4 20 6 22.6zM38.5 20 34 17.4 31.6 20 34 22.6z" fill="currentColor" opacity=".7"/><circle cx="20" cy="20" r="10.4" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/></symbol>
   <symbol id="i-mp-fl" viewBox="0 0 20 40"><path d="M10 1.5c3.2 5.6 7 10 7 18.5S13.2 32.9 10 38.5C6.8 32.9 3 28.5 3 20S6.8 7.1 10 1.5z" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M10 8.5c1.9 3.4 4 6 4 11.5s-2.1 8.1-4 11.5c-1.9-3.4-4-6-4-11.5s2.1-8.1 4-11.5z" fill="none" stroke="currentColor" stroke-width=".8" opacity=".7"/><circle cx="10" cy="20" r="1.8" fill="currentColor" opacity=".8"/></symbol>
+  <symbol id="i-kaaba" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-3 8 3v11l-8 2-8-2z"/><path d="M4 8l8 3 8-3"/><path d="M12 11v10"/><path d="M4 13h16" /></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9.5H4z"/><path d="M10 20.5v-5h4v5"/></symbol>
   <symbol id="i-prayer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-8h16v8"/><path d="M6.5 13c0-3.4 2.4-5.8 5.5-5.8s5.5 2.4 5.5 5.8"/><path d="M12 7.2V3"/><path d="M10.2 21v-2.5a1.8 1.8 0 0 1 3.6 0V21"/></symbol>
   <symbol id="i-quran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18"/><path d="M14 9l1.8 1.8L14 12.6l-1.8-1.8z"/></symbol>
@@ -3785,7 +3796,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v162';
+  MIH.VERSION = 'v163';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4103,6 +4114,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<button class="quick-btn" data-action="nav" data-to="#/stories"><svg><use href="#i-stories"/></svg><span>' + esc(MIH.isAr() ? 'قصص من نور' : 'Stories of Light') + '</span></button>' +
         '<button class="quick-btn" data-action="nav" data-to="#/tajweed"><svg><use href="#i-book"/></svg><span>' + esc(MIH.isAr() ? 'التجويد' : 'Tajweed') + '</span></button>' +
         '<button class="quick-btn" data-action="home-jump" data-to="zikr-home-card"><svg><use href="#i-bell"/></svg><span>' + esc(t('zikrShort')) + '</span></button>' +
+        '<button class="quick-btn" data-action="nav" data-to="#/hajj"><svg><use href="#i-kaaba"/></svg><span>' + esc(MIH.isAr() ? 'الحج والعمرة' : 'Hajj & Umrah') + '</span></button>' +
       '</div>' +
 
       '<div class="section-head"><h2 class="h2">' + esc(t('wirdTitle')) + '</h2></div>' +
@@ -19042,6 +19054,7 @@ document.addEventListener('click', function (e) {
     if (!h.contacts) h.contacts = [];
     if (!h.quiz) h.quiz = { best: 0, last: 0 };
     if (!h.trip) h.trip = 'umrah';
+    if (!h.log) h.log = [];
     return h;
   }
   function save() { try { MIH.save(); } catch (e) { } }
@@ -19162,8 +19175,8 @@ document.addEventListener('click', function (e) {
       '<div class="hj-nav"><button class="chip" data-action="nav" data-to="' + (back || '#/hajj') + '">' + esc(back === '#/more' ? L('المزيد', 'More') : L('رجوع', 'Back')) + '</button></div>';
   }
   function disclaimer() {
-    return '<div class="hj-disc" role="note">' + esc(L('المحتوى هنا نصوص موثّقة من بيانات التطبيق، ولم يراجعه عالِم بعد. للفتوى في حالتك اسأل عالِمًا تثق به.',
-      'Content here is sourced text from the app\u2019s data. It has not been reviewed by a scholar yet. For a ruling on your case ask a scholar you trust.')) + '</div>';
+    return '<div class="hj-disc" role="note">' + esc(L('كل نص هنا مأخوذ من مصدر مسمّى يظهر معه (القرآن من بيانات التطبيق، حصن المسلم، منهاج الطالبين، الموسوعة الفقهية الكويتية). ما لا مصدر له يُكتب أنه بلا مصدر. للفتوى في حالتك اسأل عالِمًا تثق به.',
+      'Each text here comes from a named source shown with it (Quran from the app data, Hisn al-Muslim, Minhaj al-Talibin, the Kuwaiti Fiqh Encyclopedia). Anything without a source says so. For a ruling on your own case, ask a scholar you trust.')) + '</div>';
   }
   function progressOf(list) { var d = S().done, n = 0; list.forEach(function (s) { if (d[s.id]) n++; }); return n; }
   function bar(n, t) {
@@ -19196,6 +19209,7 @@ document.addEventListener('click', function (e) {
       row('#/hajj/learn', L('دروس واختبار', 'Lessons and quiz'), '') +
       row('#/hajj/ai', L('اسأل مِحراب AI', 'Ask MIHRABI AI'), '') +
       row('#/hajj/trip', L('رحلتي: التجهيزات والطوارئ', 'My trip: checklist and emergency'), '') +
+      row('#/hajj/log', L('سجلّي: حجّاتي وعُمَري', 'My record: Hajj and Umrah history'), '') +
       '<div class="footer-note">' + esc(L('محفوظ على جهازك فقط. يعمل بدون إنترنت.', 'Saved on this device only. Works offline.')) + '</div></div>';
   }
   function stepRows(list, kind) {
@@ -19298,11 +19312,20 @@ document.addEventListener('click', function (e) {
   }
 
   /* ---------- duas ---------- */
+  function secH(t) { return '<div class="section-head"><h2 class="h2">' + esc(t) + '</h2></div>'; }
   function vDuas() {
     return '<div class="view hj">' + head(L('الأدعية والأذكار الموثّقة', 'Documented duas and dhikr')) +
-      dhikrBlock([114, 115, 116, 117, 118, 119, 120]) +
-      verseBlock([[2, 127], [2, 128], [2, 201]]) +
-      '<div class="hj-note">' + esc(L('هذه الأدعية القرآنية تُقرأ من المصحف نفسه. لم نكتب دعاءً من عندنا ولم ننسب شيئًا بلا مصدر.', 'These Quranic duas are read from the mushaf itself. Nothing was written by us or attributed without a source.')) + '</div></div>';
+      secH(L('الإحرام والتلبية', 'Ihram and the talbiyah')) + dhikrBlock([114]) +
+      secH(L('الطواف: الركن اليماني والحجر الأسود', 'Tawaf: the Black Stone and the Yemeni Corner')) + dhikrBlock([115, 116]) +
+      secH(L('الصفا والمروة', 'Safa and Marwa')) + dhikrBlock([117]) + verseBlock([[2, 158]]) +
+      secH(L('يوم عرفة', 'The Day of Arafah')) + dhikrBlock([118]) +
+      secH(L('مزدلفة والمشعر الحرام', 'Muzdalifah and al-Mash\u2019ar al-Haram')) + dhikrBlock([119]) +
+      secH(L('منى ورمي الجمرات', 'Mina and the stoning')) + dhikrBlock([120]) +
+      secH(L('الأضحية وطواف الوداع', 'The sacrifice and the farewell tawaf')) +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('لا يوجد في حصن المسلم (بيانات التطبيق) باب خاص بذكر الذبح أو طواف الوداع، ولم نكتب لهما دعاءً. أحكامهما بنص المنهاج في شاشة الأحكام والخطوات، وتجد أدعية القرآن العامة أدناه.', 'Hisn al-Muslim (the app data) has no chapter specific to the sacrifice or the farewell tawaf, and we wrote none. Their rulings are in the Minhaj text on the rulings and step screens; general Quranic duas are below.')) + '</p></div>' +
+      secH(L('أدعية قرآنية عامة للحاج', 'General Quranic duas for a pilgrim')) +
+      verseBlock([[2, 201], [2, 127], [2, 128], [2, 286], [3, 8], [3, 147], [7, 23], [14, 40], [14, 41], [25, 74]]) +
+      '<div class="hj-note">' + esc(L('الأذكار من حصن المسلم بمصادرها كما في بيانات التطبيق، والآيات تُقرأ من المصحف نفسه. لم نكتب دعاءً من عندنا ولم ننسب شيئًا بلا مصدر. هذه الآيات أدعية عامة ولم نربطها نحن بمنسك بعينه.', 'Dhikr is from Hisn al-Muslim with its citations from the app data; verses are read from the mushaf itself. Nothing was written by us or attributed without a source. These verses are general duas; we did not tie them to a specific rite.')) + '</div></div>';
   }
 
   /* ---------- map (schematic) ---------- */
@@ -19314,6 +19337,35 @@ document.addEventListener('click', function (e) {
     { ar: 'منى', en: 'Mina', d: '' },
     { ar: 'مكة المكرمة', en: 'Makkah', d: '' }
   ];
+  /* real coordinates from OpenStreetMap (ODbL), fetched once via Nominatim; plotted to scale, no tiles, no network at runtime */
+  var GEO = [
+    ['المسجد الحرام', 'Masjid al-Haram', 21.4245589, 39.8248709, 'relation 1472531'],
+    ['جسر الجمرات', 'Jamarat Bridge', 21.4207751, 39.8731563, 'way 440922995'],
+    ['منى', 'Mina', 21.4153556, 39.8925058, 'node 7758270150'],
+    ['مزدلفة', 'Muzdalifah', 21.3863464, 39.9151466, 'node 4543956102'],
+    ['مسجد نمرة', 'Masjid Namirah', 21.3529622, 39.9662966, 'way 112317307'],
+    ['جبل عرفات', 'Jabal Arafat', 21.3547998, 39.9841015, 'node 1236463804']
+  ];
+  function hav(a, b) { var R = 6371, r = Math.PI / 180, dl = (b[2] - a[2]) * r, dn = (b[3] - a[3]) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  function geoMap() {
+    var W = 340, H = 230, pad = 28, la0 = 21.34, la1 = 21.44, lo0 = 39.81, lo1 = 39.995, k = Math.cos(21.39 * Math.PI / 180);
+    var sx = (W - 2 * pad) / ((lo1 - lo0) * k), sy = (H - 2 * pad) / (la1 - la0), sc = Math.min(sx, sy);
+    function X(lo) { return pad + (lo - lo0) * k * sc; } function Y(la) { return H - pad - (la - la0) * sc; }
+    var pts = GEO.map(function (g, i) {
+      var x = X(g[3]), y = Y(g[2]);
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="10" fill="var(--hjA,#C9A24A)" stroke="var(--hjT,#fff)" stroke-width="1.5"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" font-size="13" font-weight="700" fill="var(--hjT,#fff)" text-anchor="middle">' + (i + 1) + '</text>';
+    }).join('');
+    var legend = GEO.map(function (g, i) { return '<div class="hj-ck"><span class="hj-site-n" aria-hidden="true">' + pgNum(i + 1) + '</span><span class="hj-ck-t"><b>' + esc(L(g[0], g[1])) + '</b></span></div>'; }).join('');
+    var line = GEO.map(function (g) { return X(g[3]).toFixed(1) + ',' + Y(g[2]).toFixed(1); }).join(' ');
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(L('خريطة بمقياس للمشاعر المقدسة', 'Scaled map of the holy sites')) + '"><polyline points="' + line + '" fill="none" stroke="var(--hjT,#fff)" stroke-opacity=".35" stroke-dasharray="4 4"/>' + pts + '</svg>' + legend;
+    var km = [[0, 2, L('المسجد الحرام إلى منى', 'Masjid al-Haram to Mina')], [2, 3, L('منى إلى مزدلفة', 'Mina to Muzdalifah')], [3, 5, L('مزدلفة إلى جبل عرفات', 'Muzdalifah to Jabal Arafat')]].map(function (r) {
+      return '<div class="hj-ck"><span class="hj-ck-t">' + esc(r[2]) + ': <b>' + pgNum(hav(GEO[r[0]], GEO[r[1]]).toFixed(1)) + ' ' + esc(L('كم (خط مستقيم)', 'km (straight line)')) + '</b></span></div>';
+    }).join('');
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('خريطة المشاعر بمقياس', 'Scaled map of the sites')) + '</h2>' + svg + km +
+      '<p class="hj-note">' + esc(L('المواقع إحداثيات حقيقية من OpenStreetMap، محفوظة داخل التطبيق فتعمل بدون إنترنت. هذه خريطة نقاط وليست خرائط شوارع ولا للملاحة. الشمال للأعلى. التطبيق لا يطلب موقعك.', 'Positions are real coordinates from OpenStreetMap, stored inside the app, so they work offline. This is a point map, not a street map and not for navigation. North is up. The app does not ask for your location.')) + '</p>' +
+      '<p class="hj-note" dir="ltr">\u00a9 OpenStreetMap contributors, ODbL 1.0. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a><br>' + GEO.map(function (g) { return esc(g[1]) + ': ' + g[4]; }).join('; ') + '</p></div>';
+  }
   function vMap() {
     var names = ['مكة', 'منى', 'عرفة', 'مزدلفة', 'منى', 'مكة'], en = ['Makkah', 'Mina', 'Arafah', 'Muzdalifah', 'Mina', 'Makkah'];
     var note = [
@@ -19329,22 +19381,29 @@ document.addEventListener('click', function (e) {
     }).join('');
     return '<div class="view hj">' + head(L('مخطط المشاعر المقدسة', 'The holy sites, in order')) +
       '<div class="card hj-card"><ol class="hj-sites">' + rows + '</ol></div>' +
-      '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(L('لم يُضَف بعد', 'Not added yet')) + '</h2><p class="hj-note">' +
-      esc(L('هذا مخطط بالترتيب وليس خريطة جغرافية ولا بمقياس. الخريطة الحقيقية تحتاج مصدر خرائط مرخّصًا يعمل بدون إنترنت، ولم نضف خريطة بدونه. التطبيق لا يطلب الموقع.',
-        'This is an order diagram, not a geographic map and not to scale. A real map needs a licensed offline map source and none was added. The app does not ask for location.')) + '</p></div>' +
+      geoMap() +
       minhajBlock([['يستحب للإمام أو منصوبه', 1]], L('الترتيب بنص المنهاج', 'The order in the Minhaj text')) + '</div>';
   }
 
   /* ---------- rulings ---------- */
+  var SCH = [
+    ['الجمهور', 'Majority', 'أربعة أركان: الإحرام، الوقوف بعرفة، طواف الزيارة، السعي.', 'Four pillars: ihram, standing at Arafah, tawaf al-ziyarah, sa\u2019i.'],
+    ['الحنفية', 'Hanafi', 'ركنان: الوقوف بعرفة وطواف الزيارة. والإحرام شرط صحة عندهم.', 'Two pillars: standing at Arafah and tawaf al-ziyarah. Ihram is a condition of validity.'],
+    ['الشافعية', 'Shafi\u2019i', 'ست: الأربع المذكورة والحلق أو التقصير والترتيب بين معظم الأركان.', 'Six: the four above, plus shaving or trimming, and order between most pillars.']
+  ];
+  function schoolsCard() {
+    var rows = SCH.map(function (r) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L(r[0], r[1])) + '</b><br>' + esc(L(r[2], r[3])) + '</span></div>'; }).join('');
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('أركان الحج بين المذاهب', 'Hajj pillars across schools')) + '</h2>' + rows +
+      '<p class="hj-note">' + esc(L('المصدر: الموسوعة الفقهية الكويتية، ج١٧ ص٤٩ (فقرة ٤٧). المالكية والحنابلة داخلون في قول الجمهور في هذا النص. الشافعية تُعدّ الأركان خمسة في المنهاج المعروض أعلاه والستة هنا بإضافة الترتيب كما في الموسوعة. المصدر على الشاملة: shamela.ws/book/11430bu/10080', 'Source: Al-Mawsu\u2019a al-Fiqhiyya al-Kuwaitiyya, vol. 17 p. 49 (para. 47). In this text Maliki and Hanbali fall under the majority position. The Minhaj shown above counts five pillars for Shafi\u2019i; the encyclopedia\u2019s six adds order between pillars. Online: shamela.ws/book/11430bu/10080')) + '</p>' +
+      '<p class="hj-note">' + esc(L('باقي المسائل (محظورات الإحرام والفدية) معروضة على مذهب الشافعي فقط من المنهاج، لأن مقارنتها لم تُوثَّق بعد من مصدر.', 'Other topics (ihram prohibitions, fidyah) are shown for the Shafi\u2019i school only, from the Minhaj. No sourced comparison has been added for them yet.')) + '</p>' +
+      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/fiqhbook">' + esc(L('الفقه الميسر في التطبيق', 'Al-Fiqh al-Muyassar in the app')) + '</button></div>';
+  }
   function vRulings() {
     return '<div class="view hj">' + head(L('الأحكام ومحظورات الإحرام والفدية', 'Rulings, ihram prohibitions, fidyah')) +
       minhajBlock([['أركان الحج خمسة', 0]], L('أركان الحج والأنواع', 'Pillars and types')) +
       minhajBlock([['باب محرمات الإحرام', 1], ['فدية الحلق', 0], ['أحصر', 0]], L('محظورات الإحرام والفدية والإحصار', 'Ihram prohibitions, fidyah and being prevented')) +
       verseBlock([[2, 196], [2, 197], [5, 95]]) +
-      '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(L('اختلاف المذاهب', 'Differences between schools')) + '</h2><p class="hj-note">' +
-      esc(L('المعروض هنا على مذهب الشافعي (المنهاج). بيان اختلاف المذاهب لم يُضَف، ويحتاج مصدرًا مرخّصًا ومراجعة عالِم. كتاب الفقه الميسر (مجمع الملك فهد) متاح في التطبيق للاطلاع على كتاب الحج.',
-        'What is shown follows the Shafi\u2019i school (Minhaj). A comparison across schools is not added and needs a licensed source and scholar review.')) + '</p>' +
-      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/fiqhbook">' + esc(L('الفقه الميسر في التطبيق', 'Al-Fiqh al-Muyassar in the app')) + '</button></div>' +
+      schoolsCard() +
       disclaimer() + '</div>';
   }
 
@@ -19426,6 +19485,17 @@ document.addEventListener('click', function (e) {
       '<button class="btn hj-wide" data-action="nav" data-to="#/ai">' + esc(L('افتح مِحراب AI', 'Open MIHRABI AI')) + '</button></div>' + disclaimer() + '</div>';
   }
 
+  var OFFN = [
+    ['998', 'الدفاع المدني', 'Civil defence'], ['999', 'الشرطة', 'Police'], ['997', 'الإسعاف', 'Ambulance']
+  ];
+  function officialNums() {
+    var rows = OFFN.map(function (r) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L(r[1], r[2])) + '</b><br><a href="tel:' + r[0] + '" dir="ltr" class="hj-tel">' + r[0] + '</a></span></div>'; }).join('') +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('خدمة الحجاج والمعتمرين داخل المملكة', 'Pilgrim service, inside the Kingdom')) + '</b><br><a href="tel:1966" dir="ltr" class="hj-tel">1966</a></span></div>' +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('من خارج المملكة', 'From outside the Kingdom')) + '</b><br><a href="tel:+966920002814" dir="ltr" class="hj-tel">920002814 (+966)</a></span></div>';
+    return '<div class="card hj-card"><div class="hj-h">' + esc(L('أرقام رسمية', 'Official numbers')) + '</div>' + rows +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('٩٣٧ وزارة الصحة: مركز اتصال الحجاج', '937 Ministry of Health: pilgrim call centre')) + '</b><br><a href="tel:937" dir="ltr" class="hj-tel">937</a></span></div>' +
+      '<div class="hj-note">' + esc(L('المصدر: صفحة اتصل بنا في منصة نسك (nusuk.sa/contact-us، آخر تعديل 31/08/2025) وصفحة مركز اتصال 937 للحجاج في موقع وزارة الصحة (moh.gov.sa).', 'Source: Nusuk contact page (nusuk.sa/contact-us, last modified 31/08/2025) and the Ministry of Health 937 pilgrim call centre page (moh.gov.sa).')) + '</div></div>';
+  }
   /* ---------- my trip ---------- */
   var CHECK_ITEMS = [
     { id: 'passport', ar: 'جواز السفر والتأشيرة', en: 'Passport and visa' },
@@ -19460,12 +19530,51 @@ document.addEventListener('click', function (e) {
       '<div class="card hj-card"><div class="hj-h">' + esc(L('قائمة التجهيزات', 'Packing checklist')) + ': ' + pgNum(n) + ' / ' + pgNum(items.length) + '</div>' + bar(n, items.length) + list +
       '<div class="hj-add"><input id="hj-new" class="hj-in" maxlength="60" placeholder="' + esc(L('أضف عنصرًا', 'Add an item')) + '" aria-label="' + esc(L('أضف عنصرًا', 'Add an item')) + '"><button class="btn btn-sm" data-hj="add-custom">' + esc(L('أضف', 'Add')) + '</button></div>' +
       '<div class="hj-note">' + esc(L('قائمة عامة للمساعدة، وليست حكمًا شرعيًا.', 'A general aid, not a religious ruling.')) + '</div></div>' +
+      officialNums() +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('أرقام الطوارئ', 'Emergency contacts')) + '</div>' + contacts +
       '<div class="hj-add"><input id="hj-cn" class="hj-in" maxlength="40" placeholder="' + esc(L('الاسم', 'Name')) + '" aria-label="' + esc(L('الاسم', 'Name')) + '">' +
       '<input id="hj-cp" class="hj-in" maxlength="24" inputmode="tel" dir="ltr" placeholder="+" aria-label="' + esc(L('الرقم', 'Number')) + '"><button class="btn btn-sm" data-hj="add-contact">' + esc(L('أضف', 'Add')) + '</button></div>' +
-      '<div class="hj-note">' + esc(L('الأرقام من إدخالك أنت وتبقى على جهازك فقط. لم نضف أرقامًا رسمية لأنها لم تُتحقق من مصدر رسمي.', 'Numbers are yours and stay on this device. No official numbers were added because they were not verified from an official source.')) + '</div></div>' +
+      '<div class="hj-note">' + esc(L('الأرقام في هذه البطاقة من إدخالك أنت وتبقى على جهازك فقط. الأرقام الرسمية في البطاقة أعلاه.', 'Numbers in this card are yours and stay on this device. Official numbers are in the card above.')) + '</div></div>' +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('ملاحظاتي', 'My notes')) + '</div><textarea id="hj-notes" class="hj-in hj-ta" maxlength="1500" aria-label="' + esc(L('ملاحظاتي', 'My notes')) + '">' + esc(h.notes || '') + '</textarea></div>' +
       '<div class="footer-note">' + esc(L('كل ما سبق محفوظ على جهازك فقط.', 'All of this is saved on this device only.')) + '</div></div>';
+  }
+
+  /* ---------- lifetime record (own data, separate from the current trip) ---------- */
+  function lgIn(f, i, j, val, ph, lbl, w) {
+    return '<input class="hj-in hj-lg" data-lg="' + f + '" data-i="' + i + '"' + (j === null ? '' : ' data-j="' + j + '"') + ' maxlength="80" value="' + esc(val || '') + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lbl) + '">';
+  }
+  function vLog() {
+    var h = S(), trips = h.log, nH = 0, nU = 0, who = {};
+    trips.forEach(function (t) {
+      if (t.k === 'hajj') nH++;
+      (t.u || []).forEach(function (u) { nU++; var w = (u.f || '').trim(); if (w) who[w] = (who[w] || 0) + 1; });
+    });
+    var whoRows = Object.keys(who).map(function (w) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(w) + '</b></span><span class="badge badge-green">' + pgNum(who[w]) + '</span></div>'; }).join('');
+    var list = trips.map(function (t, i) {
+      var us = (t.u || []).map(function (u, j) {
+        return '<div class="hj-lgu"><div class="hj-lgu-n">' + esc(L('عمرة ', 'Umrah ')) + pgNum(j + 1) + '</div>' +
+          lgIn('u-f', i, j, u.f, L('عن من؟ (مثال: أمي)', 'On behalf of (e.g. my mother)'), L('عن من', 'On behalf of')) +
+          lgIn('u-d', i, j, u.d, L('التاريخ', 'Date'), L('تاريخ العمرة', 'Umrah date')) +
+          '<button class="chip" data-hj="lg-del-u" data-i="' + i + '" data-j="' + j + '" aria-label="' + esc(L('احذف العمرة', 'Delete this Umrah')) + '">\u00d7</button></div>';
+      }).join('');
+      return '<div class="card hj-card"><div class="hj-h">' + esc(t.k === 'hajj' ? L('حج', 'Hajj') : L('رحلة عمرة', 'Umrah trip')) + ' ' + pgNum(i + 1) + '</div>' +
+        '<div class="hj-tabs"><button class="chip' + (t.k === 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="hajj" aria-pressed="' + (t.k === 'hajj') + '">' + esc(L('حج', 'Hajj')) + '</button>' +
+        '<button class="chip' + (t.k !== 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="umrah" aria-pressed="' + (t.k !== 'hajj') + '">' + esc(L('عمرة', 'Umrah')) + '</button></div>' +
+        lgIn('t-d', i, null, t.d, L('التاريخ أو السنة', 'Date or year'), L('تاريخ الرحلة', 'Trip date')) +
+        lgIn('t-w', i, null, t.w, L('مع من سافرت (اختياري)', 'Travelled with (optional)'), L('مع من', 'Travelled with')) +
+        lgIn('t-n', i, null, t.n, L('ملاحظة (اختياري)', 'Note (optional)'), L('ملاحظة', 'Note')) +
+        '<div class="hj-h" style="margin-top:12px">' + esc(L('العُمَر في هذه الرحلة', 'Umrahs on this trip')) + ': ' + pgNum((t.u || []).length) + '</div>' + us +
+        '<div class="hj-add"><input id="lg-nf-' + i + '" class="hj-in" maxlength="80" placeholder="' + esc(L('عن من؟ (اتركه فارغًا لنفسك)', 'On behalf of (blank for yourself)')) + '" aria-label="' + esc(L('عن من', 'On behalf of')) + '">' +
+        '<button class="btn btn-sm" data-hj="lg-add-u" data-i="' + i + '">' + esc(L('أضف عمرة', 'Add Umrah')) + '</button></div>' +
+        '<button class="btn btn-sm btn-ghost" data-hj="lg-del-t" data-i="' + i + '" data-arm="0">' + esc(L('احذف هذه الرحلة', 'Delete this trip')) + '</button></div>';
+    }).join('') || '<div class="card hj-card"><p class="hj-note">' + esc(L('لا رحلات بعد. أضف أول رحلة.', 'No trips yet. Add your first trip.')) + '</p></div>';
+    return '<div class="view hj">' + head(L('سجلّي: حجّاتي وعُمَري', 'My Hajj and Umrah record')) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('الخلاصة', 'Summary')) + '</div>' +
+      '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('الرحلات', 'Trips')) + ': <b>' + pgNum(trips.length) + '</b> \u00b7 ' + esc(L('حج', 'Hajj')) + ': <b>' + pgNum(nH) + '</b> \u00b7 ' + esc(L('عُمَر', 'Umrahs')) + ': <b>' + pgNum(nU) + '</b></span></div>' +
+      (whoRows ? '<div class="hj-h" style="margin-top:10px">' + esc(L('العُمَر عن آخرين', 'Umrahs on behalf of others')) + '</div>' + whoRows : '') + '</div>' +
+      '<div class="card hj-card"><button class="btn hj-wide" data-hj="lg-add-t">' + esc(L('أضف رحلة', 'Add a trip')) + '</button></div>' +
+      list +
+      '<div class="footer-note">' + esc(L('سجلّ شخصي كتبته أنت، محفوظ على جهازك فقط، ومنفصل عن رحلتي الحالية. تعدّله وتحذفه متى شئت.', 'A personal record you wrote, saved on this device only, separate from the current trip. Edit or delete anytime.')) + '</div></div>';
   }
 
   /* ---------- router entry ---------- */
@@ -19484,6 +19593,7 @@ document.addEventListener('click', function (e) {
     if (a === 'quiz') return vQuiz();
     if (a === 'ai') return vAi();
     if (a === 'trip') return vTrip();
+    if (a === 'log') return vLog();
     return vHome();
   };
 
@@ -19494,6 +19604,14 @@ document.addEventListener('click', function (e) {
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-hj]') : null; if (!b || b.disabled) return;
     var a = b.getAttribute('data-hj'), h = S();
+    if (a === 'lg-add-t') { h.log.unshift({ k: 'umrah', d: '', w: '', n: '', u: [] }); save(); return keepScroll(MIH.render); }
+    if (a === 'lg-kind') { var t0 = h.log[+b.getAttribute('data-i')]; if (t0) { t0.k = b.getAttribute('data-v'); save(); keepScroll(MIH.render); } return; }
+    if (a === 'lg-add-u') { var ti = +b.getAttribute('data-i'), t1 = h.log[ti], nf = document.getElementById('lg-nf-' + ti); if (!t1) return; t1.u.push({ f: ((nf && nf.value) || '').trim().slice(0, 80), d: '' }); save(); return keepScroll(MIH.render); }
+    if (a === 'lg-del-u') { var t2 = h.log[+b.getAttribute('data-i')]; if (t2) { t2.u.splice(+b.getAttribute('data-j'), 1); save(); keepScroll(MIH.render); } return; }
+    if (a === 'lg-del-t') {
+      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('احذف هذه الرحلة', 'Delete this trip'); }, 3500); return; }
+      h.log.splice(+b.getAttribute('data-i'), 1); save(); return keepScroll(MIH.render);
+    }
     if (a === 'tap') return counterTap(b.getAttribute('data-kind'), 1);
     if (a === 'undo') return counterTap(b.getAttribute('data-kind'), -1);
     if (a === 'reset') {
@@ -19517,8 +19635,37 @@ document.addEventListener('click', function (e) {
     if (a === 'ai') { var x = AIQ[parseInt(b.getAttribute('data-i'), 10)]; if (!x) return; try { sessionStorage.setItem('mih_ai_q', x[0]); } catch (er) { } location.hash = '#/ai'; return; }
   });
   document.addEventListener('input', function (e) {
+    var lg = e.target && e.target.getAttribute && e.target.getAttribute('data-lg');
+    if (lg) {
+      var hh = S(), t = hh.log[+e.target.getAttribute('data-i')]; if (!t) return;
+      var v = e.target.value.slice(0, 80), jj = e.target.getAttribute('data-j');
+      if (lg === 't-d') t.d = v; else if (lg === 't-w') t.w = v; else if (lg === 't-n') t.n = v;
+      else if (jj !== null && t.u[+jj]) { if (lg === 'u-f') t.u[+jj].f = v; else if (lg === 'u-d') t.u[+jj].d = v; }
+      save(); return;
+    }
     if (e.target && e.target.id === 'hj-notes') { S().notes = e.target.value.slice(0, 1500); save(); }
   });
+
+  /* home tile: one added icon at the end of the last group, same tile style */
+  (function () {
+    var G = '<svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#amb)"><circle cx="32" cy="34" r="25" fill="none" stroke="url(#gM)" stroke-width="5"/><circle cx="32" cy="34" r="25" fill="none" stroke="url(#rim)" stroke-width=".8"/>' +
+      '<path d="M20 31L32 26l12 5-12 5z" fill="url(#gG)"/><path d="M20 31v13l12 6V36z" fill="url(#gDk)"/><path d="M32 36v14l12-6V31z" fill="#0A3A2B"/><path d="M32 36v14l12-6V31z" fill="url(#shd)" opacity=".5"/><path d="M20 35l12 5v3l-12-5z" fill="url(#gM)"/><path d="M32 40l12-5v3l-12 5z" fill="url(#gM)"/></g></svg>';
+    function hook() {
+      var prev = MIH.views.home; if (!prev || prev.__hj) return false;
+      var f = function () {
+        var h = prev.apply(this, arguments);
+        if (typeof h !== 'string' || h.indexOf('class="hg-wrap"') < 0 || h.indexOf('data-to="#/hajj"') >= 0) return h;
+        var tile = '<button class="quick-btn tile" data-action="nav" data-to="#/hajj"><span class="tile-disc">' + G + '</span><span>' + esc(L('الحج والعمرة', 'Hajj & Umrah')) + '</span></button>';
+        var a = h.indexOf('class="hg-wrap"'), lim = h.indexOf('class="home-legacy"', a) > 0 ? h.indexOf('class="home-legacy"', a) : h.length, last = h.lastIndexOf('<div class="hg-box', lim); if (last > 0) last = h.lastIndexOf('<div class="hg-box', last - 1);
+        if (last < 0) return h;
+        var end = h.indexOf('</div></div>', last); if (end < 0) return h;
+        var box = h.slice(last, end).replace(' short', '');
+        return h.slice(0, last) + box + tile + h.slice(end);
+      };
+      f.__hj = true; MIH.views.home = f; return true;
+    }
+    if (hook() && location.hash.replace('#', '') in { '': 1, '/': 1, '/home': 1 }) { try { MIH.render(); } catch (e) { } }
+  })();
 })();
 
 </script>
@@ -19598,6 +19745,210 @@ document.addEventListener('click', function (e) {
       '<div class="rowflex" style="gap:8px;flex-wrap:wrap"><button class="btn btn-sm' + (o ? '' : ' btn-ghost') + '" data-as="toggle" role="switch" aria-checked="' + o + '">' + esc(o ? L('شغّالة', 'On') : L('متوقفة', 'Off')) + '</button>' +
       '<button class="btn btn-sm btn-ghost" data-as="preview">' + esc(L('معاينة', 'Preview')) + '</button></div></div>';
   };
+})();
+
+</script>
+<script id="mih-recfav">
+/* reciter favourites: star in the list and on the reciter page, a favourites section, saved in MIH.state.recFav */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.views || !MIH.views.reciters || !MIH.views.reciter) return;
+  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function L(a, e) { return MIH.isAr && MIH.isAr() ? a : e; }
+  function fav() { var s = MIH.state; if (!Array.isArray(s.recFav)) s.recFav = []; return s.recFav; }
+  function isF(id) { return fav().indexOf(String(id)) > -1; }
+  function byId(id) { var l = window.MIH_RECITERS || []; for (var i = 0; i < l.length; i++) { if (String(l[i].id) === String(id)) return l[i]; } return null; }
+  function star(id) {
+    var on = isF(id), lbl = on ? L('إزالة من المفضلة', 'Remove from favourites') : L('أضف إلى المفضلة', 'Add to favourites');
+    return '<span class="rec-star' + (on ? ' on' : '') + '" role="button" tabindex="0" data-rfav="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + esc(lbl) + '">' + (on ? '\u2605' : '\u2606') + '</span>';
+  }
+  var oL = MIH.views.reciters, oR = MIH.views.reciter;
+  MIH.views.reciters = function () {
+    var h = oL.apply(this, arguments);
+    h = h.replace(/(<button class="row rec-item"[^>]*data-to="#\/reciters\/([^"]+)"[\s\S]*?)(<span class="row-chev">)/g, function (m, a, id, c) { return a + star(id) + c; });
+    var rows = fav().map(byId).filter(Boolean).map(function (r) {
+      return '<button class="row rec-item" data-action="nav" data-to="#/reciters/' + esc(r.id) + '"><span class="row-main"><span class="row-title">' + esc(MIH.isAr() ? r.ar : r.en) + '</span>' +
+        '<span class="row-sub">' + esc(MIH.isAr() ? r.en : r.ar) + '</span></span>' + star(r.id) + '<span class="row-chev">\u2039</span></button>';
+    }).join('');
+    var sec = '<div class="section-head"><h2 class="h2">' + esc(L('المفضلة', 'Favourites')) + '</h2></div><div class="card" style="padding:6px 16px" id="rec-favs">' +
+      (rows || '<p class="sub" style="margin:10px 2px">' + esc(L('اضغط النجمة بجانب أي قارئ ليظهر هنا.', 'Tap the star next to a reciter to see them here.')) + '</p>') + '</div>';
+    var k = '<input id="rec-q"', i = h.indexOf(k);
+    return i > 0 ? h.slice(0, i) + sec + h.slice(i) : h;
+  };
+  MIH.views.reciter = function (id) {
+    var h = oR.apply(this, arguments);
+    if (!byId(id)) return h;
+    var k = '<button class="btn btn-ghost" data-action="nav" data-to="#/reciters" style="margin-top:10px">', i = h.indexOf(k);
+    if (i < 0) return h;
+    return h.slice(0, i) + '<div class="rec-favbar">' + star(id) + '<span class="sub">' + esc(L('أضف هذا القارئ إلى المفضلة', 'Add this reciter to favourites')) + '</span></div>' + h.slice(i);
+  };
+  function toggle(t, e) {
+    e.preventDefault(); e.stopPropagation();
+    var id = t.getAttribute('data-rfav'), f = fav(), i = f.indexOf(id);
+    if (i > -1) f.splice(i, 1); else f.push(id);
+    try { MIH.save(); } catch (er) { }
+    var y = window.scrollY; try { MIH.render(); } catch (er2) { } window.scrollTo(0, y);
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-rfav]'); if (t) toggle(t, e); }, true);
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-rfav')) toggle(e.target, e); }, true);
+  if (/^#\/reciters/.test(location.hash)) { try { MIH.render(); } catch (e) { } }
+})();
+
+</script>
+<script id="mih-tasmee-range">
+/* تسميع المدى: the whole range on one page as continuous text, recited once without interruption.
+   A wrong word turns red in place while he keeps reciting; the collected mistakes list appears only at the end.
+   Text comes from MIH.quran (Tanzil data). Comparison uses MIH.tasmee.compare (edit-distance alignment).
+   Microphone results are an estimate from the phone/browser recogniser, never a ruling. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.tasmee || !MIH.views || !MIH.views.tasmee) return;
+  var T = MIH.tasmee, esc = MIH.esc;
+  function ar() { return MIH.isAr(); }
+  function L(a, e) { return ar() ? a : e; }
+  function num(n) { return MIH.arNum && ar() ? MIH.arNum(n) : String(n); }
+  var R = null, live = '';
+  function ayahText(s, a) { var q = (MIH.quran && MIH.quran.a) || []; for (var i = 0; i < q.length; i++) if (q[i][1] === s && q[i][2] === a) return q[i][0]; return ''; }
+  function surahName(n) { var m = MIH.quran.s[n - 1] || []; return ar() ? m[0] : (m[2] || m[1]); }
+  function build(s, f, t) {
+    var words = [], bounds = [];
+    for (var a = f; a <= t; a++) {
+      var w = T.words(ayahText(s, a)); bounds.push({ a: a, from: words.length, to: words.length + w.length });
+      w.forEach(function (x) { words.push(x); });
+    }
+    return { s: s, f: f, t: t, words: words, bounds: bounds, acc: '', res: null, phase: 'recite', busy: false, auto: false, typed: false, msg: '', empties: 0 };
+  }
+  function ayahOf(i) { for (var k = 0; k < R.bounds.length; k++) if (i < R.bounds[k].to) return R.bounds[k].a; return R.t; }
+  /* align the heard text to the best-fitting PREFIX of the range, so stopping early or reciting slowly does not mark the end of the range as wrong; the unreached rest is 'missed' */
+  function compute(text) {
+    var n = String(text || '').split(/\s+/).filter(function (x) { return T.norm(x); }).length, m = R.words.length;
+    if (!n) return R.words.map(function () { return { st: 'missed', heard: '' }; });
+    var best = null, bestK = 0, bestC = 1e9;
+    for (var k = Math.max(1, n - 6); k <= Math.min(m, n + 6); k++) {
+      var r = T.compare(R.words.slice(0, k), text), c = 0, used = 0; r.forEach(function (x) { if (x.st !== 'ok') c++; if (x.st !== 'missed') used++; }); c += Math.max(0, n - used);
+      if (c < bestC || (c === bestC && k > bestK)) { best = r; bestK = k; bestC = c; }
+    }
+    if (!best) best = T.compare(R.words, text);
+    while (best.length < m) best.push({ st: 'missed', heard: '' });
+    return best;
+  }
+  function progress(res) { var p = -1; res.forEach(function (r, i) { if (r.st !== 'missed') p = i; }); return p; }
+  function stateOf(i) {
+    if (R.phase === 'done') return R.res[i].st;
+    if (!live && !R.acc) return null;
+    return (R._lr && i <= R._lp) ? R._lr[i].st : null;
+  }
+  function paint() {
+    var box = document.getElementById('tr-words'); if (!box) return;
+    var kids = box.querySelectorAll('[data-i]');
+    for (var k = 0; k < kids.length; k++) {
+      var i = +kids[k].getAttribute('data-i'), st = stateOf(i), w = R.words[i];
+      kids[k].className = 'tsm-w ' + (st === 'ok' ? 'ok' : st ? 'wrong' : 'hid');
+      kids[k].innerHTML = '<span class="tsm-wt">' + (st ? esc(w) : '<span class="tsm-blank" style="width:' + Math.max(2.2, T.norm(w).length * 0.62) + 'ch"></span>') + '</span>';
+    }
+  }
+  function liveUpdate(text) {
+    live = text; R._lr = compute((R.acc + ' ' + text).trim()); R._lp = progress(R._lr); paint();
+    var lv = document.getElementById('tr-live'); if (lv) lv.textContent = text;
+  }
+  function listen() {
+    if (!R || R.phase !== 'recite' || !R.auto) return;
+    R.busy = true; R.msg = '';
+    MIH._voiceInterim = function (g) { if (R && R.busy) liveUpdate(g); };
+    MIH.voice.listen(function (text, err) {
+      MIH._voiceInterim = null;
+      if (!R || R.phase !== 'recite') return;
+      R.busy = false;
+      if (text) { R.acc = (R.acc + ' ' + text).trim(); R.empties = 0; liveUpdate(''); }
+      else if (err === 'denied' || err === 'unsupported' || err === 'network' || err === 'declined') {
+        R.auto = false; R.msg = (MIH.voice.msg && MIH.voice.msg[err === 'denied' ? 'denied' : 'err']) || L('تعذّر التعرف على الصوت.', 'Could not use speech recognition.');
+      } else { R.empties++; if (R.empties >= 3) { R.auto = false; R.msg = L('لم أسمع شيئًا. اضغط الميكروفون للمتابعة.', 'Heard nothing. Tap the microphone to continue.'); } }
+      if (R.auto) { setTimeout(listen, 150); syncControls(); } else { MIH.render(); }
+    }, { bg: true });
+    syncControls();
+  }
+  function syncControls() { var m = document.querySelector('[data-tr="mic"]'); if (m) m.classList.toggle('on', !!R.auto); var n = document.getElementById('tr-state'); if (n) n.textContent = R.auto ? L('أسمعك… سمّع المدى كله ثم اضغط إنهاء', 'Listening… recite the whole range, then press Finish') : ''; }
+  function finish() {
+    if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (e) { } }
+    MIH._voiceInterim = null;
+    var text = (R.acc + ' ' + live).trim();
+    R.res = text ? compute(text) : R.words.map(function () { return { st: 'missed', heard: '' }; });
+    R.phase = 'done';
+    var S = MIH.state.tasmee; if (!S || typeof S !== 'object') S = MIH.state.tasmee = {};
+    if (!S.mist) S.mist = {}; if (!Array.isArray(S.log)) S.log = [];
+    R.bounds.forEach(function (b) {
+      for (var i = b.from; i < b.to; i++) {
+        var k = R.s + ':' + b.a + ':' + (i - b.from), r = R.res[i];
+        if (r.st === 'ok') { if (S.mist[k]) { S.mist[k].n -= 1; if (S.mist[k].n <= 0) delete S.mist[k]; } }
+        else S.mist[k] = { n: ((S.mist[k] && S.mist[k].n) || 0) + 1, at: Date.now() };
+      }
+    });
+    var ok = R.res.filter(function (r) { return r.st === 'ok'; }).length;
+    S.log.push({ s: R.s, f: R.f, t: R.t, ok: ok, n: R.words.length, at: Date.now() }); if (S.log.length > 30) S.log.shift();
+    try { MIH.save(); } catch (e) { }
+    MIH.render(); try { window.scrollTo(0, 0); } catch (e2) { }
+  }
+  function wordsHtml() {
+    var out = '';
+    R.bounds.forEach(function (b) {
+      for (var i = b.from; i < b.to; i++) { var st = stateOf(i), w = R.words[i]; out += '<span class="tsm-w ' + (st === 'ok' ? 'ok' : st ? 'wrong' : 'hid') + '" data-i="' + i + '"><span class="tsm-wt">' + (st ? esc(w) : '<span class="tsm-blank" style="width:' + Math.max(2.2, T.norm(w).length * 0.62) + 'ch"></span>') + '</span></span> '; }
+      out += '<span class="tr-end" aria-hidden="true">\u06DD' + esc(num(b.a)) + '</span> ';
+    });
+    return out;
+  }
+  function viewRange() {
+    var total = R.words.length;
+    if (R.phase === 'done') {
+      var ok = R.res.filter(function (r) { return r.st === 'ok'; }).length, miss = [];
+      R.res.forEach(function (r, i) { if (r.st !== 'ok') miss.push(i); });
+      var list = miss.map(function (i) {
+        var r = R.res[i], a = ayahOf(i);
+        return '<div class="hj-ck" style="display:block"><span class="tsm-w wrong"><span class="tsm-wt">' + esc(R.words[i]) + '</span></span> <span class="row-sub">' + esc(surahName(R.s)) + ' ' + esc(num(a)) + ' \u00b7 ' +
+          esc(r.st === 'missed' ? L('لم تُسمَع', 'not heard') : L('سُمع: ', 'heard: ') + r.heard) + '</span></div>';
+      }).join('');
+      var pills = R.res.map(function (r, i) { return '<span class="tsm-w ' + (r.st === 'ok' ? 'ok' : 'wrong') + '"><span class="tsm-wt">' + esc(R.words[i]) + '</span></span>'; }).join(' ');
+      return '<div class="view tsm"><div class="tsm-top"><button class="az-icon" data-tr="exit" aria-label="' + esc(L('رجوع', 'Back')) + '">\u2039</button><div class="tsm-title">' + esc(surahName(R.s)) + ' ' + esc(num(R.f)) + '\u2013' + esc(num(R.t)) + '</div></div>' +
+        '<div class="card"><div class="tsm-score"><b>' + num(ok) + '/' + num(total) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>' +
+        '<p class="sub">' + esc(L('النتيجة تقدير من التعرف على الصوت وليست حكمًا. الكلمة الناقصة تُحسب خطأً، والكلمات الزائدة لا تُحسب.', 'The result is an estimate from speech recognition, not a ruling. A skipped word counts as a mistake; extra words are ignored.')) + '</p></div>' +
+        '<div class="card tsm-card"><div class="tsm-words" dir="rtl">' + pills + '</div></div>' +
+        (miss.length ? '<div class="card"><div class="row-title">' + esc(L('أخطاؤك مع الصواب', 'Your mistakes with the correct word')) + ' (' + num(miss.length) + ')</div>' + list + '</div>'
+          : '<div class="card"><p>' + esc(L('ما شاء الله، كل الكلمات صحيحة.', 'All words were right.')) + '</p></div>') +
+        '<div class="tsm-actions"><button class="btn btn-primary" data-tr="again">' + esc(L('أعد المدى', 'Recite the range again')) + '</button><button class="btn btn-ghost" data-tr="exit">' + esc(L('رجوع', 'Back')) + '</button></div></div>';
+    }
+    var canMic = MIH.voice && MIH.voice.canListen && MIH.voice.canListen();
+    return '<div class="view tsm"><div class="tsm-top"><button class="az-icon" data-tr="exit" aria-label="' + esc(L('رجوع', 'Back')) + '">\u2039</button><div class="tsm-title">' + esc(surahName(R.s)) + ' ' + esc(num(R.f)) + '\u2013' + esc(num(R.t)) + '</div><div class="tsm-count num">' + num(total) + ' ' + esc(L('كلمة', 'words')) + '</div></div>' +
+      '<div class="card tsm-card"><div class="tsm-words" id="tr-words" dir="rtl">' + wordsHtml() + '</div></div>' +
+      '<div class="tsm-actions">' +
+      (canMic ? '<button class="tsm-mic' + (R.auto ? ' on' : '') + '" data-tr="mic" aria-label="' + esc(L('سمّع بالميكروفون', 'Recite with the microphone')) + '"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') +
+      '<button class="btn" data-tr="type">' + esc(L('اكتب من حفظك', 'Type it')) + '</button>' +
+      '<button class="btn btn-primary" data-tr="finish">' + esc(L('إنهاء وعرض النتيجة', 'Finish and see the result')) + '</button></div>' +
+      '<p class="sub" id="tr-state"></p><p class="sub" id="tr-live" dir="rtl"></p>' +
+      (R.msg ? '<p class="sub tsm-msg">' + esc(R.msg) + '</p>' : '') +
+      (canMic ? '' : '<p class="sub">' + esc(L('الميكروفون غير متاح هنا. استخدم الكتابة.', 'Microphone checking is not available here. Use typing.')) + '</p>') +
+      (R.typed ? '<div class="card"><textarea id="tr-typed" dir="rtl" rows="5" placeholder="' + esc(L('اكتب المدى كله من حفظك', 'Type the whole range from memory')) + '" style="width:100%;font:inherit;font-size:18px"></textarea></div>' : '') +
+      '<p class="sub">' + esc(L('الكلمات تظهر وهي صحيحة، وتحمرّ الكلمة الخاطئة مكانها وتكمل أنت دون توقف. قائمة الأخطاء تظهر بعد الإنهاء فقط.', 'Right words appear as you go; a wrong word turns red in place and you keep reciting. The mistakes list shows only after you finish.')) + '</p></div>';
+  }
+  var prev = MIH.views.tasmee;
+  MIH.views.tasmee = function () { if (R) return viewRange(); return prev.apply(this, arguments); };
+  document.addEventListener('click', function (e) {
+    var st = e.target.closest && e.target.closest('[data-tsm="start"]');
+    if (st) {
+      e.stopPropagation(); e.preventDefault();
+      var q = MIH.state, s = parseInt(q.tsmS, 10) || 1, n = MIH.quran.s[s - 1][4];
+      var f = Math.min(parseInt(q.tsmFrom, 10) || 1, n), t = Math.min(Math.max(parseInt(q.tsmTo, 10) || Math.min(n, 3), f), n, f + 19);
+      R = build(s, f, t); live = ''; MIH.render(); setTimeout(paint, 0); return;
+    }
+    var b = e.target.closest && e.target.closest('[data-tr]'); if (!b || !R) return;
+    var a = b.getAttribute('data-tr');
+    if (a === 'exit') { try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } MIH._voiceInterim = null; R = null; live = ''; MIH.render(); }
+    else if (a === 'again') { R = build(R.s, R.f, R.t); live = ''; MIH.render(); }
+    else if (a === 'mic') { if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } syncControls(); } else { R.auto = true; listen(); } }
+    else if (a === 'type') { R.typed = !R.typed; MIH.render(); var ta = document.getElementById('tr-typed'); if (ta) ta.focus(); }
+    else if (a === 'finish') { var t2 = document.getElementById('tr-typed'); if (t2 && t2.value.trim()) R.acc = (R.acc + ' ' + t2.value.trim()).trim(); finish(); }
+  }, true);
+  /* repaint inline marks after every render of the range page */
+  var oR = MIH.render;
+  MIH.render = function () { var r = oR.apply(this, arguments); if (R && R.phase === 'recite') { setTimeout(function () { paint(); syncControls(); }, 0); } return r; };
 })();
 
 </script>
