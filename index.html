@@ -6014,12 +6014,39 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   };
   MIH.ihPlay = function (ci) {
     var u = MIH.ihUrl(ci); if (!u) return false;
+    if (MIH.ihGet && MIH.ihState && MIH.ihState(ci) !== 'have') { try { MIH.ihGet(ci); } catch (e) { } }
     var old = document.getElementById('ih-audio'); if (old) old.remove();
     var box = document.getElementById('ih-box'); if (!box) return false;
     var a = document.createElement('audio');
     a.id = 'ih-audio'; a.controls = true; a.preload = 'none'; a.src = u;
     box.appendChild(a); try { a.play(); } catch (e) { }
     return true;
+  };
+  MIH.ihVirtue = function (ci) {
+    var n = ((MIH.azkar || [])[ci] || {}).n || '';
+    return /\u0641\u0636\u0644|\u0643\u064a\u0641 \u0643\u0627\u0646 \u0627\u0644\u0646\u0628\u064a/.test(n);
+  };
+  MIH.ihOk = function (ci) { return !!MIH.ihUrl(ci) && !MIH.ihVirtue(ci); };
+  MIH.zikrSrc = function (c, i) {
+    if (MIH.OD_MAP[c + ':' + i]) return 'od';
+    if (MIH.ihOk(c)) return 'ih';
+    return 'tts';
+  };
+  MIH.ihState = function (ci) {
+    try { var N = window.MihrabiNative; return (N && N.odStatus) ? (N.odStatus('ih' + ci) || 'none') : 'none'; } catch (e) { return 'none'; }
+  };
+  MIH.ihGet = function (ci) {
+    try { var N = window.MihrabiNative; return (N && N.odDownload) ? N.odDownload('ih' + ci, MIH.ihUrl(ci)) : 'no-native'; } catch (e) { return 'err'; }
+  };
+  MIH.zikrSrcText = function (c, i) {
+    var ar = MIH.isAr(), k = MIH.zikrSrc(c, i);
+    if (k === 'od') return 'OpenDua \u00b7 ' + MIH.adOdStateText(MIH.adOdState(c, i));
+    if (k === 'ih') {
+      var st = MIH.ihState(c);
+      var s2 = st === 'have' ? '\u0645\u062d\u0645\u0651\u0644 \u2713' : st === 'busy' ? '\u062c\u0627\u0631\u064a \u0627\u0644\u062a\u0646\u0632\u064a\u0644' : st === 'err' ? '\u0641\u0634\u0644 \u0627\u0644\u062a\u0646\u0632\u064a\u0644' : '\u0645\u062a\u0627\u062d';
+      return (ar ? 'تسجيل الشيخ' : 'sheikh') + ' \u00b7 ' + s2;
+    }
+    return ar ? 'صوت الجهاز' : 'device voice';
   };
   MIH.ihHtml = function () {
     var ar = MIH.isAr(), esc = MIH.esc, h = '';
@@ -6094,7 +6121,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         var it = ((MIH.azkar || [])[p[0]] || {}).i || [];
         var tx = String((it[p[1]] || {}).t || '').replace(/\s+/g, ' ').trim();
         rows += '<div class="rowflex" style="gap:8px;align-items:center;margin:4px 0"><span class="sub" style="flex:1;min-width:110px">' +
-          esc(tx.length > 60 ? tx.slice(0, 60) + '…' : tx) + '</span><span class="sub" style="white-space:nowrap">' + esc(MIH.adOdStateText(st)) + '</span></div>';
+          esc(tx.length > 60 ? tx.slice(0, 60) + '…' : tx) + '</span><span class="sub" style="white-space:nowrap">' + esc(MIH.zikrSrcText(p[0], p[1])) + '</span></div>';
       });
       var btn;
       if (!n) btn = '<span class="sub">' + esc(ar ? 'مفيش تسجيل مطابق' : 'no matching recording') + '</span>';
@@ -10344,6 +10371,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var f = facts(x);
       if (!f) return '';
       if (f.audioId) return '@audio:' + f.audioId + '|' + String(f.name).replace(/[\n|]/g, ' ');
+      if (x && x.c != null && MIH.ihOk && MIH.ihOk(x.c) && MIH.ihState(x.c) === 'have') return '@audio:ih' + x.c + '|' + String(f.name || '').replace(/[\n|]/g, ' ');
       return String(f.t || '').replace(/[()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
     }).filter(Boolean);
   };
