@@ -2356,8 +2356,8 @@ body.car-on #nav,body.car-on .topbar{display:none}
 
 /* ---------- MIHRABI icon set: flat badge, white glyph (deploy/patch-icon-set.py) ---------- */
 .tile-disc{background:none!important;border:0!important;box-shadow:none!important;
-  width:44px!important;height:44px!important;padding:0!important;display:grid;place-items:center}
-.tile-disc svg{width:44px!important;height:44px!important;filter:none!important}
+  width:72px!important;height:72px!important;padding:0!important;display:grid;place-items:center}
+.tile-disc svg{width:72px!important;height:72px!important;filter:none!important}
 .bico{width:40px;height:40px;border:0!important;background:none!important;padding:0!important;
   display:grid;place-items:center;flex:0 0 auto}
 .bico svg{width:40px;height:40px}
@@ -4515,7 +4515,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v177';
+  MIH.VERSION = 'v179';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -19363,7 +19363,7 @@ MIH.render = render;
     if (qHeading != null) return;
     qNoHeading = true;
     var ar = MIH.isAr();
-    var dw = document.getElementById('qibla-dialwrap'); if (dw) dw.style.display = 'none';
+    /* the dial stays: with no heading the needle simply holds the qibla bearing */
     var box = document.getElementById('qibla-unavail'); if (box) box.hidden = false;
     var why = document.getElementById('qibla-unavail-why');
     if (why) why.textContent = reason === 'nosensor'
@@ -21453,6 +21453,7 @@ document.addEventListener('click', function (e) {
 
 </script>
 <style id="qibla-plain">#compass-hint,#qibla-enable,#qibla-help,.qibla-head{display:none!important}#qibla-unavail b{font-weight:600}</style>
+<style id="qibla-compass">#qibla-dialwrap{display:block!important}</style>
 <script id="city-search">
 (function(){try{function bare(x){return String(x||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647");}function wire(){var inp=document.getElementById("city-search");if(!inp||inp.dataset.wired)return;inp.dataset.wired="1";inp.addEventListener("input",function(){var sel=document.querySelector('select[data-action="city"]');if(!sel||!window.MIH||!MIH.cities)return;var q=bare(inp.value).trim();var cur=sel.value;sel.innerHTML="";MIH.cities.forEach(function(c,i){var hay=bare(c.ar)+" "+bare(c.en);if(q&&hay.indexOf(q)<0)return;var o=document.createElement("option");o.value=String(i);o.textContent=MIH.isAr()?c.ar:c.en;if(String(i)===cur)o.selected=true;sel.appendChild(o);});if(!sel.options.length){var o=document.createElement("option");o.value=cur;o.textContent=MIH.isAr()?"لا نتائج":"No match";sel.appendChild(o);}});}function tick(){setTimeout(wire,80);setTimeout(wire,500);}window.addEventListener("hashchange",tick);document.addEventListener("click",tick,true);if(document.readyState==="complete")tick();else window.addEventListener("load",tick);}catch(e){}})();
 </script>
