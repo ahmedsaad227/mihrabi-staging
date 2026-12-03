@@ -3841,7 +3841,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v208';
+  MIH.VERSION = 'v209';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4713,6 +4713,34 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   };
 
   /* ---------- azkar ---------- */
+
+  /* mih-videos: the channels he named. Nothing is embedded; a tap opens the channel on YouTube. */
+  var VID = [
+    { ar: 'أمجد سمير', en: 'Amged Samir', url: 'https://www.youtube.com/@amgad_samir' },
+    { ar: 'الشيخ سمير مصطفى', en: 'Sheikh Samir Moustafa', url: 'https://www.youtube.com/@samirmoustafa' },
+    { ar: 'الشيخ محمد متولي الشعراوي', en: 'Sheikh al-Sha\u02BFrawi', url: 'https://www.youtube.com/@alsharawiofficial' },
+    { ar: 'د. حازم شومان', en: 'Dr. Hazem Shouman', url: 'https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg' },
+    { ar: 'أحمد العزب', en: 'Ahmed El-Azab', url: 'https://www.youtube.com/@AhElazab' },
+    { ar: 'د. أحمد العربي', en: 'Dr. Ahmed El-Arabi', url: 'https://www.youtube.com/channel/UCF3kYy_SVFZVj5-YbFriKpQ' }
+  ];
+  MIH.views.videos = function () {
+    var isAr = MIH.isAr();
+    var rows = VID.map(function (c) {
+      return '<a class="vd-row" href="' + c.url + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="vd-ic"><svg><use href="#i-play"/></svg></span>' +
+        '<span class="vd-main"><b>' + esc(isAr ? c.ar : c.en) + '</b>' +
+        '<span class="vd-sub">' + esc(isAr ? 'قناة على يوتيوب' : 'YouTube channel') + '</span></span>' +
+        '<span class="vd-go">' + esc(isAr ? 'افتح' : 'Open') + '</span>' +
+        '</a>';
+    }).join('');
+    return '<div class="view vd-view">' +
+      '<div class="section-head" style="margin-top:14px"><div>' +
+        '<h1 class="h1">' + esc(isAr ? 'فيديوهات' : 'Videos') + '</h1>' +
+        '<p class="sub">' + esc(isAr ? 'دروس ومحاضرات من الشيوخ اللي اخترتهم' : 'Lessons and talks from the scholars you chose') + '</p></div></div>' +
+      '<div class="vd-list">' + rows + '</div>' +
+      '<div class="footer-note">' + esc(isAr ? 'الفيديوهات تُفتح على يوتيوب — التطبيق مش بيستضيفها ولا بيحملها.' : 'Videos open on YouTube - the app does not host or download them.') + '</div>' +
+      '</div>';
+  };
 
   /* ================= mih-adhkar-mut: الأذكار المتنوعة ================= */
   window.MIH_MUTANAWWIA = [{"t":"أستغفر الله وأتوب إليه","v":""},{"t":"أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه","v":"من قالها ثلاثًا غفر له وإن كان فر من الزحف"},{"t":"سبحان الله","v":"من قالها مائة مرة كان كمن أعتق مائة رقبة من ولد إسماعيل ويكتب له ألف حسنة أو يحط عنه ألف خطيئة"},{"t":"الحمد لله","v":"من قالها مائة مرة كان كمن جهز مائة فرس تغزو في سبيل الله"},{"t":"الله أكبر","v":""},{"t":"لا إله إلا الله","v":"من قالها مائة مرة فإن ثوابها يملأ ما بين السماء والأرض"},{"t":"لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير","v":"من قالها في يوم مائة مرة كانت له عدل عشر رقاب وكتبت له مائة حسنة ومحيت عنه مائة سيئة وكانت له حرزا من الشيطان يومه ذلك"},{"t":"سبحان الله وبحمده","v":"أحب الكلام إلى الله وأحب إلى الله من جبل ذهب ينفق في سبيل الله"},{"t":"سبحان الله العظيم وبحمده","v":"من قالها غرست له نخلة في الجنة"},{"t":"سبحان الله وبحمده سبحان الله العظيم","v":"ثقيلتان في الميزان حبيبتان إلى الرحمن"},{"t":"سبحان الله والحمد لله ولا إله إلا الله والله أكبر","v":"معقبات لا يخيب قائلهن"},{"t":"سبحان الله والحمد لله ولا إله إلا الله والله أكبر","v":"من قالهن كتب الله له تسعين حسنة وحط عنه تسعين سيئة"},{"t":"لا حول ولا قوة إلا بالله","v":"كنز من كنوز الجنة وباب من أبوابها"},{"t":"لا حول ولا قوة إلا بالله ولا ملجأ من الله إلا إليه","v":"كنز من كنوز الجنة"},{"t":"اللهم صل على محمد وعلى آل محمد","v":"من صلى علي النبي صلى الله عليه عشر صلوات ورفعه بها عشر درجات وكتب له بها عشر حسنات ومحا عنه عشر سيئات"},{"t":"الله أكبر كبيرا والحمد لله كثيرا وسبحان الله بكرة وأصيلا","v":"من فضلها أنها تفتح لها أبواب السماء"},{"t":"بسم الله الرحمن الرحيم قل هو الله أحد الله الصمد لم يلد ولم يولد ولم يكن له كفوا أحد","v":"من قرأها عشر مرات بنى الله له قصرا في الجنة ومن قرأها عشرين مرة بني له قصران ومن قرأها ثلاثين بني له ثلاث"},{"t":"اللهم أجرني من النار","v":"ما قالها عبد سبع مرات إلا قالت النار لربيها أجره مني"},{"t":"اللهم إني أسألك الجنة","v":"ما قالها عبد سبع مرات إلا قالت الجنة لربها أدخله الجنة"},{"t":"رب اغفر لي وتب علي إنك أنت التواب الرحيم","v":""},{"t":"لا إله إلا الله والله أكبر والحمد لله وسبحان الله ولا حول ولا قوة إلا بالله","v":"من قالهن غفرت ذنوبه وإن كانت مثل زبد البحر"},{"t":"سبحان الله وبحمده أستغفر الله وأتوب إليه","v":""},{"t":"لا إله إلا الله والله أكبر وسبحان الله والحمد لله ولا حول ولا قوة إلا بالله","v":"من قالهن كفرت عنه ذنوبه ولو كانت أكثر من زبد البحر"},{"t":"لا إله إلا الله وسبحان الله وبحمده والله أكبر والحمد لله ولا حول ولا قوة إلا بالله","v":"هي الباقيات الصالحات"},{"t":"اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء لك بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","v":"سيد الاستغفار"},{"t":"رب اغفر لي ذنوبي إنه لا يغفر الذنوب غيرك","v":""},{"t":"لا إله إلا الله لا شريك له لا إله إلا الله والله أكبر لا إله إلا الله ولا حول ولا قوة إلا بالله لا إله إلا الله له الملك وله الحمد","v":"من قالهن صدق الله يقول صدق عبدي"},{"t":"أشهد أن لا إله إلا الله وحده لا شريك له وأن محمدا عبده ورسوله وأن عيسى عبد الله وابن أمته وكلمته ألقاها إلى مريم وروح منه وأن الجنة حق وأن النار حق","v":"من قالها أدخله الله من أي أبواب الجنة الثمانية شاء"},{"t":"لا إله إلا الله العلي العظيم لا إله إلا الله الحليم الكريم سبحان الله رب السماوات السبع ورب العرش العظيم والحمد لله رب العالمين","v":"من قالهن غفر له"},{"t":"لا إله إلا الله والله أكبر لا إله إلا الله وحده لا إله إلا الله وحده لا شريك له","v":"من قالها في مرضه ثم مات لم تمسه النار"},{"t":"الحمد لله وسبحان الله ولا إله إلا الله والله أكبر","v":"من قالها تساقطت منه ذنوبه كما يتساقط ورق الشجرة اليابسة"},{"t":"سبحان الله عدد ما خلق وسبحان الله ملء ما خلق وسبحان الله عدد ما في الأرض والسماء وسبحان الله ملء ما في الأرض والسماء وسبحان الله عدد ما أحصى كتابه وسبحان الله عدد ما أحصى","v":"من قالهن كان أفضل من ذكره الليل مع النهار"},{"t":"لا إله إلا الله وحده لا شريك له الله أكبر كبيرا والحمد لله كثيرا وسبحان الله رب العالمين لا حول ولا قوة إلا بالله العزيز الحكيم","v":""},{"t":"الله أكبر الله أكبر لا إله إلا الله والله أكبر الله أكبر ولله الحمد","v":""}];
@@ -6232,6 +6260,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       ] },
       { k: 'secAudio', items: [
         ['#/reciters', 'i-play', t('recTitle')],
+        ['#/videos', 'i-play', MIH.isAr() ? 'فيديوهات' : 'Videos'],
         ['#/audio', 'i-play', t('audioLibrary')],
         ['#/library', 'i-book', t('libTitle')]
       ] },
@@ -17958,6 +17987,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'sadaqah') { view = 'sadaqah'; html = MIH.views.sadaqah(); }
     else if (parts[0] === 'weekly') { view = 'weekly'; html = MIH.views.weekly(); }
     else if (parts[0] === 'adhkar-context') { view = 'azkar'; html = MIH.views.adhkarContext(); }
+    else if (parts[0] === 'videos') { view = 'videos'; html = MIH.views.videos(); }
     else if (parts[0] === 'adhkar-mut') {
       if (parts.length >= 2) { view = 'adhkarMutOne'; html = MIH.views.adhkarMutOne(parts[1]); }
       else { view = 'adhkarMut'; html = MIH.views.adhkarMut(); }
@@ -23963,6 +23993,12 @@ html[dir=ltr] .am-row{text-align:left}
     });
     wrap.addEventListener('click', function (e) { if (e.target === wrap) { mark(); wrap.parentNode.removeChild(wrap); } });
   }
+  /* a tap on any link while the sheet is up closes it for good: it must never sit over a screen
+     he opened himself */
+  window.addEventListener('hashchange', function () {
+    var w = document.querySelector('.ft-wrap');
+    if (w) { mark(); w.parentNode.removeChild(w); }
+  });
   /* after the first screen has painted, and only on the home screen */
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -23973,6 +24009,20 @@ html[dir=ltr] .am-row{text-align:left}
   });
 })();
 </script>
+
+<style id="mih-videos-css">
+.vd-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.vd-row{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:14px;text-decoration:none;color:inherit;
+  background:#18211d;border:1px solid rgba(255,255,255,.10)}
+.vd-row:active{transform:scale(.995)}
+.vd-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#1d2a24;border:1px solid rgba(255,255,255,.10);
+  display:flex;align-items:center;justify-content:center;color:#D8B45F}
+.vd-ic svg{width:19px;height:19px}
+.vd-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vd-main b{font-size:15px;color:#eaf4ee;font-weight:700}
+.vd-sub{font-size:12px;color:#9db3a6}
+.vd-go{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#12261e;background:#B8912F;border-radius:10px;padding:6px 11px}
+</style>
 
 <script id="azkar-advance">
 /* finish one dhikr, move to the next, keep the total counting up */
@@ -24034,6 +24084,7 @@ html[dir=ltr] .am-row{text-align:left}
 })();
 </script>
 </body>
+
 
 
 
