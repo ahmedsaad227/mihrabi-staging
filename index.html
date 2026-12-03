@@ -4525,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v185';
+  MIH.VERSION = 'v186';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -6180,14 +6180,28 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   }
 
   /* the line moves with a GPU transform (fractional pixels, no layout), and the page is only scrolled when the line nears the bottom */
-  function sweep(frac) {
+  /* the page geometry is measured once per page and viewport, never per frame: a full page of
+     text measured sixty times a second is what made the sweep hitch */
+  var _swG = null, _swKey = '';
+  function sweepGeo() {
     var host = pageHost(), area = pageArea(), line = ensureLine();
-    if (!host || !area || !line) return;
-    var top = area.offsetTop + area.offsetHeight * Math.max(0, Math.min(1, frac));
+    if (!host || !area || !line) return null;
+    var key = (host.getAttribute('data-page') || '') + '|' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
+    if (!_swG || _swKey !== key || !_swG.line.isConnected) {
+      _swG = { line: line, top: area.offsetTop, h: area.offsetHeight,
+               hostTop: host.getBoundingClientRect().top + (window.scrollY || 0) };
+      _swKey = key;
+    }
+    return _swG;
+  }
+  window.addEventListener('resize', function () { _swKey = ''; }, { passive: true });
+  function sweep(frac) {
+    var g = sweepGeo();
+    if (!g) return;
     var vh = window.innerHeight;
-    var hostTop = host.getBoundingClientRect().top; /* read first, write after: no forced layout */
-    line.style.transform = 'translate3d(0,' + top.toFixed(2) + 'px,0)';
-    var lineTop = hostTop + top;
+    var top = g.top + g.h * Math.max(0, Math.min(1, frac));
+    g.line.style.transform = 'translate3d(0,' + top.toFixed(2) + 'px,0)';
+    var lineTop = g.hostTop - (window.scrollY || 0) + top;
     if (lineTop > vh - 130 && Date.now() >= userUntil) {
       try { window.scrollBy(0, Math.round(lineTop - (vh - 130))); } catch (e) { }
     }
@@ -18201,7 +18215,18 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       if (MIH.pageMode() === 'image') {
         var st = document.getElementById('mp-stage');
         var cur = st ? parseInt(st.getAttribute('data-page'), 10) : 0;
-        if (cur && cur < MIH.mushafPageCount()) { var im = new Image(); im.src = 'pages/' + ('00' + (cur + 1)).slice(-3) + '.webp'; }
+        if (cur) {
+          /* decode the next two pages now, so the turn to them costs nothing */
+          for (var kk = 1; kk <= 2; kk++) {
+            (function (p2) {
+              if (p2 > MIH.mushafPageCount()) return;
+              var im = new Image();
+              im.decoding = 'async';
+              im.src = 'pages/' + ('00' + p2).slice(-3) + '.webp';
+              if (im.decode) { try { im.decode().catch(function () { }); } catch (e) { } }
+            })(cur + kk);
+          }
+        }
       }
     }
     /* a mushaf page always opens from its top: the page header and the first ayah
