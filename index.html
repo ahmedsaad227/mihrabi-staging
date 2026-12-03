@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v193';
+  MIH.VERSION = 'v194';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5725,20 +5725,26 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         var dist = Math.max(0, endY - baseY);
         var rate = pageDur > 0 ? window.innerHeight / pageDur : 0;
         if (Date.now() < userUntil) { dist = 0; }
-        else if (needRebase) { needRebase = false; baseY = Math.round(window.scrollY || 0); pos = 0; dist = Math.max(0, endY - baseY); }
+        else if (needRebase) { needRebase = false; baseY = (window.scrollY || 0); pos = 0; dist = Math.max(0, endY - baseY); }
         if (dist > 0 && rate > 0) {
-          pos += rate * dt;
+          pos += rate * Math.min(dt, 50);
           if (pos >= dist) { pos = dist; }
-          /* whole-pixel scroll for the page and the leftover fraction drawn with a transform, so motion
-             stays even at slow speeds. The fraction is measured against where the browser actually
-             landed, so a snapped or clamped scroll cannot drift. */
-          /* the browser animates the scroll on the compositor: one call every
-             700ms, not one scroll write per frame */
-          if (Date.now() - lastScrollAt > 700) {
-            lastScrollAt = Date.now();
-            var tgt = Math.round(baseY + pos);
-            try { window.scrollTo({ top: tgt, behavior: 'smooth' }); }
-            catch (e) { try { window.scrollTo(0, tgt); } catch (e2) { } }
+          /* mushaf-smooth2: steady, time-based motion written every frame. The document scroller snaps
+             to whole CSS pixels (measured: scrollTo(0,100.37) lands on 100), so the whole pixels go to
+             the scroll and the leftover fraction is drawn with one transform, updated every frame. No
+             behavior:'smooth' retarget: restarting the browser's easing curve every 700ms was the
+             "pushed in steps" feel. */
+          var want = baseY + pos, whole = Math.floor(want);
+          if (whole !== lastWhole) { try { window.scrollTo(0, whole); } catch (e) { } lastWhole = whole; }
+          var rest = want - (window.scrollY || 0);
+          if (rest > -0.004 && rest < 0.004) rest = 0;
+          /* the fraction goes on the page sheet, never on .view: a transformed .view becomes the
+             containing block for the fixed control bar and drags it off screen (measured: bar top
+             41047 while the bar is meant to sit at 710). The sheet carries no fixed children. */
+          var host = pageHost();
+          if (host) {
+            var tf = rest ? 'translate3d(0,' + (-rest).toFixed(3) + 'px,0)' : '';
+            if (tf !== lastTf) { host.style.transform = tf; lastTf = tf; }
           }
           if (pos >= dist) { advance(); return; }
         }
@@ -5751,7 +5757,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     raf = requestAnimationFrame(tick);
   }
 
-  var vwEl = null, lastTf = '', lastWhole = -1, lastFill = 0, lastScrollAt = 0;
+  var vwEl = null, lastTf = '', lastWhole = -1, lastFill = 0, lastScrollAt = 0, lastWant = -1;
   function clearShift() {
     var vw = vwEl || document.querySelector('#app .view');
     if (vw && vw.style.transform) vw.style.transform = '';
@@ -5760,7 +5766,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } clearShift(); pageAnimStop(); }
   function startLoop() {
     stopLoop();
-    lastTs = 0; lastFill = 0; lastWhole = -1; lastTf = ''; lastScrollAt = 0;
+    lastTs = 0; lastFill = 0; lastWhole = -1; lastTf = ''; lastScrollAt = 0; lastWant = -1;
     vwEl = document.querySelector('#app .view');
     pageAnimStart();
     raf = requestAnimationFrame(tick);
