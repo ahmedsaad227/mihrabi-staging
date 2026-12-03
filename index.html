@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v199';
+  MIH.VERSION = 'v200';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5401,7 +5401,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 (function () {
   'use strict';
   var MIH = window.MIH; if (!MIH) return;
-  var MAX = 2.4, z0 = 1, d0 = 0, active = false, fitCache = null;
+  var MAX = 2.4, z0 = 1, d0 = 0, active = false, fitCache = null, pendZ = 0, rafId = 0;
   function zoom() { var z = parseFloat(MIH.state && MIH.state.mushafZoom); return z > 0 ? z : 1; }
   function apply(z) { document.documentElement.style.setProperty('--mz', String(z)); }
   MIH.mushafZoomApply = function () { apply(zoom()); };
@@ -5431,12 +5431,26 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     if (!active || e.touches.length !== 2) return;
     e.preventDefault();
     var z = Math.max(minZoom(), Math.min(MAX, z0 * dist(e.touches) / (d0 || 1)));
-    MIH.state.mushafZoom = Math.round(z * 100) / 100; apply(MIH.state.mushafZoom);
+    /* pinch-smooth: no layout during the gesture - one transform per frame, the real size is set on release */
+    pendZ = z;
+    if (!rafId) rafId = requestAnimationFrame(function () {
+      rafId = 0;
+      var host = document.getElementById('mp-body') || document.getElementById('mp-sheet') || document.getElementById('mp-stage');
+      if (!host || !z0) return;
+      host.style.transformOrigin = '50% 12%';
+      host.style.transform = 'scale(' + (pendZ / z0) + ')';
+      host.style.willChange = 'transform';
+    });
   }, { passive: false });
   function end(e) {
     if (!active) return;
     if (e.touches && e.touches.length >= 2) return;
-    active = false; MIH.save && MIH.save();
+    active = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    var host = document.getElementById('mp-body') || document.getElementById('mp-sheet') || document.getElementById('mp-stage');
+    if (host) { host.style.transform = ''; host.style.transformOrigin = ''; host.style.willChange = ''; }
+    if (pendZ) { MIH.state.mushafZoom = Math.round(pendZ * 100) / 100; apply(MIH.state.mushafZoom); pendZ = 0; }
+    MIH.save && MIH.save();
     setTimeout(function () { MIH._pinching = false; }, 450);
   }
   /* iOS Safari also fires its own page-zoom gesture: keep it for the mushaf text only */
@@ -23170,6 +23184,55 @@ html:root:root body.mp-on .mp-banner-flow .mp-bn-t{font-size:20px!important}
   };
 })();
 </script>
+<style id="mih-mushaf-frame12">/* mushaf frame12: no stage outline, one size chip */
+html:root:root body.mp-on #mp-stage{
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+html:root:root body.mp-on .mp-zoom{gap:0!important;margin:0 10px 4px!important;justify-content:flex-end!important;opacity:.9!important}
+html:root:root body.mp-on .mp-zoom button[data-v="-1"],
+html:root:root body.mp-on .mp-zoom button[data-v="1"]{display:none!important}
+html:root:root body.mp-on .mp-zoom #mp-zoom-val{
+  min-width:52px!important;height:26px!important;font-size:12px!important;border-radius:13px!important}
+</style>
+<script id="mih-mushaf-frame12-js">
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  var STEPS = [0.85, 1, 1.15, 1.3];
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('#mp-zoom-val');
+    if (!el) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var cur = parseFloat(MIH.state && MIH.state.mushafZoom) || 1;
+    var i = 0, best = 1e9;
+    for (var k = 0; k < STEPS.length; k++) { var d = Math.abs(STEPS[k] - cur); if (d < best) { best = d; i = k; } }
+    var next = STEPS[(i + 1) % STEPS.length];
+    if (MIH.mushafSetZoom) MIH.mushafSetZoom(next);
+    else { MIH.state.mushafZoom = next; if (MIH.save) MIH.save(); MIH.render(); }
+    el.textContent = Math.round(next * 100) + '%';
+  }, true);
+})();
+</script>
+<style id="mih-mushaf-center">/* mushaf-center: the name in the middle */
+html:root:root body.mp-on .mp-bar{
+  display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;
+  column-gap:4px!important;position:relative!important}
+html:root:root body.mp-on .mp-bar-title{
+  grid-column:2!important;grid-row:1!important;position:static!important;transform:none!important;
+  text-align:center!important;padding:0 2px!important;margin:0!important;
+  font-size:12.5px!important;line-height:1.2!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;max-width:190px!important}
+html:root:root body.mp-on .mp-bar .mp-icon:first-child{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+html:root:root body.mp-on .mp-bar .mp-bar-juz{grid-column:1!important;grid-row:1!important;justify-self:end!important;font-size:11px!important}
+html:root:root body.mp-on .mp-bar .mp-pill{grid-column:3!important;grid-row:1!important;justify-self:start!important}
+html:root:root body.mp-on .mp-bar .mp-back{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+html:root:root body.mp-on .mp-bn-t{
+  display:block!important;width:100%!important;text-align:center!important;margin:0 auto!important}
+html:root:root body.mp-on .mp-bar .mp-pill{padding:0 5px!important;font-size:11px!important}
+html:root:root body.mp-on .mp-bar .mp-pill svg{width:13px!important;height:13px!important}
+html:root:root body.mp-on .mp-bar .mp-back,
+html:root:root body.mp-on .mp-bar .mp-icon{width:32px!important;height:32px!important;min-width:32px!important}
+html:root:root body.mp-on .mp-banner{text-align:center!important}
+html:root:root body.mp-on .mp-banner-flow .mp-bn-t{width:auto!important}
+</style>
 
 <script id="azkar-advance">
 /* finish one dhikr, move to the next, keep the total counting up */
