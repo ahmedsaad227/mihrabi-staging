@@ -3838,7 +3838,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v188';
+  MIH.VERSION = 'v189';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -3910,19 +3910,19 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   /* ---------- media library (all openly licensed) ---------- */
   MIH.audio = [
     { id: 'haramvoice', file: 'audio/adhan-alharam-makki.mp3', kind: 'adhan', titleAr: 'صوت الحرم المكي', titleEn: 'Voice of Al-Haram Al-Makki',
-      who: 'Al-Haram Al-Makki', license: 'Supplied by the app owner, rights per his word', url: '', secs: 211 },
+      who: 'Al-Haram Al-Makki', whoAr: 'الحرم المكي', license: 'Supplied by the app owner, rights per his word', url: '', secs: 211 },
     { id: 'qatami', file: 'audio/adhan-nasser-alqatami.mp3', kind: 'adhan', titleAr: 'أذان ناصر القطامي', titleEn: 'Nasser Al-Qatami',
-      who: 'Nasser Al-Qatami', license: 'Supplied by the app owner, rights per his word', url: '', secs: 127 },
+      who: 'Nasser Al-Qatami', whoAr: 'ناصر القطامي', license: 'Supplied by the app owner, rights per his word', url: '', secs: 127 },
     { id: 'sobhi', file: 'audio/adhan-islam-sobhi.mp3', kind: 'adhan', titleAr: 'أذان إسلام صبحي', titleEn: 'Islam Sobhi',
-      who: 'Islam Sobhi', license: 'Supplied by the app owner, rights per his word', url: '', secs: 172 },
+      who: 'Islam Sobhi', whoAr: 'إسلام صبحي', license: 'Supplied by the app owner, rights per his word', url: '', secs: 172 },
     { id: 'tarek', file: 'audio/adhan-mohamed-tarek.mp3', kind: 'adhan', titleAr: 'أذان محمد طارق', titleEn: 'Mohamed Tarek',
-      who: 'Mohamed Tarek', license: 'Supplied by the app owner, rights per his word', url: '', secs: 151 },
+      who: 'Mohamed Tarek', whoAr: 'محمد طارق', license: 'Supplied by the app owner, rights per his word', url: '', secs: 151 },
     { id: 'ala', file: 'audio/surah-ala.mp3', kind: 'tilawa', surah: 87, titleAr: 'سورة الأعلى', titleEn: "Surah Al-A'la",
-      who: 'Abdulbari ath-Thubaity', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Surah_Ala_-_Abdulbari_ath-Thubaity.wav', secs: 68 },
+      who: 'Abdulbari ath-Thubaity', whoAr: 'عبدالباري الثبيتي', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Surah_Ala_-_Abdulbari_ath-Thubaity.wav', secs: 68 },
     { id: 'qadr', file: 'audio/surah-qadr.mp3', kind: 'tilawa', surah: 97, titleAr: 'سورة القدر', titleEn: 'Surah Al-Qadr',
-      who: 'Abdullah Al Matroud', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Surah_Qadr_-_Abdullah_Al_Matroud.wav', secs: 40 },
+      who: 'Abdullah Al Matroud', whoAr: 'عبدالله المطرود', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Surah_Qadr_-_Abdullah_Al_Matroud.wav', secs: 40 },
     { id: 'nisa', file: 'audio/surah-nisa.mp3', kind: 'tilawa', surah: 4, titleAr: 'سورة النساء (مقطع)', titleEn: 'Surah An-Nisa (excerpt)',
-      who: 'Ali Jaber', license: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:Ali_Jaber_Recitation_of_Surah_Nisa.wav', secs: 45 }
+      who: 'Ali Jaber', whoAr: 'علي جابر', license: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:Ali_Jaber_Recitation_of_Surah_Nisa.wav', secs: 45 }
   ];
   /* how the adhan behaves for one prayer: 'on' (sound), 'silent' (alert only), 'off' */
   MIH.adhanMode = function (key) {
@@ -4311,7 +4311,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           '<div class="seg"><button data-action="time24" data-v="0" aria-pressed="' + (!MIH.state.time24) + '">' + esc(t('h12')) + '</button>' +
           '<button data-action="time24" data-v="1" aria-pressed="' + (MIH.state.time24) + '">' + esc(t('h24')) + '</button></div></div>' +
         '<div class="field" id="mo-setting"><span class="field-label">' + esc(MIH.isAr() ? 'تقليل الحركة' : 'Reduce motion') +
-          '<div class="field-hint">' + esc(MIH.isAr() ? 'بيوقف الأنيميشن والتأثيرات الحركية في التطبيق.' : 'Turns off in-app animation and press effects.') + '</div></span>' +
+          '<div class="field-hint">' + esc(MIH.isAr() ? 'بيوقف كل الأنيميشن في التطبيق.' : 'Turns off every animation in the app.') + '</div></span>' +
           '<label class="switch"><input type="checkbox" data-action="rm-motion"' + (MIH.state.rmMotion ? ' checked' : '') + '><span></span></label></div>' +
       '</div>' +
       '<div class="note mt-16"><svg><use href="#i-info"/></svg><span>' + esc(t('methodNote')) + '</span></div>' +
@@ -4348,7 +4348,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="on" aria-pressed="' + (mode === 'on') + '">' + esc(t('adhanModeOn')) + '</button>' +
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="silent" aria-pressed="' + (mode === 'silent') + '">' + esc(t('adhanModeSilent')) + '</button>' +
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="off" aria-pressed="' + (mode === 'off') + '">' + esc(t('adhanModeOff')) + '</button>' +
-              '</span>' + (MIH.adhanSoundSelect ? MIH.adhanSoundSelect(k) : '') + '</div>';
+              '</span>' + (mode === 'on' ? '<button class="btn btn-sm btn-ghost" data-action="adhan-snd-open" data-p="' + k + '">' + esc(t('adhanSound')) + '</button>' : '') + '</div>' +
+              ((mode === 'on' && MIH.state.adhanOpenRow === k && MIH.adhanSoundSelect) ? MIH.adhanSoundSelect(k) : '');
           }).join('') +
           '<div class="note mt-16"><svg><use href="#i-info"/></svg><span>' + esc(t('adhanPerNote')) + '</span></div>' +
         '</div>' +
@@ -5583,7 +5584,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 
   function markHighlight() {
     var r = route();
-    var el = (isPage(r) || isFlow(r)) ? readingElNearLine() : readerElNearLine();
+    var el = isPage(r) ? pageElAtFrac(pageDur > 0 ? Math.min(1, elapsed / pageDur) : 1)
+      : (isFlow(r) ? readingElNearLine() : readerElNearLine());
     if (el === curEl) return;
     if (curEl) curEl.classList.remove('ab-cur');
     curEl = el;
@@ -5713,7 +5715,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       elapsed += dt;
       var frac = pageDur > 0 ? Math.min(1, elapsed / pageDur) : 1;
       if (isPage(r)) {
-        sweep(frac);
+        pageFollow();
       } else {
         /* reader: one screenful per page of time, straight down, into the next surah at the end */
         var dist = Math.max(0, endY - baseY);
@@ -5726,38 +5728,123 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           /* whole-pixel scroll for the page and the leftover fraction drawn with a transform, so motion
              stays even at slow speeds. The fraction is measured against where the browser actually
              landed, so a snapped or clamped scroll cannot drift. */
-          var want = baseY + pos, whole = Math.floor(want);
-          if (whole !== lastWhole) { try { window.scrollTo(0, whole); } catch (e) { } lastWhole = whole; }
-          if (!vwEl || !vwEl.isConnected) vwEl = document.querySelector('#app .view');
-          if (vwEl) {
-            var rest = want - (window.scrollY || 0);
-            if (rest > -0.02 && rest < 0.02) rest = 0;
-            var tf = rest ? 'translate3d(0,' + (-rest).toFixed(3) + 'px,0)' : '';
-            if (tf !== lastTf) { vwEl.style.transform = tf; lastTf = tf; }
+          /* the browser animates the scroll on the compositor: one call every
+             700ms, not one scroll write per frame */
+          if (Date.now() - lastScrollAt > 700) {
+            lastScrollAt = Date.now();
+            var tgt = Math.round(baseY + pos);
+            try { window.scrollTo({ top: tgt, behavior: 'smooth' }); }
+            catch (e) { try { window.scrollTo(0, tgt); } catch (e2) { } }
           }
           if (pos >= dist) { advance(); return; }
         }
       }
-      if (ts - lastHl > 200) { lastHl = ts; markHighlight(); }
-      if (ts - lastFill > 170) { lastFill = ts; paintFill(); }
-      if (ts - lastLabel > 400) { lastLabel = ts; label(); }
+      if (ts - lastHl > 320) { lastHl = ts; markHighlight(); }
+      if (ts - lastFill > 400) { lastFill = ts; paintFill(); }
+      if (ts - lastLabel > 900) { lastLabel = ts; label(); }
       if (elapsed >= pageDur) { advance(); return; }
     }
     raf = requestAnimationFrame(tick);
   }
 
-  var vwEl = null, lastTf = '', lastWhole = -1, lastFill = 0;
+  var vwEl = null, lastTf = '', lastWhole = -1, lastFill = 0, lastScrollAt = 0;
   function clearShift() {
     var vw = vwEl || document.querySelector('#app .view');
     if (vw && vw.style.transform) vw.style.transform = '';
     lastTf = ''; lastWhole = -1; lastFill = 0;
   }
-  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } clearShift(); }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } clearShift(); pageAnimStop(); }
   function startLoop() {
     stopLoop();
-    lastTs = 0; lastFill = 0; lastWhole = -1; lastTf = '';
+    lastTs = 0; lastFill = 0; lastWhole = -1; lastTf = ''; lastScrollAt = 0;
     vwEl = document.querySelector('#app .view');
+    pageAnimStart();
     raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- the page moves on the compositor ---------- */
+  var _paf = null, _pageAnim = null;
+
+  function pageCache() {
+    var host = pageHost(), body = document.getElementById('mp-body') || host;
+    if (!host || !body) { _paf = null; return; }
+    var page = host.getAttribute('data-page') || '';
+    var base = body.getBoundingClientRect().top + (window.scrollY || 0);
+    var els = Array.prototype.slice.call(body.querySelectorAll('.mp-aya'));
+    _paf = {
+      page: page, body: body,
+      list: els.map(function (e) {
+        var r = e.getBoundingClientRect();
+        return { el: e, top: r.top + (window.scrollY || 0) - base, bot: r.bottom + (window.scrollY || 0) - base };
+      })
+    };
+  }
+
+  function pageAnimStart() {
+    pageAnimStop();
+    var r = route();
+    if (!isPage(r)) return;
+    var host = pageHost();
+    if (!host) return;
+    pageCache();
+    /* the line must live outside the moving page: a transformed ancestor would
+       otherwise carry a fixed line along with it */
+    try {
+      var ln = ensureLine();
+      if (ln && ln.parentNode !== document.body) document.body.appendChild(ln);
+    } catch (e) { }
+    var vh = window.innerHeight;
+    MIH._abLineY = Math.round(vh * 0.45);
+    var h = host.offsetHeight || 0;
+    /* the page slides until its last line reaches the reading line */
+    var travel = Math.max(0, Math.round(h - MIH._abLineY));
+    MIH._abTravel = travel;
+    if (travel < 8) return;
+    /* the reduce-motion switch turns this animation off too */
+    try {
+      if (document.documentElement.getAttribute('data-motion') === 'off') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) { }
+    var remain = Math.max(400, pageDur - elapsed);
+    try {
+      host.style.willChange = 'transform';
+      _pageAnim = host.animate(
+        [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,' + (-travel) + 'px,0)' }],
+        { duration: remain, easing: 'linear', fill: 'forwards' }
+      );
+      MIH._abAnim = _pageAnim;
+      if (MIH._abPaused) _pageAnim.pause();
+    } catch (e) { _pageAnim = null; MIH._abAnim = null; }
+  }
+
+  function pageAnimStop() {
+    try { if (_pageAnim) { _pageAnim.cancel(); } } catch (e) { }
+    _pageAnim = null; MIH._abAnim = null;
+    var host = pageHost();
+    if (host) { host.style.willChange = ''; host.style.transform = ''; }
+  }
+
+  /* the loop keeps the animation in step with pause and never touches the page */
+  function pageFollow() {
+    var a = _pageAnim;
+    if (!a) return;
+    try {
+      if (MIH._abPaused && a.playState === 'running') a.pause();
+      else if (!MIH._abPaused && a.playState === 'paused') a.play();
+    } catch (e) { }
+  }
+
+  /* which ayah sits under the reading line, from offsets measured once per page */
+  function pageElAtFrac(frac) {
+    if (!_paf || !_paf.list.length) return null;
+    if (!_paf.list[0].el.isConnected) return null;
+    var y = frac * (MIH._abTravel || 0) + (MIH._abLineY || Math.round(window.innerHeight * 0.45));
+    var L = _paf.list, lo = 0, hi = L.length - 1, best = null;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (L[mid].top <= y) { best = L[mid]; lo = mid + 1; } else hi = mid - 1;
+    }
+    return best ? best.el : L[0].el;
   }
 
   function advance() {
@@ -6657,7 +6744,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           '<div class="field-hint">' + esc(MIH.isAr() ? 'المصدر: cpfair/quran-tajweed (CC BY 4.0). لم تُراجَع شرعيًا.' : 'Source: cpfair/quran-tajweed (CC BY 4.0). Not scholar-reviewed.') + '</div></span>' +
           '<button class="btn btn-sm ' + (MIH.state.tajweed ? '' : 'btn-ghost') + '" data-action="ms-tajweed" aria-pressed="' + (!!MIH.state.tajweed) + '">' + esc(MIH.state.tajweed ? (MIH.isAr() ? 'مفعّلة' : 'On') : (MIH.isAr() ? 'غير مفعّلة' : 'Off')) + '</button></div>' +
         '<div class="field" id="mo-setting"><span class="field-label">' + esc(MIH.isAr() ? 'تقليل الحركة' : 'Reduce motion') +
-          '<div class="field-hint">' + esc(MIH.isAr() ? 'بيوقف الأنيميشن والتأثيرات الحركية في التطبيق.' : 'Turns off in-app animation and press effects.') + '</div></span>' +
+          '<div class="field-hint">' + esc(MIH.isAr() ? 'بيوقف كل الأنيميشن في التطبيق.' : 'Turns off every animation in the app.') + '</div></span>' +
           '<label class="switch"><input type="checkbox" data-action="rm-motion"' + (MIH.state.rmMotion ? ' checked' : '') + '><span></span></label></div>' +
       '</div>' +
       '<div class="section-head" id="adhan-settings"><h2 class="h2">' + esc(t('adhanTitle')) + '</h2></div>' +
@@ -6680,7 +6767,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="on" aria-pressed="' + (mode === 'on') + '">' + esc(t('adhanModeOn')) + '</button>' +
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="silent" aria-pressed="' + (mode === 'silent') + '">' + esc(t('adhanModeSilent')) + '</button>' +
                 '<button data-action="adhan-per" data-p="' + k + '" data-v="off" aria-pressed="' + (mode === 'off') + '">' + esc(t('adhanModeOff')) + '</button>' +
-              '</span>' + (MIH.adhanSoundSelect ? MIH.adhanSoundSelect(k) : '') + '</div>';
+              '</span>' + (mode === 'on' ? '<button class="btn btn-sm btn-ghost" data-action="adhan-snd-open" data-p="' + k + '">' + esc(t('adhanSound')) + '</button>' : '') + '</div>' +
+              ((mode === 'on' && MIH.state.adhanOpenRow === k && MIH.adhanSoundSelect) ? MIH.adhanSoundSelect(k) : '');
           }).join('') +
           '<div class="note" style="margin-top:12px"><svg><use href="#i-info"/></svg><span>' + esc(t('adhanPerNote')) + '</span></div>' +
         '</div>' +
@@ -6875,7 +6963,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<svg><use href="#' + (MIH._playing === track.id ? 'i-stop' : 'i-play') + '"/></svg></button>' +
       '<div class="row-main">' +
         '<div class="audio-title">' + esc(MIH.isAr() ? track.titleAr : track.titleEn) + '</div>' +
-        '<div class="audio-meta">' + esc(t('adhanBy')) + ' ' + esc(track.who) + ' · ' + dur(track.secs) + ' · <span class="lic">' + esc(track.license) + '</span></div>' +
+        '<div class="audio-meta">' + esc(t('adhanBy')) + ' ' + esc((MIH.isAr() && track.whoAr) ? track.whoAr : track.who) + ' · ' + dur(track.secs) + '</div>' +
       '</div>' +
       '<a class="btn btn-sm btn-ghost" href="' + esc(track.url) + '" target="_blank" rel="noopener">' + esc(t('source')) + '</a>' +
       '</div>';
@@ -6953,7 +7041,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var audioRows = MIH.audio.map(function (a) {
       return '<div class="row" style="cursor:default;align-items:flex-start">' +
         '<span class="row-main"><span class="row-title">' + esc(MIH.isAr() ? a.titleAr : a.titleEn) + '</span>' +
-        '<span class="row-sub">' + esc(a.who) + ' · ' + esc(a.license) + '</span></span>' +
+        '<span class="row-sub">' + esc(a.who) + '</span></span>' +
         (a.url ? '<a class="btn btn-sm btn-ghost" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(t('source')) + '</a>' : '') + '</div>';
     }).join('');
     return '<div class="view">' +
@@ -9216,7 +9304,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     return '<span class="badge" style="background:' + bg + ';color:#4a3a14;border:1px solid #E3CCA9">' + esc(STATUS[st] || STATUS.draft) + '</span>';
   }
   function banner() {
-    return '<div class="card" style="background:#FAE9D1;border:1px solid #E3CCA9;color:#4a3a14;margin:0 0 12px">' +
+    return '<div class="card note-cream" style="background:#FAE9D1;border:1px solid #E3CCA9;color:#4a3a14;margin:0 0 12px">' +
       '<b>حالة المحتوى.</b> كل حكم مذكور معه نصّه من المتن الذي أُخذ منه. الصياغة المختصرة لم تُراجَع من متخصص بعد، ولا تُعد إجازة ولا بديلًا عن التلقي. الصفحة المذكورة للكتاب لا تظهر إلا إذا تحققتُ منها في الملف نفسه.</div>';
   }
   function srcLine(s) {
@@ -11275,9 +11363,11 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function rerender() { MIH.render(); }
   /* a different dhikr opens at its top, not at the scroll position the last one was left at */
   function rerenderTop() {
+    /* a setting changed, not the page: render and stay exactly where he was */
+    var yKeep = window.pageYOffset || document.documentElement.scrollTop || 0;
     MIH.render();
-    function top() { try { window.scrollTo(0, 0); var m = document.querySelector('main'); if (m) m.scrollTop = 0; } catch (e) {} }
-    top(); requestAnimationFrame(function () { top(); requestAnimationFrame(top); });
+    try { window.scrollTo(0, yKeep); } catch (e) { }
+    requestAnimationFrame(function () { try { window.scrollTo(0, yKeep); } catch (e) { } });
   }
 
   document.addEventListener('click', function (e) {
@@ -11296,7 +11386,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (what === 'tap') {
       /* count in place: the numbers in the fixed bar change and the page does not move.
          Only finishing a dhikr changes the card, and then its top is kept in view. */
-      if (counts[p] <= 0) counts[p] = cat.i[p].c; /* a finished dhikr counts again from its start */
+      if (counts[p] <= 0) {
+        /* already finished: move to the next dhikr instead of starting this one again,
+           so the total can only count up */
+        var nn = rankOf(idx, p) + 1;
+        if (nn < lenOf(idx)) { var nj2 = jAt(idx, nn); setCur(idx, nj2); swapTo(idx, nj2); }
+        return;
+      }
       if (counts[p] > 0) { counts[p] -= 1; MIH.tick(counts[p] <= 0, 1); }
       MIH.save();
       var target = Math.max(1, z.c), leftN = Math.max(0, counts[p]);
@@ -11893,7 +11989,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '</span></div>';
     };
     var rows = MIH.audio.filter(function (a) { return a.kind === 'adhan'; }).map(function (a) {
-      return row(a.id, MIH.isAr() ? a.titleAr : a.titleEn, a.who + ' · ' + a.license + ' · ' + a.secs + 's · ' + tx('adhanInApp'), false);
+      var mm = Math.floor((a.secs || 0) / 60), ss = (a.secs || 0) % 60;
+      return row(a.id, MIH.isAr() ? a.titleAr : a.titleEn, tx('adhanInApp') + ' · ' + mm + ':' + (ss < 10 ? '0' : '') + ss, false);
     }).join('') + MIH.myAdhan().map(function (m) {
       return row('my:' + m.id, m.name, tx('myAdhanLocal'), true);
     }).join('');
@@ -14556,7 +14653,7 @@ var msg = e && e.quota ? 'مِحراب AI مشغول الآن أو بلغ حدّ
       '<input type="range" id="adhan-vol" min="10" max="100" step="5" value="' + a.vol + '" style="width:100%" aria-label="' + T('مستوى صوت الأذان', 'Adhan volume') + '"></div>' +
       (MIH.isNative ? '<div class="field"><span class="field-label">' + T('ارفع صوت المنبّه تلقائيًا وقت الأذان', 'Raise the alarm volume while the adhan plays') + '</span>' +
         '<label class="switch"><input type="checkbox" id="adhan-boost"' + (a.boost ? ' checked' : '') + '><span></span></label></div>' +
-        '<div class="note" style="margin:6px 0 0"><span>' + T('الأذان يشتغل على صوت المنبّه في الموبايل. لو الخيار ده شغّال بيرفع صوت المنبّه لأعلى مستوى وقت الأذان ويرجّعه بعد ما يخلص.', 'The adhan plays on the phone\'s alarm volume. With this on, the alarm volume is raised to maximum for the adhan and restored afterwards.') + '</span></div>' : '');
+        '<div class="note" style="margin:6px 0 0"><span>' + T('الأذان بيشتغل على صوت المنبّه. لو الخيار شغّال، بيرفع الصوت لأقصى درجة وقت الأذان ويرجّعه بعده.', 'The adhan plays on the alarm volume. With this on, it goes to maximum during the adhan and back afterwards.') + '</span></div>' : '');
   };
   MIH.adhanVolSync = function () {
     if (!MIH.isNative) return;
@@ -17414,6 +17511,12 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         view = 'quran'; html = (MIH.views.quranIndex || MIH.views.quran)('index');
       }
     }
+    else if (parts[0] === 'kids') { view = 'kids'; html = MIH.views.kids(); }
+    else if (parts[0] === 'dua-journal') { view = 'duaJournal'; html = MIH.views.duaJournal(); }
+    else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
+    else if (parts[0] === 'sadaqah') { view = 'sadaqah'; html = MIH.views.sadaqah(); }
+    else if (parts[0] === 'weekly') { view = 'weekly'; html = MIH.views.weekly(); }
+    else if (parts[0] === 'adhkar-context') { view = 'azkar'; html = MIH.views.adhkarContext(); }
     else if (parts[0] === 'azkar') {
       if (parts.length >= 2 && MIH._azHash !== window.location.hash) {
         /* a fresh open starts at the first dhikr (counts stay saved) */
@@ -17454,12 +17557,14 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'tasmee') { view = 'tasmee'; html = MIH.views.tasmee(); }
     else if (parts[0] === 'mosques') { view = 'mosques'; html = MIH.views.mosques(); }
     else if (parts[0] === 'qibla') { view = 'qibla'; html = MIH.views.qibla(); }
+    else if (parts[0] === 'tasbih-focus') { view = 'tasbihFocus'; html = MIH.views.tasbihFocus(); }
     else if (parts[0] === 'tasbih') { view = 'tasbih'; html = MIH.views.tasbih(); }
     else if (parts[0] === 'calendar') { view = 'calendar'; html = MIH.views.calendar(); }
     else if (parts[0] === 'settings') { view = 'settings'; html = MIH.views.settings(); }
     else if (parts[0] === 'status') { view = 'status'; html = MIH.views.status(); }
     else if (parts[0] === 'audio') { view = 'audio'; html = MIH.views.audio(); }
     else if (parts[0] === 'credits') { view = 'credits'; html = MIH.views.credits(); }
+    else if (parts[0] === 'dua-journal') { view = 'duaJournal'; html = MIH.views.duaJournal(); }
     else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
     else if (parts[0] === 'khatma') { view = 'khatma'; html = MIH.views.khatma(); }
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
@@ -17966,7 +18071,9 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       cells.push('<button class="kh-cell' + (on ? ' on' : '') + '" data-action="khatma-toggle" data-j="' + j + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + j + '</button>');
     }
     /* plan: how many juz a day, and how far the plan should be by today */
-    var perDay = 30 / a.plan, elapsed = Math.max(1, Math.ceil((Date.now() - a.created) / 86400000));
+    /* days actually completed since the plan started, and nothing expected before the
+       first mark: on day one the plan owes him nothing yet */
+    var perDay = 30 / a.plan, elapsed = n ? Math.max(0, Math.floor((Date.now() - a.created) / 86400000)) : 0;
     var should = Math.min(30, Math.round(elapsed * perDay)), ahead = n - should;
     var finish = new Date(a.created + a.plan * 86400000);
     var finishLbl = finish.getDate() + '/' + (finish.getMonth() + 1) + '/' + finish.getFullYear();
@@ -20682,7 +20789,8 @@ document.addEventListener('click', function (e) {
   MIH.adhanScreenCard = function () {
     var o = on();
     return '<div class="card" id="as-card" style="padding:12px 14px"><div class="row-title" style="font-weight:700;color:var(--ink)">' + esc(L('شاشة الأذان', 'Adhan screen')) + '</div>' +
-      '<div class="row-sub" style="margin:4px 0 10px">' + esc(L('صفحة كاملة بفيديو الحرم تظهر وقت الأذان. الفيديو صامت، والأذان من الصوت المختار.', 'A full-screen page with a Haram video while the adhan sounds. The video is silent; the adhan is the sound you chose.')) + '</div>' +
+      '<div class="row-sub" style="margin:4px 0 6px">' + esc(L('صفحة كاملة بفيديو الحرم تظهر وقت الأذان. الفيديو صامت، والأذان من الصوت المختار.', 'A full-screen page with a Haram video while the adhan sounds. The video is silent; the adhan is the sound you chose.')) + '</div>' +
+      '<div class="row-sub" style="margin:0 0 10px">' + esc(L('لو الشاشة مقفولة، الأذان بيشتغل حسب إعدادات الموبايل، ومش مضمون على كل الأجهزة.', 'If the screen is locked, the adhan follows the phone settings and is not guaranteed on every device.')) + '</div>' +
       '<div class="rowflex" style="gap:8px;flex-wrap:wrap"><button class="btn btn-sm' + (o ? '' : ' btn-ghost') + '" data-as="toggle" role="switch" aria-checked="' + o + '">' + esc(o ? L('شغّالة', 'On') : L('متوقفة', 'Off')) + '</button>' +
       '<button class="btn btn-sm btn-ghost" data-as="preview">' + esc(L('معاينة', 'Preview')) + '</button></div></div>';
   };
@@ -21139,5 +21247,1248 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
 })();
 </script>
 
-<script id="sto-pages-gone">(function(){function g(){if(location.hash.indexOf('#/stories/pages')===0){location.replace(location.href.split('#')[0]+'#/stories');}}window.addEventListener('hashchange',g);if(document.readyState!=='loading')g();else document.addEventListener('DOMContentLoaded',g);})();</script></body>
+<script id="sto-pages-gone">(function(){function g(){if(location.hash.indexOf('#/stories/pages')===0){location.replace(location.href.split('#')[0]+'#/stories');}}window.addEventListener('hashchange',g);if(document.readyState!=='loading')g();else document.addEventListener('DOMContentLoaded',g);})();</script>
+<script>
+/* adhanfade.js: the adhan starts quiet and rises; fajr rises slower and lower */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function st() {
+    var a = MIH.state.adhan || (MIH.state.adhan = {});
+    if (typeof a.fadeOn !== 'boolean') a.fadeOn = true;
+    if (typeof a.fade !== 'number') a.fade = 20;
+    if (typeof a.fajrCap !== 'number') a.fajrCap = 70;
+    return a;
+  }
+  function level() { var a = st(); return (typeof a.vol === 'number' ? a.vol : 100) / 100; }
+  MIH.adhanFadeField = function () {
+    var a = st();
+    return '<div class="field" style="display:block" id="adhan-fade-box">' +
+      '<span class="field-label">' + T('يبدأ الأذان هادئًا ويعلو', 'The adhan starts quiet and rises') + '</span>' +
+      '<label class="switch"><input type="checkbox" id="adhan-fade-on"' + (a.fadeOn ? ' checked' : '') + '><span></span></label>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:6px">' +
+      '<span class="field-label">' + T('مدة الصعود', 'Rise over') + '</span>' +
+      '<select id="adhan-fade-secs" style="flex:0 0 auto">' +
+      [10, 20, 30, 45].map(function (x) {
+        return '<option value="' + x + '"' + (a.fade === x ? ' selected' : '') + '>' + x + ' ' + T('ثانية', 's') + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="note" style="margin:6px 0 0"><span>' +
+      T('الفجر يعلو أبطأ ويتوقف عند ٧٠٪ من المستوى اللي اخترته، عشان ما يزعجش النايم.',
+        'Fajr rises more slowly and stops at 70% of the level you chose, so it does not jolt anyone awake.') +
+      '</span></div></div>';
+  };
+  var _field = MIH.adhanVolField;
+  MIH.adhanVolField = function () { return _field.apply(this, arguments) + MIH.adhanFadeField(); };
+  MIH.adhanFadeSync = function () {
+    var a = st();
+    try {
+      if (MIH.isNative && window.MihrabiNative && window.MihrabiNative.setAdhanFade) {
+        window.MihrabiNative.setAdhanFade(a.fadeOn ? a.fade : 0, a.fajrCap);
+      }
+    } catch (e) { }
+  };
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id;
+    if (!id) return;
+    if (id === 'adhan-fade-on') { st().fadeOn = !!e.target.checked; MIH.save(); MIH.adhanFadeSync(); }
+    if (id === 'adhan-fade-secs') { st().fade = parseInt(e.target.value, 10) || 20; MIH.save(); MIH.adhanFadeSync(); }
+  });
+  var _play = MIH.play;
+  MIH.play = function (track) {
+    var r = _play.apply(this, arguments);
+    try {
+      if (!track || track.kind !== 'adhan') return r;
+      var a = st();
+      if (!a.fadeOn) return r;
+      var p = document.getElementById('mih-audio');
+      if (!p) return r;
+      var txt = (track.key || '') + ' ' + (track.title || '') + ' ' + (track.label || '');
+      var isFajr = /fajr|fajr/i.test(track.key || '') || /الفجر|فجر/.test(txt);
+      var top = level() * (isFajr ? a.fajrCap / 100 : 1);
+      var secs = a.fade * (isFajr ? 1.5 : 1);
+      var start = top * 0.12;
+      var t0 = Date.now();
+      p.volume = start;
+      if (MIH._fadeTimer) { clearInterval(MIH._fadeTimer); MIH._fadeTimer = null; }
+      MIH._fadeTimer = setInterval(function () {
+        var k = Math.min(1, (Date.now() - t0) / (secs * 1000));
+        p.volume = Math.max(0, Math.min(1, start + (top - start) * k));
+        if (k >= 1 || p.paused || p.ended) { clearInterval(MIH._fadeTimer); MIH._fadeTimer = null; }
+      }, 250);
+    } catch (e) { }
+    return r;
+  };
+  setTimeout(function () { try { MIH.adhanFadeSync(); } catch (e) { } }, 1500);
+})();
+</script>
+
+<script>
+/* adhkarcontext.js: the same adhkar, gathered by situation. Nothing is written here. */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  /* each situation is matched against the chapter names the app already carries */
+  var CTX = [
+    { key: 'travel', ar: 'في السفر', en: 'Travelling', re: /سفر|السفر|القرية|السوق|مترلا/ },
+    { key: 'rain', ar: 'عند المطر', en: 'Rain', re: /مطر|الريح|الرعد|البرق/ },
+    { key: 'sleep', ar: 'قبل النوم', en: 'Before sleep', re: /نوم|النوم|الفراش|الاستيقاظ/ },
+    { key: 'home', ar: 'دخول المنزل', en: 'Entering the home', re: /منزل|البيت/ }
+  ];
+  function catsFor(ctx) {
+    var out = [];
+    (MIH.azkar || []).forEach(function (c, i) {
+      if (!c || !c.n) return;
+      if (ctx.re.test(c.n)) out.push({ i: i, n: c.n, count: (c.i || []).length });
+    });
+    return out;
+  }
+  MIH.adhkarContextData = function () {
+    return CTX.map(function (c) { return { key: c.key, ar: c.ar, en: c.en, cats: catsFor(c) }; });
+  };
+  MIH.views.adhkarContext = function () {
+    var data = MIH.adhkarContextData();
+    var html = '<div class="view-head"><h1 class="h1">' + T('أذكار المواقف', 'Adhkar for the moment') + '</h1>' +
+      '<div class="sub">' + T('نفس الأذكار اللي في التطبيق، مجموعة حسب الموقف. اضغط أي ذكر يفتح ببابه وعدّاده.', 'The same adhkar the app already carries, grouped by situation. Tap one to open its chapter and counter.') + '</div></div>';
+    data.forEach(function (c) {
+      html += '<div class="card" style="margin-bottom:12px"><div class="row-title">' + MIH.esc(T(c.ar, c.en)) + '</div>';
+      if (!c.cats.length) {
+        html += '<div class="row-sub">' + T('مفيش أذكار لهذا الموقف في التطبيق.', 'No adhkar for this situation in the app.') + '</div>';
+      } else {
+        html += c.cats.map(function (x) {
+          return '<a class="row" href="#/azkar/' + x.i + '"><span class="row-main"><span class="row-title">' + MIH.esc(x.n) + '</span>' +
+            '<span class="row-sub">' + x.count + ' ' + T('ذكر', 'adhkar') + '</span></span><span class="row-end">›</span></a>';
+        }).join('');
+      }
+      html += '</div>';
+    });
+    return html;
+  };
+  /* a strip at the top of the adhkar list that opens the situations screen */
+  var _az = MIH.views.azkar;
+  MIH.views.azkar = function () {
+    var strip = '<a class="card" href="#/adhkar-context" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">' +
+      '<span><b style="display:block">' + T('أذكار المواقف', 'Adhkar for the moment') + '</b>' +
+      '<span class="row-sub">' + T('السفر · المطر · قبل النوم · دخول المنزل', 'Travel · Rain · Sleep · Home') + '</span></span><span>›</span></a>';
+    return strip + _az.apply(this, arguments);
+  };
+})();
+</script>
+
+<script>
+/* reminders.js: a due-review card on Home, and at most one notice a day */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function due() { try { return MIH.reviewDue ? MIH.reviewDue() : 0; } catch (e) { return 0; } }
+  MIH.reviewCard = function () {
+    var n = due();
+    if (!n) return '';
+    return '<a class="card" href="#/review" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">' +
+      '<span><b style="display:block">' + T('مراجعة الحفظ', 'Memorisation review') + '</b>' +
+      '<span class="row-sub">' + T('عندك ' + n + ' سورة مستحقة اليوم', n + ' surahs due today') + '</span></span><span>›</span></a>';
+  };
+  var _home = MIH.views.home;
+  MIH.views.home = function () {
+    var html = _home.apply(this, arguments);
+    try {
+      var card = MIH.reviewCard();
+      if (!card) return html;
+      /* after the opening div so the card sits at the top of the page body */
+      var i = html.indexOf('>');
+      return html.slice(0, i + 1) + card + html.slice(i + 1);
+    } catch (e) { return html; }
+  };
+  function notifyOnce() {
+    try {
+      var n = due();
+      if (!n) return;
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      var today = new Date().toISOString().slice(0, 10);
+      if (MIH.state.revNotified === today) return;
+      MIH.state.revNotified = today; MIH.save();
+      new Notification(T('مراجعة الحفظ', 'Memorisation review'), {
+        body: T('عندك ' + n + ' سورة للمراجعة النهاردة.', n + ' surahs are due for review today.'),
+        tag: 'mihrabi-review'
+      });
+    } catch (e) { }
+  }
+  setTimeout(notifyOnce, 4000);
+})();
+</script>
+
+<script>
+/* sadaqah.js + weeklycard.js: private sadaqah record, weekly reminder, shareable week card */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function esc(x) { return (MIH.esc ? MIH.esc(x) : String(x).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function sad() {
+    var x = MIH.state.sadaqah;
+    if (!x || typeof x !== 'object') x = MIH.state.sadaqah = {};
+    if (!Array.isArray(x.log)) x.log = [];
+    if (!x.rem || typeof x.rem !== 'object') x.rem = { on: false, day: 5 };
+    return x;
+  }
+  var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  MIH.sadaqahAdd = function (amt, note) {
+    var x = sad();
+    x.log.unshift({ d: today(), amt: (amt === '' || amt == null) ? null : Number(amt), note: (note || '').slice(0, 80) });
+    x.log = x.log.slice(0, 500);
+    MIH.save();
+  };
+  MIH.sadaqahWeek = function () {
+    var out = [], now = new Date();
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(now.getTime() - i * 86400000);
+      var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      var rows = sad().log.filter(function (e) { return e.d === k; });
+      if (rows.length) out.push({ d: k, n: rows.length });
+    }
+    return out;
+  };
+
+  MIH.views.sadaqah = function () {
+    var x = sad();
+    var week = MIH.sadaqahWeek();
+    var total = week.reduce(function (a, b) { return a + b.n; }, 0);
+    var log = x.log.slice(0, 20).map(function (e) {
+      return '<div class="row"><span class="row-main"><span class="row-title num">' + esc(e.d) + '</span>' +
+        '<span class="row-sub">' + (e.amt == null ? T('بدون مبلغ', 'no amount') : esc(String(e.amt))) + (e.note ? ' · ' + esc(e.note) : '') + '</span></span></div>';
+    }).join('');
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + T('الصدقة', 'Sadaqah') + '</h1>' +
+      '<p class="sub">' + T('سجل خاص على جهازك: اللي بتصدق بيه ومتى. المبلغ اختياري، ومحدش بيشوفه.', 'A private record on your device: what you gave and when. The amount is optional and nobody sees it.') + '</p></div></div>' +
+      '<div class="card"><div class="rowflex" style="justify-content:space-between"><b>' + T('آخر ٧ أيام', 'Last 7 days') + '</b><span class="badge badge-green num">' + total + '</span></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:12px;flex-wrap:wrap">' +
+      '<input id="sd-amt" type="number" inputmode="numeric" min="0" placeholder="' + T('المبلغ (اختياري)', 'Amount (optional)') + '" style="flex:1 1 120px;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      '<input id="sd-note" type="text" maxlength="80" placeholder="' + T('ملاحظة (اختياري)', 'Note (optional)') + '" style="flex:2 1 160px;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      '<button class="btn btn-primary" data-action="sd-add">' + T('أضفت صدقة', 'I gave sadaqah') + '</button></div></div>' +
+      '<div class="card" style="margin-top:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+      '<span><b style="display:block">' + T('تذكير أسبوعي', 'Weekly reminder') + '</b><span class="row-sub">' + T('إشعار واحد في اليوم اللي تختاره', 'One notice on the day you pick') + '</span></span>' +
+      '<label class="switch"><input type="checkbox" id="sd-rem"' + (x.rem.on ? ' checked' : '') + '><span></span></label></div>' +
+      '<div style="margin-top:10px"><select id="sd-day" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      DAYS.map(function (d, i) { return '<option value="' + i + '"' + (x.rem.day === i ? ' selected' : '') + '>' + T(d, DAYS_EN[i]) + '</option>'; }).join('') +
+      '</select></div></div>' +
+      (log ? '<div class="card" style="margin-top:12px"><div class="row-title">' + T('السجل', 'Record') + '</div>' + log + '</div>' : '') +
+      '<div class="footer-note">' + T('محفوظ على جهازك فقط، بدون حساب وبدون رفع.', 'Saved on your device only, no account and no upload.') + '</div></div>';
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'sd-add') {
+      var amt = (document.getElementById('sd-amt') || {}).value || '';
+      var note = (document.getElementById('sd-note') || {}).value || '';
+      MIH.sadaqahAdd(amt, note);
+      MIH.render();
+      MIH.toast(T('تسجّل، تقبّل الله', 'Recorded'));
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'sd-rem') {
+      var x = sad(); x.rem.on = !!e.target.checked; MIH.save();
+      try { if (x.rem.on && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
+    }
+    if (id === 'sd-day') { sad().rem.day = parseInt(e.target.value, 10) || 0; MIH.save(); }
+  });
+
+  /* ---------- the weekly card ---------- */
+  MIH.weekStats = function () {
+    var prayers = 0, days = 0;
+    function dkey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function doneOn(hist, d) {
+      var k = dkey(d), row = hist[k] || {};
+      if (k === MIH.dayKey()) {
+        var w = MIH.wirdState ? MIH.wirdState() : null;
+        var live = (w && w.day === k) ? (w.done || {}) : {};
+        return Object.keys(live).filter(function (p) { return live[p]; }).length;
+      }
+      return Object.keys(row).filter(function (p) { return row[p]; }).length;
+    }
+    try {
+      var hist = MIH.wirdHist ? MIH.wirdHist() : {};
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(Date.now() - i * 86400000);
+        var c = doneOn(hist, d);
+        prayers += c; if (c >= 5) days++;
+      }
+    } catch (e) { }
+    var reviews = 0, srs = MIH.state.srs || {};
+    var cut = Date.now() - 7 * 86400000;
+    Object.keys(srs).forEach(function (k) { if ((srs[k].last || 0) * 86400000 >= cut) reviews++; });
+    var adhkar = 0;
+    var cts = MIH.state.azkarCounts || {};
+    Object.keys(cts).forEach(function (k) { (cts[k] || []).forEach(function (c) { if (c <= 0) adhkar++; }); });
+    var sadaqah = MIH.sadaqahWeek().reduce(function (a, b) { return a + b.n; }, 0);
+    return { prayers: prayers, fullDays: days, reviews: reviews, adhkar: adhkar, sadaqah: sadaqah };
+  };
+
+  MIH.drawWeekCard = function () {
+    var st = MIH.weekStats();
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#123A2C'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#E9DDB8'; g.fillRect(0, 0, W, 10);
+    g.textAlign = 'center';
+    g.fillStyle = '#F6F1E2';
+    g.font = 'bold 74px system-ui, "Segoe UI", sans-serif';
+    g.fillText('أسبوعي مع مِحرابي', W / 2, 180);
+    var d0 = new Date(Date.now() - 6 * 86400000), d1 = new Date();
+    function fmt(d) { return d.getDate() + '/' + (d.getMonth() + 1); }
+    g.fillStyle = '#BFD8C8';
+    g.font = '40px system-ui, sans-serif';
+    g.fillText(fmt(d0) + ' — ' + fmt(d1), W / 2, 250);
+    var rows = [
+      ['الصلوات المسجّلة', st.prayers + ' / 35'],
+      ['أيام كاملة الخمس', st.fullDays + ' / 7'],
+      ['مراجعات الحفظ', String(st.reviews)],
+      ['أذكار أُتمّت اليوم', String(st.adhkar)],
+      ['صدقات مسجّلة', String(st.sadaqah)]
+    ];
+    var y = 420;
+    rows.forEach(function (r) {
+      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(90, y - 62, W - 180, 120);
+      g.textAlign = 'right'; g.fillStyle = '#F6F1E2'; g.font = '46px system-ui, sans-serif';
+      g.fillText(r[0], W - 130, y + 8);
+      g.textAlign = 'left'; g.fillStyle = '#E9DDB8'; g.font = 'bold 52px system-ui, sans-serif';
+      g.fillText(r[1], 130, y + 10);
+      y += 150;
+    });
+    g.textAlign = 'center'; g.fillStyle = '#9DBBAC'; g.font = '34px system-ui, sans-serif';
+    g.fillText('مِحرابي · مِحراب | MIHRABI', W / 2, H - 80);
+    return c;
+  };
+
+  MIH.views.weekly = function () {
+    var st = MIH.weekStats();
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + T('أسبوعي', 'My week') + '</h1>' +
+      '<p class="sub">' + T('ملخص أسبوعك من بياناتك على الجهاز، وتقدر تشاركه كصورة.', 'Your week from the data on this device. You can share it as an image.') + '</p></div></div>' +
+      '<div class="card"><div class="rowflex" style="justify-content:space-between"><span>' + T('الصلوات المسجّلة', 'Prayers marked') + '</span><b class="num">' + st.prayers + ' / 35</b></div>' +
+      '<div class="rowflex" style="justify-content:space-between;margin-top:8px"><span>' + T('أيام كاملة الخمس', 'Full days') + '</span><b class="num">' + st.fullDays + ' / 7</b></div>' +
+      '<div class="rowflex" style="justify-content:space-between;margin-top:8px"><span>' + T('مراجعات الحفظ', 'Memorisation reviews') + '</span><b class="num">' + st.reviews + '</b></div>' +
+      '<div class="rowflex" style="justify-content:space-between;margin-top:8px"><span>' + T('أذكار أُتمّت اليوم', 'Adhkar finished today') + '</span><b class="num">' + st.adhkar + '</b></div>' +
+      '<div class="rowflex" style="justify-content:space-between;margin-top:8px"><span>' + T('صدقات مسجّلة', 'Sadaqah entries') + '</span><b class="num">' + st.sadaqah + '</b></div></div>' +
+      '<div id="wk-card" style="margin-top:14px;display:flex;justify-content:center"></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:12px;justify-content:center">' +
+      '<button class="btn btn-primary" data-action="wk-share">' + T('شارك الصورة', 'Share the image') + '</button>' +
+      '<button class="btn" data-action="wk-save">' + T('احفظها', 'Save it') + '</button></div>' +
+      '<div class="footer-note">' + T('الأرقام من جهازك، والصورة بتتولد لحظة الضغط.', 'The numbers come from your device; the image is drawn when you tap.') + '</div></div>';
+  };
+
+  function blobOf(cb) {
+    try { MIH.drawWeekCard().toBlob(function (b) { cb(b); }, 'image/png'); } catch (e) { cb(null); }
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'wk-save') {
+      blobOf(function (b) {
+        if (!b) { MIH.toast(T('تعذّر إنشاء الصورة', 'Could not draw the image')); return; }
+        var u = URL.createObjectURL(b);
+        var link = document.createElement('a');
+        link.href = u; link.download = 'mihrabi-week.png';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      });
+    }
+    if (a === 'wk-share') {
+      blobOf(function (b) {
+        if (!b) return;
+        try {
+          var f = new File([b], 'mihrabi-week.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) {
+            navigator.share({ files: [f], title: T('أسبوعي مع مِحرابي', 'My week with Mihrabi') }).catch(function () { });
+            return;
+          }
+        } catch (er) { }
+        MIH.toast(T('المشاركة مش متاحة هنا — احفظ الصورة', 'Sharing is not available here - save the image instead'));
+      });
+    }
+  });
+  /* paint the card into the page so he sees it before sharing */
+  var _weekly = MIH.views.weekly;
+  MIH.views.weekly = function () {
+    var html = _weekly.apply(this, arguments);
+    setTimeout(function () {
+      var box = document.getElementById('wk-card');
+      if (!box) return;
+      try {
+        var c = MIH.drawWeekCard();
+        c.style.width = '100%'; c.style.maxWidth = '320px'; c.style.borderRadius = '14px';
+        box.innerHTML = ''; box.appendChild(c);
+      } catch (e) { }
+    }, 30);
+    return html;
+  };
+
+  /* the weekly sadaqah reminder, at most once per day, on the day he picked */
+  setTimeout(function () {
+    try {
+      var x = sad();
+      if (!x.rem.on) return;
+      var now = new Date();
+      if (now.getDay() !== x.rem.day) return;
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      if (x.rem.last === today()) return;
+      x.rem.last = today(); MIH.save();
+      new Notification(T('تذكير الصدقة', 'Sadaqah reminder'), { body: T('النهاردة يوم صدقتك الأسبوعي.', 'Today is your weekly sadaqah day.'), tag: 'mihrabi-sadaqah' });
+    } catch (e) { }
+  }, 5000);
+})();
+</script>
+
+<script>
+/* focus.js + kids.js: ten quiet minutes at prayer, and stars without comparison */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function esc(x) { return (MIH.esc ? MIH.esc(x) : String(x).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })); }
+
+  /* ---------- focus mode ---------- */
+  function fs() {
+    var f = MIH.state.focus;
+    if (!f || typeof f !== 'object') f = MIH.state.focus = {};
+    if (typeof f.on !== 'boolean') f.on = true;
+    if (typeof f.min !== 'number') f.min = 10;
+    if (typeof f.until !== 'number') f.until = 0;
+    return f;
+  }
+  MIH.focusActive = function () { return fs().until > Date.now(); };
+  MIH.focusLeft = function () { var ms = fs().until - Date.now(); return ms > 0 ? Math.ceil(ms / 60000) : 0; };
+  MIH.focusStart = function (mins) {
+    var f = fs();
+    f.until = Date.now() + (mins || f.min) * 60000;
+    MIH.save();
+    try { if (MIH.render) MIH.render(); } catch (e) { }
+  };
+  MIH.focusStop = function () { fs().until = 0; MIH.save(); try { MIH.render(); } catch (e) { } };
+
+  /* the app's own sound stops during those minutes; the adhan never does */
+  var _play = MIH.play;
+  MIH.play = function (track) {
+    try {
+      if (track && track.kind === 'adhan') { if (fs().on) MIH.focusStart(); return _play.apply(this, arguments); }
+      if (MIH.focusActive()) return;
+    } catch (e) { }
+    return _play.apply(this, arguments);
+  };
+
+  MIH.focusCard = function () {
+    if (!MIH.focusActive()) return '';
+    return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">' +
+      '<span><b style="display:block">' + T('وضع الصلاة', 'Prayer focus') + '</b>' +
+      '<span class="row-sub num">' + T('باقي ' + MIH.focusLeft() + ' دقيقة', MIH.focusLeft() + ' min left') + '</span></span>' +
+      '<button class="btn btn-sm" data-action="focus-stop">' + T('إنهاء', 'End') + '</button></div>';
+  };
+  var _home = MIH.views.home;
+  MIH.views.home = function () {
+    var html = _home.apply(this, arguments);
+    try {
+      var c = MIH.focusCard();
+      if (!c) return html;
+      var i = html.indexOf('>');
+      return html.slice(0, i + 1) + c + html.slice(i + 1);
+    } catch (e) { return html; }
+  };
+
+  /* the switch and the length live on the prayer screen */
+  var _prayer = MIH.views.prayer;
+  MIH.views.prayer = function () {
+    var html = _prayer.apply(this, arguments);
+    var f = fs();
+    var block = '<div class="card" style="margin-bottom:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+      '<span><b style="display:block">' + T('وضع الصلاة', 'Prayer focus') + '</b>' +
+      '<span class="row-sub">' + T('يهدّي التطبيق نفسه ١٠ دقائق وقت الصلاة', 'Quiets the app itself for 10 minutes at prayer time') + '</span></span>' +
+      '<label class="switch"><input type="checkbox" id="focus-on"' + (f.on ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:10px;align-items:center">' +
+      '<button class="btn btn-sm btn-primary" data-action="focus-now">' + T('ابدأ الآن', 'Start now') + '</button>' +
+      '<span class="row-sub">' + T('المدة', 'Length') + '</span>' +
+      '<select id="focus-min" style="padding:8px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      [5, 10, 15, 20].map(function (m) { return '<option value="' + m + '"' + (f.min === m ? ' selected' : '') + '>' + m + ' ' + T('دقيقة', 'min') + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="note" style="margin:8px 0 0"><span>' + T('بيسكت صوت التطبيق وتنبيهاته هو، مش الموبايل كله: كتم الموبايل كله محتاج إذن عدم الإزعاج من إعدادات أندرويد.', 'It quiets the app\'s own sound and reminders, not the whole phone: silencing the phone needs Android\'s Do-Not-Disturb permission.') + '</span></div></div>';
+    try {
+      var i = html.indexOf('>');
+      return html.slice(0, i + 1) + block + html.slice(i + 1);
+    } catch (e) { return html; }
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'focus-now') { MIH.focusStart(); MIH.toast(T('وضع الصلاة اشتغل', 'Prayer focus on')); }
+    if (a === 'focus-stop') { MIH.focusStop(); MIH.toast(T('رجع كل حاجة', 'Back to normal')); }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'focus-on') { fs().on = !!e.target.checked; MIH.save(); }
+    if (id === 'focus-min') { fs().min = parseInt(e.target.value, 10) || 10; MIH.save(); }
+  });
+
+  /* ---------- family challenge: stars, never a ranking ---------- */
+  function kids() {
+    if (!Array.isArray(MIH.state.kids)) MIH.state.kids = [];
+    return MIH.state.kids;
+  }
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function weekStars(k) {
+    var n = 0, now = Date.now();
+    (k.log || []).forEach(function (e) { if (now - new Date(e.d).getTime() < 7 * 86400000) n++; });
+    return n;
+  }
+  MIH.kidAdd = function (name) {
+    var v = (name || '').trim().slice(0, 24);
+    if (!v) return;
+    kids().push({ id: 'k' + Date.now().toString(36), name: v, log: [] });
+    MIH.save();
+  };
+  MIH.kidStar = function (id, kind) {
+    var k = kids().filter(function (x) { return x.id === id; })[0];
+    if (!k) return;
+    if (!Array.isArray(k.log)) k.log = [];
+    k.log.push({ d: new Date().toISOString(), k: kind || 'star' });
+    k.log = k.log.slice(-400);
+    MIH.save();
+  };
+  MIH.views.kids = function () {
+    var list = kids();
+    var body = list.length ? list.map(function (k) {
+      var todayN = (k.log || []).filter(function (e) { return String(e.d).slice(0, 10) === todayKey(); }).length;
+      return '<div class="card" style="margin-bottom:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+        '<b>' + esc(k.name) + '</b><span class="badge badge-gold num">★ ' + weekStars(k) + '</span></div>' +
+        '<div class="row-sub num">' + T('النهاردة: ' + todayN + ' نجمة', 'Today: ' + todayN + ' stars') + '</div>' +
+        '<div class="rowflex" style="gap:8px;margin-top:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-sm btn-primary" data-action="kid-star" data-kid="' + k.id + '" data-kind="salah">' + T('صلاة', 'Prayer') + '</button>' +
+        '<button class="btn btn-sm btn-primary" data-action="kid-star" data-kid="' + k.id + '" data-kind="adhkar">' + T('أذكار', 'Adhkar') + '</button>' +
+        '<button class="btn btn-sm btn-primary" data-action="kid-star" data-kid="' + k.id + '" data-kind="hifz">' + T('حفظ', 'Memorisation') + '</button></div></div>';
+    }).join('') : '<div class="card"><p>' + T('ضيف اسم طفل، وبعدها اضغط نجمة لكل صلاة أو ذكر أو حفظ.', 'Add a child, then tap a star for each prayer, adhkar or memorisation.') + '</p></div>';
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + T('تحدي العيلة', 'Family challenge') + '</h1>' +
+      '<p class="sub">' + T('نجوم للأطفال على الصلاة والأذكار والحفظ. كل طفل بيشوف نجومه هو بس — مفيش ترتيب ولا مقارنة بين الأطفال.', 'Stars for children on prayer, adhkar and memorisation. Each child sees only their own stars - no ranking and no comparison between children.') + '</p></div></div>' +
+      body +
+      '<div class="card"><div class="rowflex" style="gap:8px;flex-wrap:wrap">' +
+      '<input id="kid-name" type="text" maxlength="24" placeholder="' + T('اسم الطفل', 'Child name') + '" style="flex:1 1 160px;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      '<button class="btn btn-primary" data-action="kid-add">' + T('أضف', 'Add') + '</button></div></div>' +
+      '<div class="footer-note">' + T('محفوظ على جهازك فقط، وبدون أي مقارنة بين الأطفال.', 'Saved on your device only, with no comparison between children.') + '</div></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'kid-add') { MIH.kidAdd((document.getElementById('kid-name') || {}).value || ''); MIH.render(); }
+    if (a === 'kid-star') { MIH.kidStar(el.getAttribute('data-kid'), el.getAttribute('data-kind')); MIH.render(); MIH.toast('★'); }
+  });
+})();
+</script>
+
+<script>
+/* khatmashare.js: a share-code for a family khatma, no account and no server */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function parts() { try { return (MIH.khatmaState().juz || []).slice(); } catch (e) { return []; } }
+  MIH.khatmaCode = function () {
+    var mask = 0;
+    parts().forEach(function (j) { if (j >= 1 && j <= 30) mask += Math.pow(2, j - 1); });
+    return 'MK' + mask.toString(36).toUpperCase();
+  };
+  MIH.khatmaImport = function (code) {
+    var m = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (m.indexOf('MK') !== 0) return { ok: false, added: 0 };
+    var mask = parseInt(m.slice(2), 36);
+    if (!isFinite(mask) || mask < 0) return { ok: false, added: 0 };
+    var have = parts(), added = 0;
+    for (var j = 1; j <= 30; j++) {
+      if (Math.floor(mask / Math.pow(2, j - 1)) % 2 !== 1) continue;
+      if (have.indexOf(j) >= 0) continue;
+      /* written through the app's own khatma store, so v2 keeps its marks and dates */
+      try { MIH.khatmaToggle(j); } catch (e) { return { ok: false, added: added }; }
+      added++;
+    }
+    return { ok: true, added: added };
+  };
+  function card() {
+    var code = MIH.khatmaCode();
+    return '<div class="card" style="margin-top:12px"><div class="row-title">' + T('ختمة العيلة بكود', 'Family khatma by code') + '</div>' +
+      '<div class="row-sub">' + T('ابعت الكود ده لأهل البيت، وكل واحد يفتحه ويسجّل أجزاءه، ويرجّعلك الكود. مفيش حساب ولا سيرفر، والكود بيضيف بس — مش بيمسح شغل حد.', 'Send this code to the family. Each person opens it, marks their parts and sends it back. No account and no server, and a code only adds - it never clears anyone\'s work.') + '</div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">' +
+      '<code id="kh-code" style="flex:1 1 120px;padding:10px;border-radius:10px;background:rgba(20,81,60,.08);letter-spacing:1px">' + code + '</code>' +
+      '<button class="btn btn-sm btn-primary" data-action="kh-share">' + T('شارك الكود', 'Share the code') + '</button></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      '<input id="kh-in" type="text" placeholder="' + T('الصق كود وصلّك', 'Paste a code you received') + '" style="flex:1 1 160px;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      '<button class="btn btn-sm" data-action="kh-import">' + T('استورد', 'Import') + '</button></div></div>';
+  }
+  var _kh = MIH.views.khatma;
+  MIH.views.khatma = function () { return _kh.apply(this, arguments) + card(); };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'kh-share') {
+      var link = location.origin + location.pathname + '#/khatma?c=' + MIH.khatmaCode();
+      var text = T('ختمة العيلة: افتح الرابط وسجّل أجزاءك ', 'Family khatma: open the link and mark your parts ') + link;
+      try {
+        if (navigator.share) { navigator.share({ text: text }).catch(function () { }); return; }
+      } catch (er) { }
+      try { navigator.clipboard.writeText(text); MIH.toast(T('اتنسخ', 'Copied')); } catch (er2) { MIH.toast(link); }
+    }
+    if (a === 'kh-import') {
+      var r = MIH.khatmaImport((document.getElementById('kh-in') || {}).value || '');
+      if (!r.ok) { MIH.toast(T('الكود مش مفهوم', 'That code is not valid')); return; }
+      MIH.toast(T('اتضاف ' + r.added + ' جزء', r.added + ' parts added'));
+      MIH.render();
+    }
+  });
+
+  /* a link that arrives with a code imports it, then leaves a clean address */
+  setTimeout(function () {
+    try {
+      var h = location.hash || '';
+      var i = h.indexOf('?c=');
+      if (i < 0) return;
+      var code = h.slice(i + 3).split('&')[0];
+      var r = MIH.khatmaImport(decodeURIComponent(code));
+      history.replaceState(null, '', h.slice(0, i));
+      if (r.ok) MIH.toast(T('اتضاف ' + r.added + ' جزء من الكود', r.added + ' parts added from the code'));
+      MIH.render();
+    } catch (e) { }
+  }, 1200);
+})();
+</script>
+
+<script>
+/* sunnah.js + wird.js: gentle sunnah reminders and a daily portion that fits his time */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function sn() {
+    var x = MIH.state.sunnah;
+    if (!x || typeof x !== 'object') x = MIH.state.sunnah = {};
+    if (typeof x.fajr !== 'boolean') x.fajr = true;
+    if (typeof x.duha !== 'boolean') x.duha = true;
+    if (typeof x.witr !== 'boolean') x.witr = false;
+    if (!x.sent || typeof x.sent !== 'object') x.sent = {};
+    return x;
+  }
+  function times() {
+    try { var t = MIH.times(MIH.cityNow ? MIH.cityNow() : new Date()); return t; } catch (e) { return null; }
+  }
+  function mins(hhmm) {
+    /* the app returns prayer times as decimal hours (5.05), so a small number means hours */
+    if (typeof hhmm === 'number') return hhmm < 24 ? Math.round(hhmm * 60) : hhmm;
+    var p = String(hhmm || '0:0').split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+  function nowMin() { var d = MIH.cityNow ? MIH.cityNow() : new Date(); return d.h * 60 + d.mi; }
+  function dayKey() { var d = MIH.cityNow ? MIH.cityNow() : new Date(); return d.y + '-' + d.m + '-' + d.d; }
+
+  MIH.sunnahWindows = function () {
+    var t = times(); if (!t) return [];
+    return [
+      { k: 'fajr', at: mins(t.fajr) - 20, ar: 'سنة الفجر', en: 'Fajr sunnah', noteAr: 'قبل الفجر بعشرين دقيقة', noteEn: 'twenty minutes before fajr' },
+      { k: 'duha', at: mins(t.sunrise) + 15, ar: 'صلاة الضحى', en: 'Duha prayer', noteAr: 'بعد الشروق بربع ساعة', noteEn: 'a quarter hour after sunrise' },
+      { k: 'witr', at: mins(t.isha) + 60, ar: 'الوتر', en: 'Witr', noteAr: 'بعد العشاء بساعة', noteEn: 'an hour after isha' }
+    ];
+  };
+  MIH.sunnahCheck = function () {
+    var x = sn(), now = nowMin(), d = dayKey();
+    MIH.sunnahWindows().forEach(function (w) {
+      if (!x[w.k]) return;
+      if (now < w.at) return;
+      if (now > w.at + 90) return;
+      if (x.sent[w.k] === d) return;
+      x.sent[w.k] = d; MIH.save();
+      try {
+        if (window.Notification && Notification.permission === 'granted') {
+          new Notification(T(w.ar, w.en), { body: T('حان وقت ' + w.ar, 'Time for ' + w.en), tag: 'mihrabi-' + w.k });
+        } else if (MIH.toast) {
+          MIH.toast(T(w.ar, w.en));
+        }
+      } catch (e) { }
+    });
+  };
+
+  var _prayer = MIH.views.prayer;
+  MIH.views.prayer = function () {
+    var html = _prayer.apply(this, arguments);
+    var x = sn(), w = MIH.sunnahWindows();
+    function row(k, ar, en, note) {
+      return '<div class="rowflex" style="justify-content:space-between;align-items:center;margin-top:8px">' +
+        '<span><b style="display:block">' + T(ar, en) + '</b><span class="row-sub">' + T(note.ar, note.en) + '</span></span>' +
+        '<label class="switch"><input type="checkbox" data-sunnah="' + k + '"' + (x[k] ? ' checked' : '') + '><span></span></label></div>';
+    }
+    var block = '<div class="card" style="margin-bottom:12px"><div class="row-title">' + T('تذكير السنن', 'Sunnah reminders') + '</div>' +
+      (w.length ? w.map(function (w2) { return row(w2.k, w2.ar, w2.en, { ar: w2.noteAr, en: w2.noteEn }); }).join('') :
+        '<div class="row-sub">' + T('مواقيت الصلاة مش متاحة دلوقتي.', 'Prayer times are not available right now.') + '</div>') +
+      '<div class="note" style="margin:8px 0 0"><span>' + T('التذكير بيظهر مرة واحدة في اليوم في وقته، ويحتاج إذن الإشعارات.', 'Each reminder shows once a day at its time and needs notification permission.') + '</span></div></div>';
+    try { var i = html.indexOf('>'); return html.slice(0, i + 1) + block + html.slice(i + 1); } catch (e) { return html; }
+  };
+  document.addEventListener('change', function (e) {
+    var k = e.target && e.target.getAttribute && e.target.getAttribute('data-sunnah');
+    if (!k) return;
+    sn()[k] = !!e.target.checked; MIH.save();
+    try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
+  });
+  setTimeout(MIH.sunnahCheck, 6000);
+  setInterval(MIH.sunnahCheck, 300000);
+
+  /* ---------- the daily wird ---------- */
+  function wp() {
+    var x = MIH.state.wirdPlan;
+    if (!x || typeof x !== 'object') x = MIH.state.wirdPlan = {};
+    if (typeof x.min !== 'number') x.min = 10;
+    if (!x.done || typeof x.done !== 'object') x.done = {};
+    return x;
+  }
+  MIH.wirdPortion = function () {
+    var x = wp();
+    /* a mushaf page is about three minutes of measured reading */
+    var pages = Math.max(1, Math.round(x.min / 3));
+    var start = 1;
+    try {
+      var lr = MIH.state.lastRead;
+      if (lr && lr.s && MIH.pageForAyah) start = MIH.pageForAyah(lr.s, lr.a || 1) || 1;
+    } catch (e) { }
+    var end = Math.min(604, start + pages - 1);
+    return { start: start, end: end, pages: end - start + 1, min: x.min };
+  };
+  MIH.views.wird = function () {
+    var x = wp(), p = MIH.wirdPortion();
+    var todayDone = x.done[dayKey()];
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + T('وِردك اليوم', 'Today\u2019s wird') + '</h1>' +
+      '<p class="sub">' + T('حدد وقتك، وأنا أقسّمه لك صفحات من المصحف من المكان اللي وقفت عنده.', 'Pick your time and I turn it into pages of the mushaf from where you stopped.') + '</p></div></div>' +
+      '<div class="card"><div class="rowflex" style="gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<span class="row-sub">' + T('الوقت المتاح', 'Time available') + '</span>' +
+      '<select id="wird-min" style="padding:8px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit">' +
+      [5, 10, 15, 20, 30, 45, 60].map(function (m) { return '<option value="' + m + '"' + (x.min === m ? ' selected' : '') + '>' + m + ' ' + T('دقيقة', 'min') + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="rowflex" style="justify-content:space-between;margin-top:12px"><b>' + T('الجزء المطلوب', 'Your portion') + '</b>' +
+      '<span class="badge badge-green num">' + T('صفحة ' + p.start + '–' + p.end, 'p ' + p.start + '–' + p.end) + '</span></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:12px;flex-wrap:wrap">' +
+      '<button class="btn btn-primary" data-action="nav" data-to="#/mushaf/' + p.start + '">' + T('افتح المصحف', 'Open the mushaf') + '</button>' +
+      '<button class="btn" data-action="wird-done">' + (todayDone ? T('تم اليوم ✓', 'Done today ✓') : T('خلصت وِردي', 'I finished it')) + '</button></div></div>' +
+      '<div class="footer-note">' + T('الصفحة بتتقاس على قراءة متوسطة، والتقسيم من بيانات المصحف في التطبيق.', 'A page is measured at an ordinary reading pace, and the pages come from the mushaf data in the app.') + '</div></div>';
+  };
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'wird-min') { wp().min = parseInt(e.target.value, 10) || 10; MIH.save(); MIH.render(); }
+  });
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el || el.getAttribute('data-action') !== 'wird-done') return;
+    wp().done[dayKey()] = true; MIH.save(); MIH.render(); MIH.toast(T('تقبّل الله', 'May it be accepted'));
+  });
+  /* a card on the Quran screen so the wird is one tap away */
+  var _quran = MIH.views.quranIndex || MIH.views.quran;
+  if (MIH.views.quranIndex) {
+    var _qi = MIH.views.quranIndex;
+    MIH.views.quranIndex = function () {
+      var html = _qi.apply(this, arguments), p = MIH.wirdPortion();
+      var card = '<a class="card" href="#/wird" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">' +
+        '<span><b style="display:block">' + T('وِردك اليوم', 'Today\u2019s wird') + '</b>' +
+        '<span class="row-sub num">' + T('صفحة ' + p.start + '–' + p.end, 'p ' + p.start + '–' + p.end) + ' · ' + p.min + T(' دقيقة', ' min') + '</span></span><span>›</span></a>';
+      try { var i = html.indexOf('>'); return html.slice(0, i + 1) + card + html.slice(i + 1); } catch (e) { return html; }
+    };
+  }
+})();
+</script>
+
+<script>
+/* duajournal.js: his own duas, kept on his device, with a reminder he chooses */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function esc(x) { return (MIH.esc ? MIH.esc(x) : String(x).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })); }
+  function js() {
+    var x = MIH.state.duaJournal;
+    if (!x || typeof x !== 'object') x = MIH.state.duaJournal = {};
+    if (!Array.isArray(x.items)) x.items = [];
+    if (!x.rem || typeof x.rem !== 'object') x.rem = { on: false, h: 21, mi: 0, last: '' };
+    return x;
+  }
+  function key() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  MIH.duaAdd = function (text) {
+    var v = (text || '').trim().slice(0, 400);
+    if (!v) return;
+    var x = js();
+    x.items.unshift({ id: 'd' + Date.now().toString(36), t: v, at: new Date().toISOString(), answered: false });
+    x.items = x.items.slice(0, 300);
+    MIH.save();
+  };
+  MIH.views.duaJournal = function () {
+    var x = js();
+    var items = x.items.map(function (d) {
+      return '<div class="card" style="margin-bottom:10px"><div class="row-sub num">' + esc(String(d.at).slice(0, 10)) + '</div>' +
+        '<div style="margin-top:6px;white-space:pre-wrap">' + esc(d.t) + '</div>' +
+        '<div class="rowflex" style="justify-content:flex-end;margin-top:8px;gap:8px">' +
+        '<button class="btn btn-sm' + (d.answered ? ' btn-primary' : '') + '" data-action="dua-answered" data-id="' + d.id + '">' +
+        (d.answered ? T('تمت الإجابة ✓', 'Answered ✓') : T('علّم كمجابة', 'Mark answered')) + '</button>' +
+        '<button class="btn btn-sm btn-ghost" data-action="dua-del" data-id="' + d.id + '">' + T('حذف', 'Delete') + '</button></div></div>';
+    }).join('');
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + T('دفتر الدعاء', 'Dua journal') + '</h1>' +
+      '<p class="sub">' + T('ادعيتك الخاصة، محفوظة على جهازك. اكتب بكلماتك، وعلّم الدعوة لما تتجاب.', 'Your own duas, kept on your device. Write in your own words and mark one when it is answered.') + '</p></div></div>' +
+      '<div class="card"><textarea id="dua-text" rows="3" maxlength="400" placeholder="' + T('اكتب دعوتك', 'Write your dua') + '" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit;font:inherit"></textarea>' +
+      '<div class="rowflex" style="justify-content:flex-end;margin-top:8px"><button class="btn btn-primary" data-action="dua-add">' + T('أضف', 'Add') + '</button></div></div>' +
+      '<div class="card" style="margin-top:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+      '<span><b style="display:block">' + T('تذكير بالدعاء', 'Dua reminder') + '</b><span class="row-sub">' + T('إشعار يومي في الوقت اللي تختاره', 'A daily notice at the time you choose') + '</span></span>' +
+      '<label class="switch"><input type="checkbox" id="dua-rem"' + (x.rem.on ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="rowflex" style="gap:8px;margin-top:10px;align-items:center"><span class="row-sub">' + T('الوقت', 'Time') + '</span>' +
+      '<input id="dua-rem-time" type="time" value="' + ('0' + x.rem.h).slice(-2) + ':' + ('0' + x.rem.mi).slice(-2) + '" style="padding:8px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:transparent;color:inherit"></div></div>' +
+      (items ? '<div style="margin-top:12px">' + items + '</div>' : '') +
+      '<div class="footer-note">' + T('محفوظ على جهازك فقط، وبدون أي مشاركة.', 'Saved on your device only, with nothing shared.') + '</div></div>';
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'dua-add') { MIH.duaAdd((document.getElementById('dua-text') || {}).value || ''); MIH.render(); }
+    if (a === 'dua-answered') {
+      var x = js(), id = el.getAttribute('data-id');
+      x.items.forEach(function (d) { if (d.id === id) d.answered = !d.answered; });
+      MIH.save(); MIH.render();
+    }
+    if (a === 'dua-del') {
+      var y = js(), id2 = el.getAttribute('data-id');
+      y.items = y.items.filter(function (d) { return d.id !== id2; });
+      MIH.save(); MIH.render();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id;
+    if (id === 'dua-rem') {
+      js().rem.on = !!e.target.checked; MIH.save();
+      try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
+    }
+    if (id === 'dua-rem-time') {
+      var p = String(e.target.value || '21:00').split(':');
+      var r = js().rem; r.h = parseInt(p[0], 10) || 0; r.mi = parseInt(p[1], 10) || 0; MIH.save();
+    }
+  });
+  setInterval(function () {
+    try {
+      var r = js().rem;
+      if (!r.on) return;
+      var now = new Date();
+      if (now.getHours() !== r.h || Math.abs(now.getMinutes() - r.mi) > 4) return;
+      if (r.last === key()) return;
+      r.last = key(); MIH.save();
+      if (window.Notification && Notification.permission === 'granted') {
+        new Notification(T('دفتر الدعاء', 'Dua journal'), { body: T('وقت دعوتك اليومي.', 'Your daily dua time.'), tag: 'mihrabi-dua' });
+      }
+    } catch (e) { }
+  }, 120000);
+})();
+</script>
+
+<script>
+/* qiblacamera.js: the rear camera behind the qibla dial, released when he leaves */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  var stream = null;
+  function stopCam() {
+    try { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } } catch (e) { }
+    var v = document.getElementById('qc-video');
+    if (v) { try { v.srcObject = null; } catch (e) { } v.style.display = 'none'; }
+    var b = document.getElementById('qc-bg'); if (b) b.style.display = 'none';
+  }
+  MIH.qiblaCameraStop = stopCam;
+  MIH.qiblaCameraStart = function () {
+    var box = document.getElementById('qc-bg'), v = document.getElementById('qc-video');
+    if (!v) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      MIH.toast(T('الكاميرا مش متاحة على الجهاز ده', 'The camera is not available on this device'));
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (st) {
+      stream = st;
+      v.srcObject = st;
+      v.style.display = 'block';
+      if (box) box.style.display = 'block';
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
+      var sw = document.getElementById('qc-on'); if (sw) sw.checked = true;
+    }).catch(function (err) {
+      var why = (err && err.name) || '';
+      MIH.toast(why === 'NotAllowedError' ? T('لازم تسمح بالكاميرا من إعدادات المتصفح', 'The camera needs permission') :
+        why === 'NotFoundError' ? T('مفيش كاميرا متاحة', 'No camera found') :
+          T('تعذّر فتح الكاميرا', 'Could not open the camera'));
+      var sw = document.getElementById('qc-on'); if (sw) sw.checked = false;
+    });
+  };
+
+  var _q = MIH.views.qibla;
+  MIH.views.qibla = function () {
+    var html = _q.apply(this, arguments);
+    var card = '<div class="card" style="margin-top:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+      '<span><b style="display:block">' + T('القبلة على الكاميرا', 'Qibla over the camera') + '</b>' +
+      '<span class="row-sub">' + T('شوف الغرفة ورا البوصلة ووجّه السهم', 'See the room behind the compass and line the arrow up') + '</span></span>' +
+      '<label class="switch"><input type="checkbox" id="qc-on"><span></span></label></div>' +
+      '<div class="note" style="margin:8px 0 0"><span>' + T('الكاميرا بتفتح بس وقت ما تشغّلها، وبتتقفل أول ما تسيب الشاشة.', 'The camera opens only when you switch it on and closes as soon as you leave the screen.') + '</span></div></div>';
+    var layer = '<div id="qc-bg" style="display:none;position:fixed;inset:0;z-index:0;background:#000">' +
+      '<video id="qc-video" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none;opacity:.55"></video></div>';
+    try {
+      /* the camera layer goes first so the dial draws over it */
+      return layer + html + card;
+    } catch (e) { return html; }
+  };
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'qc-on') return;
+    if (e.target.checked) MIH.qiblaCameraStart(); else stopCam();
+  });
+  window.addEventListener('hashchange', function () {
+    if ((location.hash || '').indexOf('#/qibla') !== 0) stopCam();
+  });
+})();
+</script>
+
+<script>
+/* tasbihtop.js: haptics, rounds, goals, stats, focus screen and a wird reminder */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function tb() { return MIH.state.tasbih; }
+  function goals() { var x = tb().goals; if (!x || typeof x !== 'object') x = tb().goals = {}; return x; }
+  function goalOf(k) { var g = goals()[k]; return typeof g === 'number' ? g : null; }
+  function goalFor(c) { var g = goalOf(c.k); return g === null ? 33 : g; }
+  function today(k) { return MIH.tasbihToday(k); }
+  function rounds(k) { var r = tb().rounds; if (!r || typeof r !== 'object') r = tb().rounds = {}; return r[k] || 0; }
+  function addRound(k) { var r = tb().rounds; if (!r || typeof r !== 'object') r = tb().rounds = {}; r[k] = (r[k] || 0) + 1; MIH.save(); }
+
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { }
+    try { if (window.MihrabiNative && window.MihrabiNative.haptic) window.MihrabiNative.haptic(typeof pattern === 'number' ? pattern : 40); } catch (e) { }
+  }
+  MIH.tasbihBuzz = buzz;
+
+  /* the ring and the round are drawn from the same numbers the counter already keeps */
+  MIH.tasbihRound = function (k, n) {
+    var c = MIH.tasbihChoices().filter(function (x) { return x.k === k; })[0];
+    if (!c) return null;
+    var g = goalFor(c);
+    if (!g) return { open: true, pos: n, goal: 0, pct: 100 };
+    return { open: false, pos: n % g, goal: g, pct: Math.min(100, Math.round((n % g) / g * 100)), done: n > 0 && n % g === 0 };
+  };
+
+  var _add = MIH.tasbihAdd;
+  MIH.tasbihAdd = function (k, delta) {
+    var before = today(k);
+    var r = _add.apply(this, arguments);
+    try {
+      if (delta > 0) {
+        var c = MIH.tasbihChoices().filter(function (x) { return x.k === k; })[0];
+        var g = c ? goalFor(c) : 0;
+        buzz(12);
+        if (g && today(k) > 0 && today(k) % g === 0) {
+          addRound(k);
+          buzz([30, 60, 30]);
+          var msg = T('تمام! جولة كاملة — كمّل اللي بعدها', 'Round complete - the next one starts by itself');
+          if (MIH.toast) MIH.toast(msg);
+          var m = document.getElementById('ts-round-msg');
+          if (m) { m.textContent = msg; m.style.opacity = '1'; setTimeout(function () { m.style.opacity = '0'; }, 2600); }
+        }
+      }
+    } catch (e) { }
+    return r;
+  };
+
+  /* one bead pulse per count, driven by the same tap */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action="tasbih-tap"]');
+    if (!el) return;
+    try {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+    } catch (er) { }
+    var k = tb().sel, c = MIH.tasbihChoices().filter(function (x) { return x.k === k; })[0];
+    if (!c) return;
+    var r = MIH.tasbihRound(k, today(k));
+    var num = document.getElementById('tasbih-num');
+    if (num && r) num.textContent = MIH.arNum(r.open ? r.pos : r.pos);
+    var br = document.getElementById('ts-bar');
+    if (br && r) br.style.width = r.pct + '%';
+    var rn = document.getElementById('ts-rounds');
+    if (rn) rn.textContent = MIH.arNum(rounds(k));
+  }, false);
+
+  /* the goal chips, inserted under the bar of the open counter */
+  var _view = MIH.views.tasbih;
+  MIH.views.tasbih = function () {
+    var html = _view.apply(this, arguments);
+    try {
+      var k = tb().sel;
+      var c = MIH.tasbihChoices().filter(function (x) { return x.k === k; })[0];
+      var g = c ? goalFor(c) : 33;
+      var chips = '<div class="rowflex" style="gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center">' +
+        '<span class="row-sub">' + T('الهدف', 'Goal') + '</span>' +
+        [33, 100, 0].map(function (v) {
+          var on = (v === 0 ? !g : g === v);
+          return '<button class="chip' + (on ? ' on' : '') + '" data-action="ts-goal" data-v="' + v + '">' + (v === 0 ? T('مفتوح', 'Open') : String(v)) + '</button>';
+        }).join('') +
+        '<span class="row-sub num" style="margin-inline-start:auto">' + T('جولات', 'Rounds') + ' <b id="ts-rounds">' + MIH.arNum(rounds(k)) + '</b></span></div>' +
+        '<div id="ts-round-msg" style="opacity:0;transition:opacity .3s;font-size:13px;margin-top:6px;color:var(--green-700)"></div>';
+      var marker = /<div class="ts-bar"><span id="ts-bar"[^>]*><\/span><\/div>/;
+      if (marker.test(html)) html = html.replace(marker, function (m0) { return m0 + chips; });
+      else html += chips;
+
+      /* stats and the wird reminder at the end of the section */
+      var L = tb().log || {};
+      var days = Object.keys(L).sort();
+      var week = 0, now = Date.now();
+      days.forEach(function (dk) {
+        var t0 = new Date(dk + 'T00:00:00').getTime();
+        if (now - t0 < 7 * 86400000) Object.keys(L[dk]).forEach(function (kk) { week += L[dk][kk]; });
+      });
+      var todayTotal = 0; Object.keys(L[MIH.dayKey()] || {}).forEach(function (kk) { todayTotal += L[MIH.dayKey()][kk]; });
+      var streak = 0;
+      for (var i = 0; i < 400; i++) {
+        var d = new Date(Date.now() - i * 86400000);
+        var dk2 = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        var has = L[dk2] && Object.keys(L[dk2]).length;
+        if (has) streak++;
+        else if (i === 0) continue;
+        else break;
+      }
+      var stats = '<div class="card" style="margin-top:12px"><div class="row-title">' + T('إحصاء التسبيح', 'Tasbih stats') + '</div>' +
+        '<div class="rowflex" style="justify-content:space-between;margin-top:8px"><span>' + T('النهاردة', 'Today') + '</span><b class="num">' + MIH.arNum(todayTotal) + '</b></div>' +
+        '<div class="rowflex" style="justify-content:space-between;margin-top:6px"><span>' + T('آخر ٧ أيام', 'Last 7 days') + '</span><b class="num">' + MIH.arNum(week) + '</b></div>' +
+        '<div class="rowflex" style="justify-content:space-between;margin-top:6px"><span>' + T('أيام متتابعة', 'Day streak') + '</span><b class="num">' + MIH.arNum(streak) + '</b></div>' +
+        '<div style="height:8px;border-radius:99px;background:rgba(20,81,60,.12);overflow:hidden;margin-top:10px"><div style="height:100%;width:' + Math.min(100, Math.round(week / 700 * 100)) + '%;background:var(--green-700);transition:width .6s"></div></div></div>' +
+        '<div class="card" style="margin-top:12px"><div class="rowflex" style="justify-content:space-between;align-items:center">' +
+        '<span><b style="display:block">' + T('تذكير أذكار الصباح والمساء', 'Morning and evening reminder') + '</b><span class="row-sub">' + T('إشعارين في اليوم', 'Two notices a day') + '</span></span>' +
+        '<label class="switch"><input type="checkbox" id="ts-wird-rem"' + (tb().wirdRem ? ' checked' : '') + '><span></span></label></div>' +
+        '<div class="note" style="margin:8px 0 0"><span>' + T('التسبيح والعداد على جهازك بس. الاهتزاز والعدّ والتطبيق مقفول بيتأكدوا من على موبايلك.', 'Counting stays on your device. Haptics and counting with the screen locked can only be confirmed on your phone.') + '</span></div></div>';
+      html += stats;
+      return html;
+    } catch (e) { return html; }
+  };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'ts-goal') {
+      var v = parseInt(el.getAttribute('data-v'), 10) || 0;
+      goals()[tb().sel] = v; MIH.save(); MIH.render();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'ts-wird-rem') return;
+    tb().wirdRem = !!e.target.checked; MIH.save();
+    try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
+  });
+
+  /* a calm screen with only the counter */
+  MIH.views.tasbihFocus = function () {
+    var k = tb().sel;
+    var c = MIH.tasbihChoices().filter(function (x) { return x.k === k; })[0];
+    if (!c) return MIH.views.tasbih();
+    var n = today(k), r = MIH.tasbihRound(k, n);
+    return '<div class="view" style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">' +
+      '<div class="row-sub" style="text-align:center;max-width:90%">' + MIH.esc(c.t) + '</div>' +
+      '<button class="tasbih-circle big" data-action="tasbih-tap" aria-label="' + T('سبّح', 'Count') + '">' +
+      '<span class="tasbih-num num" id="tasbih-num">' + MIH.arNum(r ? r.pos : n) + '</span>' +
+      '<span class="tasbih-label">' + T('هدف', 'goal') + ' ' + (r && r.open ? T('مفتوح', 'open') : MIH.arNum(r ? r.goal : 0)) + '</span></button>' +
+      '<div class="ts-bar" style="width:70%"><span id="ts-bar" style="width:' + (r ? r.pct : 0) + '%"></span></div>' +
+      '<div class="row-sub num">' + T('جولات', 'Rounds') + ' <b id="ts-rounds">' + MIH.arNum(rounds(k)) + '</b></div>' +
+      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/tasbih">' + T('رجوع', 'Back') + '</button></div>';
+  };
+  var _t2 = MIH.views.tasbih;
+  /* a link into the focus screen from the normal counter */
+  MIH.views.tasbih = function () {
+    var html = _t2.apply(this, arguments);
+    try {
+      return html.replace('</div><div class="card"', '</div><div class="rowflex" style="justify-content:center;margin-top:10px"><button class="btn btn-sm" data-action="nav" data-to="#/tasbih-focus">' + T('شاشة التسبيح الهادية', 'Calm counting screen') + '</button></div><div class="card"');
+    } catch (e) { return html; }
+  };
+})();
+</script>
+<style>
+.tasbih-circle.pulse { animation: tsPulse .28s ease-out; }
+@keyframes tsPulse { 0% { transform: scale(1); } 40% { transform: scale(.94); } 100% { transform: scale(1); } }
+.tasbih-circle.big { width: 230px; height: 230px; }
+</style>
+
+<style id="ux-a11y">
+/* a cream notice keeps its cream face in both themes: the global card rule was
+   stripping the background and leaving dark brown ink on the green page */
+html:root:root body .card.note-cream{background:#FAE9D1!important;border:1px solid #E3CCA9!important;color:#4a3a14!important;box-shadow:none!important}
+html:root:root body .card.note-cream *{color:#4a3a14!important}
+html:root:root body .card.note-cream b,html:root:root body .card.note-cream strong{color:#3A2C0E!important}
+
+/* any box drawn on cream keeps dark ink, whatever theme is on */
+html:root:root #app [style*="background:#FBF6EA"],html:root:root #app [style*="background:#FAE9D1"],html:root:root #app [style*="background:#FFF8EA"],html:root:root #app [style*="background:#FFFDF6"],html:root:root #app [style*="background:#FBF6E9"]{color:#3A2E10!important}
+html:root:root #app [style*="background:#FBF6EA"] *,html:root:root #app [style*="background:#FAE9D1"] *,html:root:root #app [style*="background:#FFF8EA"] *,html:root:root #app [style*="background:#FFFDF6"] *,html:root:root #app [style*="background:#FBF6E9"] *{color:#3A2E10!important}
+
+/* a chip has to read as a chip: light ink on the page, dark ink when selected */
+html:root:root[data-theme="dark"] #app .chip{background:rgba(255,255,255,.10)!important;color:#F2F7F3!important;border:1px solid rgba(255,255,255,.34)!important}
+html:root:root[data-theme="dark"] #app .chip.on,html:root:root[data-theme="dark"] #app .pl-chip.on{background:#B7D3C2!important;color:#12352A!important;border-color:transparent!important}
+html:root:root[data-theme="dark"] #app .chip.on *,html:root:root[data-theme="dark"] #app .pl-chip.on *{color:#12352A!important}
+html:root:root[data-theme="light"] #app .chip.on,html:root:root[data-theme="light"] #app .pl-chip.on{background:#14513C!important;color:#F6F1E2!important;border-color:transparent!important}
+
+/* the small gold labels were 3.45:1 on the green page */
+html:root:root[data-theme="dark"] .lic,html:root:root[data-theme="dark"] .eyebrow,html:root:root[data-theme="dark"] .row-sub{color:#B3CDBD!important}
+html:root:root .tasbih-label{color:#EDF5EF!important}
+html:root:root[data-theme="dark"] .ab-label{color:#DCE9E1!important}
+</style>
+
+<script id="ux-a11y-js">
+/* Two jobs: keep the page where he left it when only a setting changed, and
+   repair any box whose text cannot be read against its own background. */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH || !MIH.render) return;
+
+  function parse(c) { var m = (c || '').match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+  function alphaOf(c) { var m = (c || '').match(/rgba?\(([^)]+)\)/); if (!m) return 1; var p = m[1].split(',').map(Number); return p.length > 3 ? p[3] : 1; }
+  function lum(c) { var f = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; }
+  function ratio(a, b) { var l1 = lum(a), l2 = lum(b), hi = Math.max(l1, l2), lo = Math.min(l1, l2); return (hi + 0.05) / (lo + 0.05); }
+
+  var SEL = ['.card', '.note', '.badge', '.chip', '.btn', '.lic', '.eyebrow', '.row-sub', '.row-title',
+    '.banner', '.ab-label', '.mp-pace', '.tasbih-label', '.mp-tap-hint', '.note-cream'];
+
+  MIH.contrastGuard = function () {
+    var root = document.getElementById('app') || document.body;
+    var els = root.querySelectorAll(SEL.join(','));
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var bg = null, e = el;
+      while (e && e.nodeType === 1) {
+        var b = getComputedStyle(e).backgroundColor;
+        if (b && b !== 'rgba(0, 0, 0, 0)' && alphaOf(b) > 0.6) { bg = parse(b); break; }
+        e = e.parentElement;
+      }
+      if (!bg) continue;
+      var fg = parse(getComputedStyle(el).color);
+      if (!fg) continue;
+      if (ratio(fg, bg) >= 4.5) continue;
+      el.style.setProperty('color', lum(bg) > 0.45 ? '#2A2418' : '#F4F7F3', 'important');
+    }
+  };
+
+  var _render = MIH.render, busy = false;
+  function snap() {
+    var sc = [], m = document.querySelector('main');
+    if (m && m.scrollTop > 0) sc.push([m, m.scrollTop]);
+    var det = [].map.call(document.querySelectorAll('#app details'), function (d) { return !!d.open; });
+    return { y: window.pageYOffset || document.documentElement.scrollTop || 0, sc: sc, det: det, hash: location.hash };
+  }
+  function restore(s) {
+    try { window.scrollTo(0, s.y); } catch (e) { }
+    s.sc.forEach(function (p) { try { p[0].scrollTop = p[1]; } catch (e) { } });
+    var d = document.querySelectorAll('#app details');
+    if (d.length === s.det.length) {
+      for (var i = 0; i < d.length; i++) if (!!d[i].open !== s.det[i]) d[i].open = s.det[i];
+    }
+  }
+  MIH.render = function () {
+    if (busy) return _render.apply(this, arguments);
+    var s = snap(), out;
+    busy = true;
+    try { out = _render.apply(this, arguments); } finally { busy = false; }
+    if (location.hash === s.hash) {
+      restore(s);
+      requestAnimationFrame(function () { restore(s); });
+    }
+    setTimeout(function () { try { MIH.contrastGuard(); } catch (e) { } }, 0);
+    return out;
+  };
+  /* pages also render outside MIH.render (timers, sheets, async loads), so watch
+     the tree as well: one debounced pass after any change */
+  var pend = 0;
+  function schedule() { if (pend) return; pend = setTimeout(function () { pend = 0; try { MIH.contrastGuard(); } catch (e) { } }, 140); }
+  try {
+    var host = document.getElementById('app') || document.body;
+    new MutationObserver(schedule).observe(host, { childList: true, subtree: true });
+  } catch (e) { }
+  document.addEventListener('DOMContentLoaded', schedule);
+  setTimeout(schedule, 300);
+})();
+</script>
+
+<style id="ab-perf">
+/* the reading line stays put and the page slides under it */
+html:root:root .ab-line{position:fixed!important;top:45vh!important;left:0!important;right:0!important;height:0!important;transform:none!important;z-index:6}
+/* one layer per page, promoted only while it moves (set from script) */
+html:root:root #mp-sheet,html:root:root #mp-stage{backface-visibility:hidden}
+html:root:root .mp-pageimg{content-visibility:auto}
+</style>
+
+<script id="azkar-advance">
+/* finish one dhikr, move to the next, keep the total counting up */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH) return;
+  function idxOf(root) {
+    var n = parseInt(root.getAttribute('data-cat'), 10);
+    if (!isNaN(n)) return n;
+    var m = (location.hash || '').match(/#\/azkar\/(\d+)/);
+    return m ? parseInt(m[1], 10) : NaN;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-az="tap"],[data-az="next"]');
+    if (!b) return;
+    var wantNext = b.getAttribute('data-az') === 'next';
+    var posThen = (function () { var r = document.querySelector('.az-reader'); return r ? parseInt(r.getAttribute('data-pos'), 10) : NaN; })();
+    setTimeout(function () {
+      try {
+        var root = document.querySelector('.az-reader');
+        if (!root) return;
+        if (MIH.state.azkarView === 'short') return;   /* the short tab has its own order */
+        var idx = idxOf(root);
+        var p = parseInt(root.getAttribute('data-pos'), 10);
+        if (isNaN(idx) || isNaN(p)) return;
+        var cat = MIH.azkar[idx], counts = MIH.state.azkarCounts[idx];
+        if (!cat || !counts) return;
+        /* "next" must move even when this dhikr is not finished yet */
+        if (wantNext && p === posThen) {
+          if (p < cat.i.length - 1) { MIH.state.azkarPos = MIH.state.azkarPos || {}; MIH.state.azkarPos[idx] = p + 1; MIH.save(); MIH.render(); }
+          return;
+        }
+        if (counts[p] > 0) return;                     /* still counting */
+        if (p >= cat.i.length - 1) return;              /* the last one: stay */
+        if (MIH.state.azkarPos && MIH.state.azkarPos[idx] === p + 1) return;
+        MIH.state.azkarPos = MIH.state.azkarPos || {};
+        MIH.state.azkarPos[idx] = p + 1;
+        MIH.save();
+        MIH.render();
+      } catch (err) { }
+    }, 0);
+  }, false);
+})();
+</script>
+
+<script id="adhan-snd-open">
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action="adhan-snd-open"]');
+    if (!b) return;
+    var k = b.getAttribute('data-p');
+    MIH.state.adhanOpenRow = (MIH.state.adhanOpenRow === k) ? '' : k;
+    MIH.save();
+    try { MIH.render(); } catch (err) { }
+  }, false);
+})();
+</script>
+</body>
 </html>
