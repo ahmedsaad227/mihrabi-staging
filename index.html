@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v192';
+  MIH.VERSION = 'v193';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -19786,7 +19786,26 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     var r = reciters()[recIdx()];
     return 'https://cdn.islamic.network/quran/audio/' + r[1] + '/' + r[0] + '/' + (MIH.surahStart(s) + a) + '.mp3';
   }
+  /* local-first: when audio/ruqyah/index.json ships with the app, play the bundled file for a verse and
+     fall back to the stream for any verse it does not carry. No manifest = today's behaviour exactly.
+     The manifest is asked for once, on the first play of the session, so a page nobody plays costs nothing. */
+  var LOC = { map: null, asked: false };
+  function localFor(s, a) {
+    if (!LOC.map) return null;
+    var p = LOC.map[s + ':' + a];
+    return p ? 'audio/ruqyah/' + p : null;
+  }
+  function localAsk() {
+    if (LOC.asked) return;
+    LOC.asked = true;
+    try {
+      fetch('audio/ruqyah/index.json').then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { LOC.map = (j && typeof j === 'object') ? j : null; })
+        .catch(function () {});
+    } catch (e) {}
+  }
   function au() {
+    localAsk();
     if (AU.el) return AU.el;
     var e = document.createElement('audio');
     e.preload = 'none';
@@ -19808,7 +19827,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     if (!it) return auStop();
     AU.i = i; AU.a = a; AU.on = true;
     var e = au();
-    e.src = srcFor(it.s, a);
+    e.src = localFor(it.s, a) || srcFor(it.s, a);
     var p = e.play(); if (p && p.catch) p.catch(function () {});
     auPaint();
   }
