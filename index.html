@@ -2018,6 +2018,10 @@ select option { background: var(--surface); color: var(--ink); }
    sit in one bar pinned above the app nav. Tapping only changes the numbers, so the
    page never jumps to the top while counting. */
 .az-dock{position:fixed;inset-inline:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px));z-index:55;display:flex;justify-content:center;padding:8px 12px 10px;pointer-events:none}
+/* the reader re-renders while open, which restarts .view rise; a live transform on .view makes it the
+   containing block for the fixed dock, so the dock drifts down the page. The reader is a full-screen
+   working view: no entrance animation, so .az-dock stays fixed to the viewport on every list. */
+.view.az-reader,.view.az-reader.pg-in{animation:none;transform:none}
 .az-dock-row{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:560px;
   background:var(--surface,#fff);border:1px solid rgba(15,61,46,.12);border-radius:22px;padding:8px 14px;box-shadow:0 8px 26px rgba(15,61,46,.16)}
 [data-theme="dark"] .az-dock-row{background:#18211d;border-color:rgba(255,255,255,.12);box-shadow:0 8px 26px rgba(0,0,0,.45)}
@@ -3838,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v191';
+  MIH.VERSION = 'v192';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
