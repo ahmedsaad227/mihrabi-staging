@@ -7714,34 +7714,36 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     if (n < 76) return 'جذعة';
     if (n < 91) return 'بنتا لبون';
     if (n < 121) return 'حقتان';
-    /* above 121 the text gives the rule: every forty a bint labun, every fifty a hiqqa */
+    /* above 121 the text gives the rule: every forty a bint labun, every fifty a hiqqa.
+       Take the mix whose total is the largest that still fits the herd; the rest is عفو. */
+    var best = null;
     for (var b = 0; b * 50 <= n; b++) {
-      var rest = n - b * 50;
-      if (rest % 40 === 0) {
-        var a = rest / 40;
-        var parts = [];
-        if (a) parts.push((a === 1 ? 'بنت لبون' : a === 2 ? 'بنتا لبون' : a + ' بنات لبون'));
-        if (b) parts.push((b === 1 ? 'حقة' : b === 2 ? 'حقتان' : b + ' حقاق'));
-        return parts.join(' و');
-      }
+      var a = Math.floor((n - b * 50) / 40);
+      var tot = b * 50 + a * 40;
+      if (tot > 0 && (!best || tot > best.tot)) best = { a: a, b: b, tot: tot };
     }
-    return '';
+    if (!best) return '';
+    var parts = [];
+    if (best.a) parts.push((best.a === 1 ? 'بنت لبون' : best.a === 2 ? 'بنتا لبون' : best.a + ' بنات لبون'));
+    if (best.b) parts.push((best.b === 1 ? 'حقة' : best.b === 2 ? 'حقتان' : best.b + ' حقاق'));
+    return parts.join(' و');
   }
   function zkCows(n) {
     if (n < 30) return '';
     if (n < 40) return 'تبيع';
     if (n < 60) return 'مسنة';
+    /* the text: every thirty a tabi, every forty a musinna. Same rule: the largest mix that fits. */
+    var bestC = null;
     for (var b = 0; b * 40 <= n; b++) {
-      var rest = n - b * 40;
-      if (rest % 30 === 0) {
-        var a = rest / 30;
-        var parts = [];
-        if (a) parts.push((a === 1 ? 'تبيع' : a === 2 ? 'تبيعان' : a + ' تبعات'));
-        if (b) parts.push((b === 1 ? 'مسنة' : b === 2 ? 'مسنتان' : b + ' مسنات'));
-        return parts.join(' و');
-      }
+      var a = Math.floor((n - b * 40) / 30);
+      var tot = b * 40 + a * 30;
+      if (tot > 0 && (!bestC || tot > bestC.tot)) bestC = { a: a, b: b, tot: tot };
     }
-    return '';
+    if (!bestC) return '';
+    var partsC = [];
+    if (bestC.a) partsC.push((bestC.a === 1 ? 'تبيع' : bestC.a === 2 ? 'تبيعان' : bestC.a + ' تبعات'));
+    if (bestC.b) partsC.push((bestC.b === 1 ? 'مسنة' : bestC.b === 2 ? 'مسنتان' : bestC.b + ' مسنات'));
+    return partsC.join(' و');
   }
   function zkSheep(n) {
     if (n < 40) return '';
