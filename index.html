@@ -2678,7 +2678,17 @@ html:root:root .mpf2[data-v="A"] .mp-sura-name,html:root:root .mpf2[data-v="B"] 
 </style>
 <style id="mih-tr-css">.tsm .tr-end{color:var(--gold-500,#C9A24A);font-size:.8em}.tsm .tsm-fix{display:block;font-size:.62em;line-height:1.1;margin-top:2px;opacity:.85;letter-spacing:0}.tsm .tr-group{margin-top:10px}.tsm .tr-gh{font-size:12px;font-weight:700;opacity:.85;margin:6px 0 4px;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:3px}.tsm .tr-row{padding:3px 0}</style>
 <style id="mih-compass-css">#toast{background:#0B2E23!important;color:#F6F1E2!important;border:1px solid #D9C084!important}.view:has(#compass){padding-bottom:calc(var(--nav-h,64px) + 36px)}#kaaba-head[data-on="1"] path:first-child{fill:#B8912F}#kaaba-head[data-on="1"] path:last-child{stroke:#0F3D2E}</style><style id="mih-qibla-css">.q-unav{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px solid var(--line,rgba(143,174,155,.55));background:var(--surface-2,#245744);color:var(--ink,#F5F6F2);font-size:13.5px;line-height:1.7;text-align:center}.q-unav[hidden]{display:none}.q-unav b{color:var(--gold-500,#C9A24A);font-size:14px}.q-help{margin:12px 0 0;text-align:center}.q-help[hidden]{display:none}.q-help summary{cursor:pointer;font-size:13px;color:var(--gold-500,#C9A24A);list-style:none}.q-help summary::-webkit-details-marker{display:none}.q-help summary::after{content:" \25BE"}.q-help[open] summary::after{content:" \25B4"}.q-help .small{margin:6px 0 0;line-height:1.7}</style><style id="mih-pg-css">.view.pg-in{position:relative;animation:pgIn .28s cubic-bezier(.2,.7,.2,1) both}.view.pg-in::before{content:"";position:absolute;top:0;left:50%;width:64px;height:2px;margin-left:-32px;background:var(--gold-500,#C9A24A);transform-origin:center;animation:pgOrn .34s ease-out both;pointer-events:none}@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pgOrn{0%{opacity:0;transform:scaleX(.1)}40%{opacity:1}100%{opacity:0;transform:scaleX(1.6)}}@media (prefers-reduced-motion:reduce){.view.pg-in,.view.pg-in::before{animation:none}}</style>
-<style id="mihrabi-motion">:root{--mo-fast:.18s;--mo-base:.22s;--mo-slow:.3s}.chip,.prayer-pill{transition:transform var(--mo-fast) var(--ease),background var(--mo-base) var(--ease),border-color var(--mo-base) var(--ease)}.chip:active,.prayer-pill:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}.chip:active,.prayer-pill:active{transform:none}}</style><style id="kh2">
+<style id="mihrabi-motion">:root{--mo-fast:.18s;--mo-base:.22s;--mo-slow:.3s}.chip,.prayer-pill{transition:transform var(--mo-fast) var(--ease),background var(--mo-base) var(--ease),border-color var(--mo-base) var(--ease)}.chip:active,.prayer-pill:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}.chip:active,.prayer-pill:active{transform:none}}</style><style id="adhkar-clean">
+.az-ev-arrow{display:block;margin:6px auto 0;width:44px;height:36px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.07);color:inherit;display:flex;align-items:center;justify-content:center}
+.az-ev-arrow svg{transition:transform .15s}
+.az-ev-arrow[aria-expanded="true"]{color:inherit}
+[data-theme="dark"] .az-card{background:#1c4a3a;border-color:rgba(255,255,255,.14)}
+[data-theme="dark"] .az-dock{background:#1c4a3a;border-color:rgba(255,255,255,.14);box-shadow:none}
+[data-theme="dark"] .az-dock-acts .az-act-i,[data-theme="dark"] .az-tap{box-shadow:none}
+.az-reader{padding-bottom:calc(290px + var(--nav-h,64px) + env(safe-area-inset-bottom,0px))!important}
+</style>
+<style id="adhkar-clean-2">[data-theme="dark"] .az-tap{background:#143a2d;border-color:rgba(255,255,255,.18)}[data-theme="dark"] .az-tap-n{color:#fff}[data-theme="dark"] .az-tap-big::after{background:#143a2d}</style>
+<style id="kh2">
 .kh-sec{padding:0;margin-bottom:10px;overflow:hidden}
 .kh-sec>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kh-sec>summary::-webkit-details-marker{display:none}
@@ -4515,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v180';
+  MIH.VERSION = 'v181';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5450,6 +5460,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       MIH.save();
     }
     var body = cat.i.map(function (z, i) {
+      if (idx === 0 && i === 25) return '';   /* adhkar-clean-2 */
       var left = counts[i];
       var done = left <= 0;
       return '<div class="zikr">' +
@@ -11593,7 +11604,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
    the two screens never disagree. */
 (function () {
   /* the source marks a quoted dhikr with (( )); show proper quotation marks so the brackets do not flip under right-to-left */
-  function azQ(t) { return String(t || '').replace(/\(\(/g, '\u00AB').replace(/\)\)/g, '\u00BB'); }
+  function azQ(t) { return String(t || '').replace(/\(\(/g, '\u00AB').replace(/\)\)/g, '\u00BB').replace(/\s*[\(\uFF08]([^()]*)[\)\uFF09]\s*\.?\s*$/, function (m, g) { return /\u0645\u0631[\u064B-\u065F\u0670]*[\u0629\u0627]|\u062b\u0644\u0627\u062b/.test(g.replace(/[\u064B-\u065F\u0670]/g, '')) ? '' : m; }); }   /* adhkar-clean-3 */
   'use strict';
   var MIH = window.MIH;
   if (!MIH) return;
@@ -11670,6 +11681,17 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         var cx = Math.max(1, parseInt(cat.i[x].c, 10) || 1), cy = Math.max(1, parseInt(cat.i[y].c, 10) || 1);
         return cx === cy ? x - y : cx - cy;
       });
+      if (idx === 0) {   /* adhkar-clean-2 */
+        /* his 06:39 note: the 10-times 'la ilaha illallah wahdahu' (item 25) is dropped, the 100-times one stays.
+           The item is kept in the data (positions and sources are keyed by index) but never shown, and counts as done. */
+        a = a.filter(function (x) { return x !== 25; });
+        try { var cc = MIH.state.azkarCounts && MIH.state.azkarCounts[0]; if (cc && cc.length > 25) cc[25] = 0; } catch (e) { }
+        /* Ikhlas, Falaq and Nas (items 1,2,3, each its own counter) come right after Ayat al-Kursi (item 0) */
+        var qs = [1, 2, 3].filter(function (x) { return a.indexOf(x) >= 0; });
+        a = a.filter(function (x) { return qs.indexOf(x) < 0; });
+        var k0 = a.indexOf(0);
+        if (k0 >= 0) Array.prototype.splice.apply(a, [k0 + 1, 0].concat(qs)); else a = qs.concat(a);
+      }
       ORDER[key] = a;
     }
     return ORDER[key];
@@ -11690,17 +11712,18 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   /* the citation (الدليل) for one dhikr, from Hisn al-Muslim's footnotes. A dhikr
      with no matched citation says so rather than showing an empty panel. */
-  function evidenceBlock(idx, p, isAr) {
+  function evidenceBlock(idx, p, isAr, z) {   /* adhkar-clean */
     var src = (MIH.azkarSrc && MIH.azkarSrc[idx + ':' + p]) || '';
-    if (!src) {
-      return '';
-    }
+    var when = z && z.tm === 'both' ? (isAr ? 'تُقال صباحًا ومساءً' : 'Said morning and evening') : '';
+    var line = (z && z.s) || '';
+    if (!src && !when && !line) return '';
+    if (!MIH.state.azkarEvV2) { MIH.state.azkarEvV2 = 1; MIH.state.azkarEv = false; }
     var open = !!MIH.state.azkarEv;
-    return '<button class="az-ev-btn" data-az="ev" aria-expanded="' + open + '">' +
-      esc(open ? (isAr ? 'إخفاء الدليل' : 'Hide evidence') : (isAr ? 'الدليل' : 'Evidence')) +
-      '<span class="az-ev-caret">' + (open ? '⌃' : '⌄') + '</span></button>' +
-      (open ? '<div class="az-ev"><div class="az-ev-t">' + esc(isAr ? 'التخريج' : 'Citation') + '</div>' +
-        '<div class="az-ev-b">' + esc(src) + '</div></div>' : '');
+    return '<button class="az-ev-btn az-ev-arrow" data-az="ev" aria-expanded="' + open + '" aria-label="' + esc(open ? (isAr ? 'إخفاء الدليل والتفاصيل' : 'Hide details') : (isAr ? 'الدليل والتفاصيل' : 'Evidence and details')) + '">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="' + (open ? 'transform:rotate(180deg)' : '') + '"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      (open ? '<div class="az-ev">' + (when ? '<div class="az-ev-b">' + esc(when) + '</div>' : '') +
+        (line ? '<div class="az-ev-b">' + esc(line) + '</div>' : '') +
+        (src ? '<div class="az-ev-t">' + esc(isAr ? 'التخريج' : 'Citation') + '</div><div class="az-ev-b">' + esc(src) + '</div>' : '') + '</div>' : '');
   }
 
 
@@ -11751,9 +11774,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* one dhikr's card, on its own so a move to the next dhikr can replace just this
      instead of re-rendering the whole view (his 16:37 spec: the page must not move). */
   function cardInner(idx, p, cat, z, isAr) {
-    return (z.tm === 'both' ? '<div class="az-when">' + esc(MIH.isAr() ? 'تُقال صباحًا ومساءً' : 'Said morning and evening') + '</div>' : '') + '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
-      (z.s ? '<div class="az-src">' + esc(z.s) + '</div>' : '') +
-      evidenceBlock(idx, p, isAr) +
+    return  '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
+      
+      evidenceBlock(idx, p, isAr, z) +
       '<div class="az-progress"><span class="az-bar" style="width:' + Math.round(((rankOf(idx, p) + 1) / lenOf(idx)) * 100) + '%"></span></div>';
   }
 
@@ -11773,8 +11796,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var h0 = card.offsetHeight;
     var r0 = root.offsetHeight; /* the whole reader also keeps its height, so the page cannot get shorter and clamp the scroll */
     card.innerHTML = cardInner(idx, p, cat, z, isAr);
-    card.style.minHeight = Math.max(h0, card.offsetHeight) + 'px';
-    var mineEl = document.getElementById('az-mine'); if (mineEl) mineEl.style.minHeight = mineEl.offsetHeight + 'px';
+    card.style.minHeight = '';
+    var mineEl = document.getElementById('az-mine'); if (mineEl) mineEl.style.minHeight = '';
     var mine = document.getElementById('az-mine');
     if (mine) { mine.setAttribute('data-key', 'dhikr:' + idx + ':' + p); mine.innerHTML = ''; }
     root.setAttribute('data-pos', p);
@@ -11797,9 +11820,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = left <= 0 ? '\u2713' : taps;
       var h = btn.querySelector('.az-tap-h'); if (h) h.style.display = taps > 0 ? 'none' : '';
     }
-    root.style.minHeight = Math.max(r0, root.offsetHeight) + 'px';
-    if ((window.pageYOffset || document.documentElement.scrollTop || 0) !== y0) window.scrollTo(0, y0);
-    requestAnimationFrame(function () { if (Math.abs((window.pageYOffset || 0) - y0) > 1) window.scrollTo(0, y0); });
+    root.style.minHeight = '';
+    try { var top = card.getBoundingClientRect().top; if (top < 70 || top > 400) window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + top - 90)); } catch (e) { }
   }
 
   MIH.views.azkarOne = function (param) {
@@ -11857,9 +11879,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
       (
       '<div class="az-card">' +
-        (z.tm === 'both' ? '<div class="az-when">' + esc(MIH.isAr() ? 'تُقال صباحًا ومساءً' : 'Said morning and evening') + '</div>' : '') + '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
-        (z.s ? '<div class="az-src">' + esc(z.s) + '</div>' : '') +
-        evidenceBlock(idx, p, isAr) +
+         '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
+        
+        evidenceBlock(idx, p, isAr, z) +
         '<div class="az-progress"><span class="az-bar" style="width:' + Math.round(((rankOf(idx, p) + 1) / lenOf(idx)) * 100) + '%"></span></div>' +
       '</div>') +
 
@@ -11917,6 +11939,14 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var subEl = document.querySelector('.az-reader .az-sub');
       if (subEl) subEl.textContent = ar(doneIn(idx, counts)) + ' / ' + ar(lenOf(idx));
       try { MIH.azCheer(idx, doneIn(idx, counts), lenOf(idx)); } catch (e) {}
+      if (leftN <= 0 && doneIn(idx, counts) >= lenOf(idx)) {   /* adhkar-clean-2: closing */
+        var cardEl = document.querySelector('.az-reader .az-card');
+        if (cardEl && !cardEl.querySelector('.az-closing')) {
+          var ay = '';
+          try { var row = MIH.ayahOf && MIH.ayahOf(2, 152); if (row && row[0]) ay = '<div class="az-text" style="margin-top:14px">﴿' + MIH.esc(row[0]).replace(/^﴿|﴾$/g, '') + '﴾</div><div class="az-ev-b" style="text-align:center">' + MIH.esc(MIH.quran.s[1][0]) + ' · ' + ar(152) + '</div>'; } catch (e) { }
+          cardEl.innerHTML = '<div class="az-closing" style="text-align:center"><div class="az-text" style="text-align:center">' + MIH.esc('تمّت الأذكار، تقبّل الله منك') + '</div>' + ay + '</div>';
+        }
+      }
       if (leftN <= 0 && rankOf(idx, p) < lenOf(idx) - 1) {
         var nj = jAt(idx, rankOf(idx, p) + 1);
         /* the next dhikr replaces this one in place: no render, no scroll (his 16:37 spec) */
@@ -21379,7 +21409,7 @@ document.addEventListener('click', function (e) {
       if (text) { R.acc = (R.acc + ' ' + text).trim(); R.empties = 0; R.early = 0; liveUpdate(''); }
       else if (err === 'early') { R.early = (R.early || 0) + 1; if (R.early > 8) { R.auto = false; R.msg = L('التعرف على الصوت مش شغال على الموبايل ده. اكتب من حفظك بدل الميكروفون.', 'Speech recognition is not working on this device. Type from memory instead.'); } }
       else if (err === 'denied' || err === 'unsupported' || err === 'network' || err === 'declined') {
-        R.auto = false; R.msg = (MIH.voice.msg && MIH.voice.msg[err === 'denied' ? 'denied' : 'err']) || L('تعذّر التعرف على الصوت.', 'Could not use speech recognition.');
+        R.auto = false; R.msg = MIH._tsmSrMsg(err) || (MIH.voice.msg && MIH.voice.msg[err === 'denied' ? 'denied' : 'err']) || L('تعذّر التعرف على الصوت.', 'Could not use speech recognition.');
       } else { R.empties++; if (R.empties >= 3) { R.auto = false; R.msg = L('لم أسمع شيئًا. اضغط الميكروفون للمتابعة.', 'Heard nothing. Tap the microphone to continue.'); } }
       if (R.auto) { setTimeout(listen, 900); syncControls(); } else { MIH.render(); }
     }, { bg: true });
@@ -21503,6 +21533,103 @@ document.addEventListener('click', function (e) {
 </script>
 <style id="qibla-plain">#compass-hint,#qibla-enable,#qibla-help,.qibla-head{display:none!important}#qibla-unavail b{font-weight:600}</style>
 <style id="qibla-compass">#qibla-dialwrap{display:block!important}</style>
+<script id="tsm-srdiag">
+/* tasmee: plain-Arabic cause for a failed speech recognition, with the Android error number (tsm-srdiag) */
+(function () {
+  if (!window.MIH) return;
+  var NAMES = { 1: 'انتهت مهلة الشبكة', 2: 'مشكلة في الشبكة', 3: 'مشكلة في تسجيل الصوت', 4: 'خطأ من خدمة التعرف', 5: 'خطأ في التطبيق', 6: 'لم يُسمع كلام', 7: 'لم يُفهم الكلام', 8: 'خدمة التعرف مشغولة', 9: 'الإذن غير ممنوح', 10: 'كثرة الطلبات', 11: 'الخدمة غير متاحة', 12: 'اللغة غير مدعومة', 13: 'اللغة غير مثبّتة' };
+  MIH._tsmSrMsg = function (err) {
+    var n = MIH._srErr, code = (typeof n === 'number') ? ' (رمز ' + n + ': ' + (NAMES[n] || 'غير معروف') + ')' : '';
+    if (err === 'unsupported') return 'خدمة التعرف على الصوت (Google) غير موجودة أو متوقفة على هذا الجهاز. اكتب من حفظك بدلًا من الميكروفون.';
+    if (err === 'denied') return 'إذن الميكروفون غير ممنوح للتطبيق. فعّله من إعدادات الجهاز ثم اضغط الميكروفون.' + code;
+    if (err === 'network') return 'التعرف على الصوت يحتاج اتصالًا بالإنترنت أو حزمة عربية محمّلة في إعدادات Google.' + code;
+    return 'تعذّر التعرف على الصوت.' + code + ' يمكنك الكتابة من حفظك.';
+  };
+})();
+</script>
+<script id="tasbih-surahs">
+(function () {
+  if (!window.MIH || !MIH.tasbihChoices) return;
+  var base = MIH.tasbihChoices;
+  var SET = [['kursi', 'آية الكرسي', 2, 255, 255, 1], ['ikhlas', 'سورة الإخلاص', 112, 1, 4, 3], ['falaq', 'سورة الفلق', 113, 1, 5, 3], ['nas', 'سورة الناس', 114, 1, 6, 3]];
+  function wording(sn, a, b) {
+    var out = [];
+    for (var i = a; i <= b; i++) { var r = MIH.ayahOf(sn, i); if (r && r[0]) out.push(r[0]); }
+    return out.join(' ');
+  }
+  MIH.tasbihChoices = function () {
+    var out = base.apply(this, arguments);
+    var own = out.filter(function (c) { return c.own; }), plain = out.filter(function (c) { return !c.own; });
+    SET.forEach(function (x) {
+      var w = wording(x[2], x[3], x[4]); if (!w) return;
+      plain.push({ k: 'q:' + x[0], t: x[1] + ': ﴿' + w + '﴾', n: x[5] });
+    });
+    return plain.concat(own);
+  };
+})();
+</script>
+<style id="mushaf-juzbar-css">
+.mp-juzbar{position:sticky;top:0;z-index:30;margin:0 0 8px;padding:9px 14px;text-align:center;font-weight:700;font-size:15px;
+  background:#1c4a3a;color:#f5f6f2;border:1px solid rgba(255,255,255,.14);border-radius:12px}
+html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245744;border-color:#8FAE9B}
+</style>
+<script id="mushaf-juzbar">
+(function () {
+  if (!window.MIH || !MIH.views || !MIH.views.mushafPage || !window.MIH_PAGES) return;
+  var NAMES = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+  function nm(j) { return 'الجزء ' + NAMES[j - 1]; }
+  var P = MIH_PAGES.p, J = MIH_PAGES.j;
+  /* for a page: [juz at top, juz after the boundary, share of the page text before the boundary] or null */
+  function split(n) {
+    var top = P[n - 1][2], nxt = P[n] ? P[n][2] : top;
+    var first = P[n - 1], lim = P[n] || null;
+    for (var j = 0; j < J.length; j++) {
+      var js = J[j][0], ja = J[j][1];
+      var inside = (js > first[0] || (js === first[0] && ja > first[1])) && (!lim || js < lim[0] || (js === lim[0] && ja < lim[1]));
+      if (!inside) continue;
+      var before = 0, total = 0, s0 = first[0], a0 = first[1], seen = false;
+      var s = s0, a = a0, guard = 0;
+      while (guard++ < 400) {
+        if (lim && s === lim[0] && a === lim[1]) break;
+        var row = MIH.ayahOf(s, a); if (!row) { s++; a = 1; if (s > 114) break; continue; }
+        var len = String(row[0]).length;
+        if (s === js && a === ja) seen = true;
+        total += len; if (!seen) before += len;
+        a++; if (a > MIH.quran.s[s - 1][4]) { s++; a = 1; if (s > 114) break; }
+      }
+      return [top, j + 1, total ? before / total : 0.5];
+    }
+    return null;
+  }
+  var base = MIH.views.mushafPage;
+  MIH.views.mushafPage = function (param) {
+    var html = base.apply(this, arguments);
+    var m = /data-page="(\d+)"/.exec(html), n = m ? parseInt(m[1], 10) : 0;
+    var top = n ? P[n - 1][2] : 1;
+    html = html.replace(/(<div class="mp-bar-sub">)[^<·]*·\s*/, '$1');   /* the bar below names the juz, so the page line keeps only the page */
+    return html.replace('<div class="view mp-view">', '<div class="view mp-view"><div class="mp-juzbar" id="mp-juzbar" data-top="' + top + '">' + nm(top) + '</div>');
+  };
+  var lastN = 0, sp = null;
+  function update() {
+    var bar = document.getElementById('mp-juzbar'), st = document.getElementById('mp-stage');
+    if (!bar || !st) return;
+    var n = parseInt(st.getAttribute('data-page'), 10); if (!n) return;
+    if (n !== lastN) { lastN = n; sp = split(n); }
+    var j = P[n - 1][2];
+    if (sp) {
+      var r = st.getBoundingClientRect(), mid = (window.innerHeight * 0.45 - r.top) / Math.max(1, r.height);
+      j = mid >= sp[2] ? sp[1] : sp[0];
+    }
+    var mb = document.querySelector('.mp-bar'); if (mb) { var h = mb.getBoundingClientRect().height; if (h && bar.style.top !== h + 'px') bar.style.top = h + 'px'; }
+    var want = nm(j); if (bar.textContent !== want) bar.textContent = want;
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  document.addEventListener('scroll', update, { passive: true, capture: true });
+  var r0 = MIH.render;
+  MIH.render = function () { var x = r0.apply(this, arguments); lastN = 0; setTimeout(update, 30); setTimeout(update, 400); return x; };
+  MIH._juzSplit = split;
+})();
+</script>
 <script id="city-search">
 (function(){try{function bare(x){return String(x||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647");}function wire(){var inp=document.getElementById("city-search");if(!inp||inp.dataset.wired)return;inp.dataset.wired="1";inp.addEventListener("input",function(){var sel=document.querySelector('select[data-action="city"]');if(!sel||!window.MIH||!MIH.cities)return;var q=bare(inp.value).trim();var cur=sel.value;sel.innerHTML="";MIH.cities.forEach(function(c,i){var hay=bare(c.ar)+" "+bare(c.en);if(q&&hay.indexOf(q)<0)return;var o=document.createElement("option");o.value=String(i);o.textContent=MIH.isAr()?c.ar:c.en;if(String(i)===cur)o.selected=true;sel.appendChild(o);});if(!sel.options.length){var o=document.createElement("option");o.value=cur;o.textContent=MIH.isAr()?"لا نتائج":"No match";sel.appendChild(o);}});}function tick(){setTimeout(wire,80);setTimeout(wire,500);}window.addEventListener("hashchange",tick);document.addEventListener("click",tick,true);if(document.readyState==="complete")tick();else window.addEventListener("load",tick);}catch(e){}})();
 </script>
