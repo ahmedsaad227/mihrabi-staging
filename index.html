@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v198';
+  MIH.VERSION = 'v199';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -23154,6 +23154,22 @@ html:root:root body.mp-on .mp-bn-cr{
 html:root:root body.mp-on .mp-bn-cl{left:-30px!important;transform:scaleY(-1)!important}
 html:root:root body.mp-on .mp-bn-cr{right:-30px!important;transform:scale(-1,-1)!important}
 </style>
+<style id="mih-mushaf-frame11">/* mushaf frame11: the same banner inside the flow */
+html:root:root body.mp-on .mp-banner-flow{margin:18px 10px 14px!important;padding:2px 0 12px!important}
+html:root:root body.mp-on .mp-banner-flow .mp-bn-t{font-size:20px!important}
+</style>
+<script id="mih-mushaf-frame11">
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
+  function surahName(n) { var m = (MIH.quran && MIH.quran.s && MIH.quran.s[n - 1]) || []; return MIH.isAr() ? m[0] : (m[2] || m[1]); }
+  MIH.mpSuraFrame = function (s) {
+    var word = MIH.t ? MIH.t('suraWord') : '\u0633\u0648\u0631\u0629';
+    return '<div class="mp-banner mp-banner-flow"><div class="mp-bn-t">' + esc(word) + ' ' + esc(surahName(s)) +
+      '</div><div class="mp-bn-rail"><i class="mp-bn-cl"></i><i class="mp-bn-cr"></i></div></div>';
+  };
+})();
+</script>
 
 <script id="azkar-advance">
 /* finish one dhikr, move to the next, keep the total counting up */
