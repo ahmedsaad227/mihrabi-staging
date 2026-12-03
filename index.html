@@ -4525,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v186';
+  MIH.VERSION = 'v187';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5939,9 +5939,38 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 
   function pad3(n) { return ('00' + n).slice(-3); }
 
+  /* the APK carries no page scans: from file:// the pages come from the staging
+     origin, every page read is kept in a cache, and the text view is the fallback */
+  MIH.pagesRemote = (function () { try { return location.protocol === 'file:' || location.protocol === 'content:'; } catch (e) { return false; } })();
+  MIH.pagesBase = 'https://ahmedsaad227.github.io/mihrabi-staging/pages/';
+  MIH.pageUrl = function (n) {
+    var f = pad3(n) + '.webp';
+    return MIH.pagesRemote ? MIH.pagesBase + f : 'pages/' + f;
+  };
+  MIH.pagesCachePut = function (u) {
+    try {
+      if (!self.caches || !/^https:/.test(u)) return;
+      caches.open('mihrabi-pages').then(function (c) {
+        c.match(u).then(function (m) { if (!m) { c.add(u).catch(function () { }); } }).catch(function () { });
+      }).catch(function () { });
+    } catch (e) { }
+  };
+  MIH.pagesFromCache = function (el, cb) {
+    try {
+      if (!MIH.pagesRemote || !self.caches || !/^https:/.test(el.src)) { cb(false); return; }
+      caches.open('mihrabi-pages').then(function (c) { return c.match(el.src); }).then(function (m) {
+        if (!m) { cb(false); return; }
+        m.blob().then(function (b) {
+          el.src = URL.createObjectURL(b);
+          cb(true);
+        }).catch(function () { cb(false); });
+      }).catch(function () { cb(false); });
+    } catch (e) { cb(false); }
+  };
+
   function imageStage(n) {
     return '<div class="mp-stage" id="mp-stage" data-page="' + n + '" data-action="mp-page-tap" role="button" tabindex="0">' +
-      '<img id="mp-img" class="mp-pageimg" src="pages/' + pad3(n) + '.webp" ' +
+      '<img id="mp-img" class="mp-pageimg" src="' + MIH.pageUrl(n) + '" ' +
       'alt="' + esc(t('pageWord')) + ' ' + n + '" decoding="async">' +
       '</div>' +
       '<div class="mp-tap-hint">' + esc(t('mpTapHint')) + '</div>';
@@ -18222,7 +18251,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
               if (p2 > MIH.mushafPageCount()) return;
               var im = new Image();
               im.decoding = 'async';
-              im.src = 'pages/' + ('00' + p2).slice(-3) + '.webp';
+              im.src = MIH.pageUrl(p2);
               if (im.decode) { try { im.decode().catch(function () { }); } catch (e) { } }
             })(cur + kk);
           }
@@ -19135,10 +19164,27 @@ MIH.render = render;
   document.addEventListener('error', function (e) {
     var el = e.target;
     if (!el || el.id !== 'mp-img') return;
+    if (!el._cached) {
+      el._cached = true;
+      MIH.pagesFromCache(el, function (ok) {
+        if (ok) return;
+        MIH.state.pageMode = 'text';
+        MIH.save();
+        MIH.toast(t('mpOffline'));
+        render();
+      });
+      return;
+    }
     MIH.state.pageMode = 'text';
     MIH.save();
     MIH.toast(t('mpOffline'));
     render();
+  }, true);
+
+  document.addEventListener('load', function (e) {
+    var el = e.target;
+    if (!el || el.id !== 'mp-img' || !MIH.pagesRemote) return;
+    MIH.pagesCachePut(el.src);
   }, true);
 
   document.addEventListener('change', function (e) {
