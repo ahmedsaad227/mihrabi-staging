@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v194';
+  MIH.VERSION = 'v195';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4814,7 +4814,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   var t = function (k) { return MIH.t(k); };
 
   var PAPERS = [
-    { id: 'cream', name: 'عاجي', bg: '#FBF6E9', fg: '#1B2A22' },
+    { id: 'cream', name: 'عاجي', bg: '#FFF8F0', fg: '#2F2A24' },
     { id: 'white', name: 'أبيض', bg: '#FFFFFF', fg: '#0B0B0B' },
     { id: 'sepia', name: 'بني فاتح', bg: '#F3E7D3', fg: '#2B1F12' },
     { id: 'green', name: 'أخضر', bg: '#E8F0E6', fg: '#12291C' },
@@ -4826,7 +4826,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   MIH.mushafPaper = function () {
     var id = MIH.state.paper;
     if (!MIH.state.paperV2) { MIH.state.paperV2 = 1; MIH.state.paper = id = ''; if (MIH.save) MIH.save(); }   /* v88: white page + black letters, white letters on the night page, unless he picks again */
-    if (!id) id = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'night' : 'white';
+    if (!id) id = 'cream';   /* mushaf-cream: the paper Ahmed asked for, dark theme included */
     for (var i = 0; i < PAPERS.length; i++) { if (PAPERS[i].id === id) return PAPERS[i]; }
     return PAPERS[0];
   };
@@ -5310,16 +5310,19 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     return '<div class="view mp-view">' +
       (n < TOTAL ? '<button class="mp-side mp-side-next" data-action="mp-next" aria-label="' + esc(t('nextPage')) + '">‹</button>' : '') +
       (n > 1 ? '<button class="mp-side mp-side-prev" data-action="mp-prev" aria-label="' + esc(t('prevPage')) + '">›</button>' : '') +
+      /* mushaf-frame: one cream strip, back arrow | surah | المصحف pill | juz | menu */
       '<div class="mp-bar">' +
-        '<span class="mp-icon mp-icon-sp" aria-hidden="true"></span>' +
-        '<div class="mp-bar-mid">' +
-          '<div class="mp-bar-title">' + esc(title) + '</div>' +
-          '<div class="mp-bar-sub">' + esc(t('juzWord')) + ' ' + arNum(r.juz) + ' · ' + esc(t('pageWord')) + ' ' + arNum(n) + ' / ' + arNum(TOTAL) +
-            ((MIH.abRunning && MIH.abRunning()) ? ' · <span class="mp-pace" id="mp-pace">' + esc(t('abJuzIn')) + ' ' + arNum(MIH.abMinutes()) + ' ' + esc(t('abMinUnit')) + '</span>' : '') +
-          '</div>' +
+        '<button class="mp-icon" data-action="nav" data-to="#/quran/index" aria-label="' + esc(MIH.isAr() ? 'فهرس السور' : 'Surah index') + '">\u2630</button>' +
+        '<div class="mp-bar-title">' + esc(String(title).split('·')[0].trim()) + '</div>' +
+        '<button class="mp-pill" data-action="mp-mode" data-v="text" aria-label="' + esc(MIH.isAr() ? 'المصحف' : 'Mushaf') + '">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5z"/></svg>' +
+          '<span>' + esc(MIH.isAr() ? 'المصحف' : 'Mushaf') + '</span><span class="mp-pill-c">\u25be</span></button>' +
+        '<div class="mp-bar-juz">' + esc(t('juzWord')) + ' ' + arNum(r.juz) +
+          ((MIH.abRunning && MIH.abRunning()) ? ' <span class="mp-pace" id="mp-pace">' + esc(t('abJuzIn')) + ' ' + arNum(MIH.abMinutes()) + ' ' + esc(t('abMinUnit')) + '</span>' : '') +
         '</div>' +
-        '<button class="mp-icon" data-action="nav" data-to="#/quran/index" aria-label="' + esc(MIH.isAr() ? 'فهرس السور' : 'Surah index') + '">☰</button>' +
+        '<button class="mp-back" data-action="nav" data-to="#/quran/index" aria-label="' + esc(MIH.isAr() ? 'رجوع' : 'Back') + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '</div>' +
+      '<div class="mp-banner"><i class="mp-bn-l"></i><span class="mp-bn-t">' + esc(title) + '</span><i class="mp-bn-r"></i></div>' +
       '<div class="mp-zoom" role="group" aria-label="' + esc(MIH.isAr() ? 'تكبير الخط' : 'Text size') + '">' +
         '<button data-action="mp-zoom" data-v="-1" aria-label="' + esc(MIH.isAr() ? 'تصغير' : 'Smaller') + '">A\u2212</button>' +
         '<button data-action="mp-zoom" data-v="0" id="mp-zoom-val" aria-label="' + esc(MIH.isAr() ? 'الحجم الأصلي' : 'Reset size') + '">' + Math.round(((parseFloat(MIH.state.mushafZoom) > 0 ? parseFloat(MIH.state.mushafZoom) : 1)) * 100) + '%</button>' +
@@ -5328,6 +5331,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       (mode === 'image'
         ? '<button class="mp-imgbar" data-action="mp-mode" data-v="text">' + esc(t('mpImgBar')) + '</button>' + imageStage(n)
         : '<div class="mp-stage" id="mp-stage" data-page="' + n + '">' + MIH.mushafFrame(n) + '</div>') +
+      '<div class="mp-foot"><span class="mp-foot-h">' + esc(t('juzWord')) + ' ' + arNum(r.juz) + ' \u00b7 ' + esc(MIH.isAr() ? 'الحزب' : 'Hizb') + ' ' + arNum(Math.ceil((r.juz || 1) * 2)) + '</span><span class="mp-foot-p">' + arNum(n) + ' / ' + arNum(TOTAL) + '</span></div>' +
       '<div class="mp-mode seg" id="mp-mode">' +
         '<button data-action="mp-mode" data-v="image" aria-pressed="' + (mode === 'image') + '">' + esc(t('mpModeImage')) + '</button>' +
         '<button data-action="mp-mode" data-v="text" aria-pressed="' + (mode === 'text') + '">' + esc(t('mpModeText')) + '</button>' +
@@ -22885,6 +22889,92 @@ html:root:root .ab-line{position:fixed!important;top:45vh!important;left:0!impor
 /* one layer per page, promoted only while it moves (set from script) */
 html:root:root #mp-sheet,html:root:root #mp-stage{backface-visibility:hidden}
 html:root:root .mp-pageimg{content-visibility:auto}
+</style>
+<style id="mih-mushaf-cream">/* mushaf-cream */
+.mp-view.mp-view{background:#FFF8F0!important}
+.mp-view .mp-sheet,.mp-view .mp-body{background:#FFF8F0!important;color:#2F2A24!important}
+.mp-view .mp-bar{background:transparent!important;border:0;border-bottom:1px solid rgba(139,109,63,.22);border-radius:0;margin:0 0 6px;padding:2px 2px 8px;box-shadow:none}
+.mp-view .mp-bar-title{color:#2F2A24;font-weight:700}
+.mp-view .mp-bar-sub{color:#7A6A55}
+.mp-view .mp-icon,.mp-view .mp-back{background:transparent;border:1px solid rgba(139,109,63,.25);color:#4A3F31;box-shadow:none}
+.mp-view .mp-zoom button{background:transparent;border:1px solid rgba(139,109,63,.25);color:#4A3F31}
+.mp-view .mp-mode button{background:transparent;border-color:rgba(139,109,63,.25);color:#4A3F31}
+.mp-view .mp-mode button[aria-pressed="true"]{background:#EDDDCD;color:#2F2A24;border-color:#D9C6AC}
+.mp-view .mp-nav .mp-btn{background:transparent;border:1px solid rgba(139,109,63,.25);color:#4A3F31}
+.mp-view .mp-jump{background:transparent;border:1px solid rgba(139,109,63,.25);color:#2F2A24}
+</style>
+<style id="mih-mushaf-frame">/* mushaf-frame */
+html:root:root body.mp-on{background:#FFF8F0!important}
+html:root:root body.mp-on .app{background:#FFF8F0!important}
+html:root:root body.mp-on .mp-view{background:#FFF8F0!important}
+.mp-view .mp-bar{display:flex;align-items:center;gap:10px;background:transparent!important;border:0!important;border-bottom:1px solid rgba(139,109,63,.22)!important;border-radius:0!important;box-shadow:none!important;margin:0 0 8px!important;padding:6px 2px 9px!important}
+.mp-view .mp-bar-title{flex:1;text-align:center;font-weight:700;font-size:15px;color:#2F2A24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-view .mp-back,.mp-view .mp-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:transparent;border:1px solid rgba(139,109,63,.28);color:#4A3F31;box-shadow:none;font-size:17px;line-height:1}
+.mp-view .mp-pill{display:inline-flex;align-items:center;gap:5px;flex:none;padding:5px 11px;border-radius:999px;background:#EDDDCD;color:#4A3F31;border:1px solid #DCC9AE;font-size:12.5px;font-weight:600;cursor:pointer}
+.mp-view .mp-pill svg{opacity:.85}
+.mp-view .mp-pill-c{font-size:10px;opacity:.75;line-height:1}
+.mp-view .mp-bar-juz{flex:none;font-size:12px;color:#7A6A55;font-weight:600;white-space:nowrap}
+.mp-view .mp-bar-juz .mp-pace{color:#8A6A2F}
+.mp-banner{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.mp-banner .mp-bn-l,.mp-banner .mp-bn-r{flex:1;height:9px;border-top:1px solid rgba(139,109,63,.45);border-bottom:1px solid rgba(139,109,63,.45);position:relative}
+.mp-banner .mp-bn-l:before,.mp-banner .mp-bn-r:before{content:"";position:absolute;top:2px;width:5px;height:5px;border:1px solid rgba(139,109,63,.55);transform:rotate(45deg)}
+.mp-banner .mp-bn-l:before{left:0}
+.mp-banner .mp-bn-r:before{right:0}
+.mp-banner .mp-bn-d{width:9px;height:9px;border:1px solid rgba(139,109,63,.6);transform:rotate(45deg);background:#FFF8F0}
+.mp-view .mp-stage{background:#FFF8F0;border:1px solid rgba(139,109,63,.28);border-radius:12px;padding:8px 6px;box-shadow:none}
+.mp-view .mp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 2px;font-size:12px;color:#7A6A55;font-weight:600}
+.mp-view .mp-foot-p{font-variant-numeric:tabular-nums;color:#4A3F31}
+.mp-view .ab-bar{background:#FFF8F0!important;border:1px solid rgba(139,109,63,.28)!important;box-shadow:none!important;color:#2F2A24!important}
+.mp-view .ab-bar .ab-label{color:#7A6A55!important}
+.mp-view .ab-bar .ab-track{background:rgba(139,109,63,.18)!important}
+.mp-view .ab-bar .ab-fill{background:#A98545!important}
+.mp-view .ab-bar .ab-play{background:#EDDDCD!important;border-color:#DCC9AE!important;color:#4A3F31!important}
+</style>
+<style id="mih-mushaf-frame2">/* mushaf frame2 */
+html:root:root body.mp-on .mp-view .mp-juzbar{background:#F6EBD9!important;color:#4A3F31!important;border:1px solid rgba(139,109,63,.22)!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .mp-bar{color:#2F2A24!important}
+html:root:root body.mp-on .mp-view .mp-stage{background:#FFF8F0!important;color:#2F2A24!important}
+html:root:root body.mp-on .mp-view .mp-zoom button{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#4A3F31!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .mp-mode.seg{background:transparent!important;border:0!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .mp-mode button{background:transparent!important;color:#4A3F31!important;border:1px solid rgba(139,109,63,.28)!important}
+html:root:root body.mp-on .mp-view .mp-mode button[aria-pressed="true"]{background:#EDDDCD!important;color:#2F2A24!important;border-color:#DCC9AE!important}
+html:root:root body.mp-on .mp-view .mp-nav .mp-btn{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#4A3F31!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .mp-jump{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#2F2A24!important}
+html:root:root body.mp-on .mp-view .mp-side{background:rgba(139,109,63,.10)!important;color:#7A6A55!important;border-color:rgba(139,109,63,.20)!important}
+html:root:root body.mp-on .mp-view .mp-pill{background:#EDDDCD!important;color:#4A3F31!important;border:1px solid #DCC9AE!important}
+html:root:root body.mp-on .mp-view .mp-back,html:root:root body.mp-on .mp-view .mp-icon{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#4A3F31!important}
+html:root:root body.mp-on .mp-view .mp-foot{color:#7A6A55!important}
+html:root:root body.mp-on .mp-view .mp-foot-p{color:#4A3F31!important}
+html:root:root body.mp-on .mp-view .ab-bar{background:#FFF8F0!important;border:1px solid rgba(139,109,63,.28)!important;color:#2F2A24!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-label{color:#7A6A55!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-track{background:rgba(139,109,63,.16)!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-fill{background:#A98545!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-play{background:#EDDDCD!important;border-color:#DCC9AE!important;color:#4A3F31!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-min{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#4A3F31!important}
+</style>
+<style id="mih-mushaf-frame3">/* mushaf frame3 */
+html:root:root body.mp-on .mp-view .mp-bar-title{color:#2F2A24!important;opacity:1!important}
+html:root:root body.mp-on .mp-view .mp-bar-sub{color:#7A6A55!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-speed{background:#EDDDCD!important;border:1px solid #DCC9AE!important;color:#4A3F31!important;box-shadow:none!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-sbtn{background:transparent!important;border:1px solid rgba(139,109,63,.28)!important;color:#4A3F31!important}
+html:root:root body.mp-on .mp-view .ab-bar .ab-x{color:#7A6A55!important}
+html:root:root body.mp-on .mp-view .mp-foot{display:flex!important}
+</style>
+<style id="mih-mushaf-frame4">/* mushaf frame4 */
+html:root:root body.mp-on .mp-view .mp-bar,html:root:root body.mp-on .mp-view .mp-bar *{-webkit-text-fill-color:currentColor!important}
+html:root:root body.mp-on .mp-view .mp-bar-title{-webkit-text-fill-color:#2F2A24!important;color:#2F2A24!important}
+html:root:root body.mp-on .mp-view .mp-banner{display:flex;align-items:center;gap:10px;margin:4px 2px 8px}
+html:root:root body.mp-on .mp-view .mp-banner .mp-bn-l,html:root:root body.mp-on .mp-view .mp-banner .mp-bn-r{flex:1;height:11px;border-top:1px solid rgba(139,109,63,.5);border-bottom:1px solid rgba(139,109,63,.5);position:relative}
+html:root:root body.mp-on .mp-view .mp-banner .mp-bn-l:after,html:root:root body.mp-on .mp-view .mp-banner .mp-bn-r:after{content:"";position:absolute;top:3px;width:5px;height:5px;border:1px solid rgba(139,109,63,.6);transform:rotate(45deg)}
+html:root:root body.mp-on .mp-view .mp-banner .mp-bn-l:after{left:0}
+html:root:root body.mp-on .mp-view .mp-banner .mp-bn-r:after{right:0}
+html:root:root body.mp-on .mp-view .mp-bn-t{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:#8A6A2F;-webkit-text-fill-color:#8A6A2F;padding:0 4px;letter-spacing:.2px}
+</style>
+<style id="mih-mushaf-frame5">/* mushaf frame5 */
+html:root:root body.mp-on .mp-view .mp-bar-title{font-size:12.5px!important;flex:1 1 auto!important;min-width:0!important;overflow:visible!important;text-overflow:clip!important}
+html:root:root body.mp-on .mp-view .mp-bar-juz{font-size:11px!important;padding:0 2px!important}
+html:root:root body.mp-on .mp-view .mp-pill{font-size:11.5px!important;padding:0 8px!important;height:28px!important}
+html:root:root body.mp-on .mp-view .mp-bar{gap:4px!important}
 </style>
 
 <script id="azkar-advance">
