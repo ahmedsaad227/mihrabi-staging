@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v195';
+  MIH.VERSION = 'v196';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -19705,43 +19705,53 @@ MIH.render = render;
   };
 
 
-  /* mushaf-frame6: the bar follows the reading position */
+  /* mushaf-livepos: bar, banner, ayah, page and juz all follow the reading position */
   (function () {
-    function surahsOn(n) {
-      var out = [];
-      try { MIH.pageAyahs(n).forEach(function (x) { if (out.indexOf(x.s) === -1) out.push(x.s); }); } catch (e) {}
-      return out;
-    }
-    function sync() {
+    function tick() {
       try {
-      var st = document.getElementById('mp-stage');
-      if (!st) return;
-      try { document.documentElement.setAttribute('data-mp-paper', MIH.mushafPaper().id); } catch (e0) {}
-      var n = parseInt(st.getAttribute('data-page'), 10) || 1;
-      var r; try { r = MIH.pageRange(n); } catch (e) { return; }
-      var ss = surahsOn(n);
-      var tt = document.querySelector('.mp-bar-title');
-      var jj = document.querySelector('.mp-bar-juz');
-      var fh = document.querySelector('.mp-foot-h');
-      var fp = document.querySelector('.mp-foot-p');
-      if (tt && ss.length) {
-        var nm = t('suraWord') + ' ' + MIH.surahName(ss[0]);
-        if (tt.textContent !== nm) tt.textContent = nm;
-      }
-      var bn = document.querySelector('.mp-bn-t');
-      if (bn && tt && bn.textContent !== tt.textContent) bn.textContent = tt.textContent;
-      if (jj && !jj.querySelector('.mp-pace')) {
-        var jt = t('juzWord') + ' ' + MIH.arNum(r.juz);
-        if (jj.textContent !== jt) jj.textContent = jt;
-      }
-      if (fh) {
-        var ft = t('juzWord') + ' ' + MIH.arNum(r.juz) + ' · ' + (MIH.isAr() ? 'الحزب' : 'Hizb') + ' ' + MIH.arNum(Math.ceil((r.juz || 1) * 2));
-        if (fh.textContent !== ft) fh.textContent = ft;
-      }
+        var bar = document.querySelector('.mp-bar-title');
+        if (!bar) return;
+        var bn = document.querySelector('.mp-bn-t');
+        var sub = document.querySelector('.mp-bar-sub');
+        var jj = document.querySelector('.mp-bar-juz');
+        var fh = document.querySelector('.mp-foot-h');
+        var fp = document.querySelector('.mp-foot-p');
+        var ays = document.querySelectorAll('[data-s][data-a]');
+        if (!ays.length) return;
+        var LINE = 170, cur = null;
+        for (var i = 0; i < ays.length; i++) {
+          var r = ays[i].getBoundingClientRect();
+          if (r.bottom > LINE) { cur = ays[i]; break; }
+        }
+        if (!cur) return;
+        var sn = parseInt(cur.getAttribute('data-s'), 10) || 1;
+        var an = parseInt(cur.getAttribute('data-a'), 10) || 1;
+        var pg = MIH.pageForAyah ? MIH.pageForAyah(sn, an) : 1;
+        var rng = MIH.pageRange ? MIH.pageRange(pg) : { juz: 1 };
+        var nm = t('suraWord') + ' ' + MIH.surahName(sn);
+        if (bar.textContent !== nm) bar.textContent = nm;
+        if (bn && bn.textContent !== nm) bn.textContent = nm;
+        if (sub) {
+          var st = (MIH.isAr() ? 'آية ' : 'Ayah ') + MIH.arNum(an) + ' · ' + t('pageWord') + ' ' + MIH.arNum(pg);
+          if (sub.textContent !== st) sub.textContent = st;
+        }
+        if (jj && !jj.querySelector('.mp-pace')) {
+          var jt = t('juzWord') + ' ' + MIH.arNum(rng.juz);
+          if (jj.textContent !== jt) jj.textContent = jt;
+        }
+        if (fh) {
+          var ft = t('juzWord') + ' ' + MIH.arNum(rng.juz) + ' · ' + (MIH.isAr() ? 'الحزب' : 'Hizb') + ' ' + MIH.arNum(Math.ceil((rng.juz || 1) * 2));
+          if (fh.textContent !== ft) fh.textContent = ft;
+        }
+        if (fp) {
+          var tot = fp.textContent.indexOf('/') > -1 ? fp.textContent.split('/').pop().trim() : '';
+          var pn = MIH.arNum(pg) + (tot ? ' / ' + tot : '');
+          if (fp.textContent !== pn) fp.textContent = pn;
+        }
       } catch (e) {}
     }
-    setInterval(sync, 400);
-    document.addEventListener('mp:page', sync);
+    setInterval(tick, 350);
+    document.addEventListener('scroll', tick, { passive: true });
   })();
 
   /* ---------- start ---------- */
@@ -21441,7 +21451,7 @@ document.addEventListener('click', function (e) {
       var w = T.words(ayahText(s, a)); bounds.push({ a: a, from: words.length, to: words.length + w.length });
       w.forEach(function (x) { words.push(x); });
     }
-    return { s: s, f: f, t: t, words: words, bounds: bounds, acc: '', res: null, phase: 'recite', busy: false, auto: false, typed: false, msg: '', empties: 0 };
+    return { s: s, f: f, t: t, words: words, bounds: bounds, acc: '', res: null, phase: 'recite', busy: false, auto: false, typed: false, msg: '', empties: 0, cur: f, shown: (function(){ var o = {}; o[f] = 1; return o; })() };
   }
   function ayahOf(i) { for (var k = 0; k < R.bounds.length; k++) if (i < R.bounds[k].to) return R.bounds[k].a; return R.t; }
   /* align the heard text to the best-fitting PREFIX of the range, so stopping early or reciting slowly does not mark the end of the range as wrong; the unreached rest is 'missed' */
@@ -21464,14 +21474,14 @@ document.addEventListener('click', function (e) {
     return (R._lr && i <= R._lp) ? R._lr[i].st : null;
   }
   function paint() {
-    var box = document.getElementById('tr-words'); if (!box) return;
-    var kids = box.querySelectorAll('[data-i]');
+    var kids = document.querySelectorAll('.trv-aya [data-i]');
+    if (!kids.length) return;
     for (var k = 0; k < kids.length; k++) {
       var i = +kids[k].getAttribute('data-i'), st = stateOf(i), w = R.words[i];
-      kids[k].className = 'tsm-w ' + (st === 'ok' ? 'ok' : st ? 'wrong' : 'hid');
+      /* a revealed ayah shows its words; only the marks change as the recogniser hears them */
+      kids[k].className = 'trv-w' + (st === 'ok' ? ' ok' : st ? ' wrong' : '');
       var heard = (st === 'wrong' && R.phase !== 'done' && R._lr && R._lr[i]) ? (R._lr[i].heard || '') : '';
-      kids[k].innerHTML = '<span class="tsm-wt">' + (st ? esc(heard || w) : '<span class="tsm-blank" style="width:' + Math.max(2.2, T.norm(w).length * 0.62) + 'ch"></span>') + '</span>' +
-        (heard ? '<span class="tsm-fix">' + esc(w) + '</span>' : '');
+      kids[k].innerHTML = esc(heard || w) + (heard ? '<span class="tsm-fix"> ' + esc(w) + '</span>' : '');
     }
   }
   function liveUpdate(text) {
@@ -21555,17 +21565,39 @@ document.addEventListener('click', function (e) {
         '<div class="tsm-actions"><button class="btn btn-primary" data-tr="again">' + esc(L('أعد المدى', 'Recite the range again')) + '</button><button class="btn btn-ghost" data-tr="exit">' + esc(L('رجوع', 'Back')) + '</button></div></div>';
     }
     var canMic = MIH.voice && MIH.voice.canListen && MIH.voice.canListen();
-    return '<div class="view tsm"><div class="tsm-top"><button class="az-icon" data-tr="exit" aria-label="' + esc(L('رجوع', 'Back')) + '">\u2039</button><div class="tsm-title">' + esc(surahName(R.s)) + ' ' + esc(num(R.f)) + '\u2013' + esc(num(R.t)) + '</div><div class="tsm-count num">' + num(total) + ' ' + esc(L('كلمة', 'words')) + '</div></div>' +
-      '<div class="card tsm-card"><div class="tsm-words" id="tr-words" dir="rtl">' + wordsHtml() + '</div></div>' +
-      '<div class="tsm-actions">' +
-      (canMic ? '<button class="tsm-mic' + (R.auto ? ' on' : '') + '" data-tr="mic" aria-label="' + esc(L('سمّع بالميكروفون', 'Recite with the microphone')) + '"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') +
-      '<button class="btn" data-tr="type">' + esc(L('اكتب من حفظك', 'Type it')) + '</button>' +
-      '<button class="btn btn-primary" data-tr="finish">' + esc(L('إنهاء وعرض النتيجة', 'Finish and see the result')) + '</button></div>' +
+    function card(b) {
+      var shown = !!R.shown[b.a], cur = b.a === R.cur, body;
+      if (shown) {
+        var ws = '';
+        for (var i = b.from; i < b.to; i++) {
+          var st = stateOf(i), w = R.words[i];
+          ws += '<span class="trv-w' + (st === 'ok' ? ' ok' : st ? ' wrong' : '') + '" data-i="' + i + '">' + esc(w) + '</span> ';
+        }
+        body = '<div class="trv-txt" dir="rtl">' + ws + '</div>';
+      } else {
+        body = '<button class="trv-veil" data-tr="show-one" data-a="' + b.a + '"><span>' + esc(L('الآية ', 'Ayah ')) + esc(num(b.a)) + '</span><small>' + esc(L('اضغط لإظهارها', 'Tap to show')) + '</small></button>';
+      }
+      return '<div class="trv-aya' + (cur ? ' trv-cur' : '') + (shown ? ' trv-on' : '') + '" data-a="' + b.a + '"><div class="trv-num">' + esc(num(b.a)) + '</div>' + body + '</div>';
+    }
+    return '<div class="view tsm trv"><div class="tsm-top"><button class="az-icon" data-tr="exit" aria-label="' + esc(L('رجوع', 'Back')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<div class="tsm-title">' + esc(surahName(R.s)) + ' \u00b7 ' + esc(num(R.f)) + (R.t > R.f ? '\u2013' + esc(num(R.t)) : '') + '</div>' +
+        '<div class="tsm-count num">' + esc(num(R.cur)) + '</div></div>' +
+      '<div class="trv-bar">' +
+        '<button class="btn btn-sm" data-tr="show" data-n="1">' + esc(L('أظهر ١', 'Show 1')) + '</button>' +
+        '<button class="btn btn-sm" data-tr="show" data-n="2">' + esc(L('أظهر ٢', 'Show 2')) + '</button>' +
+        '<button class="btn btn-sm" data-tr="show" data-n="3">' + esc(L('أظهر ٣', 'Show 3')) + '</button>' +
+        '<button class="btn btn-sm btn-ghost" data-tr="hide">' + esc(L('أخفِ', 'Hide')) + '</button>' +
+      '</div>' +
+      '<div class="trv-list">' + R.bounds.map(card).join('') + '</div>' +
+      '<div class="trv-foot">' +
+        '<button class="btn btn-ghost" data-tr="prev"' + (R.cur <= R.f ? ' disabled' : '') + '>\u2039 ' + esc(L('السابق', 'Previous')) + '</button>' +
+        (canMic ? '<button class="trv-mic' + (R.auto ? ' on' : '') + '" data-tr="mic" aria-label="' + esc(L('سمّع بالميكروفون', 'Recite with the microphone')) + '"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') +
+        '<button class="btn btn-ghost" data-tr="next"' + (R.cur >= R.t ? ' disabled' : '') + '>' + esc(L('التالي', 'Next')) + ' \u203a</button>' +
+      '</div>' +
       '<p class="sub" id="tr-state"></p><p class="sub" id="tr-live" dir="rtl"></p>' +
       (R.msg ? '<p class="sub tsm-msg">' + esc(R.msg) + '</p>' : '') +
-      (canMic ? '' : '<p class="sub">' + esc(L('الميكروفون غير متاح هنا. استخدم الكتابة.', 'Microphone checking is not available here. Use typing.')) + '</p>') +
-      (R.typed ? '<div class="card"><textarea id="tr-typed" dir="rtl" rows="5" placeholder="' + esc(L('اكتب المدى كله من حفظك', 'Type the whole range from memory')) + '" style="width:100%;font:inherit;font-size:18px"></textarea></div>' : '') +
-      '<p class="sub">' + esc(L('الكلمات تظهر وهي صحيحة، وتحمرّ الكلمة الخاطئة مكانها وتكمل أنت دون توقف. قائمة الأخطاء تظهر بعد الإنهاء فقط.', 'Right words appear as you go; a wrong word turns red in place and you keep reciting. The mistakes list shows only after you finish.')) + '</p></div>';
+      '<button class="btn btn-primary trv-done" data-tr="finish" style="width:100%;margin:10px 0 4px">' + esc(L('إنهاء وعرض النتيجة', 'Finish and see the result')) + '</button>' +
+      '<p class="sub trv-hint">' + esc(L('أظهر ما تحتاجه ثم أخفِه وسمّع من حفظك. الميكروفون يعلّم الكلمات تقديرًا وليس حكمًا.', 'Reveal what you need, hide it again and recite from memory. The microphone marks words as an estimate, not a ruling.')) + '</p></div>';
   }
   var prev = MIH.views.tasmee;
   MIH.views.tasmee = function () { if (R) return viewRange(); return prev.apply(this, arguments); };
@@ -21582,7 +21614,15 @@ document.addEventListener('click', function (e) {
     if (a === 'exit') { try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } MIH._voiceInterim = null; R = null; live = ''; MIH.render(); }
     else if (a === 'again') { R = build(R.s, R.f, R.t); live = ''; MIH.render(); }
     else if (a === 'mic') { if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } syncControls(); } else { R.auto = true; listen(); } }
-    else if (a === 'type') { R.typed = !R.typed; MIH.render(); var ta = document.getElementById('tr-typed'); if (ta) ta.focus(); }
+    else if (a === 'show') {
+      var cnt = parseInt(b.getAttribute('data-n'), 10) || 1;
+      for (var k2 = 0; k2 < cnt; k2++) { var aa = R.cur + k2; if (aa <= R.t) R.shown[aa] = 1; }
+      MIH.render();
+    }
+    else if (a === 'show-one') { var ao = parseInt(b.getAttribute('data-a'), 10) || R.cur; R.cur = ao; R.shown[ao] = 1; MIH.render(); }
+    else if (a === 'hide') { R.shown = {}; MIH.render(); }
+    else if (a === 'prev') { if (R.cur > R.f) R.cur--; MIH.render(); }
+    else if (a === 'next') { if (R.cur < R.t) R.cur++; MIH.render(); }
     else if (a === 'finish') { var t2 = document.getElementById('tr-typed'); if (t2 && t2.value.trim()) R.acc = (R.acc + ' ' + t2.value.trim()).trim(); finish(); }
   }, true);
   /* repaint inline marks after every render of the range page */
@@ -23044,6 +23084,27 @@ html:root:root body.mp-on .mp-bn-t{font-size:14.5px!important}
 </style>
 <style id="mih-mushaf-frame8">/* mushaf frame8 */
 html[data-mp-paper="cream"] .mp-pageimg{filter:none!important;background:#FFF8F0!important}
+</style>
+<style id="mih-tasmee-reveal">/* tasmee reveal */
+.trv-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.trv-bar .btn{flex:1 1 auto;min-width:0;white-space:nowrap}
+.trv-list{display:flex;flex-direction:column;gap:10px}
+.trv-aya{position:relative;background:var(--surface,#fff);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:12px 14px}
+.trv-aya.trv-cur{border-color:var(--gold-600,#B8912F);box-shadow:0 0 0 1px var(--gold-600,#B8912F) inset;background:rgba(184,145,47,.10)}
+.trv-num{position:absolute;top:8px;inset-inline-start:10px;font-size:11px;color:var(--gold-600,#B8912F);font-weight:700}
+.trv-txt{font-family:'Mihrabi Quran','Amiri Quran',serif;font-size:22px;line-height:2.15;padding-inline-start:16px;display:block}
+.trv-veil{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:9px;background:rgba(0,0,0,.04);color:var(--ink,#22312B);font-size:14px;opacity:.75}
+.trv-veil small{font-size:11px;opacity:.8}
+.trv-w{display:inline;padding:0 1px;border-radius:4px}
+.trv-w.ok{color:inherit}
+.trv-w.wrong{background:rgba(196,112,140,.20);text-decoration:underline wavy rgba(196,112,140,.75);text-underline-offset:4px}
+.trv-txt{display:block}
+.trv-w.wrong{background:rgba(196,112,140,.22);text-decoration:underline wavy rgba(196,112,140,.7)}
+.trv-foot{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.trv-foot .btn{flex:1 1 auto}
+.trv-mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold-600,#B8912F);background:transparent;color:var(--gold-600,#B8912F);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.trv-mic.on{background:var(--gold-600,#B8912F);color:#fff}
+.trv-hint{margin:6px 0 20px}
 </style>
 
 <script id="azkar-advance">
