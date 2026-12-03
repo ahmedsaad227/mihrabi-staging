@@ -19716,6 +19716,7 @@ MIH.render = render;
       try {
       var st = document.getElementById('mp-stage');
       if (!st) return;
+      try { document.documentElement.setAttribute('data-mp-paper', MIH.mushafPaper().id); } catch (e0) {}
       var n = parseInt(st.getAttribute('data-page'), 10) || 1;
       var r; try { r = MIH.pageRange(n); } catch (e) { return; }
       var ss = surahsOn(n);
@@ -23040,6 +23041,9 @@ html:root:root body.mp-on .mp-banner:after{content:'';position:absolute;top:50%;
 html:root:root body.mp-on .mp-banner:before{left:9px}
 html:root:root body.mp-on .mp-banner:after{right:9px;transform:scaleX(-1)!important}
 html:root:root body.mp-on .mp-bn-t{font-size:14.5px!important}
+</style>
+<style id="mih-mushaf-frame8">/* mushaf frame8 */
+html[data-mp-paper="cream"] .mp-pageimg{filter:none!important;background:#FFF8F0!important}
 </style>
 
 <script id="azkar-advance">
