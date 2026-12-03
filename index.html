@@ -4525,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v182';
+  MIH.VERSION = 'v183';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -21567,6 +21567,13 @@ document.addEventListener('click', function (e) {
   setTimeout(sync, 200); setTimeout(sync, 900);
 })();
 </script>
+<style id="adhkar-clean-5">
+[data-theme="dark"] .az-card{background:#245744;border-color:rgba(255,255,255,.14)}
+[data-theme="dark"] .az-dock{background:#245744;border-color:rgba(255,255,255,.14);box-shadow:none}
+[data-theme="dark"] .az-tap{background:#245744;border-color:rgba(255,255,255,.22)}
+[data-theme="dark"] .az-tap-n{color:#fff}
+[data-theme="dark"] .az-tap-big::after{background:#245744}
+</style>
 <script id="tasbih-surahs">
 (function () {
   if (!window.MIH || !MIH.tasbihChoices) return;
