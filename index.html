@@ -4525,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v181';
+  MIH.VERSION = 'v182';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -11604,7 +11604,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
    the two screens never disagree. */
 (function () {
   /* the source marks a quoted dhikr with (( )); show proper quotation marks so the brackets do not flip under right-to-left */
-  function azQ(t) { return String(t || '').replace(/\(\(/g, '\u00AB').replace(/\)\)/g, '\u00BB').replace(/\s*[\(\uFF08]([^()]*)[\)\uFF09]\s*\.?\s*$/, function (m, g) { return /\u0645\u0631[\u064B-\u065F\u0670]*[\u0629\u0627]|\u062b\u0644\u0627\u062b/.test(g.replace(/[\u064B-\u065F\u0670]/g, '')) ? '' : m; }); }   /* adhkar-clean-3 */
+  function azBr(t) { var m = String(t || '').match(/\[[^\]]*\]/g); if (!m) return ''; return m.map(function (x) { return x.replace(/^\[|\]$/g, '').replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x; }).join('\n'); }
+  function azQ(t) { return String(t || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\(\(/g, '\u00AB').replace(/\)\)/g, '\u00BB').replace(/\s*[\(\uFF08]([^()]*)[\)\uFF09]\s*\.?\s*$/, function (m, g) { return /\u0645\u0631[\u064B-\u065F\u0670]*[\u0629\u0627]|\u062b\u0644\u0627\u062b/.test(g.replace(/[\u064B-\u065F\u0670]/g, '')) ? '' : m; }); }   /* adhkar-clean-3 */
   'use strict';
   var MIH = window.MIH;
   if (!MIH) return;
@@ -11716,13 +11717,15 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var src = (MIH.azkarSrc && MIH.azkarSrc[idx + ':' + p]) || '';
     var when = z && z.tm === 'both' ? (isAr ? 'تُقال صباحًا ومساءً' : 'Said morning and evening') : '';
     var line = (z && z.s) || '';
-    if (!src && !when && !line) return '';
+    var br = z ? azBr(z.t) : '';   /* adhkar-clean-4 */
+    if (!src && !when && !line && !br) return '';
     if (!MIH.state.azkarEvV2) { MIH.state.azkarEvV2 = 1; MIH.state.azkarEv = false; }
     var open = !!MIH.state.azkarEv;
     return '<button class="az-ev-btn az-ev-arrow" data-az="ev" aria-expanded="' + open + '" aria-label="' + esc(open ? (isAr ? 'إخفاء الدليل والتفاصيل' : 'Hide details') : (isAr ? 'الدليل والتفاصيل' : 'Evidence and details')) + '">' +
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="' + (open ? 'transform:rotate(180deg)' : '') + '"><path d="M6 9l6 6 6-6"/></svg></button>' +
       (open ? '<div class="az-ev">' + (when ? '<div class="az-ev-b">' + esc(when) + '</div>' : '') +
         (line ? '<div class="az-ev-b">' + esc(line) + '</div>' : '') +
+        (br ? '<div class="az-ev-b" style="white-space:pre-line">' + esc(br) + '</div>' : '') +
         (src ? '<div class="az-ev-t">' + esc(isAr ? 'التخريج' : 'Citation') + '</div><div class="az-ev-b">' + esc(src) + '</div>' : '') + '</div>' : '');
   }
 
@@ -21545,6 +21548,23 @@ document.addEventListener('click', function (e) {
     if (err === 'network') return 'التعرف على الصوت يحتاج اتصالًا بالإنترنت أو حزمة عربية محمّلة في إعدادات Google.' + code;
     return 'تعذّر التعرف على الصوت.' + code + ' يمكنك الكتابة من حفظك.';
   };
+})();
+</script>
+<script id="adhkar-clean-4">
+(function () {
+  function sync() {
+    var m = document.getElementById('az-mine'); if (!m) return;
+    var open = !!document.querySelector('.az-ev-btn[aria-expanded="true"]');
+    if (open) m.style.removeProperty('display');
+    else m.style.setProperty('display', 'none', 'important');
+  }
+  var t = null;
+  function soon() { clearTimeout(t); t = setTimeout(sync, 30); }
+  try {
+    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+  } catch (e) {}
+  document.addEventListener('click', soon, true);
+  setTimeout(sync, 200); setTimeout(sync, 900);
 })();
 </script>
 <script id="tasbih-surahs">
