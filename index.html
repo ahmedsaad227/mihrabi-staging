@@ -3841,7 +3841,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v207';
+  MIH.VERSION = 'v208';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -7620,6 +7620,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     if (z.tab === undefined) z.tab = 'money';
     if (!z.anType) z.anType = 'camels';
     if (!z.crWater) z.crWater = 'rain';
+    if (!z.nisabOn) z.nisabOn = 'lower';
     return z;
   }
   MIH.zakatCompute = function (z) {
@@ -7629,9 +7630,11 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var wealth = n(z.cash) + n(z.gold) * n(z.gp) * (karat / 24) + n(z.silver) * n(z.sp) + n(z.goods) - n(z.debts);
     var ng = n(z.gp) ? 85 * n(z.gp) : 0;
     var ns = n(z.sp) ? 595 * n(z.sp) : 0;
+    var pick = z.nisabOn || 'lower';   /* mih-zakat-208 */
     var nisab = 0;
-    if (ng && ns) nisab = Math.min(ng, ns);
-    else nisab = ng || ns;
+    if (pick === 'gold') nisab = ng;
+    else if (pick === 'silver') nisab = ns;
+    else nisab = (ng && ns) ? Math.min(ng, ns) : (ng || ns);
     var due = (nisab > 0 && wealth >= nisab) ? wealth * 0.025 : 0;
     return { wealth: wealth, nisab: nisab, nisabGold: ng, nisabSilver: ns, due: due, hasPrice: nisab > 0 };
   };
@@ -7815,6 +7818,10 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var res = MIH.zakatCompute(z);
       body = '<div class="card">' +
         '<div id="z-out" class="z-sum" style="padding:10px 12px;border-radius:12px;background:var(--bg-2);margin-bottom:6px">' + zakatOut(res) + '</div>' +
+        '<div class="zk-tabs zk-tabs-sub" style="margin-top:8px">' +
+        [['lower', isAr ? 'الأقل من النصابين' : 'Lower of the two'], ['gold', isAr ? 'نصاب الذهب' : 'Gold nisab'], ['silver', isAr ? 'نصاب الفضة' : 'Silver nisab']].map(function (x) {
+          return '<button class="zk-tab' + ((z.nisabOn || 'lower') === x[0] ? ' is-on' : '') + '" data-zk="nisabOn" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+        }).join('') + '</div>' +
         curSel + karatSel +
         field('cash', tx('zakCash')) + field('gold', tx('zakGold')) + field('silver', tx('zakSilver')) +
         field('goods', tx('zakGoods')) + field('debts', tx('zakDebts')) +
@@ -7866,9 +7873,21 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       return '<div class="rowflex" style="justify-content:space-between;margin:6px 0"><span>' + esc(label) + '</span>' +
         '<b class="num"' + (strong ? ' style="font-size:1.2em"' : '') + '>' + val + '</b></div>';
     };
-    var cur = (MIH.state.zakat && MIH.state.zakat.cur) || 'EGP';
+    var zz = MIH.state.zakat || {};
+    var cur = zz.cur || 'EGP';
+    var isArO = MIH.isAr();
     var f = function (v) { return MIH.zakFmt ? MIH.zakFmt(v) + ' ' + cur : v.toFixed(2); };
-    var html = line(tx('zakNet'), f(r.wealth)) + line(tx('zakNisab'), f(r.nisab)) +
+    /* mih-zakat-208: both nisabs are always shown with their weight, and the one the verdict
+       uses is named. The app starts on the lower of the two and says so; he can switch. */
+    var pickO = zz.nisabOn || 'lower';
+    var pickName = pickO === 'gold' ? (isArO ? 'الذهب ٨٥ جم' : 'gold 85g')
+      : pickO === 'silver' ? (isArO ? 'الفضة ٥٩٥ جم' : 'silver 595g')
+        : (isArO ? 'الأقل من النصابين' : 'the lower of the two');
+    var html = line(tx('zakNet'), f(r.wealth)) +
+      line(isArO ? 'نصاب الذهب (٨٥ جم)' : 'Gold nisab (85g)', f(r.nisabGold)) +
+      line(isArO ? 'نصاب الفضة (٥٩٥ جم)' : 'Silver nisab (595g)', f(r.nisabSilver)) +
+      line(isArO ? 'النصاب المعتمد' : 'Nisab used', f(r.nisab)) +
+      '<p class="sub" style="margin:2px 0 6px">' + esc((isArO ? 'الأساس: ' : 'Basis: ') + pickName) + '</p>' +
       line(tx('zakDue'), f(r.due), true);
     if (r.due === 0) html += '<p class="sub" style="margin-top:6px">' + esc(tx('zakBelow')) + '</p>';
     return html;
@@ -19108,6 +19127,7 @@ MIH.render = render;
     if (what === 'tab') { z.tab = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'anType') { z.anType = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'crWater') { z.crWater = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
+    if (what === 'nisabOn') { z.nisabOn = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'refresh') { z.pManual = false; MIH.save(); MIH.zakFetch(); if (MIH.toast) MIH.toast(MIH.isAr() ? 'جارٍ تحديث السعر' : 'Refreshing the price'); }
   });
   document.addEventListener('change', function (e) {
@@ -23892,6 +23912,68 @@ html[dir=ltr] .am-row{text-align:left}
 .zk-q-t{font-size:12.5px;line-height:1.9;color:#c9dbd1}
 </style>
 
+<style id="mih-first-tips-css">
+.ft-wrap{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(4,16,12,.62);padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.ft-card{width:100%;max-width:420px;background:#12261e;border:1px solid rgba(255,255,255,.12);border-radius:20px;
+  padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.ft-t{font-size:18px;font-weight:800;color:#fff;margin:0 0 2px;text-align:center}
+.ft-s{font-size:12.5px;color:#9db3a6;margin:0 0 14px;text-align:center}
+.ft-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.ft-row:first-of-type{border-top:0}
+.ft-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;background:#1d2a24;border:1px solid rgba(255,255,255,.10);
+  display:flex;align-items:center;justify-content:center;color:#D8B45F}
+.ft-ic svg{width:18px;height:18px}
+.ft-b{flex:1;min-width:0}
+.ft-b b{display:block;font-size:14px;color:#eaf4ee;margin-bottom:2px}
+.ft-b span{font-size:12.5px;line-height:1.7;color:#b9cdc2}
+.ft-go{width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:800;color:#12261e;background:#B8912F;
+  border:0;border-radius:14px;padding:13px;cursor:pointer}
+</style>
+<script id="mih-first-tips">
+(function () {
+  var KEY = 'mihrabi.tipsSeen';
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } }
+  function mark() { try { localStorage.setItem(KEY, '1'); } catch (e) { } }
+  function ar() { try { return MIH && MIH.isAr ? MIH.isAr() : true; } catch (e) { return true; } }
+  function row(icon, title, body) {
+    return '<div class="ft-row"><span class="ft-ic"><svg><use href="#' + icon + '"/></svg></span>' +
+      '<span class="ft-b"><b>' + title + '</b><span>' + body + '</span></span></div>';
+  }
+  function show() {
+    if (seen() || document.querySelector('.ft-wrap')) return;
+    var isAr = ar();
+    var wrap = document.createElement('div');
+    wrap.className = 'ft-wrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = '<div class="ft-card">' +
+      '<p class="ft-t">' + (isAr ? 'أول مرة مع مِحراب' : 'Your first time in MIHRABI') + '</p>' +
+      '<p class="ft-s">' + (isAr ? 'أربع حاجات تبدأ بيها' : 'Four things to start with') + '</p>' +
+      row('i-quran', isAr ? 'المصحف' : 'The mushaf', isAr ? 'اقرأ بالوضع اللي يريحك، واضغط أي آية تحفظ مكانك.' : 'Read in the mode you like; tap any ayah to save your place.') +
+      row('i-azkar', isAr ? 'الأذكار والعدّاد' : 'Adhkar and the counter', isAr ? 'اضغط الدايرة تزيد العدد، ولما تخلص تظهر علامة صح.' : 'Tap the circle to count; a tick appears when you finish.') +
+      row('i-play', isAr ? 'الاستماع' : 'Listening', isAr ? 'القارئ يكمل معاك حتى لو خرجت من التطبيق.' : 'The reciter keeps playing when you leave the app.') +
+      row('i-star', isAr ? 'حاسبة الزكاة' : 'Zakat calculator', isAr ? 'بأسعار الذهب والفضة اليوم، وبالجدول من منهاج الطالبين.' : "With today's gold and silver prices and the Minhaj tables.") +
+      '<button class="ft-go" type="button">' + (isAr ? 'تمام، ابدأ' : 'Got it, start') + '</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.querySelector('.ft-go').addEventListener('click', function () {
+      mark();
+      wrap.parentNode.removeChild(wrap);
+    });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) { mark(); wrap.parentNode.removeChild(wrap); } });
+  }
+  /* after the first screen has painted, and only on the home screen */
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var h = window.location.hash || '';
+      if (h && h !== '#/home' && h !== '#/') return;
+      show();
+    }, 1600);
+  });
+})();
+</script>
+
 <script id="azkar-advance">
 /* finish one dhikr, move to the next, keep the total counting up */
 (function () {
@@ -23952,6 +24034,7 @@ html[dir=ltr] .am-row{text-align:left}
 })();
 </script>
 </body>
+
 
 
 </html>
