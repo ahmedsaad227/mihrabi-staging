@@ -5322,7 +5322,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '</div>' +
         '<button class="mp-back" data-action="nav" data-to="#/quran/index" aria-label="' + esc(MIH.isAr() ? 'رجوع' : 'Back') + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '</div>' +
-      '<div class="mp-banner"><i class="mp-bn-l"></i><span class="mp-bn-t">' + esc(title) + '</span><i class="mp-bn-r"></i></div>' +
+      '<div class="mp-banner"><i class="mp-bn-l"></i><span class="mp-bn-t">' + esc(String(title).split('·')[0].trim()) + '</span><i class="mp-bn-r"></i></div>' +
       '<div class="mp-zoom" role="group" aria-label="' + esc(MIH.isAr() ? 'تكبير الخط' : 'Text size') + '">' +
         '<button data-action="mp-zoom" data-v="-1" aria-label="' + esc(MIH.isAr() ? 'تصغير' : 'Smaller') + '">A\u2212</button>' +
         '<button data-action="mp-zoom" data-v="0" id="mp-zoom-val" aria-label="' + esc(MIH.isAr() ? 'الحجم الأصلي' : 'Reset size') + '">' + Math.round(((parseFloat(MIH.state.mushafZoom) > 0 ? parseFloat(MIH.state.mushafZoom) : 1)) * 100) + '%</button>' +
@@ -19704,6 +19704,45 @@ MIH.render = render;
     } catch (e) {}
   };
 
+
+  /* mushaf-frame6: the bar follows the reading position */
+  (function () {
+    function surahsOn(n) {
+      var out = [];
+      try { MIH.pageAyahs(n).forEach(function (x) { if (out.indexOf(x.s) === -1) out.push(x.s); }); } catch (e) {}
+      return out;
+    }
+    function sync() {
+      try {
+      var st = document.getElementById('mp-stage');
+      if (!st) return;
+      var n = parseInt(st.getAttribute('data-page'), 10) || 1;
+      var r; try { r = MIH.pageRange(n); } catch (e) { return; }
+      var ss = surahsOn(n);
+      var tt = document.querySelector('.mp-bar-title');
+      var jj = document.querySelector('.mp-bar-juz');
+      var fh = document.querySelector('.mp-foot-h');
+      var fp = document.querySelector('.mp-foot-p');
+      if (tt && ss.length) {
+        var nm = t('suraWord') + ' ' + MIH.surahName(ss[0]);
+        if (tt.textContent !== nm) tt.textContent = nm;
+      }
+      var bn = document.querySelector('.mp-bn-t');
+      if (bn && tt && bn.textContent !== tt.textContent) bn.textContent = tt.textContent;
+      if (jj && !jj.querySelector('.mp-pace')) {
+        var jt = t('juzWord') + ' ' + MIH.arNum(r.juz);
+        if (jj.textContent !== jt) jj.textContent = jt;
+      }
+      if (fh) {
+        var ft = t('juzWord') + ' ' + MIH.arNum(r.juz) + ' · ' + (MIH.isAr() ? 'الحزب' : 'Hizb') + ' ' + MIH.arNum(Math.ceil((r.juz || 1) * 2));
+        if (fh.textContent !== ft) fh.textContent = ft;
+      }
+      } catch (e) {}
+    }
+    setInterval(sync, 400);
+    document.addEventListener('mp:page', sync);
+  })();
+
   /* ---------- start ---------- */
 
 /* ---- ruqyah (batch 2) ---- */
@@ -22975,6 +23014,23 @@ html:root:root body.mp-on .mp-view .mp-bar-title{font-size:12.5px!important;flex
 html:root:root body.mp-on .mp-view .mp-bar-juz{font-size:11px!important;padding:0 2px!important}
 html:root:root body.mp-on .mp-view .mp-pill{font-size:11.5px!important;padding:0 8px!important;height:28px!important}
 html:root:root body.mp-on .mp-view .mp-bar{gap:4px!important}
+</style>
+<style id="mih-mushaf-frame6">/* mushaf frame6 */
+html:root:root body.mp-on #mp-sheet,
+html:root:root body.mp-on #mp-stage,
+html:root:root body.mp-on .mp-sheet{background:#FFF8F0!important;color:#2F2A24!important}
+html:root:root body.mp-on #mp-sheet *{color:inherit}
+html:root:root body.mp-on #mp-sheet .mp-aya-num,
+html:root:root body.mp-on #mp-sheet .aya-num{color:#8A6A2F!important}
+html:root:root body.mp-on .mp-banner{position:relative;background:#FFF8F0!important;border:1px solid #C9AE86!important;border-radius:10px!important;box-shadow:inset 0 0 0 3px #FFF8F0,inset 0 0 0 4px #DCC6A6!important;padding:10px 34px!important;margin:6px 12px 10px!important}
+html:root:root body.mp-on .mp-banner:before,
+html:root:root body.mp-on .mp-banner:after{content:'';position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border:1px solid #B08A4E;transform:rotate(45deg);background:#F3E2C8}
+html:root:root body.mp-on .mp-banner:before{left:12px}
+html:root:root body.mp-on .mp-banner:after{right:12px}
+html:root:root body.mp-on .mp-bn-l,
+html:root:root body.mp-on .mp-bn-r{display:none!important}
+html:root:root body.mp-on .mp-view .mp-foot{padding-bottom:92px!important}
+html:root:root body.mp-on .mp-bn-t{font-size:15px!important;letter-spacing:0!important;color:#8A6A2F!important;-webkit-text-fill-color:#8A6A2F!important}
 </style>
 
 <script id="azkar-advance">
