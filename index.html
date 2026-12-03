@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v197';
+  MIH.VERSION = 'v198';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5322,7 +5322,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '</div>' +
         '<button class="mp-back" data-action="nav" data-to="#/quran/index" aria-label="' + esc(MIH.isAr() ? 'رجوع' : 'Back') + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '</div>' +
-      '<div class="mp-banner"><i class="mp-bn-l"></i><span class="mp-bn-t">' + esc(String(title).split('·')[0].trim()) + '</span><i class="mp-bn-r"></i></div>' +
+      '<div class="mp-banner"><div class="mp-bn-t">' + esc(String(title).split('·')[0].trim()) + '</div><div class="mp-bn-rail"><i class="mp-bn-cl"></i><i class="mp-bn-cr"></i></div></div>' +
       '<div class="mp-zoom" role="group" aria-label="' + esc(MIH.isAr() ? 'تكبير الخط' : 'Text size') + '">' +
         '<button data-action="mp-zoom" data-v="-1" aria-label="' + esc(MIH.isAr() ? 'تصغير' : 'Smaller') + '">A\u2212</button>' +
         '<button data-action="mp-zoom" data-v="0" id="mp-zoom-val" aria-label="' + esc(MIH.isAr() ? 'الحجم الأصلي' : 'Reset size') + '">' + Math.round(((parseFloat(MIH.state.mushafZoom) > 0 ? parseFloat(MIH.state.mushafZoom) : 1)) * 100) + '%</button>' +
@@ -23130,6 +23130,29 @@ html:root:root body.mp-on .mp-zoom{
 html:root:root body.mp-on .mp-zoom button{
   min-width:44px!important;height:28px!important;font-size:12.5px!important;padding:0 8px!important}
 html:root:root body.mp-on .mp-banner{margin:2px 8px 8px!important}
+</style>
+<style id="mih-mushaf-frame10">/* mushaf frame10: the reference banner */
+html:root:root body.mp-on .mp-banner{
+  display:block!important;text-align:center!important;position:relative!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:2px 0 12px!important;margin:0 10px 12px!important}
+html:root:root body.mp-on .mp-banner:before,
+html:root:root body.mp-on .mp-banner:after{content:none!important;display:none!important}
+html:root:root body.mp-on .mp-banner .mp-bn-l,
+html:root:root body.mp-on .mp-banner .mp-bn-r{display:none!important}
+html:root:root body.mp-on .mp-bn-t{
+  display:block!important;font-family:'Mihrabi Quran','Amiri Quran',serif!important;
+  font-size:19px!important;font-weight:400!important;letter-spacing:0!important;line-height:1.6!important;
+  color:#7A5A2A!important;-webkit-text-fill-color:#7A5A2A!important;padding:0 0 10px!important}
+html:root:root body.mp-on .mp-bn-rail{
+  display:block!important;position:relative!important;height:1px!important;
+  background:#B08A4E!important;margin:0 30px!important;opacity:.9!important}
+html:root:root body.mp-on .mp-bn-cl,
+html:root:root body.mp-on .mp-bn-cr{
+  position:absolute!important;bottom:0!important;width:30px!important;height:30px!important;
+  background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23A9814A' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M2 33V14c0-6 5-11 11-11h18'/%3E%3Cpath d='M6 33V15c0-5 4-9 9-9h16'/%3E%3Cpath d='M11 22c4 0 7-3 7-7 0-2-1-4-3-4s-3 2-3 4 2 4 4 4'/%3E%3Cpath d='M20 12c3 0 5-2 5-5'/%3E%3C/g%3E%3Cg fill='%23A9814A' fill-opacity='.55'%3E%3Ccircle cx='20' cy='22' r='1.3'/%3E%3Ccircle cx='26' cy='17' r='1'/%3E%3C/g%3E%3C/svg%3E") left bottom/30px 30px no-repeat!important;opacity:1!important}
+html:root:root body.mp-on .mp-bn-cl{left:-30px!important;transform:scaleY(-1)!important}
+html:root:root body.mp-on .mp-bn-cr{right:-30px!important;transform:scale(-1,-1)!important}
 </style>
 
 <script id="azkar-advance">
