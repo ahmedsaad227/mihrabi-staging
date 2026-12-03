@@ -3838,7 +3838,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v189';
+  MIH.VERSION = 'v190';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -17570,7 +17570,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
-    else if (parts[0] === 'ruqyah') { view = 'ruqyah'; html = MIH.views.ruqyah(); }
+    else if (parts[0] === 'ruqyah') { view = 'ruqyah'; html = parts[1] ? MIH.views.ruqyahSub(parts[1]) : MIH.views.ruqyah(); }
     else if (parts[0] === 'tajweed') { view = 'tajweed'; html = MIH.views.tajweed(parts.slice(1)); }
     else if (parts[0] === 'hadith') { view = 'hadith'; html = MIH.views.hadith(); }
     else if (parts[0] === 'dhikr-auto') { view = 'dhikrAuto'; html = MIH.views.dhikrAuto(); }
@@ -19691,6 +19691,509 @@ MIH.render = render;
   };
 
   /* ---------- start ---------- */
+
+/* ---- ruqyah (batch 2) ---- */
+window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":"muslim","bookAr":"صحيح مسلم","bookEn":"Sahih Muslim","num":2186,"chap":"باب الطب والمرض والرقى","ar":"باسم الله أرقيك، من كل شيء يؤذيك، من شر كل نفس أو عين حاسد، الله يشفيك باسم الله أرقيك","narr":"أبو سعيد الخدري","edAr":"صحيح مسلم، طبعة دار إحياء التراث العربي، تحقيق محمد فؤاد عبد الباقي","edEn":"Sahih Muslim, Dar Ihya’ al-Turath al-‘Arabi edition, edited by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"muslim-2202","topic":"marad","book":"muslim","bookAr":"صحيح مسلم","bookEn":"Sahih Muslim","num":2202,"chap":"باب استحباب وضع يده على موضع الألم مع الدعاء","ar":"ضع يدك على الذي تألم من جسدك، وقل باسم الله ثلاثا، وقل سبع مرات أعوذ بالله وقدرته من شر ما أجد وأحاذر","narr":"عثمان بن أبي العاص","edAr":"صحيح مسلم، طبعة دار إحياء التراث العربي، تحقيق محمد فؤاد عبد الباقي","edEn":"Sahih Muslim, Dar Ihya’ al-Turath al-‘Arabi edition, edited by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-5675","topic":"marad","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":5675,"chap":"باب دعاء العائد للمريض","ar":"أذهب الباس رب الناس، اشف وأنت الشافي، لا شفاء إلا شفاؤك، شفاء لا يغادر سقما","narr":"عائشة رضي الله عنها","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-5750","topic":"marad","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":5750,"chap":"باب مسح الراقي الوجع بيده اليمنى","ar":"أذهب الباس رب الناس، واشف أنت الشافي، لا شفاء إلا شفاؤك، شفاء لا يغادر سقما","narr":"عائشة رضي الله عنها","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-5662","topic":"marad","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":5662,"chap":"باب ما يقال للمريض، وما يجيب","ar":"لا بأس طهور إن شاء الله","narr":"عبد الله بن عباس","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"muslim-2187","topic":"ain","book":"muslim","bookAr":"صحيح مسلم","bookEn":"Sahih Muslim","num":2187,"chap":"باب الطب والمرض والرقى","ar":"العين حق","narr":"أبو هريرة","edAr":"صحيح مسلم، طبعة دار إحياء التراث العربي، تحقيق محمد فؤاد عبد الباقي","edEn":"Sahih Muslim, Dar Ihya’ al-Turath al-‘Arabi edition, edited by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"muslim-2188","topic":"ain","book":"muslim","bookAr":"صحيح مسلم","bookEn":"Sahih Muslim","num":2188,"chap":"باب الطب والمرض والرقى","ar":"العين حق، ولو كان شيء سابق القدر سبقته العين، وإذا استغسلتم فاغسلوا","narr":"أبو هريرة","edAr":"صحيح مسلم، طبعة دار إحياء التراث العربي، تحقيق محمد فؤاد عبد الباقي","edEn":"Sahih Muslim, Dar Ihya’ al-Turath al-‘Arabi edition, edited by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-5740","topic":"ain","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":5740,"chap":"باب العين حق","ar":"العين حق","narr":"أبو هريرة","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-3371","topic":"children","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":3371,"chap":"","ar":"إن أباكما كان يعوذ بها إسماعيل وإسحاق: أعوذ بكلمات الله التامة، من كل شيطان وهامة، ومن كل عين لامة","narr":"عبد الله بن عباس","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"muslim-2708","topic":"tahsin","book":"muslim","bookAr":"صحيح مسلم","bookEn":"Sahih Muslim","num":2708,"chap":"باب في التعوذ من سوء القضاء ودرك الشقاء وغيره","ar":"إذا نزل أحدكم منزلا، فليقل: أعوذ بكلمات الله التامات من شر ما خلق، فإنه لا يضره شيء حتى يرتحل منه","narr":"خولة بنت حكيم","edAr":"صحيح مسلم، طبعة دار إحياء التراث العربي، تحقيق محمد فؤاد عبد الباقي","edEn":"Sahih Muslim, Dar Ihya’ al-Turath al-‘Arabi edition, edited by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-6369","topic":"general","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":6369,"chap":"باب الاستعاذة من الجبن","ar":"اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والجبن والبخل، وضلع الدين، وغلبة الرجال","narr":"أنس بن مالك","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true},{"id":"bukhari-5688","topic":"marad","book":"bukhari","bookAr":"صحيح البخاري","bookEn":"Sahih al-Bukhari","num":5688,"chap":"باب الحبة السوداء","ar":"في الحبة السوداء شفاء من كل داء، إلا السام","narr":"أبو هريرة","edAr":"صحيح البخاري، طبعة دار طوق النجاة (مصورة عن السلطانية) بترقيم محمد فؤاد عبد الباقي","edEn":"Sahih al-Bukhari, Dar al-Tawq al-Najat edition (from the Sultaniyya print), numbering by Muhammad Fu’ad ‘Abd al-Baqi","verified":true}],"sections":[{"id":"general","ar":"الرقية الشرعية العامة","en":"General ruqyah","subAr":"الفاتحة وآيات الحفظ والرقية التي رقى بها جبريل النبي ﷺ","subEn":"Al-Fatiha, the protection verses, and the ruqyah Jibril recited for the Prophet","quran":[{"s":1,"a1":1,"a2":7,"c":1},{"s":2,"a1":255,"a2":255,"c":1},{"s":2,"a1":285,"a2":286,"c":1},{"s":112,"a1":1,"a2":4,"c":3},{"s":113,"a1":1,"a2":5,"c":3},{"s":114,"a1":1,"a2":6,"c":3}],"hadith":["muslim-2186"]},{"id":"ain","ar":"رقية العين والحسد","en":"Evil eye and envy","subAr":"آيات المعوذتين، وما ثبت في العين من قول النبي ﷺ","subEn":"The two protection suras and what is established from the Prophet about the eye","quran":[{"s":113,"a1":1,"a2":5,"c":3},{"s":114,"a1":1,"a2":6,"c":3},{"s":2,"a1":255,"a2":255,"c":1}],"hadith":["muslim-2187","muslim-2188","bukhari-5740"]},{"id":"sihr","ar":"رقية السحر","en":"Sorcery","subAr":"آيات السحر من القرآن، والرقية العامة. لا نضيف طقوسًا ولا وصفات غير ثابتة","subEn":"The Quranic verses on sorcery and the general ruqyah. No rituals or recipes are added","quran":[{"s":7,"a1":117,"a2":122,"c":1},{"s":10,"a1":81,"a2":82,"c":1},{"s":20,"a1":69,"a2":69,"c":1},{"s":2,"a1":102,"a2":102,"c":1}],"hadith":[]},{"id":"marad","ar":"رقية المرض والألم","en":"Illness and pain","subAr":"دعاء وضع اليد على موضع الألم، ودعاء الشفاء، وأذكار المريض","subEn":"The dua with the hand on the place of pain, the dua for healing, and the sick person’s adhkar","quran":[{"s":1,"a1":1,"a2":7,"c":1},{"s":26,"a1":80,"a2":80,"c":1}],"hadith":["muslim-2202","bukhari-5675","bukhari-5750","bukhari-5662","bukhari-5688"],"azkar":[123,48]},{"id":"children","ar":"رقية الأطفال","en":"Children","subAr":"تعويذ النبي ﷺ للحسن والحسين، وأذكار تحصين الأولاد","subEn":"The Prophet’s seeking refuge for al-Hasan and al-Husayn, and the adhkar for children","quran":[{"s":1,"a1":1,"a2":7,"c":1},{"s":112,"a1":1,"a2":4,"c":3},{"s":113,"a1":1,"a2":5,"c":3},{"s":114,"a1":1,"a2":6,"c":3}],"hadith":["bukhari-3371"],"azkar":[47]},{"id":"sunnah","ar":"الرقية من السنة النبوية","en":"Ruqyah from the Sunnah","subAr":"نص الحديث ورواية الصحابي والمصدر ورقمه ودرجته","subEn":"Each hadith with its narrator, source, number and chapter","quran":[],"hadith":["muslim-2186","muslim-2202","bukhari-5675","bukhari-5750","bukhari-5662","muslim-2187","muslim-2188","bukhari-5740","bukhari-3371","muslim-2708","bukhari-6369","bukhari-5688"]},{"id":"tahsin","ar":"أذكار التحصين","en":"Adhkar of protection","subAr":"أذكار الصباح والمساء والنوم وبعد الصلاة","subEn":"Morning, evening, sleep and after-prayer adhkar","quran":[{"s":2,"a1":255,"a2":255,"c":1},{"s":2,"a1":285,"a2":286,"c":1},{"s":112,"a1":1,"a2":4,"c":3},{"s":113,"a1":1,"a2":5,"c":3},{"s":114,"a1":1,"a2":6,"c":3}],"hadith":["muslim-2708"],"azkar":[0,1,26,127]}],"sources":[{"ar":"النص القرآني","en":"Quran text","dAr":"نص المصحف الموجود داخل التطبيق (نص تنزيلي عثماني)، لا يُنقل من غيره","dEn":"The mushaf text already inside the app (Tanzil Uthmani), not taken from anywhere else"},{"ar":"الأحاديث","en":"Hadith","dAr":"نصوص صحيح البخاري وصحيح مسلم من نسخ مشروع OpenITI المفتوح (DOI 10.5281/zenodo.17767721)، المنشور بترخيص CC BY-NC-SA 4.0. المتن نفسه نص كلاسيكي قديم، والطبعة مذكورة مع كل حديث.","dEn":"The texts of Sahih al-Bukhari and Sahih Muslim from the OpenITI corpus (DOI 10.5281/zenodo.17767721), released under CC BY-NC-SA 4.0. The matn itself is a classical text; the edition is named with every hadith."},{"ar":"الترخيص","en":"Licence","dAr":"مقتطفات الأحاديث هنا مشتركة بموجب CC BY-NC-SA 4.0 (نسب المصدر، غير تجاري، والمشاركة بالمثل). التطبيق مجاني بلا إعلانات ولا اشتراكات، وهذا الشرط يقيّد أي تحويل له إلى مدفوع لاحقًا.","dEn":"The hadith excerpts here are shared under CC BY-NC-SA 4.0 (attribution, non-commercial, share-alike). The app is free with no ads and no subscriptions, and this condition constrains any later move to a paid model."},{"ar":"أرقام الأحاديث","en":"Hadith numbers","dAr":"الرقم هو رقم الطبعة المذكورة مع الحديث (ترقيم محمد فؤاد عبد الباقي). وقد يختلف عن ترقيم طبعات أخرى، فالبخاري «اللهم رب الناس أذهب الباس» رقمه هنا ٥٦٧٥ وفي ترقيم دار السلام ٥٧٤٣.","dEn":"The number is the one used by the edition named with each hadith (Muhammad Fu’ad ‘Abd al-Baqi’s numbering). It can differ from other printings: the same Bukhari hadith is 5675 here and 5743 in the Darussalam numbering."},{"ar":"الأذكار","en":"Adhkar","dAr":"حصن المسلم الموجود داخل التطبيق","dEn":"The Hisn al-Muslim adhkar already inside the app"},{"ar":"التلاوة","en":"Recitation","dAr":"ملفات التلاوة بالآية من AlQuran Cloud (cdn.islamic.network)، مع ذكر القارئ كما تشترط شروط الخدمة","dEn":"Per-ayah recitation files from AlQuran Cloud (cdn.islamic.network), with the reciter credited as its terms ask"},{"ar":"التفسير","en":"Tafsir","dAr":"التفسير الميسر الموجود داخل التطبيق","dEn":"The Muyassar tafsir already inside the app"}]};
+
+/* MIHRABI - view: ruqyah (الرقية الشرعية)
+   Every religious text on these pages comes from the app's own data:
+   - Quran: the mushaf text (MIH.quran) through MIH.ayahOf
+   - adhkar: MIH_AZKAR (Hisn al-Muslim, already in the app)
+   - hadith: window.MIH_RUQYAH.hadith, taken from hadith-api (public domain) with
+     the grades it carries; numbers checked against sunnah.com
+   Nothing is written from memory, and nothing is generated here. */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH) return;
+  var esc = MIH.esc;
+  var D = window.MIH_RUQYAH || { hadith: [], sections: [], sources: [] };
+  function ar() { return MIH.isAr(); }
+  function T(a, e) { return ar() ? a : e; }
+  function num(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+
+  /* ---------- state (optional tracker; nothing leaves the device) ---------- */
+  var KEY = 'mihrabi_ruqyah_v1';
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  S.read = S.read || {}; S.days = S.days || []; S.last = S.last || null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  /* ---------- data helpers ---------- */
+  var HIDX = {};
+  (D.hadith || []).forEach(function (h) { HIDX[h.id] = h; });
+  function sec(id) { for (var i = 0; i < D.sections.length; i++) if (D.sections[i].id === id) return D.sections[i]; return null; }
+  function ayahText(s, a) { var v = MIH.ayahOf(s, a); return v && v[0] ? v[0] : ''; }
+  function suraName(s) { return MIH.surahName ? MIH.surahName(s) : String(s); }
+  function qRange(s, a1, a2) {
+    var out = '';
+    for (var a = a1; a <= a2; a++) { var t = ayahText(s, a); if (t) out += (out ? ' ' : '') + t; }
+    return out;
+  }
+  function qRef(s, a1, a2) {
+    var n = suraName(s);
+    return T('سورة ' + n + (a2 > a1 ? ' · الآيات ' + num(a1) + '-' + num(a2) : ' · الآية ' + num(a1)),
+             'Surah ' + n + (a2 > a1 ? ' · verses ' + a1 + '-' + a2 : ' · verse ' + a1));
+  }
+  function qKey(x) { return 'q:' + x.s + ':' + x.a1 + '-' + x.a2; }
+  function hKey(id) { return 'h:' + id; }
+  function aKey(cat, i) { return 'a:' + cat + ':' + i; }
+
+  function quranList(section) {
+    return (section.quran || []).map(function (x) { return { s: x.s, a1: x.a1, a2: x.a2, c: x.c || 1 }; });
+  }
+  function sectionQuranAll() {
+    var out = [];
+    D.sections.forEach(function (sc) { quranList(sc).forEach(function (x) { out.push({ sec: sc.id, item: x }); }); });
+    return out;
+  }
+  function sectionItems(sc) {
+    var list = [];
+    quranList(sc).forEach(function (x) { list.push({ kind: 'q', key: qKey(x), x: x }); });
+    (sc.hadith || []).forEach(function (id) { if (HIDX[id]) list.push({ kind: 'h', key: hKey(id), x: HIDX[id] }); });
+    (sc.azkar || []).forEach(function (c) {
+      var cat = (window.MIH_AZKAR || [])[c];
+      if (!cat) return;
+      (cat.i || []).forEach(function (it, i) { list.push({ kind: 'a', key: aKey(c, i), x: it }); });
+    });
+    return list;
+  }
+  function progressOf(sc) {
+    var list = sectionItems(sc), done = 0;
+    list.forEach(function (it) { if (S.read[it.key]) done++; });
+    return { done: done, total: list.length };
+  }
+
+  /* ---------- audio: this page's own player, streaming from AlQuran Cloud only ---------- */
+  var AU = { el: null, list: [], i: 0, a: 0, on: false };
+  function reciters() { return (MIH.ayahReciters && MIH.ayahReciters.length) ? MIH.ayahReciters : [['ar.alafasy', 128, '\u0645\u0634\u0627\u0631\u064a \u0627\u0644\u0639\u0641\u0627\u0633\u064a', 'Mishary al-Afasy']]; }
+  function recIdx() {
+    var id = null;
+    try { id = localStorage.getItem('mihrabi_ruqyah_rec'); } catch (e) {}
+    var r = reciters();
+    for (var i = 0; i < r.length; i++) if (r[i][0] === id) return i;
+    return 0;
+  }
+  function srcFor(s, a) {
+    var r = reciters()[recIdx()];
+    return 'https://cdn.islamic.network/quran/audio/' + r[1] + '/' + r[0] + '/' + (MIH.surahStart(s) + a) + '.mp3';
+  }
+  function au() {
+    if (AU.el) return AU.el;
+    var e = document.createElement('audio');
+    e.preload = 'none';
+    e.addEventListener('ended', function () { auNext(); });
+    e.addEventListener('timeupdate', auPaint);
+    e.addEventListener('error', function () {
+      if (!AU.on) return;
+      MIH.toast(T('\u062a\u0639\u0630\u0651\u0631 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u062a\u0644\u0627\u0648\u0629\u060c \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644', 'Could not play the recitation. Check your connection.'));
+      auStop();
+    });
+    e.id = 'rq-audio';
+    e.style.display = 'none';
+    document.body.appendChild(e);
+    AU.el = e;
+    return e;
+  }
+  function auLoad(i, a) {
+    var it = AU.list[i];
+    if (!it) return auStop();
+    AU.i = i; AU.a = a; AU.on = true;
+    var e = au();
+    e.src = srcFor(it.s, a);
+    var p = e.play(); if (p && p.catch) p.catch(function () {});
+    auPaint();
+  }
+  function auPlay(list, i) { AU.list = list; i = i || 0; auLoad(i, (list[i] || {}).a1 || 1); }
+  function auNext() {
+    var it = AU.list[AU.i];
+    if (!it) return auStop();
+    if (AU.a < it.a2) return auLoad(AU.i, AU.a + 1);
+    if (AU.i + 1 < AU.list.length) return auLoad(AU.i + 1, AU.list[AU.i + 1].a1);
+    auStop();
+  }
+  function auPrev() {
+    var it = AU.list[AU.i];
+    if (!it) return;
+    if (AU.a > it.a1) return auLoad(AU.i, AU.a - 1);
+    if (AU.i > 0) return auLoad(AU.i - 1, AU.list[AU.i - 1].a1);
+    auLoad(AU.i, it.a1);
+  }
+  function auToggle() {
+    if (!AU.on) return;
+    var e = au();
+    if (e.paused) { var p = e.play(); if (p && p.catch) p.catch(function () {}); }
+    else e.pause();
+    auPaint();
+  }
+  function auStop() {
+    AU.on = false;
+    if (AU.el) { try { AU.el.pause(); AU.el.removeAttribute('src'); AU.el.load(); } catch (e) {} }
+    auPaint();
+  }
+  function auSeek(frac) {
+    var e = au();
+    if (!AU.on || !e.duration) return;
+    e.currentTime = Math.max(0, Math.min(e.duration - 0.2, e.duration * frac));
+  }
+  function auPaint() {
+    var e = AU.el, it = AU.list[AU.i];
+    var now = document.getElementById('rq-audio-now');
+    if (now) now.textContent = AU.on && it
+      ? T('\u064a\u0639\u0645\u0644 \u0627\u0644\u0622\u0646: ', 'Now playing: ') + qRef(it.s, it.a1, it.a2) + ' \u00b7 ' + num(AU.i + 1) + '/' + num(AU.list.length)
+      : T('\u0645\u062a\u0648\u0642\u0641', 'Stopped');
+    var secbar = document.getElementById('rq-sec-bar');
+    if (secbar) secbar.style.display = AU.on ? 'flex' : 'none';
+    var btn = document.getElementById('rq-toggle');
+    if (btn) btn.textContent = (AU.on && e && !e.paused) ? '\u275A\u275A' : '\u25B6';
+    var bar = document.getElementById('rq-progress');
+    if (bar) bar.style.width = (AU.on && e && e.duration ? Math.min(100, e.currentTime * 100 / e.duration) : 0) + '%';
+  }
+
+  /* ---------- shared bits ---------- */
+  function readBtn(key) {
+    var on = !!S.read[key];
+    return '<button class="btn btn-sm ' + (on ? 'btn-ghost' : 'btn-ghost') + '" data-action="rq-read" data-key="' + esc(key) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      (on ? '✓ ' + esc(T('تمت القراءة', 'Read')) : esc(T('تحديد كمقروء', 'Mark as read'))) + '</button>';
+  }
+  function copyBtn(text) {
+    return '<button class="btn btn-sm btn-ghost" data-action="rq-copy" data-text="' + esc(text) + '">' + esc(T('نسخ', 'Copy')) + '</button>';
+  }
+  function playBtn(x, i) {
+    return '<button class="btn btn-sm btn-ghost" data-action="rq-play" data-s="' + x.s + '" data-a1="' + x.a1 + '" data-a2="' + x.a2 + '" data-i="' + (i || 0) + '">' +
+      '▶ ' + esc(T('تلاوة', 'Play')) + '</button>';
+  }
+  function quranCard(x, i, withTafsir) {
+    var t = qRange(x.s, x.a1, x.a2);
+    if (!t) return '';
+    return '<div class="card" style="margin:10px 0">' +
+      '<div class="rowflex" style="align-items:center;justify-content:space-between;gap:8px">' +
+      '<small class="sub">' + esc(qRef(x.s, x.a1, x.a2)) + '</small>' +
+      (x.c > 1 ? '<span class="badge num">' + esc(num(x.c)) + '×</span>' : '') + '</div>' +
+      '<div class="az-text" style="margin:8px 0">' + esc(t) + '</div>' +
+      '<div class="rowflex" style="flex-wrap:wrap;gap:6px;align-items:center">' +
+      playBtn(x, i) +
+      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/quran/' + x.s + '/' + x.a1 + '">' + esc(T('في المصحف', 'In the mushaf')) + '</button>' +
+      (withTafsir ? '<button class="btn btn-sm btn-ghost" data-action="rq-tafsir" data-s="' + x.s + '" data-a="' + x.a1 + '">' + esc(T('التفسير', 'Tafsir')) + '</button>' : '') +
+      copyBtn(t) + readBtn(qKey(x)) +
+      '</div></div>';
+  }
+  function hadithCard(h) {
+    var refLine = (ar() ? h.bookAr : h.bookEn) + ' \u00b7 ' + num(h.num);
+    return '<div class="card" style="margin:10px 0">' +
+      '<div class="az-text" style="margin:0 0 8px">' + esc(h.ar) + '</div>' +
+      '<div class="sub" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      '<span class="chip">' + esc(refLine) + '</span>' +
+      (h.chap ? '<span class="chip">' + esc(h.chap) + '</span>' : '') +
+      '<span class="chip">' + esc(T('\u0627\u0644\u0631\u0627\u0648\u064a: ', 'Narrator: ') + h.narr) + '</span>' +
+      '</div>' +
+      '<div class="sub" style="margin-top:6px;font-size:12px;line-height:1.6">' + esc(ar() ? h.edAr : h.edEn) + '</div>' +
+      '<div class="rowflex" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + copyBtn(h.ar) + readBtn(hKey(h.id)) + '</div>' +
+      '</div>';
+  }
+  function azkarCard(it, cat, i) {
+    return '<div class="card" style="margin:10px 0">' +
+      '<div class="az-text" style="margin:0 0 8px">' + esc(it.t || '') + '</div>' +
+      '<div class="rowflex" style="flex-wrap:wrap;gap:6px;align-items:center">' +
+      (it.c ? '<span class="badge num">' + esc(num(it.c)) + '×</span>' : '') +
+      '<span class="chip">' + esc(T('حصن المسلم', 'Hisn al-Muslim')) + '</span>' +
+      copyBtn(it.t || '') + readBtn(aKey(cat, i)) +
+      '</div></div>';
+  }
+
+  /* ---------- hub ---------- */
+  var ORDER = ['general', 'ain', 'sihr', 'marad', 'children', 'sunnah', 'tahsin'];
+  function hubCard(href, title, sub, badge) {
+    return '<a class="card" href="' + href + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;text-decoration:none;color:inherit">' +
+      '<span><b>' + esc(title) + '</b><br><small class="sub">' + esc(sub) + '</small></span>' +
+      '<span class="badge badge-gold">' + esc(badge) + '</span></a>';
+  }
+  MIH.views.ruqyah = function () {
+    var h = '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(T('الرقية الشرعية', 'Ruqyah')) + '</h1>' +
+      '<p class="sub">' + esc(D.hadith && D.hadith.length
+        ? T('قرآن وسنة، موثّق بمصدره، مع التلاوة والمتابعة', 'Quran and Sunnah, each text with its source, with recitation and follow-up')
+        : T('قرآن وأذكار، كل نص بمصدره، مع التلاوة والمتابعة', 'Quran and adhkar, each text with its source, with recitation and follow-up')) + '</p></div></div>';
+    ORDER.forEach(function (id) {
+      var sc = sec(id); if (!sc) return;
+      var p = progressOf(sc);
+      h += hubCard('#/ruqyah/' + id, ar() ? sc.ar : sc.en, ar() ? sc.subAr : sc.subEn, num(p.done) + '/' + num(p.total));
+    });
+    h += hubCard('#/ruqyah/audio', T('الرقية الصوتية', 'Ruqyah audio'), T('تلاوة الآيات بالترتيب مع اختيار القارئ', 'Play the verses in order with a choice of reciter'), '▶');
+    h += hubCard('#/ruqyah/program', T('برنامج الرقية اليومية', 'Daily ruqyah program'), T('متابعة اختيارية لما قرأت، محفوظة على جهازك', 'An optional record of what you read, kept on your device'), '✓');
+    h += hubCard('#/ruqyah/sources', T('المكتبة والمصادر', 'Sources'), T('مصدر كل نص ودرجته وترخيصه', 'Where every text comes from, its grade and its licence'), '§');
+    h += '<p class="sub" style="margin-top:12px">' + esc(T('كل نص هنا من داخل التطبيق أو من مصدر مفتوح موثّق. لا نضيف نصًا ولا عددًا ولا تخصيصًا غير ثابت.', 'Every text here comes from inside the app or from a documented open source. No text, count or assigned practice is added.')) + '</p></div>';
+    return h;
+  };
+
+  /* ---------- a section page ---------- */
+  MIH.views.ruqyahSub = function (id) {
+    if (id === 'audio') return ruqyahAudio();
+    if (id === 'program') return ruqyahProgram();
+    if (id === 'sources') return ruqyahSources();
+    var sc = sec(id);
+    if (!sc) return MIH.views.ruqyah();
+    var list = quranList(sc);
+    var h = '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div>' +
+      '<a class="sub" href="#/ruqyah" style="text-decoration:none">‹ ' + esc(T('الرقية', 'Ruqyah')) + '</a>' +
+      '<h1 class="h1" style="margin:4px 0 0">' + esc(ar() ? sc.ar : sc.en) + '</h1>' +
+      '<p class="sub">' + esc(ar() ? sc.subAr : sc.subEn) + '</p></div></div>';
+
+    if (list.length) {
+      h += '<div class="rowflex" style="justify-content:space-between;align-items:center;margin:12px 0 0">' +
+        '<h2 class="h2" style="margin:0">' + esc(T('الآيات', 'Verses')) + '</h2>' +
+        '<button class="btn btn-sm" id="rq-audio-bar" data-action="rq-play-sec" data-sec="' + sc.id + '">▶ ' + esc(T('تلاوة القسم', 'Play section')) + '</button></div>' +
+        '<div class="rowflex" id="rq-sec-bar" style="display:none;align-items:center;gap:8px;margin:6px 0 0">' +
+        '<span id="rq-audio-now" class="sub"></span>' +
+        '<button class="btn btn-sm btn-ghost" data-action="rq-stop" aria-label="' + esc(T('إيقاف', 'Stop')) + '">⏹</button></div>';
+      list.forEach(function (x, i) { h += quranCard(x, i, true); });
+    }
+    if ((sc.hadith || []).length) {
+      h += '<h2 class="h2" style="margin:16px 0 0">' + esc(T('من السنة', 'From the Sunnah')) + '</h2>';
+      sc.hadith.forEach(function (hid) { var hd = HIDX[hid]; if (hd) h += hadithCard(hd); });
+    }
+    if ((sc.azkar || []).length) {
+      h += '<h2 class="h2" style="margin:16px 0 0">' + esc(T('أذكار', 'Adhkar')) + '</h2>';
+      sc.azkar.forEach(function (c) {
+        var cat = (window.MIH_AZKAR || [])[c]; if (!cat) return;
+        h += '<p class="row-sub" style="margin:8px 0 0">' + esc(cat.n) + '</p>';
+        (cat.i || []).forEach(function (it, i) { h += azkarCard(it, c, i); });
+      });
+    }
+    if (sc.id === 'marad') {
+      h += '<p class="sub" style="margin:14px 0 0">' + esc(T('الرقية لا تغني عن مراجعة الطبيب ولا عن العلاج.', 'Ruqyah does not replace seeing a doctor or taking treatment.')) + '</p>';
+    }
+    if (sc.id === 'sihr' || sc.id === 'ain') {
+      h += '<p class="sub" style="margin:14px 0 0">' + esc(T('لا نجزم بأن عَرَضًا معينًا يعني العين أو الحسد أو السحر، ولا نضيف طقوسًا أو وصفات.', 'No symptom is claimed here to mean the eye, envy or sorcery, and no ritual or recipe is added.')) + '</p>';
+    }
+    h += '<div class="rowflex" style="justify-content:space-between;align-items:center;margin:18px 0 0">' +
+      '<a class="sub" href="#/ruqyah/sources" style="text-decoration:none">' + esc(T('مصادر هذه الصفحة', 'Sources for this page')) + ' ›</a>' +
+      '<button class="btn btn-sm btn-ghost" data-action="rq-markall" data-sec="' + sc.id + '">' + esc(T('تعليم الكل كمقروء', 'Mark all read')) + '</button></div>';
+    h += '</div>';
+    return h;
+  };
+
+  /* ---------- audio page ---------- */
+  function ruqyahAudio() {
+    var all = sectionQuranAll();
+    var recs = reciters();
+    var cur = recs[recIdx()][0];
+    var opts = recs.map(function (r) {
+      return '<option value="' + esc(r[0]) + '"' + (r[0] === cur ? ' selected' : '') + '>' + esc(ar() ? r[2] : r[3]) + '</option>';
+    }).join('');
+    var h = '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div>' +
+      '<a class="sub" href="#/ruqyah" style="text-decoration:none">\u2039 ' + esc(T('\u0627\u0644\u0631\u0642\u064a\u0629', 'Ruqyah')) + '</a>' +
+      '<h1 class="h1" style="margin:4px 0 0">' + esc(T('\u0627\u0644\u0631\u0642\u064a\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629', 'Ruqyah audio')) + '</h1>' +
+      '<p class="sub">' + esc(T('\u062a\u0644\u0627\u0648\u0629 \u0627\u0644\u0622\u064a\u0627\u062a \u0648\u0627\u062d\u062f\u0629 \u0628\u0639\u062f \u0627\u0644\u0623\u062e\u0631\u0649\u060c \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062a \u062a\u064f\u0628\u062b\u0651 \u0639\u0646\u062f \u0627\u0644\u0637\u0644\u0628 \u0648\u0644\u0627 \u062a\u064f\u062d\u0645\u0651\u0644 \u0643\u0644\u0647\u0627 \u0645\u0642\u062f\u0645\u064b\u0627.', 'Verses play one after another. Files stream on demand and are not all downloaded up front.')) + '</p></div></div>' +
+      '<div class="card" style="margin:12px 0">' +
+      '<div id="rq-audio-now" class="sub">' + esc(T('\u0645\u062a\u0648\u0642\u0641', 'Stopped')) + '</div>' +
+      '<div id="rq-track" data-action="rq-seek" style="height:6px;background:var(--line,#e6e6e6);margin:10px 0 0;cursor:pointer">' +
+      '<div id="rq-progress" style="height:6px;width:0;background:var(--gold-600,#8FAE9B)"></div></div>' +
+      '<div class="rowflex" style="flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center">' +
+      '<button class="btn btn-sm" id="rq-toggle" data-action="rq-toggle">\u25B6</button>' +
+      '<button class="btn btn-sm btn-ghost" data-action="rq-prev" aria-label="' + esc(T('\u0627\u0644\u0633\u0627\u0628\u0642', 'Previous')) + '">\u23EE</button>' +
+      '<button class="btn btn-sm btn-ghost" data-action="rq-next" aria-label="' + esc(T('\u0627\u0644\u062a\u0627\u0644\u064a', 'Next')) + '">\u23ED</button>' +
+      '<button class="btn btn-sm btn-ghost" data-action="rq-stop">\u23F9 ' + esc(T('\u0625\u064a\u0642\u0627\u0641', 'Stop')) + '</button>' +
+      '<button class="btn btn-sm" data-action="rq-play-all">\u25B6 ' + esc(T('\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0643\u0644', 'Play all')) + '</button>' +
+      '</div>' +
+      '<div class="rowflex" style="flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center">' +
+      '<label class="sub" style="display:flex;align-items:center;gap:6px">' + esc(T('\u0627\u0644\u0642\u0627\u0631\u0626', 'Reciter')) +
+      ' <select id="rq-rec">' + opts + '</select></label>' +
+      '<label class="sub" style="display:flex;align-items:center;gap:6px">' + esc(T('\u0627\u0644\u0635\u0648\u062a', 'Volume')) +
+      ' <input id="rq-vol" type="range" min="0" max="1" step="0.1" value="1" style="width:90px;accent-color:var(--gold-600,#8FAE9B)"></label>' +
+      '</div></div>';
+    var lastSec = '';
+    all.forEach(function (row, i) {
+      var sc = sec(row.sec);
+      if (row.sec !== lastSec) {
+        h += '<h2 class="h2" style="margin:16px 0 0">' + esc(sc ? (ar() ? sc.ar : sc.en) : '') + '</h2>';
+        lastSec = row.sec;
+      }
+      h += '<div class="card card-flat" style="margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+        '<span class="sub">' + esc(qRef(row.item.s, row.item.a1, row.item.a2)) + '</span>' +
+        '<button class="btn btn-sm btn-ghost" data-action="rq-play-one" data-i="' + i + '">\u25B6</button></div>';
+    });
+    h += '<p class="sub" style="margin:14px 0 0">' + esc(T('\u0627\u0644\u062a\u0644\u0627\u0648\u0629 \u0645\u0646 AlQuran Cloud \u0645\u0639 \u0630\u0643\u0631 \u0627\u0644\u0642\u0627\u0631\u0626 \u0643\u0645\u0627 \u062a\u0634\u062a\u0631\u0637 \u0634\u0631\u0648\u0637 \u0627\u0644\u062e\u062f\u0645\u0629.', 'Recitation streams from AlQuran Cloud, with the reciter credited as its terms ask.')) + '</p></div>';
+    return h;
+  }
+
+  /* ---------- program page ---------- */
+  function ruqyahProgram() {
+    var rows = '';
+    ORDER.forEach(function (id) {
+      var sc = sec(id); if (!sc) return;
+      var p = progressOf(sc);
+      var pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
+      rows += '<div class="card card-flat" style="margin:8px 0">' +
+        '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px">' +
+        '<a href="#/ruqyah/' + id + '" style="text-decoration:none;color:inherit"><b>' + esc(ar() ? sc.ar : sc.en) + '</b></a>' +
+        '<span class="sub num">' + num(p.done) + '/' + num(p.total) + '</span></div>' +
+        '<div style="height:6px;background:var(--line,#e6e6e6);margin-top:8px"><div style="height:6px;width:' + pct + '%;background:var(--green,#0f5132)"></div></div>' +
+        '</div>';
+    });
+    var doneToday = S.days.indexOf(today()) >= 0;
+    var log = S.days.slice(-14).reverse().map(function (d) { return '<span class="chip num">' + esc(d) + '</span>'; }).join(' ');
+    return '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div>' +
+      '<a class="sub" href="#/ruqyah" style="text-decoration:none">‹ ' + esc(T('الرقية', 'Ruqyah')) + '</a>' +
+      '<h1 class="h1" style="margin:4px 0 0">' + esc(T('برنامج الرقية اليومية', 'Daily ruqyah program')) + '</h1>' +
+      '<p class="sub">' + esc(T('متابعة اختيارية لما قرأت. ليست عددًا شرعيًا ولا وعدًا بالشفاء، وكل شيء محفوظ على جهازك.', 'An optional record of what you read. It is not a prescribed count and not a promise of healing, and it stays on your device.')) + '</p></div></div>' +
+      rows +
+      '<div class="card" style="margin:14px 0">' +
+      '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px">' +
+      '<b>' + esc(T('متابعة اليوم', 'Today')) + '</b>' +
+      '<button class="btn btn-sm ' + (doneToday ? 'btn-ghost' : '') + '" data-action="rq-day" aria-pressed="' + (doneToday ? 'true' : 'false') + '">' +
+      (doneToday ? '✓ ' + esc(T('مسجّل اليوم', 'Marked today')) : esc(T('تسجيل قراءة اليوم', 'Mark today'))) + '</button></div>' +
+      (log ? '<div class="sub" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">' + log + '</div>' : '') +
+      '</div>' +
+      '<div class="rowflex" style="justify-content:space-between;align-items:center">' +
+      (S.last ? '<a class="sub" href="#/ruqyah/' + S.last + '" style="text-decoration:none">' + esc(T('آخر قسم وقفت عنده', 'Last section you were in')) + ' ›</a>' : '<span></span>') +
+      '<button class="btn btn-sm btn-ghost" data-action="rq-reset">' + esc(T('إعادة ضبط المتابعة', 'Reset progress')) + '</button></div>' +
+      '</div>';
+  }
+
+  /* ---------- sources page ---------- */
+  function ruqyahSources() {
+    var h = '<div class="view">' +
+      '<div class="section-head" style="margin-top:14px"><div>' +
+      '<a class="sub" href="#/ruqyah" style="text-decoration:none">‹ ' + esc(T('الرقية', 'Ruqyah')) + '</a>' +
+      '<h1 class="h1" style="margin:4px 0 0">' + esc(T('المكتبة والمصادر', 'Sources')) + '</h1>' +
+      '<p class="sub">' + esc(T('مصدر كل نص في هذا القسم، ودرجته، وحقوق استخدامه.', 'Where every text in this section comes from, its grade, and its reuse terms.')) + '</p></div></div>';
+    (D.sources || []).forEach(function (s) {
+      h += '<div class="card" style="margin:10px 0"><b>' + esc(ar() ? s.ar : s.en) + '</b>' +
+        '<div class="sub" style="margin-top:6px">' + esc(ar() ? s.dAr : s.dEn) + '</div></div>';
+    });
+    h += '<p class="sub" style="margin:14px 0 0">' + esc(T('ما لا يمكن توثيقه لا يُعرض: حديث ضعيف أو موضوع لا يظهر هنا ولو كان مشهورًا.', 'What cannot be documented is not shown: a weak or fabricated hadith does not appear here even if it is well known.')) + '</p></div>';
+    return h;
+  }
+
+  /* ---------- events ---------- */
+  function setRead(key, on) {
+    if (on) S.read[key] = Date.now(); else delete S.read[key];
+    save();
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-action^="rq-"]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'rq-read') {
+      var key = b.getAttribute('data-key');
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      setRead(key, on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '✓ ' + T('تمت القراءة', 'Read') : T('تحديد كمقروء', 'Mark as read');
+      return;
+    }
+    if (a === 'rq-markall') {
+      var sc = sec(b.getAttribute('data-sec'));
+      if (sc) { sectionItems(sc).forEach(function (it) { S.read[it.key] = Date.now(); }); save(); }
+      MIH.toast(T('تم التعليم', 'Marked'));
+      return;
+    }
+    if (a === 'rq-copy') {
+      var txt = b.getAttribute('data-text') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { MIH.toast(T('تم النسخ', 'Copied')); }, function () { MIH.toast(T('لم يتم النسخ', 'Could not copy')); });
+      } else {
+        var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); MIH.toast(T('تم النسخ', 'Copied')); } catch (e) { MIH.toast(T('لم يتم النسخ', 'Could not copy')); }
+        document.body.removeChild(ta);
+      }
+      return;
+    }
+    if (a === 'rq-tafsir') {
+      var s = parseInt(b.getAttribute('data-s'), 10), av = parseInt(b.getAttribute('data-a'), 10);
+      var idx = MIH.surahStart(s) + av - 1;
+      MIH.sheet(qRef(s, av, av), '<div class="sub">' + esc(T('جارٍ التحميل…', 'Loading…')) + '</div>');
+      var show = function (ok) {
+        var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
+        var tf = ok && window.MIH_TAFSIR_MUYASSAR && window.MIH_TAFSIR_MUYASSAR[idx];
+        box.innerHTML = tf
+          ? '<div class="az-text" dir="rtl" lang="ar">' + esc(ayahText(s, av)) + '</div>' +
+            '<div class="sub" style="margin-top:8px">' + esc(T('التفسير الميسر', 'Tafsir al-Muyassar')) + '</div>' +
+            '<div class="sub" style="margin-top:6px;line-height:1.7">' + esc(tf) + '</div>'
+          : '<div class="sub">' + esc(T('التفسير الميسر غير متاح لهذه الآية في التطبيق', 'Tafsir is not available for this verse in the app')) + '</div>';
+      };
+      if (window.MIH_TAFSIR_MUYASSAR) show(true);
+      else if (MIH.loadScript) MIH.loadScript('data/tafsir-muyassar.js', function (err) { show(!err && !!window.MIH_TAFSIR_MUYASSAR); });
+      else show(false);
+      return;
+    }
+    if (a === 'rq-play') {
+      var one = { s: parseInt(b.getAttribute('data-s'), 10), a1: parseInt(b.getAttribute('data-a1'), 10), a2: parseInt(b.getAttribute('data-a2'), 10) };
+      auPlay([one], 0);
+      return;
+    }
+    if (a === 'rq-play-sec') {
+      var sc2 = sec(b.getAttribute('data-sec'));
+      if (sc2) auPlay(quranList(sc2), 0);
+      return;
+    }
+    if (a === 'rq-play-one') {
+      var all = sectionQuranAll();
+      auPlay(all.map(function (r) { return r.item; }), parseInt(b.getAttribute('data-i'), 10));
+      return;
+    }
+    if (a === 'rq-play-all') { auPlay(sectionQuranAll().map(function (r) { return r.item; }), 0); return; }
+    if (a === 'rq-toggle') { auToggle(); return; }
+    if (a === 'rq-stop') { auStop(); return; }
+    if (a === 'rq-prev') { auPrev(); return; }
+    if (a === 'rq-next') { auNext(); return; }
+    if (a === 'rq-seek') {
+      var tr = document.getElementById('rq-track');
+      if (!tr) return;
+      var rr = tr.getBoundingClientRect();
+      var frac = (ev.clientX - rr.left) / (rr.width || 1);
+      frac = Math.max(0, Math.min(1, frac));
+      auSeek(ar() ? 1 - frac : frac);
+      return;
+    }
+    if (a === 'rq-day') {
+      var d = today(), i = S.days.indexOf(d);
+      if (i >= 0) S.days.splice(i, 1); else S.days.push(d);
+      save();
+      var on2 = S.days.indexOf(d) >= 0;
+      b.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      b.textContent = on2 ? '✓ ' + T('مسجّل اليوم', 'Marked today') : T('تسجيل قراءة اليوم', 'Mark today');
+      return;
+    }
+    if (a === 'rq-reset') {
+      S.read = {}; S.days = []; S.last = null; save();
+      MIH.toast(T('تمت إعادة الضبط', 'Reset'));
+      if (MIH.go) MIH.go('#/ruqyah/program');
+      return;
+    }
+  }, true);
+
+  document.addEventListener('change', function (ev) {
+    var t2 = ev.target;
+    if (!t2) return;
+    if (t2.id === 'rq-rec') {
+      try { localStorage.setItem('mihrabi_ruqyah_rec', t2.value); } catch (e) {}
+      if (AU.on) auLoad(AU.i, AU.a);
+      return;
+    }
+    if (t2.id === 'rq-vol') {
+      var e = au();
+      e.volume = Math.max(0, Math.min(1, parseFloat(t2.value) || 1));
+    }
+  }, true);
+
+  /* remember the last section opened */
+  window.addEventListener('hashchange', function () {
+    var m = /^#\/ruqyah\/([a-z]+)/.exec(location.hash || '');
+    if (m && ORDER.indexOf(m[1]) >= 0) { S.last = m[1]; save(); }
+  });
+
+  MIH.ruqyahGroups = function () { return D.sections; };
+})();
+
   window.addEventListener('hashchange', function () { MIH._azHash = null; if (MIH.npLeave) MIH.npLeave(); render(); });
   applyTheme();
   applyLang();
@@ -21169,83 +21672,7 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
 </script>
 <script id="ai-research">/* Mihrab AI: research fallback wired */</script>
 
-<script id="ruqyah-view">
-(function () {
-  if (!window.MIH) return;
-  function esc0(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function T() { return MIH.isAr(); }
-  function norm(x) {
-    return String(x || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
-  }
-  /* a dhikr text taken verbatim from the app's own adhkar data */
-  function fromAzkar(needle) {
-    var n = norm(needle), list = (window.MIH_AZKAR || []);
-    for (var c = 0; c < list.length; c++) {
-      var items = (list[c] && list[c].i) || [];
-      for (var i = 0; i < items.length; i++) {
-        if (norm(items[i].t).indexOf(n) >= 0) return items[i].t;
-      }
-    }
-    return '';
-  }
-  /* ayah text from the app's own mushaf data */
-  function ayah(s, a) {
-    var v = MIH.ayahOf && MIH.ayahOf(s, a);
-    return v && v[0] ? v[0] : '';
-  }
-  function sura(s) { var q = MIH.quran && MIH.quran.s[s - 1]; return q ? q[0] : String(s); }
 
-  function quranItem(s, a1, a2, count) {
-    var txt = '';
-    for (var a = a1; a <= a2; a++) { var t = ayah(s, a); if (t) txt += (txt ? ' ' : '') + '\uFD3F' + t + '\uFD3E'; }
-    if (!txt) return null;
-    var ref = 'سورة ' + sura(s) + (a2 > a1 ? ' \u00B7 الآيات ' + a1 + '-' + a2 : ' \u00B7 الآية ' + a1);
-    return { t: txt, ref: ref, c: count || 1 };
-  }
-  function textItem(text, ref, count) {
-    if (!text) return null;
-    return { t: text, ref: ref, c: count || 1 };
-  }
-
-  MIH.ruqyahGroups = function () {
-    var out = [];
-    var falaq = quranItem(113, 1, 5, 3);
-    var g1 = [textItem(fromAzkar('عين لامه'), 'من أذكار التحصين — حصن المسلم', 1), falaq].filter(Boolean);
-    if (g1.length) out.push({ id: 'ain', n: 'رقية من العين', d: 'ما يُقرأ على من أصابته عين أو يُتعوَّذ به منها', items: g1 });
-    if (falaq) out.push({ id: 'hasad', n: 'رقية من الحسد', d: 'المتوفر من المصادر: سورة الفلق', items: [falaq] });
-    var g3 = [quranItem(7, 117, 122, 1), quranItem(10, 81, 82, 1), quranItem(20, 69, 69, 1)].filter(Boolean);
-    if (g3.length) out.push({ id: 'sihr', n: 'رقية من السحر', d: 'آيات السحر من القرآن', items: g3 });
-    var g4 = [textItem(fromAzkar('العرش العظيم ان يشفيك'), 'دعاء المريض — حصن المسلم', 7), quranItem(1, 1, 7, 1)].filter(Boolean);
-    if (g4.length) out.push({ id: 'marad', n: 'رقية من المرض والألم', d: 'ما يُقال عند المرض ويُرجى به الشفاء', items: g4 });
-    var g5 = [quranItem(2, 255, 255, 1), quranItem(2, 285, 286, 1), quranItem(112, 1, 4, 3), falaq, quranItem(114, 1, 6, 3)].filter(Boolean);
-    if (g5.length) out.push({ id: 'tahsin', n: 'رقية للتحصين', d: 'ما يُقرأ صباحًا ومساءً للحفظ', items: g5 });
-    return out;
-  };
-
-  MIH.views.ruqyah = function () {
-    var groups = MIH.ruqyahGroups();
-    var h = '<div class="view"><div class="section-head" style="margin-top:14px"><div>' +
-      '<h1 class="h1">' + (T() ? 'الرقية الشرعية' : 'Ruqyah') + '</h1>' +
-      '<p class="sub">' + (T() ? 'من القرآن وأذكار النبي ﷺ كما هي في التطبيق' : 'From the Quran and the adhkar in this app') + '</p></div></div>';
-    groups.forEach(function (g) {
-      h += '<div class="card" style="margin:12px 0"><div class="rowflex" style="align-items:center;justify-content:space-between;gap:8px">' +
-        '<b>' + esc0(g.n) + '</b><span class="badge badge-gold num">' + g.items.length + '</span></div>' +
-        '<div class="sub" style="margin:4px 0 8px">' + esc0(g.d) + '</div>';
-      g.items.forEach(function (it) {
-        h += '<div class="card" style="margin:8px 0;background:var(--surface,#fff)">' +
-          '<div class="az-text">' + esc0(it.t) + '</div>' +
-          '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px;margin-top:8px">' +
-          '<small class="sub">' + esc0(it.ref) + '</small>' +
-          '<span class="badge num">' + esc0(String(it.c)) + '×</span></div></div>';
-      });
-      h += '</div>';
-    });
-    h += '<p class="sub" style="margin-top:10px">' + (T() ? 'النصوص من داخل التطبيق: القرآن من نص تنزيل، والأذكار من حصن المسلم. لا نضيف نصًا من عندنا.' : 'Texts come from inside the app only.') + '</p></div>';
-    return h;
-  };
-})();
-</script>
 
 <script id="sto-pages-gone">(function(){function g(){if(location.hash.indexOf('#/stories/pages')===0){location.replace(location.href.split('#')[0]+'#/stories');}}window.addEventListener('hashchange',g);if(document.readyState!=='loading')g();else document.addEventListener('DOMContentLoaded',g);})();</script>
 <script>
