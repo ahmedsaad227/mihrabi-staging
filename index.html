@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v202';
+  MIH.VERSION = 'v203';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -11248,7 +11248,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '<div class="az-side"><div class="az-side-l">' + esc(isAr ? '\u0639\u062f\u062f \u0627\u0644\u0645\u0631\u0627\u062a' : 'Repeats') + '</div>' +
           '<div class="az-side-v num">' + target + '</div></div>' +
         '<button class="az-tap az-tap-big' + (left <= 0 ? ' is-done' : '') + '" data-az="tap" id="az-tap" style="--p:' + pct + '" aria-label="' + esc(isAr ? '\u0627\u0636\u063a\u0637 \u0644\u0644\u0639\u062f' : 'Tap to count') + '">' +
-          '<span class="az-tap-n num">' + (left <= 0 ? '\u2713' : taps) + '</span>' +
+          '<span class="az-tap-n num">' + taps + '</span>' + (left <= 0 ? '<span class="az-tap-ok" aria-hidden="true">\u2713</span>' : '') +
           (taps === 0 ? '<span class="az-tap-h">' + esc(isAr ? '\u0627\u0636\u063a\u0637' : 'Tap') + '</span>' : '') +
         '</button>' +
         '<div class="az-side"><div class="az-side-l">' + esc(isAr ? '\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0623\u0630\u0643\u0627\u0631' : 'All adhkar') + '</div>' +
@@ -11308,7 +11308,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var left = Math.max(0, counts[p]), target = Math.max(1, z.c), taps = Math.min(target, target - left);
       btn.style.setProperty('--p', Math.round((taps / target) * 100));
       btn.classList.toggle('is-done', left <= 0);
-      var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = left <= 0 ? '\u2713' : taps;
+      var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = taps; if (window.mihTapOk) window.mihTapOk(btn, left <= 0);
       var h = btn.querySelector('.az-tap-h'); if (h) h.style.display = taps > 0 ? 'none' : '';
     }
     root.style.minHeight = '';
@@ -11430,7 +11430,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       if (btn) {
         btn.style.setProperty('--p', Math.round((taps / target) * 100));
         btn.classList.toggle('is-done', leftN <= 0);
-        var nEl = btn.querySelector('.az-tap-n'); if (nEl) nEl.textContent = leftN <= 0 ? '\u2713' : taps;
+        var nEl = btn.querySelector('.az-tap-n'); if (nEl) nEl.textContent = taps; if (window.mihTapOk) window.mihTapOk(btn, leftN <= 0);
         var hEl = btn.querySelector('.az-tap-h'); if (hEl) hEl.style.display = taps > 0 ? 'none' : '';
       }
       var allEl = document.querySelector('.az-reader [data-all]');
@@ -21525,9 +21525,28 @@ document.addEventListener('click', function (e) {
     }, { bg: true });
     syncControls();
   }
+  /* a short, quiet tone so a tap on the microphone is audible. It is played through the media output
+     and finished before the recogniser opens, so it cannot be heard back as recitation. */
+  function mihBeep(freq, dur) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!mihBeep.ctx) mihBeep.ctx = new AC();
+      var ctx = mihBeep.ctx;
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { } }
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      o.connect(g); g.connect(ctx.destination);
+      var t0 = ctx.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) { }
+  }
   function syncControls() { var m = document.querySelector('[data-tr="mic"]'); if (m) m.classList.toggle('on', !!R.auto); var n = document.getElementById('tr-state'); if (n) n.textContent = R.auto ? L('أسمعك… سمّع المدى كله ثم اضغط إنهاء', 'Listening… recite the whole range, then press Finish') : ''; }
   function finish() {
-    if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (e) { } }
+    if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (e) { } mihBeep(620, 0.13); }
     MIH._voiceInterim = null;
     var text = (R.acc + ' ' + live).trim();
     R.res = text ? compute(text) : R.words.map(function () { return { st: 'missed', heard: '' }; });
@@ -21627,7 +21646,7 @@ document.addEventListener('click', function (e) {
     var a = b.getAttribute('data-tr');
     if (a === 'exit') { try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } MIH._voiceInterim = null; R = null; live = ''; MIH.render(); }
     else if (a === 'again') { R = build(R.s, R.f, R.t); live = ''; MIH.render(); }
-    else if (a === 'mic') { if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } syncControls(); } else { R.auto = true; listen(); } }
+    else if (a === 'mic') { if (R.auto) { R.auto = false; try { MIH.voice.stop && MIH.voice.stop(); } catch (x) { } syncControls(); mihBeep(620, 0.13); } else { R.auto = true; syncControls(); mihBeep(880, 0.09); setTimeout(function () { if (R && R.auto) listen(); }, 220); } }
     else if (a === 'show') {
       var cnt = parseInt(b.getAttribute('data-n'), 10) || 1;
       for (var k2 = 0; k2 < cnt; k2++) { var aa = R.cur + k2; if (aa <= R.t) R.shown[aa] = 1; }
@@ -23457,6 +23476,14 @@ html:root:root body.mp-on .mp-menu .mp-m-idx{
     var u = url(rid, n);
     if (native) {
       NAT.quranPlay(JSON.stringify({ rid: String(rid), n: n, url: u, title: (isAr() ? 'سورة ' : 'Surah ') + surahName(n), sub: (reciter(rid) || {}).ar || '' }));
+      /* if the native player never picks the surah up, the row still plays: the page's own audio element */
+      setTimeout(function () {
+        var st2 = {};
+        try { st2 = JSON.parse(NAT.quranState() || '{}'); } catch (e) { }
+        if (st2 && String(st2.n) === String(n)) return;
+        native = false;
+        play(rid, n);
+      }, 4000);
     } else {
       if (!audio) {
         audio = new Audio();
@@ -23605,6 +23632,46 @@ html:root:root body.mp-on .mp-menu .mp-m-idx{
   };
 })();
 </script>
+<style id="mih-az-counter">/* the count stays in the circle; a tick sits on the rim when the dhikr is done */
+html:root:root .az-tap-big{position:relative}
+html:root:root .az-tap-ok{
+  position:absolute;inset-inline-end:-3px;top:-3px;width:26px;height:26px;border-radius:50%;
+  background:#B8912F!important;color:#FFF8F0!important;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;line-height:1;z-index:3;box-shadow:none;border:2px solid #FFF8F0}
+html:root:root[data-theme="dark"] .az-tap-ok{border-color:#143a2d}
+html:root:root .az-tap-big.is-done{
+  background:#FFF8F0!important;border:3px solid #B8912F!important;color:#8A6A2F!important}
+html:root:root .az-tap-big.is-done::after{background:#FFF8F0!important}
+html:root:root .az-tap-big.is-done .az-tap-n{font-size:34px;color:#8A6A2F!important}
+html:root:root .az-tap-s{position:relative}
+html:root:root .az-tap-s .az-tap-ok{width:20px;height:20px;font-size:11px;border-width:2px}
+</style>
+<script id="mih-az-counter-js">
+/* the badge on the counter: created the first time a dhikr is finished, removed when it is reset */
+window.mihTapOk = function (btn, on) {
+  try {
+    if (!btn) return;
+    var b = btn.querySelector('.az-tap-ok');
+    if (on && !b) {
+      b = document.createElement('span');
+      b.className = 'az-tap-ok';
+      b.setAttribute('aria-hidden', 'true');
+      b.textContent = '\u2713';
+      btn.appendChild(b);
+    } else if (!on && b) {
+      b.parentNode.removeChild(b);
+    }
+  } catch (e) { }
+};
+</script>
+<style id="mih-tasmee-mic">/* the microphone while it is listening */
+html:root:root .trv-mic.on{
+  background:var(--green-800,#0F3D2E)!important;border-color:var(--green-800,#0F3D2E)!important;
+  color:#FFF8F0!important;box-shadow:0 0 0 3px #FFF8F0,0 0 0 4px rgba(15,61,46,.35)!important}
+html:root:root .trv-mic.on svg{stroke:#FFF8F0!important}
+html:root:root #tr-state{color:var(--green-800,#0F3D2E)!important;font-weight:600!important;margin-top:6px!important;display:block}
+html:root:root[data-theme="dark"] #tr-state{color:#dff0e6!important}
+</style>
 
 <script id="azkar-advance">
 /* finish one dhikr, move to the next, keep the total counting up */
