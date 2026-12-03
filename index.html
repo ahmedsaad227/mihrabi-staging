@@ -3842,7 +3842,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v201';
+  MIH.VERSION = 'v202';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -23340,6 +23340,269 @@ html:root:root body.mp-on .mp-menu .mp-m-idx{
   document.addEventListener('click', function () { setTimeout(tick, 60); setTimeout(tick, 400); }, true);
   setInterval(tick, 900);
   setTimeout(tick, 500);
+})();
+</script>
+<style id="mih-quran-player">/* the app's own reciter player */
+.qp{background:#FFF8F0;border:1px solid #D9C3A0;border-radius:14px;padding:12px 12px 10px;margin:10px 0 6px}
+.qp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.qp-name{font-size:15px;color:#2F2A24;font-weight:600}
+.qp-rec{font-size:12px;color:#7A6A56}
+.qp-bar{position:relative;height:4px;border-radius:2px;background:#E9DCC6;overflow:hidden;cursor:pointer}
+.qp-bar i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:#B08A4E;border-radius:2px}
+.qp-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.qp-row button{border:1px solid #D9C3A0;background:#FBF3E6;color:#3A3026;border-radius:10px;
+  width:38px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.qp-row button.qp-play{width:46px;height:40px;background:#0F3D2E;border-color:#0F3D2E;color:#FFF8F0}
+.qp-row button svg{width:18px;height:18px}
+.qp-time{font-size:12px;color:#7A6A56;margin-inline-start:auto;font-variant-numeric:tabular-nums;direction:ltr}
+.qp-dl{min-width:38px}
+.qp-dl b{font-size:11px;font-weight:600}
+.qp-dl.on{background:#0F3D2E;border-color:#0F3D2E;color:#FFF8F0}
+.qp-dl.busy{background:#F3E6CE}
+.qp-msg{font-size:12px;color:#7A6A56;margin-top:6px;min-height:0}
+</style>
+<script id="mih-quran-player">
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  var NAT = window.MihrabiNative || null;
+  var native = !!(NAT && NAT.quranPlay);
+  var audio = null;                 /* browser fallback: one audio element for the row */
+  var st = { rid: '', n: 0, playing: false, dur: 0, pos: 0, dl: null };
+  var tick = null;
+
+  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
+  function isAr() { return MIH.isAr ? MIH.isAr() : true; }
+  function t(k) { return MIH.t ? MIH.t(k) : k; }
+  function reciter(rid) {
+    var l = window.MIH_RECITERS || [];
+    for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(rid)) return l[i];
+    return null;
+  }
+  function surahName(n) {
+    var m = (MIH.quran && MIH.quran.s) ? MIH.quran.s[n - 1] : null;
+    if (!m) return '';
+    return isAr() ? m[0] : (m[2] || m[1]);
+  }
+  function url(rid, n) { var r = reciter(rid); return r ? MIH.reciterUrl(r, n) : ''; }
+  function mmss(ms) {
+    if (!ms || ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function el(id) { return document.getElementById(id); }
+
+  function render() {
+    var box = el('qp'); if (!box) return;
+    var r = reciter(st.rid);
+    var nameEl = el('qp-name'), recEl = el('qp-rec');
+    if (nameEl) nameEl.textContent = st.n ? (isAr() ? 'سورة ' : 'Surah ') + surahName(st.n) : (isAr() ? 'اختر سورة' : 'Pick a surah');
+    if (recEl) recEl.textContent = r ? (isAr() ? r.ar : r.en) : '';
+    var playBtn = el('qp-play');
+    if (playBtn) playBtn.innerHTML = st.playing
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    var fill = el('qp-fill');
+    if (fill) fill.style.width = (st.dur > 0 ? Math.min(100, st.pos * 100 / st.dur) : 0) + '%';
+    var tm = el('qp-time');
+    if (tm) tm.textContent = mmss(st.pos) + ' / ' + mmss(st.dur);
+    var dl = el('qp-dl');
+    if (dl) {
+      var has = MIH.dlHas && MIH.dlHas(st.rid, st.n);
+      if (st.dl && st.dl.active) {
+        dl.className = 'qp-dl busy';
+        dl.innerHTML = '<b>' + (st.dl.paused ? '\u23f8' : st.dl.pct + '%') + '</b>';
+        dl.setAttribute('data-state', st.dl.paused ? 'paused' : 'busy');
+      } else if (has) {
+        dl.className = 'qp-dl on';
+        dl.innerHTML = '\u2713';
+        dl.setAttribute('data-state', 'done');
+      } else {
+        dl.className = 'qp-dl';
+        dl.innerHTML = '\u2193';
+        dl.setAttribute('data-state', 'none');
+      }
+    }
+  }
+
+  /* one ticker for both engines: the native player and the browser element both answer pos/dur */
+  function poll() {
+    if (native && NAT.quranState) {
+      try {
+        var s = JSON.parse(NAT.quranState() || '{}');
+        if (s && s.n) {
+          if (String(s.n) !== String(st.n)) { st.n = s.n; st.rid = s.rid || st.rid; }
+          st.playing = !!s.playing; st.pos = s.pos || 0; st.dur = s.dur || 0;
+        }
+      } catch (e) { }
+    } else if (audio) {
+      st.playing = !audio.paused && !audio.ended;
+      st.pos = (audio.currentTime || 0) * 1000;
+      st.dur = (audio.duration || 0) * 1000;
+    }
+    if (native && NAT.quranDlState) {
+      try {
+        var d = JSON.parse(NAT.quranDlState() || '{}');
+        if (d && d.busy && String(d.rid) === String(st.rid) && String(d.n) === String(st.n)) {
+          st.dl = { active: true, paused: !!d.paused, pct: d.pct || 0 };
+        } else if (st.dl && st.dl.active) { st.dl = null; if (MIH.render) { } }
+      } catch (e) { }
+    }
+    render();
+  }
+  function startPoll() { if (!tick) tick = setInterval(poll, 600); }
+
+  function play(rid, n) {
+    st.rid = String(rid); st.n = n; st.pos = 0; st.dur = 0; st.playing = true;
+    var u = url(rid, n);
+    if (native) {
+      NAT.quranPlay(JSON.stringify({ rid: String(rid), n: n, url: u, title: (isAr() ? 'سورة ' : 'Surah ') + surahName(n), sub: (reciter(rid) || {}).ar || '' }));
+    } else {
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = 'none';
+        audio.addEventListener('ended', function () { cmd('ended'); });
+      }
+      var go = function (src) {
+        if (audio.getAttribute('src') !== src) audio.setAttribute('src', src);
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () { st.playing = false; render(); });
+      };
+      if (MIH.dlPlayUrl) MIH.dlPlayUrl(rid, n).then(go).catch(function () { go(u); });
+      else go(u);
+    }
+    markRows();
+    render();
+    startPoll();
+  }
+
+  function toggle() {
+    if (native) NAT.quranCmd('toggle');
+    else if (audio) { if (audio.paused) audio.play(); else audio.pause(); }
+    setTimeout(poll, 120);
+  }
+  function seekRatio(ratio) {
+    var ms = Math.round((st.dur || 0) * ratio);
+    if (native) NAT.quranSeek(ms);
+    else if (audio) audio.currentTime = ms / 1000;
+    st.pos = ms; render();
+  }
+  function cmd(what) {
+    var r = reciter(st.rid); if (!r) return;
+    if (what === 'next' && st.n < 114) { play(st.rid, st.n + 1); return; }
+    if (what === 'prev' && st.n > 1) { play(st.rid, st.n - 1); return; }
+    if (what === 'ended') { if (st.n < 114) play(st.rid, st.n + 1); else { st.playing = false; render(); } return; }
+    if (what === 'error') { st.playing = false; render(); return; }
+  }
+  MIH.quranCmd = cmd;
+
+  function markRows() {
+    var view = document.querySelector('[data-reciter]');
+    if (!view) return;
+    var rows = view.querySelectorAll('.rec-row');
+    for (var i = 0; i < rows.length; i++) {
+      var on = rows[i].getAttribute('data-n') === String(st.n) && st.playing;
+      rows[i].classList.toggle('is-playing', on);
+      if (on) rows[i].setAttribute('aria-current', 'true'); else rows[i].removeAttribute('aria-current');
+    }
+  }
+
+  function download() {
+    if (!st.n) return;
+    var u = url(st.rid, st.n);
+    if (native && NAT.quranDl) {
+      if (NAT.quranHas && NAT.quranHas(st.rid, st.n)) { st.dl = null; render(); return; }
+      st.dl = { active: true, paused: false, pct: 0 };
+      NAT.quranDl(JSON.stringify([{ rid: String(st.rid), n: st.n, url: u }]));
+      render(); startPoll(); return;
+    }
+    /* browser: the same cache the rest of the app uses, with a real byte figure */
+    if (!MIH.dlSurah) return;
+    st.dl = { active: true, paused: false, pct: 0 };
+    render();
+    MIH.dlSurah(st.rid, st.n, function (pct) { st.dl = { active: true, paused: false, pct: pct }; render(); })
+      .then(function () { st.dl = null; render(); })
+      .catch(function () { st.dl = null; render(); });
+  }
+  function downloadCmd() {
+    if (native && NAT.quranDlCmd && st.dl) {
+      NAT.quranDlCmd(st.dl.paused ? 'resume' : 'pause');
+      st.dl.paused = !st.dl.paused;
+      render();
+    }
+  }
+
+  /* one delegated handler for the row */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#qp-play')) { e.preventDefault(); toggle(); return; }
+    if (t.closest('#qp-next')) { e.preventDefault(); cmd('next'); return; }
+    if (t.closest('#qp-prev')) { e.preventDefault(); cmd('prev'); return; }
+    if (t.closest('#qp-dl')) { e.preventDefault(); if (st.dl) downloadCmd(); else download(); return; }
+    var bar = t.closest('.qp-bar');
+    if (bar) {
+      e.preventDefault();
+      var b = bar.getBoundingClientRect();
+      var x = e.clientX - b.left;
+      seekRatio(Math.max(0, Math.min(1, x / b.width)));
+      return;
+    }
+    var play = t.closest('.rec-play');
+    if (play) {
+      var view = t.closest('[data-reciter]');
+      if (!view) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      play_(view.getAttribute('data-reciter'), parseInt(play.getAttribute('data-n'), 10));
+      return;
+    }
+  }, true);
+
+  function play_(rid, n) { play(rid, n); }
+
+  /* the row replaces the native audio box: keep its markup out of the page */
+  MIH.qpRow = function (rid) {
+    return '<div class="qp" id="qp" data-rid="' + esc(rid) + '">' +
+      '<div class="qp-top"><span class="qp-name" id="qp-name">' + (isAr() ? 'اختر سورة' : 'Pick a surah') + '</span>' +
+      '<span class="qp-rec" id="qp-rec"></span></div>' +
+      '<div class="qp-bar" id="qp-bar" role="slider" aria-label="' + (isAr() ? 'موضع التلاوة' : 'Position') + '"><i id="qp-fill"></i></div>' +
+      '<div class="qp-row">' +
+      '<button id="qp-prev" aria-label="' + (isAr() ? 'السابق' : 'Previous') + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h2v14H7zM19 5v14l-9-7z"/></svg></button>' +
+      '<button id="qp-play" class="qp-play" aria-label="' + (isAr() ? 'تشغيل' : 'Play') + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' +
+      '<button id="qp-next" aria-label="' + (isAr() ? 'التالي' : 'Next') + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5h2v14h-2zM5 5l9 7-9 7z"/></svg></button>' +
+      '<span class="qp-time" id="qp-time">0:00 / 0:00</span>' +
+      '<button id="qp-dl" class="qp-dl" aria-label="' + (isAr() ? 'تنزيل' : 'Download') + '">\u2193</button>' +
+      '</div></div>';
+  };
+
+  /* the reciter screen's own row markup: swap the native audio element for ours once it is on the page */
+  var mo = new MutationObserver(function () {
+    var old = document.getElementById('rec-audio');
+    if (!old) return;
+    var view = document.querySelector('[data-reciter]');
+    if (!view) return;
+    var holder = document.createElement('div');
+    holder.innerHTML = MIH.qpRow(view.getAttribute('data-reciter'));
+    var row = holder.firstChild;
+    var player = document.getElementById('rec-player');
+    if (player) {
+      player.classList.remove('is-hidden');
+      var now = document.getElementById('rec-now');
+      if (now) now.style.display = 'none';
+      player.appendChild(row);
+    }
+    old.parentNode && old.parentNode.removeChild(old);
+    st.rid = view.getAttribute('data-reciter'); st.n = 0;
+    render();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+
+  /* opening a surah from the list: the app's own click handler also fires, so the row is driven from here */
+  MIH.recPlay = function (n, btn) {
+    var view = document.querySelector('[data-reciter]');
+    if (!view) return false;
+    play_(view.getAttribute('data-reciter'), parseInt(n, 10));
+    return true;
+  };
 })();
 </script>
 
