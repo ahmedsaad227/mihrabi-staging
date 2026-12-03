@@ -4525,7 +4525,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v184';
+  MIH.VERSION = 'v185';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5858,13 +5858,6 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   function qplain(w) { return w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w); }
   /* tajweed colouring (data/tajweed.js, CC BY 4.0, loaded on first use). Spans are character offsets in this same text. */
   var TJC = { hamzat_wasl: 'x', lam_shamsiyyah: 'x', silent: 'x', ghunnah: 'g', idghaam_ghunnah: 'i', idghaam_no_ghunnah: 'i', idghaam_mutajanisayn: 'i', idghaam_mutaqaribayn: 'i', idghaam_shafawi: 'i', ikhfa: 'k', ikhfa_shafawi: 'k', iqlab: 'q', qalqalah: 'c', madd_2: 'm', madd_246: 'm', madd_munfasil: 'm', madd_muttasil: 'm', madd_6: 'm' };
-  /* short names, one or two words, never a sentence; only for the rules he listed and the data states.
-     hamzat wasl, lam shamsiyya and silent are orthography, not tajweed rules, and labelling every
-     one of them buried the page, so they stay coloured and unlabelled. */
-  var TJN = { hamzat_wasl: '', lam_shamsiyyah: '', silent: '', ghunnah: 'غنة',
-    idghaam_ghunnah: 'إدغام', idghaam_no_ghunnah: 'إدغام', idghaam_mutajanisayn: 'إدغام', idghaam_mutaqaribayn: 'إدغام',
-    idghaam_shafawi: 'إدغام شفوي', ikhfa: 'إخفاء', ikhfa_shafawi: 'إخفاء شفوي', iqlab: 'إقلاب', qalqalah: 'قلقلة',
-    madd_2: 'مد', madd_246: 'مد', madd_munfasil: 'مد', madd_muttasil: 'مد', madd_6: 'مد ٦' };
   MIH.tajweedLoad = function () {
     if (window.MIH_TAJWEED || MIH._tjLoading) return;
     MIH._tjLoading = true;
@@ -5878,20 +5871,16 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var T = window.MIH_TAJWEED, spans = null;
     if (MIH.state.tajweed) { if (!T) MIH.tajweedLoad(); else spans = T.d[s + '|' + a]; }
     if (!spans) return txt.split(' ').map(qplain).join(' ');
-    var cls = new Array(txt.length), lbl = new Array(txt.length), i, k;
-    for (k = 0; k < spans.length; k++) {
-      var c = TJC[T.r[spans[k][0]]] || 'x', nm = TJN[T.r[spans[k][0]]] || '';
-      for (i = spans[k][1]; i < spans[k][2] && i < txt.length; i++) { cls[i] = c; lbl[i] = nm; }
-    }
+    var cls = new Array(txt.length), i, k;
+    for (k = 0; k < spans.length; k++) { var c = TJC[T.r[spans[k][0]]] || 'x'; for (i = spans[k][1]; i < spans[k][2] && i < txt.length; i++) cls[i] = c; }
     var out = '', cur = undefined, wordHas06 = false;
     var words = txt.split(' '), pos = 0;
     return words.map(function (w) {
       var h = '', last = undefined, j;
       for (j = 0; j < w.length; j++) {
         var cc = cls[pos + j];
-        if (cc !== last) { if (last) h += '</span>'; if (cc) h += '<span class="tj tj-' + cc + '"' + (lbl[pos + j] ? ' data-tj="' + lbl[pos + j] + '"' : '') + '>'; last = cc; }
-        var ch = w.charAt(j);
-        h += ch === '\u06E9' ? '<span class="sjd">' + ch + '</span>' : esc(ch);
+        if (cc !== last) { if (last) h += '</span>'; if (cc) h += '<span class="tj-' + cc + '">'; last = cc; }
+        h += esc(w.charAt(j));
       }
       if (last) h += '</span>';
       pos += w.length + 1;
@@ -21767,14 +21756,5 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
 })();
 </script>
 
-<script id="sto-pages-gone">(function(){function g(){if(location.hash.indexOf('#/stories/pages')===0){location.replace(location.href.split('#')[0]+'#/stories');}}window.addEventListener('hashchange',g);if(document.readyState!=='loading')g();else document.addEventListener('DOMContentLoaded',g);})();</script><style id="tajweed-labels">
-.tj{position:relative}
-.tj::before{content:attr(data-tj);position:absolute;bottom:1.02em;left:50%;transform:translateX(-50%);
-  font-size:6.2px;line-height:1;white-space:nowrap;font-family:CairoV,Cairo,sans-serif;font-weight:600;
-  color:currentColor;opacity:.92;pointer-events:none;letter-spacing:0}
-.mp-sheet .sjd{color:#B4472E;font-size:1.06em}
-[data-theme="dark"] .mp-sheet .sjd{color:#E28C6A}
-.mp-sheet.tj-on{padding-top:12px}
-</style>
-</body>
+<script id="sto-pages-gone">(function(){function g(){if(location.hash.indexOf('#/stories/pages')===0){location.replace(location.href.split('#')[0]+'#/stories');}}window.addEventListener('hashchange',g);if(document.readyState!=='loading')g();else document.addEventListener('DOMContentLoaded',g);})();</script></body>
 </html>
