@@ -3841,7 +3841,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v210';
+  MIH.VERSION = 'v211';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -9705,13 +9705,71 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var c = document.getElementById('dua-count'); if (c && !curSit) c.textContent = (D.ruqyah.length + D.duas.length);
   });
 
+  /* ---- ruqyah audio: the Quran ranges, ayah by ayah, from the reader's own per-ayah source ---- */
+  MIH._ruqA = null;
+  MIH._ruqKey = '';
+  MIH.ruqState = function (on, key) {
+    var bs = document.querySelectorAll('[data-action="ruq-play"]');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], mine = b.getAttribute('data-key') === key;
+      var ic = b.querySelector('.ruq-i');
+      if (ic) ic.textContent = (on && mine) ? '\u2759\u2759' : '\u25b6';
+      b.classList.toggle('is-playing', !!(on && mine));
+    }
+  };
+  MIH.ruqStop = function () {
+    var A = MIH._ruqA;
+    if (A) { try { A.pause(); } catch (e) { } }
+    MIH._ruqKey = '';
+    MIH.ruqState(false, '');
+  };
+  MIH.ruqPlay = function (s, a1, a2, btn) {
+    var key = s + ':' + a1 + '-' + a2;
+    if (MIH._ruqKey === key && MIH._ruqA && !MIH._ruqA.paused) { MIH.ruqStop(); return; }
+    MIH.ruqStop();
+    var A = MIH._ruqA;
+    if (!A) { A = MIH._ruqA = new Audio(); A.preload = 'none'; }
+    MIH._ruqKey = key;
+    if (btn) btn.setAttribute('data-key', key);
+    var cur = a1;
+    function tryPlay(u, onFail) {
+      A.src = u;
+      var pr = A.play();
+      if (pr && pr.then) pr.then(function () { MIH.ruqState(true, key); }).catch(onFail);
+      else { MIH.ruqState(true, key); onFail && 0; }
+    }
+    function next() {
+      if (cur > a2 || MIH._ruqKey !== key) { MIH.ruqState(false, ''); MIH._ruqKey = ''; return; }
+      var mine = cur;
+      cur++;
+      tryPlay(MIH.ayahAudioUrl(s, mine), function () {
+        /* the mirror has the same recordings; one retry, then stop honestly */
+        tryPlay(MIH.ayahAudioBackupUrl(s, mine), function () {
+          MIH.ruqState(false, '');
+          MIH._ruqKey = '';
+          if (MIH.toast) MIH.toast(MIH.isAr() ? '\u0627\u0644\u062a\u0644\u0627\u0648\u0629 \u0645\u0634 \u0645\u062a\u0627\u062d\u0629 \u062f\u0644\u0648\u0642\u062a\u064a' : 'Recitation unavailable right now');
+        });
+      });
+    }
+    A.onended = next;
+    next();
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-action="ruq-play"]') : null;
+    if (!b) return;
+    MIH.ruqPlay(parseInt(b.getAttribute('data-s'), 10), parseInt(b.getAttribute('data-a1'), 10),
+                parseInt(b.getAttribute('data-a2'), 10), b);
+  });
+  window.addEventListener('hashchange', function () { if (MIH.ruqStop) MIH.ruqStop(); });
+
   MIH.views.dua = function () {
     var t = MIH.t;
     var ruq = D.ruqyah.map(function (x, i) {
       return '<details class="card dua-item"' + (i === 0 ? ' open' : '') + '>' +
         '<summary><span class="dua-name">' + ref(x.s, x.a1, x.a2) + '</span></summary>' +
         '<div class="dua-text">' + esc(range(x.s, x.a1, x.a2)) + '</div>' +
-        '<div class="dua-actions"><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/quran/' + x.s + '/' + x.a1 + '">' + esc(t('duaOpen')) + '</button></div>' +
+        '<div class="dua-actions">' + '<button class="btn btn-sm btn-ghost" data-action="ruq-play" data-s="' + x.s + '" data-a1="' + x.a1 + '" data-a2="' + x.a2 + '" data-key="' + x.s + ':' + x.a1 + '-' + x.a2 + '"><span class="ruq-i" dir="ltr">\u25b6</span> ' + esc(MIH.isAr() ? 'استماع' : 'Listen') + '</button>' +
+        '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/quran/' + x.s + '/' + x.a1 + '">' + esc(t('duaOpen')) + '</button></div>' +
         '</details>';
     }).join('');
     curSit = '';
