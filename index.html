@@ -11240,7 +11240,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     return  '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
       
       evidenceBlock(idx, p, isAr, z) +
-      '<div class="az-progress"><span class="az-bar" style="width:' + Math.round(((rankOf(idx, p) + 1) / lenOf(idx)) * 100) + '%"></span></div>';
+      '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((doneIn(idx, countsFor(idx)) / Math.max(1, lenOf(idx))) * 100) + '%"></span></div>';
   }
 
   /* move to another dhikr in place. No MIH.render(), no scroll call: the card's content,
@@ -11345,7 +11345,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
          '<div class="az-text">' + esc(azQ(z.t)) + '</div>' +
         
         evidenceBlock(idx, p, isAr, z) +
-        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round(((rankOf(idx, p) + 1) / lenOf(idx)) * 100) + '%"></span></div>' +
+        '<div class="az-progress"><span class="az-bar" style="width:' + Math.round((doneIn(idx, countsFor(idx)) / Math.max(1, lenOf(idx))) * 100) + '%"></span></div>' +
       '</div>') +
 
       azDock(idx, p, cat, z, left, done, isAr) +
