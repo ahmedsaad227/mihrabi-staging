@@ -3864,7 +3864,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v231';
+  MIH.VERSION = 'v232';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -24381,6 +24381,8 @@ html[dir=ltr] .am-row{text-align:left}
 :root:not([data-theme="dark"]) .az-dock .az-tap-big .az-tap-h{color:#0F3D2E}
 /* the AI composer's field was wider than the bar, so the text ran off the screen */
 .ai-compose textarea{min-width:0}
+/* mih-tap-resilience: the splash must never sit over the app and swallow a tap */
+#splash{pointer-events:none!important}
 </style>
 
 <script id="azkar-advance">
@@ -24440,6 +24442,48 @@ html[dir=ltr] .am-row{text-align:left}
     MIH.save();
     try { MIH.render(); } catch (err) { }
   }, false);
+})();
+</script>
+<script id="mih-tap-resilience">
+(function () {
+  'use strict';
+  if (window.__mihResil) return; window.__mihResil = 1;
+  /* 1. navigation that does not depend on the app's own delegation */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest('[data-to]');
+    if (!el) return;
+    var to = el.getAttribute('data-to');
+    if (!to || to.charAt(0) !== '#') return;
+    if (window.location.hash !== to) window.location.hash = to;
+  }, true);
+  /* 2. the first uncaught error, on screen, so a phone can report what a desktop cannot */
+  function bar(msg) {
+    try {
+      var d = document.getElementById('mih-err');
+      if (!d) {
+        d = document.createElement('div'); d.id = 'mih-err';
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#7F1D1D;color:#fff;' +
+          'font:11px/1.5 monospace;padding:7px 9px;direction:ltr;text-align:left;white-space:pre-wrap;' +
+          'max-height:38vh;overflow:auto';
+        d.addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); });
+        (document.body || document.documentElement).appendChild(d);
+      }
+      d.textContent = (d.textContent ? d.textContent + '\n' : '') + msg;
+    } catch (e) { }
+  }
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.message) bar('ERR ' + ev.message + ' @ ' + String(ev.filename || '').split('/').pop() + ':' + (ev.lineno || 0));
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    var r = (ev && ev.reason) || {};
+    bar('REJ ' + (r.message || r));
+  });
+  /* 3. if the first screen never renders, say so instead of showing a dead shell */
+  setTimeout(function () {
+    try { if (!document.querySelector('.view') && !document.querySelector('.am-reader')) bar('BOOT no screen rendered'); } catch (e) { }
+  }, 7000);
 })();
 </script>
 </body>
