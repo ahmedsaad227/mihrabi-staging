@@ -4577,6 +4577,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       tune: { t: t('tune'), v: '', h: function () { return (tuneCard ? tuneCard.innerHTML : '') + tuneHint; } },
       reset: { t: ar ? 'استرجاع الإعدادات الافتراضية' : 'Reset prayer settings', v: '', h: function () { return resetBtn; } },
       notif: { t: t('notifTitle'), v: '', h: function () { var c = cardWith('[data-action="notif"]'); return (c ? c.innerHTML : '') + H(c && c.nextElementSibling); } },
+      iqama: { t: ar ? 'تذكير الإقامة' : 'Iqama reminder', v: (MIH.state.alertsX && MIH.state.alertsX.iqama && MIH.state.alertsX.iqama.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('iqama') : ''; } },
+      jumuah: { t: ar ? 'تنبيه الجمعة' : 'Friday alert', v: (MIH.state.alertsX && MIH.state.alertsX.jum && MIH.state.alertsX.jum.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('jumuah') : ''; } },
+      fasting: { t: ar ? 'تنبيهات الصيام' : 'Fasting alerts', v: '', h: function () { return MIH.axPage ? MIH.axPage('fasting') : ''; } },
+      nawafil: { t: ar ? 'تنبيهات النوافل' : 'Nawafil alerts', v: '', h: function () { return MIH.axPage ? MIH.axPage('nawafil') : ''; } },
+      forbidden: { t: ar ? 'أوقات النهي عن الصلاة' : 'Times when prayer is discouraged', v: '', h: function () { return MIH.axPage ? MIH.axPage('forbidden') : ''; } },
+      cdnotif: { t: ar ? 'الإشعار الدائم للصلاة التالية' : 'Persistent next-prayer notification', v: on(MIH.state.cdNotif), h: function () { var c = cardWith('[data-action="cd-switch"]'); return c ? c.innerHTML : ''; } },
+      announce: { t: ar ? 'تنبيه قبل الصلاة بدقائق' : 'Heads-up before prayer', v: on(MIH.state.announce && MIH.state.announce.on), h: function () { var c = cardWith('[data-action="ann-switch"]'); return c ? c.innerHTML : ''; } },
       silent: { t: ar ? 'تنبيهات قبل وبعد الصلاة (تجريبي)' : 'Before/after prayer alerts (beta)', v: '', h: function () { var c = cardWith('[data-action="ab-switch"]'); return c ? c.innerHTML : ''; } },
       lang:   { t: ar ? 'اللغة' : 'Language', v: langName, h: function () { return H(fieldOf(gen, '[data-action="lang-sel"]')); } },
       theme:  { t: ar ? 'المظهر' : 'Appearance', v: themeName, h: function () { return H(fieldOf(gen, '[data-action="theme"]')); } },
@@ -4596,8 +4603,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var SECTIONS = [
       [ar ? 'عام' : 'General', ['lang', 'theme', 'time', 'tajweed', 'motion']],
       [ar ? 'الأذان' : 'Adhan', ['adhanon', 'sound', 'per', 'bg']],
-      [ar ? 'تصحيح المواقيت' : 'Prayer-time correction', ['method', 'madhab', 'highlat', 'tune', 'reset']],
-      [ar ? 'التنبيهات' : 'Alerts', ['notif', 'silent']],
+      [ar ? 'تصحيح المواقيت' : 'Prayer-time correction', ['method', 'madhab', 'highlat', 'tune', 'forbidden', 'reset']],
+      [ar ? 'التنبيهات' : 'Alerts', ['iqama', 'jumuah', 'fasting', 'nawafil', 'notif', 'announce', 'cdnotif', 'silent']],
       [ar ? 'الموقع' : 'Location', ['city', 'geo']]
     ];
     var chev = '<svg class="chev"><use href="#i-chev"/></svg>';
@@ -22110,3 +22117,119 @@ window.mihTapOk = function (btn, on) {
   });
 })();
 
+
+/* ---------- extra alerts (iqama, Jumu'ah, fasting, forbidden times) ---------- */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  var PK = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  var DEF_IQ = { fajr: 20, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 };
+  function ax() {
+    var x = MIH.state.alertsX;
+    if (!x || typeof x !== 'object') x = MIH.state.alertsX = {};
+    if (!x.iqama || typeof x.iqama !== 'object') x.iqama = { on: false, m: {} };
+    PK.forEach(function (p) { if (typeof x.iqama.m[p] !== 'number') x.iqama.m[p] = DEF_IQ[p]; });
+    if (!x.jum || typeof x.jum !== 'object') x.jum = { on: false, pre: 30 };
+    if (!x.fast || typeof x.fast !== 'object') x.fast = { mon: false, thu: false, white: false, arafah: false, ashura: false };
+    if (!x.sent || typeof x.sent !== 'object') x.sent = {};
+    return x;
+  }
+  function mins(v) { return typeof v === 'number' ? (v < 24 ? Math.round(v * 60) : v) : 0; }
+  function nowParts() { return MIH.cityNow ? MIH.cityNow() : (function (d) { return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), mi: d.getMinutes() }; })(new Date()); }
+  function fire(key, title, note) {
+    var x = ax(), d = nowParts(), dk = d.y + '-' + d.m + '-' + d.d;
+    if (x.sent[key] === dk) return; x.sent[key] = dk; MIH.save();
+    try {
+      if (window.Notification && Notification.permission === 'granted') new Notification(title, { body: note, tag: 'mihrabi-x-' + key });
+      else if (MIH.sunnahNotice) MIH.sunnahNotice(title, note);
+    } catch (e) { }
+  }
+  function plus(d, n) { var u = new Date(Date.UTC(d.y, d.m - 1, d.d + n, 12)); return { y: u.getUTCFullYear(), m: u.getUTCMonth() + 1, d: u.getUTCDate(), dow: u.getUTCDay() }; }
+  MIH.axFastReasons = function (dp) {
+    var u = new Date(Date.UTC(dp.y, dp.m - 1, dp.d, 12)), dow = u.getUTCDay(), h = MIH.hijriParts ? MIH.hijriParts(dp) : null, out = [];
+    if (!h || h.m === 9) return out; /* Ramadan fasting is obligatory: no voluntary reminder */
+    var x = ax().fast;
+    if (x.mon && dow === 1) out.push(T('الاثنين', 'Monday'));
+    if (x.thu && dow === 4) out.push(T('الخميس', 'Thursday'));
+    if (x.white && (h.d === 13 || h.d === 14 || h.d === 15) && !(h.m === 12 && h.d === 13)) out.push(T('الأيام البيض', 'the white days'));
+    if (x.arafah && h.m === 12 && h.d === 9) out.push(T('يوم عرفة', 'the day of Arafah'));
+    if (x.ashura && h.m === 1 && h.d === 10) out.push(T('يوم عاشوراء', 'the day of Ashura'));
+    return out;
+  };
+  MIH.axCheck = function () {
+    var x = ax(), d = nowParts(), now = d.h * 60 + d.mi, t;
+    try { t = MIH.times(d); } catch (e) { t = null; } if (!t) return;
+    if (x.iqama.on) PK.forEach(function (p) {
+      var at = mins(t[p]) + x.iqama.m[p];
+      if (now >= at && now <= at + 5) fire('iq-' + p, T('إقامة الصلاة', 'Iqama time'), T('حان وقت إقامة صلاة ' + MIH.t(p) + ' حسب ضبطك (' + x.iqama.m[p] + ' د بعد الأذان)', 'Iqama for ' + MIH.t(p) + ' by your setting (' + x.iqama.m[p] + ' min after adhan)'));
+    });
+    if (x.jum.on && plus(d, 0).dow === 5) {
+      var at2 = mins(t.dhuhr) - x.jum.pre;
+      if (now >= at2 && now <= at2 + 20) fire('jum', T('يوم الجمعة', 'Friday'), T('استعد لصلاة الجمعة، قبل الظهر بـ ' + x.jum.pre + ' دقيقة', 'Get ready for Jumu\u2019ah, ' + x.jum.pre + ' minutes before Dhuhr'));
+    }
+    var tm = plus(d, 1), why = MIH.axFastReasons(tm), ia = mins(t.isha);
+    if (why.length && now >= ia + 30 && now <= ia + 150) fire('fast-' + tm.y + '-' + tm.m + '-' + tm.d, T('صيام غدا', 'Fasting tomorrow'), T('غدا ' + why.join(' و'), 'Tomorrow is ' + why.join(' and ')));
+  };
+  if (/#\/settings/.test(location.hash || '') && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 0);
+  setTimeout(MIH.axCheck, 7000); setInterval(MIH.axCheck, 60000);
+
+  function sw(attr, on) { return '<label class="switch"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '><span></span></label>'; }
+  function noteBox(txt) { return '<div class="note" style="margin:10px 0 0"><span>' + txt + '</span></div>'; }
+  var LIM = T('يعمل والتطبيق مفتوح (أو مثبت على الشاشة) ويحتاج إذن الإشعارات. لم يجرب على هاتف حقيقي بعد، وليس منبه أندرويد أصلي.', 'Works while the app is open or installed and needs notification permission. Not yet tested on a real phone, and not a native Android alarm.');
+  MIH.axPage = function (name) {
+    var x = ax(), d = nowParts(), t = null; try { t = MIH.times(d); } catch (e) { }
+    if (name === 'iqama') {
+      return '<div class="field"><span class="field-label">' + T('تذكير الإقامة', 'Iqama reminder') + '</span>' + sw('data-ax="iqama-on"', x.iqama.on) + '</div>' +
+        PK.map(function (p) {
+          return '<div class="field"><span class="field-label">' + MIH.t(p) + '<div class="field-hint">' + T('بعد الأذان بـ', 'minutes after adhan') + '</div></span><span class="rowflex">' +
+            '<button class="icon-btn" data-ax="iqama-step" data-p="' + p + '" data-v="-1" aria-label="-"><svg><use href="#i-minus"/></svg></button>' +
+            '<b class="num" style="min-width:34px;text-align:center">' + x.iqama.m[p] + '</b>' +
+            '<button class="icon-btn" data-ax="iqama-step" data-p="' + p + '" data-v="1" aria-label="+"><svg><use href="#i-plus"/></svg></button></span></div>';
+        }).join('') + noteBox(T('الدقائق من ضبطك أنت (مبدئيا ٢٠ و١٥ و١٥ و٥ و١٥)، وهي ليست إقامة المسجد الفعلية. ', 'The minutes are your own setting (defaults 20, 15, 15, 5, 15) and are not your mosque\u2019s actual iqama. ') + LIM);
+    }
+    if (name === 'jumuah') {
+      return '<div class="field"><span class="field-label">' + T('تنبيه الجمعة', 'Friday alert') + '</span>' + sw('data-ax="jum-on"', x.jum.on) + '</div>' +
+        '<div class="field"><span class="field-label">' + T('قبل صلاة الظهر بـ', 'Before Dhuhr by') + '</span><select data-ax="jum-pre">' +
+        [15, 30, 45, 60, 90].map(function (m) { return '<option value="' + m + '"' + (x.jum.pre === m ? ' selected' : '') + '>' + m + ' ' + T('دقيقة', 'min') + '</option>'; }).join('') + '</select></div>' +
+        noteBox(T('تنبيه واحد يوم الجمعة فقط، بدون أي نص ديني مضاف. ', 'One alert on Fridays only, with no added religious text. ') + LIM);
+    }
+    if (name === 'fasting') {
+      var rows = [['mon', T('الاثنين', 'Mondays')], ['thu', T('الخميس', 'Thursdays')], ['white', T('الأيام البيض (١٣ و١٤ و١٥ من الشهر الهجري)', 'White days (13, 14, 15 of each Hijri month)')], ['arafah', T('يوم عرفة (٩ ذو الحجة)', 'Day of Arafah (9 Dhul Hijjah)')], ['ashura', T('عاشوراء (١٠ محرم)', 'Ashura (10 Muharram)')]];
+      var tm = plus(d, 1), why = MIH.axFastReasons(tm);
+      return rows.map(function (r) { return '<div class="field"><span class="field-label">' + r[1] + '</span>' + sw('data-ax="fast-' + r[0] + '"', x.fast[r[0]]) + '</div>'; }).join('') +
+        noteBox(T('المضمّن فقط: هذه الأيام الخمسة، بتذكير مساء اليوم السابق بعد العشاء. لا يُذكّر في رمضان، ولا في أيام التشريق. التاريخ الهجري تقويم أم القرى المحسوب وقد يختلف يوما عن رؤية الهلال. ', 'Included, and only these: the five days above, reminded the evening before after Isha. No reminder in Ramadan or on the Tashreeq days. The Hijri date is the computed Umm al-Qura calendar and can differ by a day from moon sighting. ') + LIM) +
+        '<div class="row-sub" style="margin-top:8px">' + T('غدا: ', 'Tomorrow: ') + (why.length ? why.join(T(' و', ' and ')) : T('لا شيء من المحدد', 'none of your selected days')) + '</div>';
+    }
+    if (name === 'forbidden') {
+      if (!t) return '<div class="row-sub">' + T('مواقيت الصلاة غير متاحة.', 'Prayer times are not available.') + '</div>';
+      function f(m) { return MIH.fmt ? MIH.fmt(m / 60) : (Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2)); }
+      var sr = mins(t.sunrise), dh = mins(t.dhuhr), mg = mins(t.maghrib);
+      var rows2 = [[T('بعد شروق الشمس', 'After sunrise'), f(sr) + ' - ' + f(sr + 15)], [T('وقت الاستواء قبل الظهر', 'Sun at its highest, before Dhuhr'), f(dh - 10) + ' - ' + f(dh)], [T('قبل غروب الشمس', 'Before sunset'), f(mg - 15) + ' - ' + f(mg)]];
+      return rows2.map(function (r) { return '<div class="field"><span class="field-label">' + r[0] + '</span><b class="num">' + r[1] + '</b></div>'; }).join('') +
+        noteBox(T('هذه الفترات تقدير من التطبيق: ١٥ دقيقة بعد الشروق، و١٠ دقائق قبل الظهر، و١٥ دقيقة قبل المغرب. هي مدد شائعة للتقريب وليست فتوى، ويختلف التحديد الدقيق بين العلماء، فارجع لمن تثق به. وهي محسوبة من مواقيت مدينتك.', 'These windows are the app\u2019s estimate: 15 minutes after sunrise, 10 minutes before Dhuhr and 15 minutes before sunset. They are common rules of thumb, not a fatwa, and scholars differ on the exact limits, so ask someone you trust. They use your city\u2019s prayer times.'));
+    }
+    if (name === 'nawafil') {
+      var sx = MIH.state.sunnah || {}; var w = MIH.sunnahWindows ? MIH.sunnahWindows() : [];
+      return w.map(function (w2) { return '<div class="field"><span class="field-label">' + T(w2.ar, w2.en) + '<div class="field-hint">' + T(w2.noteAr, w2.noteEn) + '</div></span>' + sw('data-sunnah="' + w2.k + '"', sx[w2.k]) + '</div>'; }).join('') +
+        noteBox(T('تذكير مرة واحدة في اليوم. ', 'One reminder a day. ') + LIM) +
+        '<button class="btn btn-sm btn-ghost" style="margin-top:10px" data-action="nav" data-to="#/nawafil">' + T('سجل النوافل', 'Nawafil log') + '</button>';
+    }
+    return '';
+  };
+  document.addEventListener('change', function (e) {
+    var a = e.target && e.target.getAttribute && e.target.getAttribute('data-ax'); if (!a) return;
+    var x = ax();
+    if (a === 'iqama-on') x.iqama.on = !!e.target.checked;
+    else if (a === 'jum-on') x.jum.on = !!e.target.checked;
+    else if (a === 'jum-pre') x.jum.pre = parseInt(e.target.value, 10) || 30;
+    else if (a.indexOf('fast-') === 0) x.fast[a.slice(5)] = !!e.target.checked;
+    MIH.save();
+    try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
+  });
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-ax="iqama-step"]') : null; if (!el) return;
+    var x = ax(), p = el.getAttribute('data-p'), v = parseInt(el.getAttribute('data-v'), 10) || 0;
+    x.iqama.m[p] = Math.max(1, Math.min(90, x.iqama.m[p] + v)); MIH.save(); if (MIH.render) MIH.render();
+  });
+})();
