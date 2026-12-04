@@ -3058,15 +3058,16 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
        Results are cached per page and screen size so a repeat call (there are several per page open) costs one layout, not thirty. */
     var LH0 = 2.4, LHMIN = 2.0, LHMAX = 3.4;
     function setLH(v) { bd.style.setProperty('line-height', String(v), 'important'); }
-    var fkey = location.hash + '|' + window.innerWidth + 'x' + window.innerHeight + '|' + Math.round(avail) + '|' + ((document.fonts && document.fonts.check && document.fonts.check('16px "Mihrabi Quran"')) ? 1 : 0);
+    if ((bd.textContent || '').length < 8) { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 400); return; }
+    var fkey = (bd.textContent || '').length + '|' + location.hash + '|' + window.innerWidth + 'x' + window.innerHeight + '|' + Math.round(avail) + '|' + ((document.fonts && document.fonts.check && document.fonts.check('16px "Mihrabi Quran"')) ? 1 : 0);
     var FC = window.__mpFitCache = window.__mpFitCache || {};
     var hitc = FC[fkey];
     if (hitc) {
-      if (Math.abs(parseFloat(getComputedStyle(bd).fontSize) - hitc.px) < 0.3 && bd.style.getPropertyValue('line-height') === String(hitc.lh)) return;
+      if (Math.abs(parseFloat(getComputedStyle(bd).fontSize) - hitc.px) < 0.3 && bd.style.getPropertyValue('line-height') === String(hitc.lh) && bd.scrollHeight <= avail && sh.scrollHeight <= sh.clientHeight + 1) return;
       setLH(hitc.lh);
       if (ok(hitc.px)) return;
     }
-    var lo = 15, hi = 72;
+    var lo = 15, hi = 48;
     setLH(LH0);
     if (!ok(lo)) { var lt = LH0; while (lt > LHMIN + 0.001 && !ok(lo)) { lt -= 0.05; setLH(lt); } setPx(lo); FC[fkey] = { px: lo, lh: Math.round(lt * 100) / 100 }; return; }
     while (hi - lo > 0.5) {
@@ -3081,6 +3082,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     } else lg = LH0;
     setPx(fpx);
     FC[fkey] = { px: fpx, lh: Math.round(lg * 100) / 100 };
+    if (bd.scrollHeight > avail + 1 || sh.scrollHeight > sh.clientHeight + 1) { delete FC[fkey]; window.__mpRetry = (window.__mpRetry || 0) + 1; if (window.__mpRetry < 4) setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 500); } else window.__mpRetry = 0;
   }
   setInterval(function () {
     if (location.hash !== lastHash) {
@@ -3118,7 +3120,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       Promise.all([document.fonts.load('20px "Mihrabi Quran"', '\u06DF\u06E2\u06ED'), document.fonts.load('20px "Uthmanic Hafs"')]).then(function () { setTimeout(go, 60); setTimeout(go, 700); }, go);
     } else setTimeout(go, 800);
   }
-  setInterval(function () { if (location.hash !== last) { last = location.hash; setTimeout(kick, 120); } }, 200);
+  /* watchdog: whatever left a page badly fitted (a cached size, a slow data load), look again after the page opens and refit once */
+  function watch() {
+    var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
+    if (!sh || !bd || location.hash.indexOf('#/mushaf/') !== 0) return;
+    var bad = sh.scrollHeight > sh.clientHeight + 1 || bd.getBoundingClientRect().bottom > window.innerHeight + 2 || parseFloat(getComputedStyle(bd).fontSize) > 50;
+    if (bad) { window.__mpFitCache = {}; window.dispatchEvent(new Event('resize')); }
+  }
+  setInterval(function () { if (location.hash !== last) { last = location.hash; setTimeout(kick, 120); [500, 1400, 3000, 6000].forEach(function (d) { setTimeout(watch, d); }); } }, 200);
 })();
 
 /* auto-browse.js */
