@@ -3054,21 +3054,33 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       else bd.style.fontSize = px + 'px';
     }
     function ok(px) { setPx(px); var h = bd.scrollHeight; return h > 0 && h <= avail && bd.scrollWidth <= bd.clientWidth + 1 && sh.scrollHeight <= sh.clientHeight + 1; }
-    /* the page fills the sheet: font as large as fits at a normal line gap; dense pages tighten the gap at the minimum font, short pages spread the lines */
+    /* the page fills the sheet: font as large as fits at a normal line gap; dense pages tighten the gap at the minimum font, short pages spread the lines.
+       Results are cached per page and screen size so a repeat call (there are several per page open) costs one layout, not thirty. */
     var LH0 = 2.4, LHMIN = 2.0, LHMAX = 3.4;
     function setLH(v) { bd.style.setProperty('line-height', String(v), 'important'); }
+    var fkey = location.hash + '|' + window.innerWidth + 'x' + window.innerHeight + '|' + Math.round(avail) + '|' + ((document.fonts && document.fonts.check && document.fonts.check('16px "Mihrabi Quran"')) ? 1 : 0);
+    var FC = window.__mpFitCache = window.__mpFitCache || {};
+    var hitc = FC[fkey];
+    if (hitc) {
+      if (Math.abs(parseFloat(getComputedStyle(bd).fontSize) - hitc.px) < 0.3 && bd.style.getPropertyValue('line-height') === String(hitc.lh)) return;
+      setLH(hitc.lh);
+      if (ok(hitc.px)) return;
+    }
     var lo = 15, hi = 72;
     setLH(LH0);
-    if (!ok(lo)) { var lt = LH0; while (lt > LHMIN + 0.001 && !ok(lo)) { lt -= 0.05; setLH(lt); } setPx(lo); return; }
+    if (!ok(lo)) { var lt = LH0; while (lt > LHMIN + 0.001 && !ok(lo)) { lt -= 0.05; setLH(lt); } setPx(lo); FC[fkey] = { px: lo, lh: Math.round(lt * 100) / 100 }; return; }
     while (hi - lo > 0.5) {
       var mid = (lo + hi) / 2;
       if (ok(mid)) lo = mid; else hi = mid;
     }
     var fpx = Math.floor(lo * 2) / 2;
     setPx(fpx);
-    var lg = LH0;
-    while (lg < LHMAX - 0.001) { setLH(lg + 0.05); if (!ok(fpx)) { setLH(lg); break; } lg += 0.05; }
+    var h0 = bd.scrollHeight, lg = Math.min(LHMAX, Math.floor(LH0 * (avail / h0) * 20) / 20);
+    if (lg > LH0 + 0.001) {
+      for (var gi = 0; gi < 4; gi++) { setLH(lg); if (ok(fpx)) break; lg = Math.round((lg - 0.05) * 100) / 100; if (lg <= LH0) { lg = LH0; setLH(LH0); break; } }
+    } else lg = LH0;
     setPx(fpx);
+    FC[fkey] = { px: fpx, lh: Math.round(lg * 100) / 100 };
   }
   setInterval(function () {
     if (location.hash !== lastHash) {
@@ -3100,6 +3112,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var last = '';
   function kick() {
     if (location.hash.indexOf('#/mushaf') !== 0) return;
+    if (document.fonts && document.fonts.check && document.fonts.check('20px "Mihrabi Quran"', '\u06DF\u06E2\u06ED')) return;
     var go = function () { window.dispatchEvent(new Event('resize')); };
     if (document.fonts && document.fonts.load) {
       Promise.all([document.fonts.load('20px "Mihrabi Quran"', '\u06DF\u06E2\u06ED'), document.fonts.load('20px "Uthmanic Hafs"')]).then(function () { setTimeout(go, 60); setTimeout(go, 700); }, go);
@@ -17270,6 +17283,7 @@ MIH.render = render;
   var mpSwipe = null;
   /* shrink the script until the page's ayahs fit inside the sheet, like a real page */
   function fitMushafPage() {
+    return; /* the v240 fit owns page sizing; this old shrink loop cost up to 60 layouts per open */
     var body = document.getElementById('mp-body');
     if (!body) return;
     var size = parseFloat(window.getComputedStyle(body).fontSize) || 20;

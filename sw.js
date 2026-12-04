@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-b0ff037cd';
+const CACHE = 'mihrabi-v239-b9ca73ffc';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -15,15 +15,14 @@ const isStatic = u => u.origin === self.location.origin && (/\/fonts\/[^/]+\.wof
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(STATIC).then(c => Promise.all(STATIC_PRECACHE.map(a => c.match(a).then(h => h || c.add(a)).catch(() => {})))));
   /* install must stay tiny: the 7 MB page is cached by the fetch handler when it is first loaded, never downloaded a second time here */
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.filter(a => !/(^\.\/$|index\.html)/.test(a)).map(a => c.add(new Request(a, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.filter(a => !/(^\.\/$|index\.html|app\.js)/.test(a)).map(a => c.add(new Request(a, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => { const old = keys.filter(k => k !== CACHE && k !== PLAN && k !== PAGES_CACHE && k !== SHELL && k !== STATIC && k !== 'mihrabi-fiqh-pdf' && k !== 'mihrabi-audio' && k !== 'mihrabi-audio-core'); return Promise.all(old.map(k => caches.delete(k))).then(() => old.some(k => /^mihrabi-v/.test(k))); })
       .then(had => caches.open(STATIC).then(c => c.keys().then(ks => Promise.all(ks.filter(r => /\/(icon-|maskable-|favicon)/.test(r.url)).map(r => c.delete(r))))).catch(() => {}).then(() => had))
-      .then(had => self.clients.claim().then(() => had))
-      .then(had => { if (had) return self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => { try { c.navigate(c.url); } catch (x) { } })); })
+      .then(had => self.clients.claim())
   );
 });
 const PAGES_CACHE = 'mihrabi-pages';
@@ -93,7 +92,7 @@ self.addEventListener('fetch', e => {
       }).catch(() => null);
       if (hit) {
         const pending = check();
-        const first = await Promise.race([pending, new Promise(r => setTimeout(() => r('late'), 2500))]);
+        const first = await Promise.race([pending, new Promise(r => setTimeout(() => r('late'), 6000))]);
         if (first && first !== 'late') return first;
         if (first === 'late') e.waitUntil(pending);
         return hit;
@@ -113,7 +112,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+    caches.match(e.request).then(hit => hit || fetch(e.request, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
       return res;
