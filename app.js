@@ -3855,7 +3855,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '<span class="tile-disc"><svg><use href="#' + it[1] + '"/></svg></span>' +
           '<span>' + esc(it[2]) + '</span></button>';
       }).join('');
-      if (sec.k === 'secDhikr') /* auto dhikr entry removed from the menu on request; route and data kept */
+      if (sec.k === 'secDhikr') /* auto dhikr entry removed from the menu on request; route and data kept */ {}
       return '<div class="quick more-grid">' + rows + '</div>';
     }).join('');
 
