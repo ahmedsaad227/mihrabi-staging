@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v219';
+  MIH.VERSION = 'v220';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -7726,6 +7726,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   }
   function zkSaveCache(o) { try { localStorage.setItem(ZK_KEY, JSON.stringify(o)); } catch (e) { } }
   function zkNum(v) { return parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0; }
+  /* one rounding for both the card and the field: two decimals, half up */
+  function zk2(v) { return Math.round(zkNum(v) * 100) / 100; }
   function zkFmt(v) {
     try { return new Intl.NumberFormat(MIH.isAr() ? 'ar-EG' : 'en-US', { maximumFractionDigits: 2 }).format(v); }
     catch (e) { return String(Math.round(v * 100) / 100); }
@@ -7883,8 +7885,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var priceBox = '<div class="zk-price">' +
       '<div class="zk-price-row"><b>' + esc(isAr ? 'سعر الجرام اليوم' : "Today's price per gram") + '</b>' +
       '<span class="sub" id="z-psrc">' + esc(ZK_SRC) + '</span></div>' +
-      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'ذهب ٢٤' : 'Gold 24k') + '</span><b class="num" id="z-pg">' + (z.gp ? zkFmt(zkNum(z.gp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
-      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'فضة' : 'Silver') + '</span><b class="num" id="z-ps">' + (z.sp ? zkFmt(zkNum(z.sp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
+      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'ذهب ٢٤' : 'Gold 24k') + '</span><b class="num" id="z-pg">' + (z.gp ? zkFmt(zk2(z.gp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
+      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'فضة' : 'Silver') + '</span><b class="num" id="z-ps">' + (z.sp ? zkFmt(zk2(z.sp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
       '<div class="zk-price-row"><span class="sub" id="z-pat">' + esc(isAr ? 'آخر تحديث' : 'Updated') + '</span><span class="sub num" id="z-patv">—</span></div>' +
       '<button class="zk-mini" data-zk="refresh">' + esc(isAr ? 'تحديث السعر' : 'Refresh price') + '</button>' +
       '</div>';
@@ -7995,15 +7997,15 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var out = document.getElementById('z-out');
     if (out) out.innerHTML = zakatOut(MIH.zakatCompute(z));
     var pg = document.getElementById('z-pg');
-    if (pg) pg.textContent = z.gp ? zkFmt(zkNum(z.gp)) + ' ' + z.cur : '—';
+    if (pg) pg.textContent = z.gp ? zkFmt(zk2(z.gp)) + ' ' + z.cur : '—';
     var ps = document.getElementById('z-ps');
-    if (ps) ps.textContent = z.sp ? zkFmt(zkNum(z.sp)) + ' ' + z.cur : '—';
+    if (ps) ps.textContent = z.sp ? zkFmt(zk2(z.sp)) + ' ' + z.cur : '—';
     var c = zkCache();
     var at = document.getElementById('z-patv');
     if (at) at.textContent = c && c.at ? zkTime(c.at) : '—';
     var gi = document.getElementById('z-gp'), si = document.getElementById('z-sp');
-    if (gi && document.activeElement !== gi) gi.value = z.gp;
-    if (si && document.activeElement !== si) si.value = z.sp;
+    if (gi && document.activeElement !== gi) gi.value = z.gp ? String(zk2(z.gp)) : '';
+    if (si && document.activeElement !== si) si.value = z.sp ? String(zk2(z.sp)) : '';
     var an = document.getElementById('z-anout');
     if (an) {
       var n = zkNum(z.anN), due = zkAnimals(z.anType, n), isAr = MIH.isAr();
