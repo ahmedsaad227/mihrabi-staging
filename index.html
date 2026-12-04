@@ -25,7 +25,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"مِحرابي · MIHRABI","alternateName":"MIHRABI","url":"https://ahmedsaad227.github.io/mihrabi-staging/","applicationCategory":"LifestyleApplication","operatingSystem":"Web, Android","inLanguage":"ar","description":"تطبيق إسلامي: مواقيت الصلاة، القبلة، المصحف كامل، الأذكار، وتذكير بالصوت. مجاني، بدون حساب، ويعمل أوفلاين.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}}
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src 'none'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3864,7 +3864,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v233';
+  MIH.VERSION = 'v234';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4738,33 +4738,131 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 
   /* ---------- azkar ---------- */
 
-  /* mih-videos: the channels he named. Nothing is embedded; a tap opens the channel on YouTube. */
-  var VID = [
-    { ar: 'أمجد سمير', en: 'Amged Samir', url: 'https://www.youtube.com/@amgad_samir' },
-    { ar: 'الشيخ سمير مصطفى', en: 'Sheikh Samir Moustafa', url: 'https://www.youtube.com/@samirmoustafa' },
-    { ar: 'الشيخ محمد متولي الشعراوي', en: 'Sheikh al-Sha\u02BFrawi', url: 'https://www.youtube.com/@alsharawiofficial' },
-    { ar: 'د. حازم شومان', en: 'Dr. Hazem Shouman', url: 'https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg' },
-    { ar: 'أحمد العزب', en: 'Ahmed El-Azab', url: 'https://www.youtube.com/@AhElazab' },
-    { ar: 'د. أحمد العربي', en: 'Dr. Ahmed El-Arabi', url: 'https://www.youtube.com/channel/UCF3kYy_SVFZVj5-YbFriKpQ' }
-  ];
+  window.MIH_VIDEOS = {"fetched":"2026-12-04","channels":[{"ar":"أمجد سمير","en":"Amged Samir","url":"https://www.youtube.com/channel/UC_FFy2YxiElNMba-t-6VwTA","cid":"UC_FFy2YxiElNMba-t-6VwTA","v":[{"id":"0HN-lJIH0d8","t":"الحريق","d":"2026-12-04","k":"misc"},{"id":"c-ATANwS30A","t":"تدبر الفاتحة (الآيات من ١ إلى ٣)","d":"2026-11-27","k":"akhlaq"},{"id":"O4WH9gkIMz4","t":"إنما المؤمنون إخوة","d":"2026-11-23","k":"misc"},{"id":"-uTVAQc_Exg","t":"منزلة التفكر | الدرس الثاني","d":"2026-11-20","k":"misc"},{"id":"FB1cX7sbL_c","t":"رفقا بالقوارير‼️","d":"2026-11-19","k":"misc"},{"id":"5drvmAbzn-k","t":"الله يعلم وانتم لا تعلمون","d":"2026-11-15","k":"misc"},{"id":"xwB2Fy-YwCQ","t":"العليم القدير","d":"2026-11-13","k":"misc"},{"id":"xmShcmjsXOg","t":"اللطف مع الزوجة","d":"2026-11-13","k":"misc"},{"id":"X35X4a2E1-M","t":"منزلة التفكر | الدرس الأول","d":"2026-11-13","k":"misc"},{"id":"Pe40Ba6E2VY","t":"اطمئن لقدره","d":"2026-11-12","k":"misc"},{"id":"DQJycZEj7KY","t":"ملك من ملوك الدنيا","d":"2026-11-11","k":"misc"},{"id":"sLy8yMk2qcE","t":"أستخيرك | تأملات في دعاء الاستخارة","d":"2026-11-06","k":"dua"}]},{"ar":"الشيخ سمير مصطفى","en":"Sheikh Samir Moustafa","url":"https://www.youtube.com/channel/UCch6Y4YgssEzMa4Q5zw4xjw","cid":"UCch6Y4YgssEzMa4Q5zw4xjw","v":[{"id":"HC9UuFC3cdI","t":"يارب 🤲🏼 ارزقنا رؤيه نبينا الامجد صلى الله عليه وسلم","d":"2026-12-04","k":"misc"},{"id":"vJoKjLgPt1k","t":"من حاسب نفسه في الدنيا","d":"2026-12-04","k":"misc"},{"id":"QJKOdjHZUEQ","t":"صدقة صغيرة… وعطاء من الله لا تتخيله! | The Power of Sadaqah","d":"2026-12-04","k":"zakat"},{"id":"deAFarZTP4s","t":"عجيبة الاسرائيلي","d":"2026-12-04","k":"misc"},{"id":"M7VRwfO8kCE","t":"#الصيام عمل يسير وأجر كبير #الشيخ_سمير_مصطفي","d":"2026-12-03","k":"sawm"},{"id":"xediBx7wTog","t":"اللهم ارزقنا الإخلاص #الشيخ_سمير_مصطفي","d":"2026-12-03","k":"misc"},{"id":"mxcud28X_f4","t":"قربان المتقين","d":"2026-12-03","k":"misc"},{"id":"Fob9wAqUnlI","t":"التامل في اسماء الله وصفاته","d":"2026-12-03","k":"misc"},{"id":"d4GOlQRPBSk","t":"مشاعر الموت   Last Night on Earth! 💔تخيّل أن هذه ليلتك الأخيرة في الدنيا!","d":"2026-12-03","k":"misc"},{"id":"n20e9adVskA","t":"أنا تعبت من النظر إلى الحرام!I'm Tired of Sinning With My Eyes. I Want a Pure Heart!","d":"2026-12-02","k":"misc"},{"id":"XyrBWNbtmss","t":"علاج قسوة القلب","d":"2026-12-02","k":"misc"},{"id":"IMf-LunM23U","t":"الزواج عبادة وليس مجرد علاقة!Marriage Is Worship, Not Just a Relationship","d":"2026-12-02","k":"misc"}]},{"ar":"الشيخ محمد متولي الشعراوي","en":"Sheikh al-Shaʿrawi","url":"https://www.youtube.com/channel/UCijSEIUA72pyzSNOf_lx5ng","cid":"UCijSEIUA72pyzSNOf_lx5ng","v":[{"id":"jMKS-yQzkF8","t":"أنبياء ذكرهم القرآن ولا يعرف الكثيرون قصصهم… أسرار حياة إلياس واليسع وذي الكفل | الشيخ الشعراوي","d":"2026-11-26","k":"quran"},{"id":"VHNO0f_bbeQ","t":"قصة صبر يعقوب التي أبكت القلوب… وكيف تحوّل الحزن إلى يقين بالله؟ | الشيخ الشعراوي","d":"2026-11-24","k":"akhlaq"},{"id":"kqvaUAvdgI8","t":"البشارة التي أدهشت سارة وإبراهيم… أسرار قصة نبي الله إسحاق | الشيخ الشعراوي","d":"2026-11-22","k":"akhlaq"},{"id":"GBq9WKXvuaA","t":"قوم لوط والعذاب الذي غيّر مصيرهم… القصة الكاملة كما يشرحها الشيخ الشعراوي","d":"2026-11-20","k":"misc"},{"id":"P7NQtYYHg2A","t":"من بئر زمزم إلى بناء الكعبة… أسرار من حياة نبي الله إسماعيل | الشيخ الشعراوي","d":"2026-11-16","k":"misc"},{"id":"xiRI_expMgU","t":"الشيخ الشعراوي | لماذا خرق الخضر السفينة وقتل الغلام وأقام الجدار؟ أسرار القصة العظيمة","d":"2026-11-13","k":"misc"},{"id":"Ia44v0pXI5E","t":"الشيخ الشعراوي | قصة موسى عليه السلام ومواجهة السحرة وغرق فرعون وقصة عجوز بنى اسرائيل (الجزء السادس)","d":"2026-11-11","k":"misc"},{"id":"XSODkBIGp3U","t":"الشيخ الشعراوي | قصة موسى عليه السلام ومواجهة السحرة وغرق فرعون وقصة عجوز بنى اسرائيل (الجزء الخامس)","d":"2026-11-07","k":"misc"},{"id":"fGWjYXKVWdM","t":"الشيخ الشعراوي | قصة موسى عليه السلام ومواجهة السحرة وغرق فرعون وقصة عجوز بنى اسرائيل (الجزء الرابع)","d":"2026-11-07","k":"misc"},{"id":"VCmwEqM7dR4","t":"الشيخ الشعراوي | قصة نبى الله هود عليه السلام مع قوم عاد الجبارين أضخم وأقوى البشر ونهايتهم المرعبة","d":"2026-11-05","k":"misc"},{"id":"88fA38sjW8o","t":"الشيخ الشعراوي | قصة موسى عليه السلام ومواجهة السحرة وغرق فرعون وقصة عجوز بنى اسرائيل (الجزء الثالث)","d":"2026-11-04","k":"misc"},{"id":"Pz4BmCEZsGg","t":"الشعراوي | قصة نوح عليه السلام و أولاده الثلاثة سام وحام ويافث - الجزء الثالث","d":"2026-11-03","k":"misc"}]},{"ar":"د. حازم شومان","en":"Dr. Hazem Shouman","url":"https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg","cid":"UCPuLTQ4ftEgpxfdSlN3Guhg","v":[{"id":"fs9sgytXRbs","t":"كيف تطلب العلم؟ وهل يجوز الدعوة مع وجود المعاصي؟ | بودكاست مع الشيخ مصطفى العدوي و د حازم شومان","d":"2026-12-03","k":"misc"},{"id":"6_gScFhTA_I","t":"ربنا هيسامحني لو غلطت وتبت... وبعد كده غلطت تاني وتبت تاني؟!#حازم_شومان","d":"2026-12-03","k":"misc"},{"id":"P3uvFcdqGZI","t":"انتظرونا قريبـــا..","d":"2026-12-02","k":"misc"},{"id":"jGokoZnV-Gc","t":"أولادك مش عبء دول مشروعك اللي ممكن ينور قبرك#حازم_شومان","d":"2026-12-02","k":"akhlaq"},{"id":"7L9o4_03e-o","t":"صدقة واحدة ممكن تفضل تكسبك طول عمرك وبعد موتك كمان!#حازم_شومان","d":"2026-12-01","k":"zakat"},{"id":"j2kUSjfeiP4","t":"أخطر كلمة في حديث الموت &quot;انقطع&quot;... ماذا ينقطع عنك؟!#حازم_شومان","d":"2026-12-01","k":"misc"},{"id":"dLtHUdHeGBU","t":"إزاي أرتاح؟! | #حازم_شومان","d":"2026-11-30","k":"misc"},{"id":"mjHUTcK7hBU","t":"ممكن تتعب عشر سنين… وبعدها تبقى في حتة تانية خالص!#حازم_شومان","d":"2026-11-30","k":"misc"},{"id":"Uh3Q9BYRDp4","t":"أيّا كان وضعك خليك قوي في الدين؟!#حازم_شومان","d":"2026-11-29","k":"misc"},{"id":"bJIDLgtG9Dg","t":"قبل ما تزود عبادتك.. اشحن قلبك الأول!#حازم_شومان","d":"2026-11-29","k":"misc"},{"id":"XevHWyCsiNI","t":"أقوى درس في الدنيا مش هيغيرك لو إنت مش عايز!! | #حازم_شومان","d":"2026-11-28","k":"misc"},{"id":"L_JZK7YFYfA","t":"الحياة بتضغطك؟ما تخليش ضغط النهارده يسرق منك بكرة!#حازم_شومان","d":"2026-11-28","k":"misc"}]},{"ar":"أحمد العزب","en":"Ahmed El-Azab","url":"https://www.youtube.com/channel/UCAhQ6OE0QwGmoIKdQFwTn2w","cid":"UCAhQ6OE0QwGmoIKdQFwTn2w","v":[{"id":"Q-h9Kklj2ug","t":"قصة سيدنا يوسف .. من باب القصر إلى باب السجن !! | قصص القرآن | الشيخ أحمد العزب","d":"2026-12-04","k":"quran"},{"id":"L9v6-vqI40k","t":"عظمة القرآن الكريم !! 🤍 - الشيخ أحمد العزب","d":"2026-12-01","k":"quran"},{"id":"hpn9qTjuhMs","t":"يا رب أنا تعبااااان والله يا رب 💔😢 - الشيخ أحمد العزب","d":"2026-11-28","k":"misc"},{"id":"4qXOPLExDKE","t":"ودنك !! 🤯😲 الشيخ أحمد العزب","d":"2026-11-22","k":"misc"},{"id":"jOl0zTWMNOg","t":"فخ التسويف والهروب !! 🤯 - الشيخ أحمد العزب","d":"2026-11-16","k":"misc"},{"id":"JwuDMqD2TpM","t":"قصة النبي ﷺ مع الأعرابي وسر استجابة الدعاء ! 🤯 - الشيخ أحمد العزب","d":"2026-11-15","k":"seerah"},{"id":"GbBpziWhQuI","t":"قصة سيدنا يوسف .. من السجن إلى عرش مصر 🤍 | قصص القرآن | الشيخ أحمد العزب","d":"2026-11-12","k":"quran"},{"id":"0krPkRSFZvY","t":"🔴 بث مباشر | أحلى حياة في طاعة الله 🤍 سلسلة الداعية المحترف مع الشيخ أحمد العزب","d":"2026-11-09","k":"misc"},{"id":"Yz12Pyml-Tg","t":"🔴 بث مباشر | أحلى حياة في طاعة الله 🤍 سلسلة الداعية المحترف مع الشيخ أحمد العزب","d":"2026-11-09","k":"misc"},{"id":"c87A_UsEO0o","t":"أخطر بلطجي يرى النبي ﷺ في المنام 😲🤯 أغرب موقف حدث معي في حياتي!! - الشيخ أحمد العزب","d":"2026-11-08","k":"seerah"},{"id":"gMzDzaRumEE","t":"حل مشاكلك المعقدة في أبسط صورة !! - الشيخ أحمد العزب","d":"2026-11-04","k":"misc"},{"id":"dqrOthghLSc","t":"مشهد يحبس الأنفاس !! 😱🤯 - الشيخ أحمد العزب","d":"2026-11-01","k":"misc"}]},{"ar":"د. أحمد العربي","en":"Dr. Ahmed El-Arabi","url":"https://www.youtube.com/channel/UCF3kYy_SVFZVj5-YbFriKpQ","cid":"UCF3kYy_SVFZVj5-YbFriKpQ","v":[{"id":"Oqlv74XYPTw","t":"فَلِرَحمةِ المتوجّعينَ مرارةٌ.. في القلبِ مثلُ شماتةِ الأعداءِ","d":"2026-12-02","k":"misc"},{"id":"hBsoTog7qCI","t":"الإسلام أن ترى أخاك فتستره، فتؤازره، فتغيثه، فتنقذه، فتنجيه","d":"2026-12-02","k":"misc"},{"id":"EkOPfoIAtN8","t":"⁨ المروءة الحقيقية وقت الشدائد أن تكون سنداً وجبراً للقلوب، لا مجرّد عابر كلام.⁩","d":"2026-11-30","k":"akhlaq"},{"id":"Ewgwr0-Xjs8","t":"مصاب الناس له هيبة، والتأدب في خضم المصائب شرف.","d":"2026-11-30","k":"misc"},{"id":"XlTletJvfsI","t":"حال المؤمن مع نكبات اخوانه","d":"2026-11-30","k":"misc"},{"id":"tbYN4qiLs5c","t":"ترقبوووا 👀","d":"2026-10-28","k":"misc"},{"id":"qO_DGVtUsnE","t":"يا ليت قومي يعلمون - محاضرة د أحمد العربي والشيخ أحمد النفيس","d":"2026-10-15","k":"misc"},{"id":"9y0lkatMc70","t":"إنا لله وإنا إليه راجعون ..!","d":"2026-09-23","k":"misc"},{"id":"QT2kFgazVrg","t":"لا تزعم انك تحب رسول الله","d":"2026-07-12","k":"seerah"},{"id":"tslSBC70uAQ","t":"انا قلبي سليم","d":"2026-07-12","k":"misc"},{"id":"faappJkuffA","t":"العلاقة بين العبادات والقلب","d":"2026-07-11","k":"misc"},{"id":"WQWOmpFgY9A","t":"لو كنت رجل في فهم دينك","d":"2026-07-11","k":"misc"}]}]};
+  /* mih-videos-v2: the channels he named, their real videos, played inside the app. */
+  var VTOPICS = [['all', 'الكل', 'All'], ['sawm', 'الصيام', 'Fasting'], ['zakat', 'الزكاة', 'Zakat'],
+                 ['quran', 'القرآن', 'Quran'], ['seerah', 'السيرة', 'Seerah'], ['akhlaq', 'الأخلاق', 'Character'],
+                 ['dua', 'الدعاء', 'Dua'], ['misc', 'دروس متنوعة', 'Lessons']];
+  function vdata() { return window.MIH_VIDEOS || { channels: [] }; }
+  function vTopicName(k) {
+    for (var i = 0; i < VTOPICS.length; i++) if (VTOPICS[i][0] === k) return MIH.isAr() ? VTOPICS[i][1] : VTOPICS[i][2];
+    return MIH.isAr() ? 'دروس' : 'Lesson';
+  }
+  function vTopicCount(k) {
+    var d = vdata(), n = 0;
+    (d.channels || []).forEach(function (c) { (c.v || []).forEach(function (v) { if (k === 'all' || v.k === k) n++; }); });
+    return n;
+  }
+  function vDate(d) { return d ? String(d).replace(/-/g, '/') : ''; }
   MIH.views.videos = function () {
-    var isAr = MIH.isAr();
-    var rows = VID.map(function (c) {
-      return '<a class="vd-row" href="' + c.url + '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="vd-ic"><svg><use href="#i-play"/></svg></span>' +
-        '<span class="vd-main"><b>' + esc(isAr ? c.ar : c.en) + '</b>' +
-        '<span class="vd-sub">' + esc(isAr ? 'قناة على يوتيوب' : 'YouTube channel') + '</span></span>' +
-        '<span class="vd-go">' + esc(isAr ? 'افتح' : 'Open') + '</span>' +
-        '</a>';
+    var isAr = MIH.isAr(), d = vdata(), top = MIH.state.vdTopic || 'all';
+    var chips = VTOPICS.filter(function (x) { return x[0] === 'all' || vTopicCount(x[0]) > 0; }).map(function (x) {
+      return '<button class="vd-chip' + (top === x[0] ? ' on' : '') + '" data-vd="topic" data-k="' + x[0] + '">' +
+        esc(isAr ? x[1] : x[2]) + '</button>';
     }).join('');
+    var secs = (d.channels || []).map(function (c) {
+      var vids = (c.v || []).filter(function (v) { return top === 'all' || v.k === top; });
+      if (!vids.length) return '';
+      var rows = vids.map(function (v) {
+        return '<button class="vd-card" data-vd="play" data-id="' + esc(v.id) + '" data-t="' + esc(v.t) + '">' +
+          '<span class="vd-th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg">' +
+            '<span class="vd-pl">\u25b6</span></span>' +
+          '<span class="vd-meta"><b>' + esc(v.t) + '</b>' +
+            '<span class="vd-sub">' + esc(vTopicName(v.k)) + (v.d ? ' \u00b7 ' + esc(vDate(v.d)) : '') + '</span></span>' +
+          '</button>';
+      }).join('');
+      return '<div class="vd-sec">' +
+        '<div class="vd-sec-h"><b>' + esc(isAr ? c.ar : (c.en || c.ar)) + '</b>' +
+          '<a class="vd-sec-go" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(isAr ? 'القناة' : 'Channel') + ' \u2197</a></div>' +
+        '<div class="vd-grid">' + rows + '</div>' +
+      '</div>';
+    }).join('');
+    if (!secs) secs = '<div class="card" style="margin-top:14px"><div class="sub">' + esc(isAr ? 'مفيش فيديوهات في القسم ده' : 'No videos in this section') + '</div></div>';
     return '<div class="view vd-view">' +
       '<div class="section-head" style="margin-top:14px"><div>' +
         '<h1 class="h1">' + esc(isAr ? 'فيديوهات' : 'Videos') + '</h1>' +
-        '<p class="sub">' + esc(isAr ? 'دروس ومحاضرات من الشيوخ اللي اخترتهم' : 'Lessons and talks from the scholars you chose') + '</p></div></div>' +
-      '<div class="vd-list">' + rows + '</div>' +
-      '<div class="footer-note">' + esc(isAr ? 'الفيديوهات تُفتح على يوتيوب — التطبيق مش بيستضيفها ولا بيحملها.' : 'Videos open on YouTube - the app does not host or download them.') + '</div>' +
-      '</div>';
+        '<p class="sub">' + esc(isAr ? 'دروس ومحاضرات من الشيوخ اللي اخترتهم — تتفرج جوه التطبيق' : 'Lessons from the scholars you chose, playing inside the app') + '</p></div></div>' +
+      '<div class="vd-chips">' + chips + '</div>' +
+      secs +
+      '<div class="footer-note">' + esc(isAr
+        ? 'الفيديوهات من يوتيوب وتتفرج بمشغل يوتيوب جوه التطبيق، والمشاهدة بتتحسب لصاحب القناة. التطبيق مش بيحمّل ولا بيستضيف أي فيديو. آخر تحديث للقائمة: ' + vDate(d.fetched || '')
+        : 'Videos come from YouTube and play in YouTube\'s player inside the app; the view counts for the channel. The app does not host or download any video. List updated ' + vDate(d.fetched || '')) +
+      '</div></div>';
   };
+
+  /* the player: YouTube's own embed, nothing proxied */
+  function vPlayerClose() {
+    var el = document.getElementById('vd-player');
+    if (el) el.parentNode.removeChild(el);
+  }
+  function vPlay(id, title) {
+    vPlayerClose();
+    var el = document.createElement('div');
+    el.id = 'vd-player'; el.className = 'vd-player';
+    el.innerHTML = '<div class="vd-pl-bar"><span>' + (MIH.esc ? MIH.esc(title || '') : '') + '</span>' +
+      '<button class="vd-pl-x" data-vd="close" aria-label="' + (MIH.isAr() ? 'إغلاق' : 'Close') + '">\u2715</button></div>' +
+      '<div class="vd-pl-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1" ' +
+      'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen frameborder="0"></iframe></div>';
+    document.body.appendChild(el);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-vd]');
+    if (!b) return;
+    var what = b.getAttribute('data-vd');
+    if (what === 'play') { e.preventDefault(); vPlay(b.getAttribute('data-id'), b.getAttribute('data-t')); return; }
+    if (what === 'close') { e.preventDefault(); vPlayerClose(); return; }
+    if (what === 'topic') {
+      e.preventDefault();
+      MIH.state.vdTopic = b.getAttribute('data-k');
+      try { MIH.save(); } catch (er) { }
+      MIH.render();
+      return;
+    }
+  }, true);
+  window.addEventListener('hashchange', function () { vPlayerClose(); });
+
+  /* the way in: one more home tile, in the same box as the rest, added to the live screen so it does
+     not depend on which home layout wins */
+  (function () {
+    var VG = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#F6F1E2"/><path d="M27 22l16 10-16 10z" fill="#B8912F"/></svg>';
+    function addTile() {
+      try {
+        if (document.getElementById('vd-home-tile')) return;
+        var boxes = document.querySelectorAll('.hg-wrap .hg-box');
+        if (!boxes.length) return;
+        var box = boxes[boxes.length - 1];
+        var b = document.createElement('button');
+        b.id = 'vd-home-tile'; b.className = 'quick-btn tile';
+        b.setAttribute('data-action', 'nav'); b.setAttribute('data-to', '#/videos');
+        b.innerHTML = '<span class="tile-disc">' + VG + '</span><span>' + esc(MIH.isAr() ? '\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a' : 'Videos') + '</span>';
+        box.appendChild(b);
+      } catch (e) { }
+    }
+    function install() {
+      try {
+        var r = MIH.render;
+        if (!r) { setTimeout(install, 250); return; }
+        if (r.__vd) { addTile(); return; }
+        var wrapped = function () {
+          var out = r.apply(this, arguments);
+          var hs = location.hash || '';
+          if (hs === '' || hs === '#' || hs.indexOf('#/home') === 0) setTimeout(addTile, 0);
+          return out;
+        };
+        wrapped.__vd = 1; MIH.render = wrapped;
+        addTile();
+      } catch (e) { }
+    }
+    if (document.readyState === 'complete') setTimeout(install, 0);
+    else window.addEventListener('load', function () { setTimeout(install, 0); });
+    /* the home screen can paint before this runs (splash, language pick, tips), so keep the tile
+       in place whenever the home is on screen; the call returns at once when it is already there */
+    setInterval(function () {
+      var hs = location.hash || '';
+      if (hs === '' || hs === '#' || hs.indexOf('#/home') === 0) addTile();
+    }, 700);
+  })();
 
   /* ================= mih-adhkar-mut: الأذكار المتنوعة ================= */
   window.MIH_MUTANAWWIA = [{"t":"أستغفر الله وأتوب إليه","v":""},{"t":"أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه","v":"من قالها ثلاثًا غفر له وإن كان فر من الزحف"},{"t":"سبحان الله","v":"من قالها مائة مرة كان كمن أعتق مائة رقبة من ولد إسماعيل ويكتب له ألف حسنة أو يحط عنه ألف خطيئة"},{"t":"الحمد لله","v":"من قالها مائة مرة كان كمن جهز مائة فرس تغزو في سبيل الله"},{"t":"الله أكبر","v":""},{"t":"لا إله إلا الله","v":"من قالها مائة مرة فإن ثوابها يملأ ما بين السماء والأرض"},{"t":"لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير","v":"من قالها في يوم مائة مرة كانت له عدل عشر رقاب وكتبت له مائة حسنة ومحيت عنه مائة سيئة وكانت له حرزا من الشيطان يومه ذلك"},{"t":"سبحان الله وبحمده","v":"أحب الكلام إلى الله وأحب إلى الله من جبل ذهب ينفق في سبيل الله"},{"t":"سبحان الله العظيم وبحمده","v":"من قالها غرست له نخلة في الجنة"},{"t":"سبحان الله وبحمده سبحان الله العظيم","v":"ثقيلتان في الميزان حبيبتان إلى الرحمن"},{"t":"سبحان الله والحمد لله ولا إله إلا الله والله أكبر","v":"معقبات لا يخيب قائلهن"},{"t":"سبحان الله والحمد لله ولا إله إلا الله والله أكبر","v":"من قالهن كتب الله له تسعين حسنة وحط عنه تسعين سيئة"},{"t":"لا حول ولا قوة إلا بالله","v":"كنز من كنوز الجنة وباب من أبوابها"},{"t":"لا حول ولا قوة إلا بالله ولا ملجأ من الله إلا إليه","v":"كنز من كنوز الجنة"},{"t":"اللهم صل على محمد وعلى آل محمد","v":"من صلى علي النبي صلى الله عليه عشر صلوات ورفعه بها عشر درجات وكتب له بها عشر حسنات ومحا عنه عشر سيئات"},{"t":"الله أكبر كبيرا والحمد لله كثيرا وسبحان الله بكرة وأصيلا","v":"من فضلها أنها تفتح لها أبواب السماء"},{"t":"بسم الله الرحمن الرحيم قل هو الله أحد الله الصمد لم يلد ولم يولد ولم يكن له كفوا أحد","v":"من قرأها عشر مرات بنى الله له قصرا في الجنة ومن قرأها عشرين مرة بني له قصران ومن قرأها ثلاثين بني له ثلاث"},{"t":"اللهم أجرني من النار","v":"ما قالها عبد سبع مرات إلا قالت النار لربيها أجره مني"},{"t":"اللهم إني أسألك الجنة","v":"ما قالها عبد سبع مرات إلا قالت الجنة لربها أدخله الجنة"},{"t":"رب اغفر لي وتب علي إنك أنت التواب الرحيم","v":""},{"t":"لا إله إلا الله والله أكبر والحمد لله وسبحان الله ولا حول ولا قوة إلا بالله","v":"من قالهن غفرت ذنوبه وإن كانت مثل زبد البحر"},{"t":"سبحان الله وبحمده أستغفر الله وأتوب إليه","v":""},{"t":"لا إله إلا الله والله أكبر وسبحان الله والحمد لله ولا حول ولا قوة إلا بالله","v":"من قالهن كفرت عنه ذنوبه ولو كانت أكثر من زبد البحر"},{"t":"لا إله إلا الله وسبحان الله وبحمده والله أكبر والحمد لله ولا حول ولا قوة إلا بالله","v":"هي الباقيات الصالحات"},{"t":"اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء لك بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","v":"سيد الاستغفار"},{"t":"رب اغفر لي ذنوبي إنه لا يغفر الذنوب غيرك","v":""},{"t":"لا إله إلا الله لا شريك له لا إله إلا الله والله أكبر لا إله إلا الله ولا حول ولا قوة إلا بالله لا إله إلا الله له الملك وله الحمد","v":"من قالهن صدق الله يقول صدق عبدي"},{"t":"أشهد أن لا إله إلا الله وحده لا شريك له وأن محمدا عبده ورسوله وأن عيسى عبد الله وابن أمته وكلمته ألقاها إلى مريم وروح منه وأن الجنة حق وأن النار حق","v":"من قالها أدخله الله من أي أبواب الجنة الثمانية شاء"},{"t":"لا إله إلا الله العلي العظيم لا إله إلا الله الحليم الكريم سبحان الله رب السماوات السبع ورب العرش العظيم والحمد لله رب العالمين","v":"من قالهن غفر له"},{"t":"لا إله إلا الله والله أكبر لا إله إلا الله وحده لا إله إلا الله وحده لا شريك له","v":"من قالها في مرضه ثم مات لم تمسه النار"},{"t":"الحمد لله وسبحان الله ولا إله إلا الله والله أكبر","v":"من قالها تساقطت منه ذنوبه كما يتساقط ورق الشجرة اليابسة"},{"t":"سبحان الله عدد ما خلق وسبحان الله ملء ما خلق وسبحان الله عدد ما في الأرض والسماء وسبحان الله ملء ما في الأرض والسماء وسبحان الله عدد ما أحصى كتابه وسبحان الله عدد ما أحصى","v":"من قالهن كان أفضل من ذكره الليل مع النهار"},{"t":"لا إله إلا الله وحده لا شريك له الله أكبر كبيرا والحمد لله كثيرا وسبحان الله رب العالمين لا حول ولا قوة إلا بالله العزيز الحكيم","v":""},{"t":"الله أكبر الله أكبر لا إله إلا الله والله أكبر الله أكبر ولله الحمد","v":""}];
@@ -6316,7 +6414,6 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       ] },
       { k: 'secAudio', items: [
         ['#/reciters', 'i-play', t('recTitle')],
-        ['#/videos', 'i-play', MIH.isAr() ? 'فيديوهات' : 'Videos'],
         ['#/audio', 'i-play', t('audioLibrary')],
         ['#/library', 'i-book', t('libTitle')]
       ] },
@@ -11870,6 +11967,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function rankOf(idx, j) { var o = orderOf(idx); var k = o.indexOf(j); return k < 0 ? 0 : k; }
   function lenOf(idx) { return orderOf(idx).length; }
   function jAt(idx, r) { var o = orderOf(idx); return o[Math.max(0, Math.min(o.length - 1, r))]; }
+  /* the reader's own list order, exposed so the counter can walk the same list the screen shows */
+  MIH._az = { orderOf: orderOf, rankOf: rankOf, lenOf: lenOf, jAt: jAt, doneIn: doneIn,
+              countsFor: countsFor, setCur: setCur, curPos: curPos, swapTo: swapTo };
   function doneIn(idx, counts) {
     var pk = picksOf(idx); if (!pk) return doneCount(idx, counts);
     var n = 0; pk.forEach(function (j) { if (counts[j] <= 0) n++; }); return n;
@@ -12141,49 +12241,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var what = b.getAttribute('data-az');
     var z = cat.i[p];
 
-    if (what === 'tap') {
-      /* count in place: the numbers in the fixed bar change and the page does not move.
-         Only finishing a dhikr changes the card, and then its top is kept in view. */
-      if (counts[p] <= 0) {
-        /* already finished: move to the next dhikr instead of starting this one again,
-           so the total can only count up */
-        var nn = rankOf(idx, p) + 1;
-        if (nn < lenOf(idx)) { var nj2 = jAt(idx, nn); setCur(idx, nj2); swapTo(idx, nj2); }
-        return;
-      }
-      if (counts[p] > 0) { counts[p] -= 1; MIH.tick(counts[p] <= 0, 1); }
-      MIH.save();
-      var target = Math.max(1, z.c), leftN = Math.max(0, counts[p]);
-      var taps = Math.min(target, target - leftN);
-      try { MIH.azHaptic(taps); } catch (e) {}
-      var btn = document.getElementById('az-tap');
-      if (btn) {
-        btn.style.setProperty('--p', Math.round((taps / target) * 100));
-        btn.classList.toggle('is-done', leftN <= 0);
-        var nEl = btn.querySelector('.az-tap-n'); if (nEl) nEl.textContent = taps; if (window.mihTapOk) window.mihTapOk(btn, leftN <= 0);
-        var hEl = btn.querySelector('.az-tap-h'); if (hEl) hEl.style.display = taps > 0 ? 'none' : '';
-      }
-      var allEl = document.querySelector('.az-reader [data-all]');
-      if (allEl) allEl.textContent = doneIn(idx, counts) + '/' + lenOf(idx);
-      var subEl = document.querySelector('.az-reader .az-sub');
-      if (subEl) subEl.textContent = ar(doneIn(idx, counts)) + ' / ' + ar(lenOf(idx));
-      try { MIH.azCheer(idx, doneIn(idx, counts), lenOf(idx)); } catch (e) {}
-      if (leftN <= 0 && doneIn(idx, counts) >= lenOf(idx)) {   /* adhkar-clean-2: closing */
-        var cardEl = document.querySelector('.az-reader .az-card');
-        if (cardEl && !cardEl.querySelector('.az-closing')) {
-          var ay = '';
-          try { var row = MIH.ayahOf && MIH.ayahOf(2, 152); if (row && row[0]) ay = '<div class="az-text" style="margin-top:14px">﴿' + MIH.esc(row[0]).replace(/^﴿|﴾$/g, '') + '﴾</div><div class="az-ev-b" style="text-align:center">' + MIH.esc(MIH.quran.s[1][0]) + ' · ' + ar(152) + '</div>'; } catch (e) { }
-          cardEl.innerHTML = '<div class="az-closing" style="text-align:center"><div class="az-text" style="text-align:center">' + MIH.esc('تمّت الأذكار، تقبّل الله منك') + '</div>' + ay + '</div>';
-        }
-      }
-      if (leftN <= 0 && rankOf(idx, p) < lenOf(idx) - 1) {
-        var nj = jAt(idx, rankOf(idx, p) + 1);
-        /* the next dhikr replaces this one in place: no render, no scroll (his 16:37 spec) */
-        setCur(idx, nj);
-        swapTo(idx, nj);
-      }
-      return;
-    }
+    if (what === 'tap') { return MIH.azTap(idx, p); }
     if (what === 'ev') {
       MIH.state.azkarEv = !MIH.state.azkarEv;
       MIH.save();
@@ -24346,17 +24404,33 @@ html[dir=ltr] .am-row{text-align:left}
 </script>
 
 <style id="mih-videos-css">
-.vd-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
-.vd-row{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:14px;text-decoration:none;color:inherit;
-  background:#18211d;border:1px solid rgba(255,255,255,.10)}
-.vd-row:active{transform:scale(.995)}
-.vd-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#1d2a24;border:1px solid rgba(255,255,255,.10);
-  display:flex;align-items:center;justify-content:center;color:#D8B45F}
-.vd-ic svg{width:19px;height:19px}
-.vd-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.vd-main b{font-size:15px;color:#eaf4ee;font-weight:700}
-.vd-sub{font-size:12px;color:#9db3a6}
-.vd-go{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#12261e;background:#B8912F;border-radius:10px;padding:6px 11px}
+.vd-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;margin-top:12px;-webkit-overflow-scrolling:touch}
+.vd-chip{flex:0 0 auto;border:1px solid rgba(184,145,47,.45);background:transparent;color:inherit;
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;line-height:1}
+.vd-chip.on{background:#B8912F;border-color:#B8912F;color:#12261e}
+.vd-sec{margin-top:18px}
+.vd-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px}
+.vd-sec-h b{font-size:15px;font-weight:800;color:#eaf4ee}
+.vd-sec-go{font-size:12px;font-weight:700;color:#D8B45F;text-decoration:none;white-space:nowrap}
+.vd-grid{display:flex;flex-direction:column;gap:9px}
+.vd-card{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:8px;border-radius:14px;
+  background:#18211d;border:1px solid rgba(255,255,255,.10);color:inherit;font:inherit;cursor:pointer}
+.vd-card:active{transform:scale(.995)}
+.vd-th{position:relative;flex:0 0 auto;width:104px;height:59px;border-radius:10px;overflow:hidden;background:#0e1512}
+.vd-th img{width:100%;height:100%;object-fit:cover;display:block}
+.vd-pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.vd-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.vd-meta b{font-size:13.5px;font-weight:700;color:#eaf4ee;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vd-sub{font-size:11.5px;color:#9db3a6}
+.vd-player{position:fixed;inset:0;z-index:2147483000;background:rgba(4,10,8,.97);display:flex;flex-direction:column}
+.vd-pl-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.vd-pl-bar span{flex:1;min-width:0;font-size:12.5px;color:#dff0e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-pl-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:transparent;color:#fff;font-size:15px;line-height:1}
+.vd-pl-frame{flex:1;display:flex;align-items:center;background:#000}
+.vd-pl-frame iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
 /* mih-final-fixes: the tap counters draw a real progress ring */
 .az-dock .az-tap-big{position:relative;width:112px;height:112px;border-radius:50%;border:0;padding:0;background:#12261e;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .az-dock .az-tap-big::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#12261e;box-shadow:none}
@@ -24385,50 +24459,7 @@ html[dir=ltr] .am-row{text-align:left}
 #splash{pointer-events:none!important}
 </style>
 
-<script id="azkar-advance">
-/* finish one dhikr, move to the next, keep the total counting up */
-(function () {
-  'use strict';
-  var MIH = window.MIH;
-  if (!MIH) return;
-  function idxOf(root) {
-    var n = parseInt(root.getAttribute('data-cat'), 10);
-    if (!isNaN(n)) return n;
-    var m = (location.hash || '').match(/#\/azkar\/(\d+)/);
-    return m ? parseInt(m[1], 10) : NaN;
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-az="tap"],[data-az="next"]');
-    if (!b) return;
-    var wantNext = b.getAttribute('data-az') === 'next';
-    var posThen = (function () { var r = document.querySelector('.az-reader'); return r ? parseInt(r.getAttribute('data-pos'), 10) : NaN; })();
-    setTimeout(function () {
-      try {
-        var root = document.querySelector('.az-reader');
-        if (!root) return;
-        if (MIH.state.azkarView === 'short') return;   /* the short tab has its own order */
-        var idx = idxOf(root);
-        var p = parseInt(root.getAttribute('data-pos'), 10);
-        if (isNaN(idx) || isNaN(p)) return;
-        var cat = MIH.azkar[idx], counts = MIH.state.azkarCounts[idx];
-        if (!cat || !counts) return;
-        /* "next" must move even when this dhikr is not finished yet */
-        if (wantNext && p === posThen) {
-          if (p < cat.i.length - 1) { MIH.state.azkarPos = MIH.state.azkarPos || {}; MIH.state.azkarPos[idx] = p + 1; MIH.save(); MIH.render(); }
-          return;
-        }
-        if (counts[p] > 0) return;                     /* still counting */
-        if (p >= cat.i.length - 1) return;              /* the last one: stay */
-        if (MIH.state.azkarPos && MIH.state.azkarPos[idx] === p + 1) return;
-        MIH.state.azkarPos = MIH.state.azkarPos || {};
-        MIH.state.azkarPos[idx] = p + 1;
-        MIH.save();
-        MIH.render();
-      } catch (err) { }
-    }, 0);
-  }, false);
-})();
-</script>
+<!-- azkar-advance removed: the reader owns its own counting (patch-adhkar-daily) -->
 
 <script id="adhan-snd-open">
 (function () {
@@ -24442,6 +24473,199 @@ html[dir=ltr] .am-row{text-align:left}
     MIH.save();
     try { MIH.render(); } catch (err) { }
   }, false);
+})();
+</script>
+<script id="mih-adhkar-daily">
+/* one dhikr stops at its own count, the set closes for the day, a new day starts from zero */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH || MIH.azTap) return;
+  var ST = MIH.state;
+
+  function A() { return MIH._az; }
+  function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+  function esc(t) { return MIH.esc ? MIH.esc(t) : String(t == null ? '' : t); }
+  function reader() { return document.querySelector('.az-reader'); }
+
+  /* ---- the day ---------------------------------------------------------- */
+  function hist() {
+    if (!ST.azkHist || typeof ST.azkHist !== 'object') ST.azkHist = {};
+    return ST.azkHist;
+  }
+  function wipe() {
+    ST.azkarCounts = {};
+    ST.azkarPos = {};
+    ST.azkarShortPos = {};
+  }
+  MIH.azRollover = function () {
+    try {
+      var today = MIH.dayKey();
+      if (!ST.azkDay) {
+        /* first run after this build: adopt today, and only drop counts that are already yesterday's */
+        if (ST.azkarDay && ST.azkarDay !== today) wipe();
+        ST.azkDay = today; ST.azkarDay = today; MIH.save();
+        return false;
+      }
+      if (ST.azkDay === today) return false;
+      ST.azkDay = today; ST.azkarDay = today;
+      wipe();
+      var h = hist(), keys = Object.keys(h).sort();
+      for (var i = 0; i < keys.length - 90; i++) delete h[keys[i]];   /* keep a quarter of a year */
+      MIH.save();
+      return true;
+    } catch (e) { return false; }
+  };
+  MIH.azSetDone = function (idx) {
+    try {
+      var h = hist(), d = ST.azkDay || MIH.dayKey();
+      h[d] = h[d] || {}; h[d][idx] = 1;
+      MIH.save();
+    } catch (e) { }
+  };
+  MIH.azSetIsDone = function (idx) {
+    try {
+      var h = hist(), d = ST.azkDay || MIH.dayKey();
+      return !!(h[d] && h[d][idx]);
+    } catch (e) { return false; }
+  };
+
+  /* ---- the screen ------------------------------------------------------- */
+  function paint(idx, counts, z, p) {
+    var left = Math.max(0, counts[p]), target = Math.max(1, z.c), taps = Math.min(target, target - left);
+    var btn = document.getElementById('az-tap');
+    if (btn) {
+      btn.style.setProperty('--p', Math.round((taps / target) * 100));
+      btn.classList.toggle('is-done', left <= 0);
+      var n = btn.querySelector('.az-tap-n'); if (n) n.textContent = taps;
+      if (window.mihTapOk) window.mihTapOk(btn, left <= 0);
+      var h = btn.querySelector('.az-tap-h'); if (h) h.style.display = taps > 0 ? 'none' : '';
+    }
+    var done = A().doneIn(idx, counts), len = A().lenOf(idx);
+    var all = document.querySelector('.az-reader [data-all]'); if (all) all.textContent = done + '/' + len;
+    var sub = document.querySelector('.az-reader .az-sub'); if (sub) sub.textContent = ar(done) + ' / ' + ar(len);
+    return { done: done, len: len };
+  }
+
+  function nextUnfinished(idx, fromRank) {
+    var a = A(), counts = a.countsFor(idx), len = a.lenOf(idx), r, j;
+    for (r = fromRank + 1; r < len; r++) { j = a.jAt(idx, r); if (counts[j] > 0) return r; }
+    for (r = 0; r < len; r++) { j = a.jAt(idx, r); if (counts[j] > 0) return r; }
+    return -1;
+  }
+  function goTo(idx, rank) {
+    var a = A(), j = a.jAt(idx, rank);
+    a.setCur(idx, j);
+    a.swapTo(idx, j);
+  }
+
+  /* the closing card: the whole set is done for today */
+  function closing(idx) {
+    var card = document.querySelector('.az-reader .az-card');
+    if (!card || card.querySelector('.az-closing')) return;
+    var ay = '';
+    try {
+      var row = MIH.ayahOf && MIH.ayahOf(2, 152);
+      if (row && row[0]) {
+        ay = '<div class="az-text" style="margin-top:14px">\uFDFC' + esc(String(row[0]).replace(/^\uFDFC|\uFDFD$/g, '')) + '\uFDFD</div>' +
+          '<div class="az-ev-b" style="text-align:center">' + esc(MIH.quran.s[1][0]) + ' \u00b7 ' + ar(152) + '</div>';
+      }
+    } catch (e) { }
+    card.innerHTML = '<div class="az-closing" style="text-align:center"><div class="az-text" style="text-align:center">' +
+      esc('\u062a\u0645\u0651\u062a \u0627\u0644\u0623\u0630\u0643\u0627\u0631\u060c \u062a\u0642\u0628\u0651\u0644 \u0627\u0644\u0644\u0647 \u0645\u0646\u0643') + '</div>' + ay + '</div>';
+  }
+
+  /* the one line that says the set is already complete today, above the counter */
+  MIH.azPaintDone = function () {
+    try {
+      var root = reader(); if (!root) return;
+      var idx = parseInt(root.getAttribute('data-cat'), 10); if (isNaN(idx)) return;
+      var old = document.getElementById('az-done');
+      if (!MIH.azSetIsDone(idx)) { if (old) old.remove(); return; }
+      if (old) return;
+      var cat = MIH.azkar[idx], isAr = MIH.isAr();
+      var name = cat ? cat.n : '';
+      if (idx === 0) name = ST.azkarTime === 'pm' ? (isAr ? '\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0645\u0633\u0627\u0621' : 'evening adhkar')
+        : (isAr ? '\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0628\u0627\u062d' : 'morning adhkar');
+      var el = document.createElement('div');
+      el.id = 'az-done';
+      el.style.cssText = 'margin:10px 2px 0;text-align:center;font-size:12.5px;font-weight:700;color:#B8912F;direction:rtl';
+      el.textContent = (isAr ? '\u062a\u0645\u0651\u062a ' : 'Completed: ') + name + (isAr ? ' \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u2713' : ' today \u2713');
+      var dock = root.querySelector('.az-dock');
+      if (dock && dock.parentNode) dock.parentNode.insertBefore(el, dock);
+      else root.appendChild(el);
+    } catch (e) { }
+  };
+
+  /* ---- the tap ---------------------------------------------------------- */
+  var advT = null;
+  function clearAdv() { if (advT) { clearTimeout(advT); advT = null; } }
+
+  MIH.azTap = function (idx, p) {
+    try {
+      MIH.azRollover();
+      var a = A(), cat = MIH.azkar[idx];
+      if (!cat || !a) return;
+      var counts = a.countsFor(idx);
+      if (!counts) return;
+      var z = cat.i[p];
+      if (!z) return;
+      var rank = a.rankOf(idx, p);
+      var wasPending = !!advT;
+      clearAdv();
+
+      if (counts[p] > 0) {
+        counts[p] = Math.max(0, (parseInt(counts[p], 10) || 0) - 1);
+        try { MIH.tick(counts[p] <= 0, 1); } catch (e) { }
+        try { MIH.azHaptic(1); } catch (e) { }
+        MIH.save();
+        var st = paint(idx, counts, z, p);
+        try { MIH.azCheer(idx, st.done, st.len); } catch (e) { }
+        if (counts[p] <= 0) {
+          if (st.done >= st.len) { MIH.azSetDone(idx); closing(idx); MIH.azPaintDone(); }
+          var nx = nextUnfinished(idx, rank);
+          if (nx >= 0) {
+            advT = setTimeout(function () {
+              advT = null;
+              var root = reader();
+              if (!root || parseInt(root.getAttribute('data-cat'), 10) !== idx) return;
+              goTo(idx, nx);
+            }, 380);
+          }
+        }
+        return;
+      }
+
+      /* already done: this dhikr never counts again today, it moves the reader on instead */
+      var nx2 = nextUnfinished(idx, rank);
+      if (nx2 >= 0) { goTo(idx, nx2); return; }
+      if (a.doneIn(idx, counts) >= a.lenOf(idx)) { MIH.azSetDone(idx); closing(idx); MIH.azPaintDone(); }
+      void wasPending;
+    } catch (e) { }
+  };
+
+  /* ---- keep the day honest ---------------------------------------------- */
+  try {
+    var _r = MIH.render;
+    if (_r && !_r._azDay) {
+      var wrapped = function () {
+        try { MIH.azRollover(); } catch (e) { }
+        var out = _r.apply(this, arguments);
+        try { MIH.azPaintDone(); } catch (e) { }
+        return out;
+      };
+      wrapped._azDay = 1;
+      MIH.render = wrapped;
+    }
+  } catch (e) { }
+  setInterval(function () { if (MIH.azRollover()) { try { MIH.render(); } catch (e) { } } }, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && MIH.azRollover()) { try { MIH.render(); } catch (e) { } }
+  });
+  window.addEventListener('focus', function () {
+    if (MIH.azRollover()) { try { MIH.render(); } catch (e) { } }
+  });
+  MIH.azRollover();
 })();
 </script>
 <script id="mih-tap-resilience">
@@ -24493,7 +24717,7 @@ html[dir=ltr] .am-row{text-align:left}
         document.body.appendChild(ver);
       }
       var v = (window.MIH && MIH.VERSION) || '?';
-      ver.textContent = 'v' + String(v).replace(/^v/, '') + ' · apk 139 · taps ' + taps;
+      ver.textContent = 'v' + String(v).replace(/^v/, '') + ' · apk 140 · taps ' + taps;
       ver.style.display = (location.hash || '').indexOf('#/home') === 0 ? 'block' : 'none';
     } catch (e) { }
   }
