@@ -3841,7 +3841,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v213';
+  MIH.VERSION = 'v214';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -9438,7 +9438,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     var rel = (s.related || []).map(byId).filter(Boolean);
     var fav = S.fav.indexOf(id) > -1;
     return '<div class="view" id="sto-root" data-id="' + esc(id) + '"><button class="btn" data-sa="home">' + esc(t('back')) + '</button>' +
-      '<h1 class="h1">' + esc(L(s.title)) + '</h1><p class="sub">' + esc(catName(s.cat)) + (s.meta && s.meta.reviewer ? ' · ' + (ar() ? 'المراجع: ' : 'Reviewer: ') + esc(s.meta.reviewer) : '') + '</p>' +
+      '<h1 class="h1">' + esc(L(s.title)) + '</h1><p class="sub">' + esc(catName(s.cat)) + (s.meta && s.meta.reviewer ? ' · ' + (ar() ? 'المراجع: ' : 'Reviewer: ') + esc(s.meta.reviewer) : '') + (s.meta && !s.meta.reviewer && s.meta.review_label ? ' \u00b7 ' + esc(s.meta.review_label) : '') + '</p>' +
       '<div class="sto-tools"><button class="chip' + (fav ? ' on' : '') + '" data-sa="fav">' + (fav ? '★ ' : '☆ ') + esc(t('fav')) + '</button> <button class="chip" data-sa="share">' + esc(t('share')) + '</button></div>' +
       '<div class="sto-lv" style="margin:10px 0">' + ['short', 'medium', 'full'].map(function (k) { return '<button class="chip' + (lv === k ? ' on' : '') + '" data-sa="lvl" data-id="' + k + '">' + esc(t(k)) + '</button>'; }).join('') + '</div>' +
       '<p class="sub sto-tag sto-tag-n">' + esc(t('tagN')) + '</p><div id="sto-body">' + (blocks((s.levels || {})[lv], srcs) || '<p class="sub">' + esc(t('notice')) + '</p>') + '</div>' +
@@ -9620,14 +9620,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       var t = document.createElement('div'); t.innerHTML = home(e.target.value); h.innerHTML = t.querySelector('#sto2-hits').innerHTML;
     });
   }
-  MIH.views.stories = function (parts) {
-    parts = parts || []; css(); bind();
-    if (parts[0] === 'admin') return admin();
-    if (parts[0] === 'pages') return '<div class="view sto2" id="sto2-root">' + head('صفحات مصوّرة', '#/stories') + '<div class="sto2-doc"><b>موقوف عن العرض</b><p class="sub">صور الصفحات الممسوحة موقوفة عن العرض العام حتى تُحقق حقوق الطبعة والصورة. لا تُعرض ولا تُحمّل من التطبيق.</p></div></div>';
-    if (parts[0] === 's' && parts[1]) return section(parts[1]);
-    if (parts[0]) { var s = byId(parts[0]); if (s) return reader(s); return orig(parts); }
-    return home();
-  };
+  /* stories view: CMS */
+  MIH.views.stories = function (parts) { return orig(parts || []); };
 })();
 
 
