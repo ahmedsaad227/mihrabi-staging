@@ -3798,21 +3798,28 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<span class="row-main"><span class="row-title">' + esc(MIH.tx('zikrHomeTitle')) + '</span></span>' +
       '<svg class="chev"><use href="#i-chev"/></svg></button>';
 
+    var SECICONS = { secPrayer: 'i-prayer', secQuran: 'i-quran', secDhikr: 'i-azkar', secAudio: 'i-play', secTools: 'i-settings' };
+    var actSec = (location.hash.split('/')[2] || '');
+    if (!SECTIONS.some(function (s) { return s.k === actSec; })) actSec = 'secPrayer';
+    var tabs = SECTIONS.map(function (sec) {
+      return '<button class="more-tab' + (sec.k === actSec ? ' on' : '') + '" data-action="nav" data-to="#/more/' + sec.k + '">' +
+        '<svg><use href="#' + SECICONS[sec.k] + '"/></svg><span>' + esc(t(sec.k)) + '</span></button>';
+    }).join('');
     var body = SECTIONS.map(function (sec) {
+      if (sec.k !== actSec) return '';
       var rows = sec.items.map(function (it) {
         return '<button class="quick-btn tile more-tile" data-action="nav" data-to="' + it[0] + '">' +
           '<span class="tile-disc"><svg><use href="#' + it[1] + '"/></svg></span>' +
           '<span>' + esc(it[2]) + '</span></button>';
       }).join('');
-      if (sec.k === 'secDhikr') rows = '<div class="card" style="padding:6px 16px">' + reminderRow + '</div>' + rows;
-      return '<div class="more-sec" data-sec="' + sec.k + '">' +
-        '<div class="section-head"><h2 class="h2">' + esc(t(sec.k)) + '</h2></div>' +
-        '<div class="more-strip">' + rows + '</div></div>';
+      if (sec.k === 'secDhikr') rows = '<div class="card" style="padding:6px 16px;grid-column:1 / -1">' + reminderRow + '</div>' + rows;
+      return '<div class="quick more-grid">' + rows + '</div>';
     }).join('');
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('more')) + '</h1>' +
       '<p class="sub">' + esc(t('moreSub')) + '</p></div></div>' +
+      '<div class="more-tabs">' + tabs + '</div>' +
       body +
       '<div class="footer-note">' + esc(t('footer')) + '</div>' +
       '</div>';
