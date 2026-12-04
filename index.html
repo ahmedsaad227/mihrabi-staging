@@ -2773,6 +2773,10 @@ body{background:var(--bg);color:var(--ink)}
 #splash .sp3-en{color:#D7B47A!important}
 #splash .sp3-by{color:#C9D6E2!important}
 #splash .sp3-by i{background:#D7B47A!important}
+/* next-prayer beige box (his 3:58) */
+#app .card.pt-strip .prayer-row.current{background:#D7B47A!important;border-radius:12px!important}
+.pt-strip .prayer-row.current .prayer-name,#app .card.pt-strip .prayer-row.current .prayer-name,.pt-strip .prayer-row.current .prayer-time,#app .card.pt-strip .prayer-row.current .prayer-time{color:#244B69!important;font-weight:700}
+.pt-strip .prayer-row.current .prayer-name{border-bottom-color:rgba(36,75,105,.25)!important}
 #boot-shell{background:#244B69!important;color:#F5F0E6!important}
 #boot-shell,#boot-shell *{color:#F5F0E6!important}
 #boot-shell #boot-msg{color:#B8C7D4!important}
@@ -2781,6 +2785,55 @@ body{background:var(--bg);color:var(--ink)}
 .mp-flowview,.mp-flowview .mp-sheet,.mp-flowview .mp-sheet-flow{background:#FFFFFF!important;color:#111111!important}
 .mp-flowview .mp-body,.mp-flowview .mp-body *{font-family:'Uthmanic Hafs','KFGQPC Hafs','Amiri Quran',serif!important;color:#111111!important}
 .mp-flowview .mp-juzmark,.mp-flowview .mp-juzbox{color:#111111!important;opacity:.9}
+#mp-sheet .mp-body{font-family:'Uthmanic Hafs','KFGQPC Hafs','Amiri Quran',serif!important;color:#111111!important;text-align:justify!important;text-align-last:center!important;padding-left:2px!important;padding-right:2px!important}
+</style>
+<style id="mih-home-more">
+/* v240: the gold المزيد button under the home tiles (his 4:07) */
+.hg-morebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;
+  padding:13px 16px;border-radius:16px;border:1.5px solid var(--gold-600,#A67C1E);
+  background:var(--gold,#C9A227);color:#12241E;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+.hg-morebtn .hg-more-c{font-size:18px;line-height:1}
+</style>
+<style id="mih-text-v240">
+/* v240 (his 4:03): heavier, slightly larger text everywhere; ink stays ivory on dark, navy on light */
+html:root:root body{zoom:1.04;font-weight:500}
+html:root:root body .mp-view .mp-sheet{zoom:1}
+html:root:root .sub,html:root:root .row-sub{opacity:.92}
+</style>
+<style id="mih-typography-v240">
+/* v240 (his 4:20): dual-color typography tokens, light + dark */
+:root:not([data-theme="dark"]){
+  --ink:#1F2F40;--ink-2:#1F2F40;--muted:#6B7C8C;
+  --t-head:#244B69;--t-accent:#B88B48;--t-num:#244B69;--t-num-active:#B88B48}
+[data-theme="dark"]{
+  --ink:#F5F0E6;--ink-2:#F5F0E6;--muted:#B8C7D4;
+  --t-head:#F5F0E6;--t-accent:#D7B47A;--t-num:#F5F0E6;--t-num-active:#D7B47A}
+html:root:root .h1,html:root:root .h2,html:root:root .section-head h1,html:root:root .section-head h2{color:var(--t-head)}
+html:root:root .h3{color:var(--t-accent)}
+html:root:root .sub,html:root:root .row-sub{color:var(--muted)}
+html:root:root .num{color:var(--t-num)}
+html:root:root .badge-gold{color:var(--t-num-active)}
+</style>
+<style id="mih-light-v240">
+/* v240 (his 4:22): light mode as its own identity — ivory + white + navy + muted gold, no green */
+:root:not([data-theme="dark"]){
+  --bg:#F8F4EC;--bg-2:#E8DCC8;--surface:#FFFFFF;--surface-2:#E8DCC8;
+  --ink:#1F2F40;--ink-2:#1F2F40;--muted:#6B7C8C;--line:#E5DED2;--line-2:#E5DED2;
+  --green-900:#244B69;--green-800:#244B69;--green-700:#2D5877;--green-600:#2D5877;
+  --gold-600:#B88B48;--gold-500:#B88B48;--gold-300:#D7B47A;--gold-100:#F8F4EC;
+  --cg-card:#FFFFFF;--cg-row:#FFFFFF;--cg-bar1:#F8F4EC;--cg-bar2:#E8DCC8;--cg-on-bar:#244B69;
+  --gk:#D7B47A;--gk-ink:#1F2F40}
+/* white cards with hairline sand borders (light only) */
+html:root:root body:not([data-theme="dark"]) .card,
+html:root:root body:not([data-theme="dark"]) .card-flat{
+  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+/* thin sand ornament line on the header and section dividers (light only) */
+html:root:root body:not([data-theme="dark"]) .topbar{
+  background:linear-gradient(180deg,var(--cg-bar1),var(--cg-bar2))!important;
+  border-bottom:2px solid rgba(215,180,122,.45)!important}
+html:root:root body:not([data-theme="dark"]) .section-head{
+  border-bottom:1px solid rgba(215,180,122,.4)}
+/* the mushaf sheet keeps its own paper and ink in both themes */
 </style>
 </head>
 <body>
