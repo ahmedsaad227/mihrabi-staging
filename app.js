@@ -4597,6 +4597,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       forbidden: { t: ar ? 'أوقات النهي عن الصلاة' : 'Times when prayer is discouraged', v: '', h: function () { return MIH.axPage ? MIH.axPage('forbidden') : ''; } },
       cdnotif: { t: ar ? 'الإشعار الدائم للصلاة التالية' : 'Persistent next-prayer notification', v: on(MIH.state.cdNotif), h: function () { var c = cardWith('[data-action="cd-switch"]'); return c ? c.innerHTML : ''; } },
       announce: { t: ar ? 'تنبيه قبل الصلاة بدقائق' : 'Heads-up before prayer', v: on(MIH.state.announce && MIH.state.announce.on), h: function () { var c = cardWith('[data-action="ann-switch"]'); return c ? c.innerHTML : ''; } },
+      screen: { t: ar ? 'شاشة الأذان' : 'Adhan screen', v: (MIH.state.alertsX && MIH.state.alertsX.screen && MIH.state.alertsX.screen.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('screen') : ''; } },
+      travel: { t: ar ? 'وضع التنقل' : 'Travel mode', v: (MIH.state.alertsX && MIH.state.alertsX.travel && MIH.state.alertsX.travel.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('travel') : ''; } },
+      timezone: { t: ar ? 'المنطقة الزمنية والتوقيت الصيفي' : 'Time zone and summer time', v: (MIH.state.city && MIH.state.city.tz) || '', h: function () { return MIH.axPage ? MIH.axPage('timezone') : ''; } },
+      storage: { t: ar ? 'البيانات المخزنة' : 'Stored data', v: '', h: function () { return MIH.axPage ? MIH.axPage('storage') : ''; } },
       silent: { t: ar ? 'تنبيهات قبل وبعد الصلاة (تجريبي)' : 'Before/after prayer alerts (beta)', v: '', h: function () { var c = cardWith('[data-action="ab-switch"]'); return c ? c.innerHTML : ''; } },
       lang:   { t: ar ? 'اللغة' : 'Language', v: langName, h: function () { return H(fieldOf(gen, '[data-action="lang-sel"]')); } },
       theme:  { t: ar ? 'المظهر' : 'Appearance', v: themeName, h: function () { return H(fieldOf(gen, '[data-action="theme"]')); } },
@@ -4614,11 +4618,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       geo:    { t: t('geoBtn'), v: '', h: function () { return H(fieldOf(gen, '[data-action="geo"]')); } }
     };
     var SECTIONS = [
-      [ar ? 'عام' : 'General', ['lang', 'theme', 'time', 'tajweed', 'motion']],
+      [ar ? 'عام' : 'General', ['lang', 'theme', 'time', 'tajweed', 'motion', 'storage']],
       [ar ? 'الأذان' : 'Adhan', ['adhanon', 'sound', 'per', 'bg']],
       [ar ? 'تصحيح المواقيت' : 'Prayer-time correction', ['method', 'madhab', 'highlat', 'tune', 'forbidden', 'reset']],
-      [ar ? 'التنبيهات' : 'Alerts', ['iqama', 'jumuah', 'fasting', 'nawafil', 'notif', 'announce', 'cdnotif', 'silent']],
-      [ar ? 'الموقع' : 'Location', ['city', 'geo']]
+      [ar ? 'التنبيهات' : 'Alerts', ['screen', 'iqama', 'jumuah', 'fasting', 'nawafil', 'notif', 'announce', 'cdnotif', 'silent']],
+      [ar ? 'الموقع' : 'Location', ['city', 'geo', 'travel', 'timezone']]
     ];
     var chev = '<svg class="chev"><use href="#i-chev"/></svg>';
     if (sub && sub[0] && S[sub[0]]) {
@@ -22146,6 +22150,8 @@ window.mihTapOk = function (btn, on) {
     PK.forEach(function (p) { if (typeof x.iqama.m[p] !== 'number') x.iqama.m[p] = DEF_IQ[p]; });
     if (!x.jum || typeof x.jum !== 'object') x.jum = { on: false, pre: 30 };
     if (!x.fast || typeof x.fast !== 'object') x.fast = { mon: false, thu: false, white: false, arafah: false, ashura: false };
+    if (!x.screen || typeof x.screen !== 'object') x.screen = { on: false };
+    if (!x.travel || typeof x.travel !== 'object') x.travel = { on: false };
     if (!x.sent || typeof x.sent !== 'object') x.sent = {};
     return x;
   }
@@ -22178,6 +22184,20 @@ window.mihTapOk = function (btn, on) {
       var at = mins(t[p]) + x.iqama.m[p];
       if (now >= at && now <= at + 5) fire('iq-' + p, T('إقامة الصلاة', 'Iqama time'), T('حان وقت إقامة صلاة ' + MIH.t(p) + ' حسب ضبطك (' + x.iqama.m[p] + ' د بعد الأذان)', 'Iqama for ' + MIH.t(p) + ' by your setting (' + x.iqama.m[p] + ' min after adhan)'));
     });
+    if (x.screen.on) PK.forEach(function (p) {
+      var at0 = mins(t[p]);
+      if (now >= at0 && now <= at0 + 2) {
+        var dk = d.y + '-' + d.m + '-' + d.d; if (x.sent['scr-' + p] === dk) return; x.sent['scr-' + p] = dk; MIH.save();
+        try {
+          var old = document.getElementById('ax-screen'); if (old) old.remove();
+          var el = document.createElement('div'); el.id = 'ax-screen';
+          el.style.cssText = 'position:fixed;inset:0;z-index:400;background:#1F2F40;color:#FBF0DC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px';
+          el.innerHTML = '<div style="font-size:15px;opacity:.8">' + T('حان وقت الأذان', 'It is time for the adhan') + '</div><div style="font-size:44px;font-weight:700">' + MIH.t(p) + '</div><div style="font-size:22px">' + (MIH.fmt ? MIH.fmt(t[p]) : '') + '</div><div style="font-size:14px;opacity:.8">' + (MIH.hijriLabel ? MIH.hijriLabel(d) : '') + '</div><button class="btn" data-ax-close="1" style="margin-top:18px;padding:12px 28px">' + T('إغلاق', 'Close') + '</button>';
+          el.addEventListener('click', function (ev) { if (ev.target && ev.target.getAttribute('data-ax-close')) el.remove(); });
+          document.body.appendChild(el); setTimeout(function () { if (el.parentNode) el.remove(); }, 120000);
+        } catch (e) { }
+      }
+    });
     if (x.jum.on && plus(d, 0).dow === 5) {
       var at2 = mins(t.dhuhr) - x.jum.pre;
       if (now >= at2 && now <= at2 + 20) fire('jum', T('يوم الجمعة', 'Friday'), T('استعد لصلاة الجمعة، قبل الظهر بـ ' + x.jum.pre + ' دقيقة', 'Get ready for Jumu\u2019ah, ' + x.jum.pre + ' minutes before Dhuhr'));
@@ -22186,6 +22206,19 @@ window.mihTapOk = function (btn, on) {
     if (why.length && now >= ia + 30 && now <= ia + 150) fire('fast-' + tm.y + '-' + tm.m + '-' + tm.d, T('صيام غدا', 'Fasting tomorrow'), T('غدا ' + why.join(' و'), 'Tomorrow is ' + why.join(' and ')));
   };
   if (/#\/settings/.test(location.hash || '') && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 0);
+  MIH.axTravel = function () {
+    var x = ax(); if (!x.travel.on || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var c = MIH.state.city || {}, R = 6371, la = pos.coords.latitude, lo = pos.coords.longitude;
+      var dLa = (la - c.lat) * Math.PI / 180, dLo = (lo - c.lon) * Math.PI / 180;
+      var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(c.lat * Math.PI / 180) * Math.cos(la * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+      var km = 2 * R * Math.asin(Math.sqrt(a));
+      if (!(km > 15)) return;
+      MIH.state.city = { ar: 'موقعي', en: 'My location', lat: la, lon: lo, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || c.tz), auto: true };
+      MIH.save(); if (MIH.render) MIH.render();
+    }, function () { }, { timeout: 12000, maximumAge: 600000 });
+  };
+  setTimeout(MIH.axTravel, 5000);
   setTimeout(MIH.axCheck, 7000); setInterval(MIH.axCheck, 60000);
 
   function sw(attr, on) { return '<label class="switch"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '><span></span></label>'; }
@@ -22223,6 +22256,34 @@ window.mihTapOk = function (btn, on) {
       return rows2.map(function (r) { return '<div class="field"><span class="field-label">' + r[0] + '</span><b class="num">' + r[1] + '</b></div>'; }).join('') +
         noteBox(T('هذه الفترات تقدير من التطبيق: ١٥ دقيقة بعد الشروق، و١٠ دقائق قبل الظهر، و١٥ دقيقة قبل المغرب. هي مدد شائعة للتقريب وليست فتوى، ويختلف التحديد الدقيق بين العلماء، فارجع لمن تثق به. وهي محسوبة من مواقيت مدينتك.', 'These windows are the app\u2019s estimate: 15 minutes after sunrise, 10 minutes before Dhuhr and 15 minutes before sunset. They are common rules of thumb, not a fatwa, and scholars differ on the exact limits, so ask someone you trust. They use your city\u2019s prayer times.'));
     }
+    if (name === 'screen') {
+      return '<div class="field"><span class="field-label">' + T('شاشة الأذان', 'Adhan screen') + '</span>' + sw('data-ax="screen-on"', x.screen.on) + '</div>' +
+        noteBox(T('عند دخول الوقت والتطبيق مفتوح تظهر شاشة كاملة باسم الصلاة ووقتها والتاريخ الهجري مع زر إغلاق. لا تشغل صوتا ولا تلمس ملفات الأذان. ', 'When the time starts and the app is open, a full screen shows the prayer name, its time and the Hijri date with a Close button. It plays no sound and does not touch the adhan files. ') + T('تظهر والتطبيق مفتوح فقط. لم تجرب على هاتف حقيقي.', 'Shown only while the app is open. Not yet tested on a real phone.'));
+    }
+    if (name === 'travel') {
+      return '<div class="field"><span class="field-label">' + T('وضع التنقل', 'Travel mode') + '</span>' + sw('data-ax="travel-on"', x.travel.on) + '</div>' +
+        noteBox(T('عند فتح التطبيق يحدّث موقعك تلقائيا لو انتقلت أكثر من ١٥ كم، فتتغير المواقيت لمكانك الجديد. يطلب إذن الموقع، ومغلق مبدئيا، والتحديث يحصل عند الفتح فقط وليس في الخلفية.', 'When you open the app it updates your location if you moved more than 15 km, so prayer times follow you. It asks for location permission, is off by default, and updates only when the app is opened, not in the background.'));
+    }
+    if (name === 'timezone') {
+      var c = MIH.state.city || {}, off = '', dst = '';
+      try {
+        var tz = c.tz, now0 = new Date();
+        var o1 = MIH.tzOffsetHours(now0, tz); off = 'UTC' + (o1 >= 0 ? '+' : '') + o1;
+        var jan = MIH.tzOffsetHours(new Date(Date.UTC(now0.getUTCFullYear(), 0, 15)), tz), jul = MIH.tzOffsetHours(new Date(Date.UTC(now0.getUTCFullYear(), 6, 15)), tz);
+        dst = jan !== jul ? (o1 === Math.max(jan, jul) ? T('التوقيت الصيفي مفعل الآن', 'Summer time is active now') : T('التوقيت الصيفي غير مفعل الآن', 'Summer time is not active now')) : T('المنطقة لا تغيّر الساعة صيفا', 'This zone does not change its clock in summer');
+      } catch (e) { }
+      return '<div class="field"><span class="field-label">' + T('المنطقة الزمنية', 'Time zone') + '</span><b>' + (c.tz || '') + '</b></div>' +
+        '<div class="field"><span class="field-label">' + T('الفرق عن UTC الآن', 'Offset from UTC now') + '</span><b class="num">' + off + '</b></div>' +
+        '<div class="field"><span class="field-label">' + T('التوقيت الصيفي', 'Summer time') + '</span><b>' + dst + '</b></div>' +
+        noteBox(T('المنطقة الزمنية والتوقيت الصيفي يؤخذان تلقائيا من مدينتك، فالمواقيت تتبع ساعة المدينة الصحيحة. لتغيير المنطقة غيّر المدينة من الموقع. لا يوجد ضبط يدوي للساعة حتى لا تخطئ المواقيت.', 'The time zone and summer time come automatically from your city, so times follow the right local clock. To change the zone, change the city under Location. There is no manual clock shift, so times cannot go wrong by accident.'));
+    }
+    if (name === 'storage') {
+      var kb = 0; try { kb = Math.round((localStorage.getItem('mihrabi.v1') || '').length / 1024); } catch (e) { }
+      return '<div class="field"><span class="field-label">' + T('حجم بياناتك على الجهاز', 'Your data on this device') + '</span><b class="num">' + kb + ' KB</b></div>' +
+        '<div class="field"><span class="field-label">' + T('نسخة احتياطية', 'Backup') + '<div class="field-hint">' + T('تحميل ملف ببياناتك', 'Download a file with your data') + '</div></span><button class="btn btn-sm btn-ghost" data-action="backup-export">' + T('تحميل', 'Download') + '</button></div>' +
+        '<div class="field"><span class="field-label">' + T('حذف بياناتي من الجهاز', 'Erase my data on this device') + '</span><button class="btn btn-sm btn-ghost" data-action="reset-data">' + T('حذف', 'Erase') + '</button></div>' +
+        noteBox(T('كل بياناتك على جهازك فقط، بدون حساب ولا سحابة. الحذف يمسح الإعدادات والمحفوظات والعدادات ويطلب تأكيدا.', 'All your data stays on this device, with no account or cloud. Erase removes settings, bookmarks and counters and asks for confirmation.'));
+    }
     if (name === 'nawafil') {
       var sx = MIH.state.sunnah || {}; var w = MIH.sunnahWindows ? MIH.sunnahWindows() : [];
       return w.map(function (w2) { return '<div class="field"><span class="field-label">' + T(w2.ar, w2.en) + '<div class="field-hint">' + T(w2.noteAr, w2.noteEn) + '</div></span>' + sw('data-sunnah="' + w2.k + '"', sx[w2.k]) + '</div>'; }).join('') +
@@ -22235,6 +22296,8 @@ window.mihTapOk = function (btn, on) {
     var a = e.target && e.target.getAttribute && e.target.getAttribute('data-ax'); if (!a) return;
     var x = ax();
     if (a === 'iqama-on') x.iqama.on = !!e.target.checked;
+    else if (a === 'screen-on') x.screen.on = !!e.target.checked;
+    else if (a === 'travel-on') { x.travel.on = !!e.target.checked; if (x.travel.on) setTimeout(MIH.axTravel, 300); }
     else if (a === 'jum-on') x.jum.on = !!e.target.checked;
     else if (a === 'jum-pre') x.jum.pre = parseInt(e.target.value, 10) || 30;
     else if (a.indexOf('fast-') === 0) x.fast[a.slice(5)] = !!e.target.checked;
