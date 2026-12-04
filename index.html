@@ -3813,6 +3813,14 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
       .replace(/\s+/g, ' ').trim();
   };
+  /* mih-final-fixes: the ring both counters draw, as an SVG so no background rule flattens it */
+  MIH.azRing = '<svg class="az-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="az-ring-t" cx="60" cy="60" r="52"/><circle class="az-ring-p" cx="60" cy="60" r="52"/></svg>';
+  /* mih-final-fixes: a drawn microphone, so no device has to have an emoji font */
+  MIH.icMic = function (size) {
+    var s2 = size || 14;
+    return '<svg width="' + s2 + '" height="' + s2 + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px" aria-hidden="true">' +
+      '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>';
+  };
   MIH.toast = function (msg) {
     var el = document.getElementById('toast');
     if (!el) {
@@ -3856,7 +3864,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v230';
+  MIH.VERSION = 'v231';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4832,7 +4840,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
 
       '<div class="am-cnt-wrap">' +
         '<button class="am-cnt' + (ok ? ' is-done' : '') + '" id="am-cnt" data-am="tap" style="--p:' + pct + '" aria-label="' + esc(isAr ? 'اضغط للعد' : 'Tap to count') + '">' +
-          '<span class="am-cnt-n num">' + n + '</span>' +
+          MIH.azRing + '<span class="am-cnt-n num">' + n + '</span>' +
           '<span class="am-cnt-h">' + esc(isAr ? 'اضغط' : 'Tap') + '</span>' +
           (ok ? '<span class="am-cnt-ok" aria-hidden="true">\u2713</span>' : '') +
         '</button>' +
@@ -6807,8 +6815,8 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         var pct = Math.min(100, Math.round(n / Math.max(1, c.n) * 100));
         item += '<div class="ts-open" id="ts-open">' +
           '<button class="tasbih-circle" data-action="tasbih-tap" aria-label="' + esc(ar ? 'سبّح' : 'Count') + '">' +
-            '<span class="tasbih-num num" id="tasbih-num">' + MIH.arNum(n) + '</span>' +
-            '<span class="tasbih-label">' + esc(t('target')) + ' ' + MIH.arNum(c.n) + '</span></button>' +
+            '<span class="tasbih-num num" id="tasbih-num">' + n + '</span>' +
+            '<span class="tasbih-label">' + esc(t('target')) + ' ' + c.n + '</span></button>' +
           '<div class="ts-bar"><span id="ts-bar" style="width:' + pct + '%"></span></div>' +
           '<div class="rowflex" style="justify-content:space-between;margin-top:10px">' +
             '<button class="chip" data-action="tasbih-sound" aria-pressed="' + (tb.sound !== false) + '">' + (ar ? 'الصوت' : 'Sound') + '</button>' +
@@ -8984,7 +8992,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
     if (!K.playing) return;
     if (K.mode !== 'repeat') { next(); return; }
     var ms = MIH.kidsGapMs != null ? MIH.kidsGapMs : Math.max(2500, ((el && el.duration) || 4) * 1000 * 1.3);
-    var t0 = Date.now(); K.status = 'ردّد الآن 🎤';
+    var t0 = Date.now(); K.status = 'ردّد الآن';
     (function tick() { K.gap = Math.min(1, (Date.now() - t0) / ms); var b = document.getElementById('kids-gap'); if (b) b.value = Math.round(K.gap * 100); if (K.gap < 1) gapRaf = requestAnimationFrame(tick); })();
     repaint();
     gapTimer = setTimeout(function () { if (K.playing) next(); }, ms);
@@ -10029,7 +10037,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       '<div><b>' + esc(e.t) + '</b> <small>' + esc(surahName(e.s)) + ' ' + num(e.a) + '</small></div>' +
       (t ? '<div class="dua-text" style="margin-top:4px">' + marked(t, e.t) + '</div>' : '') +
       '<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-action="tj-play" data-s="' + e.s + '" data-a="' + e.a + '" aria-label="استمع إلى تلاوة الآية">▶ استمع للآية</button><button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/quran/' + e.s + '/' + e.a + '">افتح في المصحف</button>' +
-      '<button class="btn btn-sm btn-ghost" data-action="tj-rec" data-key="' + key + '">🎙 سجّل تلاوتك</button></div>' +
+      '<button class="btn btn-sm btn-ghost" data-action="tj-rec" data-key="' + key + '">' + MIH.icMic() + ' سجّل تلاوتك</button></div>' +
       '<div class="tj-rec-box row-sub" data-key="' + key + '" style="margin-top:4px"></div></div>';
   }
   function ruleCard(r, open) {
@@ -10196,7 +10204,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) recChunks.push(ev.data); };
         rec.onstop = function () {
           stream.getTracks().forEach(function (t) { t.stop(); });
-          b.textContent = '🎙 سجّل تلاوتك';
+          b.innerHTML = MIH.icMic() + ' سجّل تلاوتك';
           var blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' });
           MIH.mediaPut(key, blob, 'تسجيلي').then(function () { if (box) recPaint(box); if (MIH.toast) MIH.toast('حُفظ التسجيل على جهازك فقط'); });
         };
@@ -11922,7 +11930,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '<div class="az-side"><div class="az-side-l">' + esc(isAr ? '\u0639\u062f\u062f \u0627\u0644\u0645\u0631\u0627\u062a' : 'Repeats') + '</div>' +
           '<div class="az-side-v num">' + target + '</div></div>' +
         '<button class="az-tap az-tap-big' + (left <= 0 ? ' is-done' : '') + '" data-az="tap" id="az-tap" style="--p:' + pct + '" aria-label="' + esc(isAr ? '\u0627\u0636\u063a\u0637 \u0644\u0644\u0639\u062f' : 'Tap to count') + '">' +
-          '<span class="az-tap-n num">' + taps + '</span>' + (left <= 0 ? '<span class="az-tap-ok" aria-hidden="true">\u2713</span>' : '') +
+          MIH.azRing + '<span class="az-tap-n num">' + taps + '</span>' + (left <= 0 ? '<span class="az-tap-ok" aria-hidden="true">\u2713</span>' : '') +
           (taps === 0 ? '<span class="az-tap-h">' + esc(isAr ? '\u0627\u0636\u063a\u0637' : 'Tap') + '</span>' : '') +
         '</button>' +
         '<div class="az-side"><div class="az-side-l">' + esc(isAr ? '\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0623\u0630\u0643\u0627\u0631' : 'All adhkar') + '</div>' +
@@ -12761,7 +12769,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         ? '<div class="rowflex" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-action="dh-play">' + (dAudio ? '■ ' + (ar ? 'إيقاف' : 'Stop') : '▶ ' + (ar ? 'تشغيل صوتي' : 'Play my audio')) + '</button>' +
           '<button type="button" class="btn btn-sm btn-ghost" data-action="dh-del">' + (ar ? 'حذف' : 'Delete') + '</button></div>' +
           '<div class="sub" style="font-size:12px;margin-top:6px">' + esc(rec.name || '') + '</div>' + note
-        : '<label class="btn btn-sm btn-ghost" style="display:inline-block">＋ ' + (ar ? 'أضف صوتك لهذا الذكر' : 'Add your audio for this dhikr') +
+        : '<label class="btn btn-sm btn-ghost" style="display:inline-block">+ ' + (ar ? 'أضف صوتك لهذا الذكر' : 'Add your audio for this dhikr') +
           '<input type="file" accept="audio/*" id="dh-file" style="display:none"></label>' + note;
     }).catch(function () { box.innerHTML = '<div class="sub">' + (ar ? 'التخزين على الجهاز غير متاح في هذا المتصفح.' : 'Device storage is not available in this browser.') + '</div>'; });
   }
@@ -13166,14 +13174,14 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var thread = msgs.length ? msgs.map(function (m, i) { return msgHtml(m, i, msgs); }).join('') : emptyHtml();
     return '<div id="ai-root">' + head +
       '<div class="ai-bar">' +
-      '<button class="chip" data-ai="new">＋ ' + esc(t('aiNew')) + '</button>' +
+      '<button class="chip" data-ai="new">+ ' + esc(t('aiNew')) + '</button>' +
       '<button class="chip" data-ai="hist">' + esc(t('aiHist')) + ' (' + s.convs.length + ')</button>' +
-      '<button class="chip' + (MIH.state.aiTalk ? ' on' : '') + '" data-ai="talk" id="ai-talk">🎙 ' + esc(MIH.isAr() ? 'محادثة صوتية' : 'Voice chat') + '</button>' +
+      '<button class="chip' + (MIH.state.aiTalk ? ' on' : '') + '" data-ai="talk" id="ai-talk">' + MIH.icMic() + ' ' + esc(MIH.isAr() ? 'محادثة صوتية' : 'Voice chat') + '</button>' +
       '</div>' +
       '<div class="ai-foot" style="margin:4px 14px 0;font-size:11.5px">محادثاتك محفوظة على جهازك فقط. اسألني في أي مسألة، وأعرض لك المصادر اللي جاوبت منها. لست مفتيًا: في حالتك الخاصة اسأل عالمًا. يُعالَج سؤالك عبر خدمة ذكاء اصطناعي خارجية.</div>' +
       '<div id="ai-hist" class="ai-hist" hidden></div>' +
       '<div id="ai-thread" class="ai-thread">' + thread + '</div>' +
-      '<div class="ai-vnote" id="ai-vnote" hidden></div><div class="ai-compose"><textarea id="ai-in" rows="1" placeholder="اكتب سؤالك أو اضغط 🎤 وتكلم"></textarea>' +
+      '<div class="ai-vnote" id="ai-vnote" hidden></div><div class="ai-compose"><textarea id="ai-in" rows="1" placeholder="اكتب سؤالك أو تكلم"></textarea>' +
       '<button id="ai-send" class="ai-send" data-ai="send">' + esc(t('aiSend')) + '</button></div>' +
       '</div>';
   };
@@ -14784,7 +14792,7 @@ var msg = e && e.quota ? 'مِحراب AI مشغول الآن أو بلغ حدّ
       (log.length ? '<div class="card"><div class="row-title">' + esc(L('آخر الجلسات', 'Recent sessions')) + '</div>' + log.map(function (g) {
         return '<div class="row-sub">' + esc(surahName(g.s)) + ' ' + num(g.f) + '–' + num(g.t) + ' · ' + num(g.ok) + '/' + num(g.n) + esc(L(' كلمة صحيحة', ' words right')) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="card" id="tsm-rec"><div class="row-title">تسجيل تلاوتي</div><div class="row-sub">يُحفظ على جهازك فقط ولا يُرفع إلى أي مكان. التسجيل منفصل عن التعرف على الصوت.</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-sm" data-hrec="rec">🎙 سجّل</button><button class="btn btn-sm" data-hrec="play">▶ استمع</button><button class="btn btn-sm" data-hrec="del">حذف</button></div><div class="row-sub" id="tsm-rec-st" style="margin-top:6px"></div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-sm" data-hrec="rec">' + MIH.icMic() + ' سجّل</button><button class="btn btn-sm" data-hrec="play">▶ استمع</button><button class="btn btn-sm" data-hrec="del">حذف</button></div><div class="row-sub" id="tsm-rec-st" style="margin-top:6px"></div></div>' +
       '<div class="footer-note">' + esc(L('الحفظ على جهازك فقط. التعرف على الصوت تقدير تقريبي وليس حكمًا، وأنت تصحّح أي علامة بالضغط عليها. هذا ليس بديلًا عن معلّم.', 'Saved on your device only. Voice recognition is an estimate, not a ruling, and you can correct any mark by tapping it. It does not replace a teacher.')) + '</div></div>';
   }
 
@@ -16996,7 +17004,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       if (!el || !el.parentNode || el.parentNode.querySelector('.vmic')) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'vmic'; b.setAttribute('data-vmic', id);
-      b.setAttribute('aria-label', ar() ? 'بحث صوتي' : 'Voice input'); b.title = b.getAttribute('aria-label'); b.textContent = '🎤';
+      b.setAttribute('aria-label', ar() ? 'بحث صوتي' : 'Voice input'); b.title = b.getAttribute('aria-label'); b.innerHTML = MIH.icMic(16);
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('rec')) { V.stop(); b.classList.remove('rec'); return; } if (!V.canListen()) { note(MSG.noListen); return; } talking = false; micFor(el, false); });
       el.parentNode.insertBefore(b, el.nextSibling);
     });
@@ -17078,7 +17086,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
         chunks = []; rec = new MediaRecorder(s);
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
-        rec.onstop = function () { s.getTracks().forEach(function (t) { t.stop(); }); b.textContent = '🎙 سجّل';
+        rec.onstop = function () { s.getTracks().forEach(function (t) { t.stop(); }); b.innerHTML = MIH.icMic() + ' سجّل';
           MIH.mediaPut(id(), new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), 'tsm').then(function () { st('حُفظ على جهازك فقط.'); }, function () { st('تعذّر الحفظ على الجهاز.'); }); };
         rec.start(); b.textContent = '■ إيقاف'; st('يسجّل الآن... لن يُرفع الصوت.');
       }, function () { st('لم يُسمح باستخدام الميكروفون. يمكنك الكتابة بدل ذلك.'); });
@@ -18751,7 +18759,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">البحث الشامل</h1><p class="sub">في القرآن والأذكار والأدعية والحديث والفقه والقصص والحج، بالكتابة أو بالصوت، وبالعامية وبأي حروف ناقصة.</p></div></div>' +
       '<div style="display:flex;gap:8px;align-items:center">' +
       '<input id="gs-q" type="search" autocomplete="off" placeholder="اكتب أو قل: الفاتحه، رحمه، اهدنا…" aria-label="البحث الشامل" style="flex:1;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.02em">' +
-      '<button class="btn" data-action="gs-mic" aria-label="ابحث بالصوت" style="padding:13px 16px">🎙</button>' +
+      '<button class="btn" data-action="gs-mic" aria-label="ابحث بالصوت" style="padding:13px 16px">' + MIH.icMic(16) + '</button>' +
       '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px">' +
       '<label class="row-sub" for="gs-lang">لغة التعرف</label>' +
@@ -24349,6 +24357,30 @@ html[dir=ltr] .am-row{text-align:left}
 .vd-main b{font-size:15px;color:#eaf4ee;font-weight:700}
 .vd-sub{font-size:12px;color:#9db3a6}
 .vd-go{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#12261e;background:#B8912F;border-radius:10px;padding:6px 11px}
+/* mih-final-fixes: the tap counters draw a real progress ring */
+.az-dock .az-tap-big{position:relative;width:112px;height:112px;border-radius:50%;border:0;padding:0;background:#12261e;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.az-dock .az-tap-big::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#12261e;box-shadow:none}
+.az-dock .az-tap-big .az-ring,.am-cnt .az-ring{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.az-dock .az-tap-big .az-ring circle,.am-cnt .az-ring circle{fill:none;stroke-width:7}
+.az-dock .az-tap-big .az-ring .az-ring-t,.am-cnt .az-ring .az-ring-t{stroke:rgba(255,255,255,.18)}
+.az-dock .az-tap-big .az-ring .az-ring-p,.am-cnt .az-ring .az-ring-p{stroke:var(--gold-500,#D8B45F);stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:calc(326.73 - 3.2673 * var(--p,0));transform:rotate(-90deg);transform-origin:60px 60px}
+.az-dock .az-tap-big .az-tap-n{position:relative;z-index:1;color:#fff;font-size:34px;font-weight:800;line-height:1}
+.az-dock .az-tap-big .az-tap-h{position:relative;z-index:1;color:#cfe3d7;font-weight:700;font-size:11.5px;margin-top:4px}
+.az-dock .az-tap-big.is-done{background:#FFF8F0}
+.az-dock .az-tap-big.is-done::after{background:#FFF8F0}
+.az-dock .az-tap-big.is-done .az-ring-p{stroke:#B8912F}
+.az-dock .az-tap-big.is-done .az-tap-n{color:#8A6A2F}
+.az-dock .az-tap-big.is-done .az-tap-h{color:#8A6A2F}
+.az-dock .az-tap-big.is-done .az-tap-ok{position:relative;z-index:1}
+.am-cnt::after{inset:12px}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big{background:#E4EEE7}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big::after{background:#fff}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big .az-ring .az-ring-t{stroke:rgba(15,61,46,.16)}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big .az-ring .az-ring-p{stroke:#B8912F}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big .az-tap-n{color:#0F3D2E}
+:root:not([data-theme="dark"]) .az-dock .az-tap-big .az-tap-h{color:#0F3D2E}
+/* the AI composer's field was wider than the bar, so the text ran off the screen */
+.ai-compose textarea{min-width:0}
 </style>
 
 <script id="azkar-advance">
