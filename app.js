@@ -1366,7 +1366,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '<div class="hero-at num">' + esc(t('at')) + ' ' + MIH.fmt(np.at) + '</div>' +
         '<div class="hero-meta">' +
           '<span>' + cityName + '</span>' +
-          '<span><b>' + esc(MIH.hijriLabel(now)) + '</b> · ' + esc(MIH.gregLabel(now)) + '</span>' +
+          '<span><b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep"></span><b>' + esc(MIH.gregLabel(now)) + '</b></span>' +
         '</div>' +
       '</div>' +
 
@@ -1542,7 +1542,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('prayer')) + '</h1>' +
-        '<p class="sub">' + esc(MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en) + ' · ' + esc(MIH.hijriLabel(now)) + ' · ' + esc(MIH.gregLabel(now)) + '</p></div>' + seg + '</div>' +
+        '<p class="sub">' + esc(MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en) + ' · <b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep"></span><b>' + esc(MIH.gregLabel(now)) + '</b></p></div>' + seg + '</div>' +
       content +
       '<div class="section-head"><h2 class="h2">' + esc(t('methods')) + '</h2></div>' +
       '<div class="card">' +
@@ -3050,7 +3050,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 })();
 
-/* v240: the typed page fills its sheet like a printed page */
+/* v240: the crisp typed mushaf is the default page; it fills the sheet like print */
 (function () {
   var MIH = window.MIH; if (!MIH) return;
   var lastHash = null;
@@ -3058,12 +3058,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
     if (!sh || !bd) return;
     var foot = sh.querySelector('.mp-foot'), rule = sh.querySelector('.mp-rule');
-    var avail = sh.clientHeight - (foot ? foot.offsetHeight : 0) - (rule ? rule.offsetHeight : 0) - 20;
+    var avail = sh.clientHeight - (foot ? foot.offsetHeight : 0) - (rule ? rule.offsetHeight : 0) - 10;
     if (avail < 120) return;
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       var cur = parseFloat(getComputedStyle(bd).fontSize) || 22;
       var h = bd.scrollHeight; if (!h) return;
-      var ns = Math.max(15, Math.min(64, Math.floor(cur * (avail / h) * 0.985)));
+      var ns = Math.max(15, Math.min(72, Math.floor(cur * (avail / h) * 0.99)));
+      var w = bd.scrollWidth, cw = bd.clientWidth;
+      if (w > cw) ns = Math.min(ns, Math.max(15, Math.floor(cur * (cw / w) * 0.98)));
       if (Math.abs(ns - cur) < 1) break;
       bd.style.fontSize = ns + 'px';
     }
@@ -3072,6 +3074,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (location.hash !== lastHash) { lastHash = location.hash; setTimeout(fit, 80); setTimeout(fit, 400); }
   }, 150);
   window.addEventListener('resize', function () { setTimeout(fit, 150); });
+  /* the typed vector page is sharp at any size and fills the screen: it is the default;
+     the printed scan stays one tap away for readers who prefer it */
+  MIH.pageMode = function () {
+    return (MIH.state && MIH.state.pageMode === 'image') ? 'image' : 'text';
+  };
 })();
 
 /* auto-browse.js */

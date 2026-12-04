@@ -1,6 +1,101 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="light">
-<!-- patch-no-retry-ai --><head><script>(function(){try{var s=JSON.parse(localStorage.getItem('mihrabi.v1')||'{}');var t=s&&s.theme;if(!t)return;var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}})()</script>
+<!-- patch-no-retry-ai --><head>
+<script id="mih-diag">
+(function () {
+  var t0 = performance.now(), box = null, rows = [], MAX = 26, collapsed = false;
+  function css(el, s) { el.style.cssText = s; }
+  function build() {
+    if (box && document.documentElement.contains(box)) return;
+    box = document.createElement('div');
+    box.id = 'mih-diag-box';
+    css(box, 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(15,61,46,.95);' +
+      'color:#F4EBD8;font:10px/1.45 ui-monospace,monospace;direction:ltr;text-align:left;padding:6px 8px;' +
+      'max-height:46vh;overflow:hidden;border-top:1px solid rgba(244,235,216,.4);' +
+      /* v240 (his 4:07): out of normal view; the long press on the credit line opens it */
+      'display:' + ((window.MIH && MIH._dbg) ? 'block' : 'none'));
+    var head = document.createElement('div');
+    head.textContent = 'DIAG 146 · ' + ((navigator.userAgent.match(/Chrome\/[\d.]+/) || ['?'])[0]) +
+      ' · ' + (navigator.hardwareConcurrency || '?') + ' cores · tap to fold';
+    css(head, 'font-weight:700;font-family:system-ui,sans-serif;font-size:11px;margin-bottom:3px');
+    box.appendChild(head);
+    box.addEventListener('click', function () {
+      collapsed = !collapsed;
+      box.style.maxHeight = collapsed ? '24px' : '46vh';
+    });
+    document.documentElement.appendChild(box);
+  }
+  function add(label) {
+    try {
+      build();
+      var d = document.createElement('div');
+      var ms = String(Math.round(performance.now() - t0));
+      while (ms.length < 6) ms = ' ' + ms;
+      d.textContent = '+' + ms + '  ' + label;
+      box.appendChild(d);
+      rows.push(d);
+      if (rows.length > MAX) { var old = rows.shift(); if (old && old.parentNode) old.parentNode.removeChild(old); }
+      return d;
+    } catch (e) { }
+  }
+  window.__diag = add;
+  window.addEventListener('error', function (e) {
+    add('JS ERROR ' + String((e && e.message) || '').slice(0, 90));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    add('REJECT ' + String((e && e.reason && e.reason.message) || (e && e.reason) || '').slice(0, 80));
+  });
+  add('html parsed');
+  document.addEventListener('DOMContentLoaded', function () { add('DOMContentLoaded'); });
+  window.addEventListener('load', function () {
+    add('window load');
+    try {
+      performance.getEntriesByType('resource').forEach(function (r) {
+        if (/app\.js/.test(r.name)) add('app.js ' + Math.round(r.duration) + 'ms ' + Math.round((r.transferSize || 0) / 1024) + 'KB');
+      });
+    } catch (e) { }
+    try {
+      if (navigator.serviceWorker) {
+        add('sw ' + (navigator.serviceWorker.controller ? 'controlling' : 'none'));
+        if (window.caches) caches.keys().then(function (k) { add('caches ' + k.join(', ')); });
+      }
+    } catch (e) { }
+  });
+  /* slow requests: the stall this build is looking for is a request that never answers */
+  try {
+    if (window.PerformanceObserver) {
+      new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (r) {
+          if (r.duration > 400) add('SLOW ' + Math.round(r.duration) + 'ms ' + String(r.name).replace(/^https?:\/\/[^/]+/, '').slice(0, 60));
+        });
+      }).observe({ entryTypes: ['resource'] });
+    }
+  } catch (e) { }
+  /* app.js ran: say so, and say which build */
+  var waitApp = setInterval(function () {
+    if (!window.MIH) return;
+    clearInterval(waitApp);
+    add('app.js ran ' + (window.MIH.VERSION || ''));
+  }, 40);
+  /* every route change, and how long until the screen changed */
+  var lastHash = location.hash;
+  var tick = setInterval(function () {
+    if (!document.getElementById('boot-shell')) { add('boot shell gone'); clearInterval(tick); }
+  }, 100);
+  setInterval(function () {
+    if (location.hash === lastHash) return;
+    lastHash = location.hash;
+    add('nav ' + (lastHash || '#/home'));
+    var at = performance.now();
+    requestAnimationFrame(function () {
+      add('painted ' + Math.round(performance.now() - at) + 'ms');
+    });
+  }, 60);
+  /* if the app ever throws the strip away, put it back */
+  setInterval(function () { if (!box || !document.documentElement.contains(box)) { rows = []; build(); add('strip restored'); } }, 1000);
+})();
+</script>
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('mihrabi.v1')||'{}');var t=s&&s.theme;if(!t)return;var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محرابي · MIHRABI</title>
@@ -2788,13 +2883,32 @@ body{background:var(--bg);color:var(--ink)}
 #mp-sheet .mp-body{font-family:'Uthmanic Hafs','KFGQPC Hafs','Amiri Quran',serif!important;color:#111111!important;text-align:justify!important;text-align-last:center!important;padding-left:2px!important;padding-right:2px!important}
 </style>
 <style id="mih-mushaf-fill">
-/* v240 (his mushaf feedback): the reading page stays clean — no dashed hint box; the scan
-   fills the screen: the stage takes the full height between the bars and the page image
-   covers it, so only the blank printed margins are cropped */
+/* v240 (his mushaf feedback): the reading page stays clean — no dashed hint box; when the
+   printed scan is chosen it always shows the full page: object-fit contain fills the stage
+   without ever cropping a glyph */
 .mp-tap-hint{display:none!important}
 .mp-imgbar{display:none!important}
-html:root:root .mp-stage{height:calc(100dvh - 190px)!important;overflow:hidden!important}
-html:root:root .mp-pageimg{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}
+html:root:root .mp-stage{height:calc(100dvh - 190px)!important}
+html:root:root .mp-pageimg{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}
+/* v240 (his 4:36 review): heavy black Quran text (tajweed colors untouched); the ayah
+   markers go back on identity: gold rosette, navy number; tighter banners so the text
+   fills the page */
+html:root:root .mp-body{font-weight:700!important}
+html:root:root .mp-sheet .mp-mark, html:root:root .mp-mark{color:#B08D4F!important}
+html:root:root .mp-mark b{color:#2D5877!important}
+html:root:root .mp-juzmark{margin:6px 0 4px!important}
+html:root:root .mp-suraframe{margin:8px 0 6px!important}
+html:root:root .mp-bism{margin:2px 0 4px!important}
+</style>
+<style id="mih-smalltext">
+/* v240 (his 4:35 voice note): small text stays legible — minimum size, heavier weight,
+   strong contrast in both themes */
+html:root:root .sub, html:root:root .row-sub, html:root:root .az-sub, html:root:root .vd-sub, html:root:root .mp-bar-sub, html:root:root .car-date, html:root:root .hero-meta{font-size:13.5px!important;font-weight:600!important}
+html:root:root .brand-sub{font-size:11px!important;font-weight:700!important}
+html:root:root[data-theme="light"] .sub, html:root:root[data-theme="light"] .row-sub, html:root:root[data-theme="light"] .az-sub, html:root:root[data-theme="light"] .vd-sub, html:root:root[data-theme="light"] .car-date{color:#405163!important;-webkit-text-fill-color:#405163!important}
+html:root:root[data-theme="dark"] .sub, html:root:root[data-theme="dark"] .row-sub, html:root:root[data-theme="dark"] .az-sub, html:root:root[data-theme="dark"] .vd-sub, html:root:root[data-theme="dark"] .car-date{color:#E4EAF0!important;-webkit-text-fill-color:#E4EAF0!important}
+/* a visible divider between the Hijri and the Gregorian date in the prayer card */
+html:root:root .np-datesep{display:inline-block;width:1.5px;height:.95em;background:currentColor;opacity:.55;margin:0 8px;vertical-align:-.12em;border-radius:1px}
 </style>
 <style id="mih-home-more">
 /* v240: the gold المزيد button under the home tiles (his 4:07) */
