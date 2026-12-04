@@ -1089,7 +1089,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v236';
+  MIH.VERSION = 'v237';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -2053,6 +2053,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var VG = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#F6F1E2"/><path d="M27 22l16 10-16 10z" fill="#B8912F"/></svg>';
     function addTile() {
       try {
+        return; /* home-slim: videos lives in المزيد */
         if (document.getElementById('vd-home-tile')) return;
         var boxes = document.querySelectorAll('.hg-wrap .hg-box');
         if (!boxes.length) return;
@@ -3570,6 +3571,45 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   });
 })();
 
+/* home-slim: keep nine tiles on the home, one strip for the next prayer, one row for today's times */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var KEEP = ['#/quran', '#/tajweed', '#/hifz', '#/azkar', '#/tasbih', '#/qibla', '#/dua', '#/zakat', '#/tracker'];
+  MIH.homeSlim = function (view, html) {
+    var box = document.createElement('div');
+    box.innerHTML = html;
+    if (view === 'prayer') {
+      var sh = box.querySelector('.section-head');
+      if (sh && !box.querySelector('#pr-adhan-link')) {
+        var b = document.createElement('button');
+        b.id = 'pr-adhan-link'; b.className = 'btn btn-sm'; b.setAttribute('data-action', 'nav-jump');
+        b.setAttribute('data-to', '#/settings'); b.setAttribute('data-jump', 'adhan-settings');
+        b.textContent = MIH.isAr() ? 'المؤذن' : 'Adhan';
+        b.style.marginTop = '8px';
+        sh.parentNode.insertBefore(b, sh.nextSibling);
+      }
+      return box.innerHTML;
+    }
+    var wrap = box.querySelector('#home-quick.hg-wrap');
+    if (wrap) {
+      var tiles = {};
+      wrap.querySelectorAll('button.tile').forEach(function (bt) { tiles[bt.getAttribute('data-to')] = bt; });
+      var defs = wrap.querySelector('svg');
+      var hg = document.createElement('div'); hg.className = 'hg hg-slim';
+      var hb = document.createElement('div'); hb.className = 'hg-box';
+      KEEP.forEach(function (k) { if (tiles[k]) hb.appendChild(tiles[k]); });
+      hg.appendChild(hb);
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      if (defs) wrap.appendChild(defs);
+      wrap.appendChild(hg);
+    }
+    var pc = box.querySelector('.prayer-row');
+    if (pc && pc.parentNode) pc.parentNode.classList.add('pt-strip');
+    return box.innerHTML;
+  };
+})();
+
 /* views-more.js */
 /* MIHRABI — views: more, qibla, tasbih, calendar, settings, status */
 (function () {
@@ -3612,6 +3652,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var SECTIONS = [
       { k: 'secPrayer', items: [
         ['#/tracker', 'i-check', t('trkTitle')],
+        ['#/settings', 'i-prayer', MIH.isAr() ? 'المؤذن' : 'Adhan'],
         ['#/qada', 'i-ribbon', t('qadaTitle')],
         ['#/wird', 'i-check', t('wirdTitle')],
         ['#/car', 'i-prayer', MIH.isAr() ? 'وضع السيارة' : 'Car mode'],
@@ -3648,6 +3689,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       ] },
       { k: 'secTools', items: [
         ['#/ai', 'i-star', (MIH.isAr() ? 'محراب AI' : 'MIHRABI AI')],
+        ['#/stories', 'i-book', 'قصص من نور'],
+        ['#/videos', 'i-play', 'فيديوهات'],
         ['#/deeds', 'i-check', 'عمل اليوم'],
         ['#/progress', 'i-star', 'تقدمي'],
         ['#/sadaqat', 'i-star', 'بنك الصدقات'],
@@ -3667,10 +3710,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         ['#/status', 'i-info', t('about')]
       ] }
     ];
-    var reminderRow = '<button class="row" data-action="nav-jump" data-to="#/home" data-jump="zikr-home-card">' +
+    var reminderRow = '<button class="row" data-action="nav" data-to="#/reminder">' +
       '<span class="icon-btn" style="pointer-events:none"><svg><use href="#i-bell"/></svg></span>' +
-      '<span class="row-main"><span class="row-title">' + esc(MIH.tx('zikrHomeTitle')) + '</span>' +
-      '<span class="row-sub">' + esc(t('onHome')) + '</span></span>' +
+      '<span class="row-main"><span class="row-title">' + esc(MIH.tx('zikrHomeTitle')) + '</span></span>' +
       '<svg class="chev"><use href="#i-chev"/></svg></button>';
 
     var body = SECTIONS.map(function (sec) {
@@ -15677,6 +15719,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else { view = 'home'; html = MIH.views.home(); }
 
     currentRoute = view;
+    if (view === 'home' || view === 'prayer') { try { html = MIH.homeSlim(view, html); } catch (e) { } }
     app.innerHTML = topbar(view === 'home') + html;
     /* accessibility pass: every control gets a name; decorative backdrops are hidden from screen readers */
     try {
@@ -21525,7 +21568,7 @@ window.mihTapOk = function (btn, on) {
         document.body.appendChild(ver);
       }
       var v = (window.MIH && MIH.VERSION) || '?';
-      ver.textContent = 'v' + String(v).replace(/^v/, '') + ' · apk 140 · taps ' + taps;
+      ver.textContent = 'v' + String(v).replace(/^v/, '') + ' · apk ' + (function () { try { return window.MihrabiNative && MihrabiNative.apkVersionCode ? MihrabiNative.apkVersionCode() : 'web'; } catch (e) { return '?'; } })() + ' · taps ' + taps;
       ver.style.display = (location.hash || '').indexOf('#/home') === 0 ? 'block' : 'none';
     } catch (e) { }
   }
