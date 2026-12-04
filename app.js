@@ -21793,6 +21793,18 @@ window.mihTapOk = function (btn, on) {
       return out;
     } catch (e) { return html; }
   };
+  /* counter shows Latin digits like the goal chips (the Arabic-Indic zero is a tiny dot) */
+  var AI = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function lat(x) { return String(x).replace(/[\u0660-\u0669]/g, function (c) { return AI.indexOf(c); }); }
+  function fixNum() {
+    ['tasbih-num'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n && /[\u0660-\u0669]/.test(n.textContent)) n.textContent = lat(n.textContent);
+    });
+    var l = document.querySelectorAll('.ts-page .tasbih-label');
+    for (var i = 0; i < l.length; i++) if (/[\u0660-\u0669]/.test(l[i].textContent)) l[i].textContent = lat(l[i].textContent);
+  }
+  try { new MutationObserver(fixNum).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) { }
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-action]');
     if (!el) return;
