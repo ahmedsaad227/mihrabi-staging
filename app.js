@@ -1089,7 +1089,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v235';
+  MIH.VERSION = 'v236';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -2805,6 +2805,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the typed page is the default: it is the view where tapping an ayah really
      selects it, bookmarks it and opens the card. The printed scan stays available. */
   MIH.pageMode = function () {
+    /* the shell carries no printed page scans: the mushaf there is the text mushaf, so the page
+       never waits on an image that cannot arrive */
+    if (window.MihrabiNative) return 'text';
     return MIH.state.pageMode === 'image' ? 'image' : 'text';
   };
 
@@ -2812,7 +2815,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* the APK carries no page scans: from file:// the pages come from the staging
      origin, every page read is kept in a cache, and the text view is the fallback */
-  MIH.pagesRemote = (function () { try { return location.protocol === 'file:' || location.protocol === 'content:'; } catch (e) { return false; } })();
+  MIH.pagesRemote = (function () { try { return location.protocol === 'file:' || location.protocol === 'content:' || !!window.MihrabiNative; } catch (e) { return false; } })();
   MIH.pagesBase = 'https://ahmedsaad227.github.io/mihrabi-staging/pages/';
   MIH.pageUrl = function (n) {
     var f = pad3(n) + '.webp';
@@ -2843,6 +2846,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return '<div class="mp-stage" id="mp-stage" data-page="' + n + '" data-action="mp-page-tap" role="button" tabindex="0">' +
       '<img id="mp-img" class="mp-pageimg" src="' + MIH.pageUrl(n) + '" ' +
       'alt="' + esc(t('pageWord')) + ' ' + n + '" decoding="async">' +
+      '<div class="mp-load" aria-hidden="true">' + esc(MIH.isAr() ? 'جاري التحضير' : 'Loading') + '</div>' +
       '</div>' +
       '<div class="mp-tap-hint">' + esc(t('mpTapHint')) + '</div>';
   }
@@ -16666,6 +16670,7 @@ MIH.render = render;
   }, true);
 
   document.addEventListener('load', function (e) {
+  try { if (e.target && e.target.id === 'mp-img') { var lb = document.querySelector('.mp-load'); if (lb) lb.style.display = 'none'; } } catch (x) { }
     var el = e.target;
     if (!el || el.id !== 'mp-img' || !MIH.pagesRemote) return;
     MIH.pagesCachePut(el.src);
