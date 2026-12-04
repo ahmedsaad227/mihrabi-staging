@@ -2685,7 +2685,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* Safari keeps a combining mark in the font of its base letter, so U+06DF would take the Hafs glyph
      (a black disc) even though the face excludes it. Words that carry it are set whole in Amiri Quran. */
-  function qplain(w) { return w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w); }
+  function qplain(w) { return /[\u06DF\u06E2\u06ED]/.test(w) ? '<span class="q-am">' + esc(w) + '</span>' : esc(w); }
   /* tajweed colouring (data/tajweed.js, CC BY 4.0, loaded on first use). Spans are character offsets in this same text. */
   var TJC = { hamzat_wasl: 'x', lam_shamsiyyah: 'x', silent: 'x', ghunnah: 'g', idghaam_ghunnah: 'i', idghaam_no_ghunnah: 'i', idghaam_mutajanisayn: 'i', idghaam_mutaqaribayn: 'i', idghaam_shafawi: 'i', ikhfa: 'k', ikhfa_shafawi: 'k', iqlab: 'q', qalqalah: 'c', madd_2: 'm', madd_246: 'm', madd_munfasil: 'm', madd_muttasil: 'm', madd_6: 'm' };
   MIH.tajweedLoad = function () {
@@ -2714,7 +2714,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       }
       if (last) h += '</span>';
       pos += w.length + 1;
-      return w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + h + '</span>' : h;
+      return /[\u06DF\u06E2\u06ED]/.test(w) ? '<span class="q-am">' + h + '</span>' : h;
     }).join(' ');
   }
 
@@ -2764,7 +2764,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var r = MIH.pageRange(n);
     var nm = surahName(r.from[0]);
     return '<div class="mp-phead"><span class="mp-ph-j">' + esc(juzHizbLine(n)) + '</span>' +
-      '<span class="mp-ph-s">' + esc(nm) + '</span></div>';
+      '<span class="mp-ph-s mp-ph-idx" data-action="nav" data-to="#/quran/index" role="button" tabindex="0" aria-label="' + esc(MIH.isAr() ? 'فهرس السور' : 'Surah index') + '"><span class="mp-ph-ico" aria-hidden="true"><i></i><i></i><i></i></span>' + esc(nm) + '</span></div>';
   }
   function pageFoot(n) {
     return '<div class="mp-flowrule"></div><div class="mp-flowfoot"><span class="mp-pagenum">' + arNum(n) + '</span></div>';
@@ -3053,7 +3053,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (MIH.state && MIH.mushafZoomApply) { MIH.state.mushafZoom = px / base; MIH.mushafZoomApply(); }
       else bd.style.fontSize = px + 'px';
     }
-    function ok(px) { setPx(px); var h = bd.scrollHeight; return h > 0 && h <= avail && bd.scrollWidth <= bd.clientWidth + 1; }
+    function ok(px) { setPx(px); var h = bd.scrollHeight; return h > 0 && h <= avail && bd.scrollWidth <= bd.clientWidth + 1 && sh.scrollHeight <= sh.clientHeight + 1; }
     var lo = 15, hi = 72;
     if (!ok(lo)) { setPx(lo); return; }
     while (hi - lo > 0.5) {
@@ -3085,6 +3085,19 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return (MIH.state && MIH.state.pageMode === 'image') ? 'image' : 'text';
     };
   }
+})();
+
+/* tashkeel: the Amiri face used by the iqlab/ring words loads lazily; refit the page once it is ready so the page still fills the sheet without overflow */
+(function () {
+  var last = '';
+  function kick() {
+    if (location.hash.indexOf('#/mushaf') !== 0) return;
+    var go = function () { window.dispatchEvent(new Event('resize')); };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('20px "Mihrabi Quran"', '\u06DF\u06E2\u06ED'), document.fonts.load('20px "Uthmanic Hafs"')]).then(function () { setTimeout(go, 60); setTimeout(go, 700); }, go);
+    } else setTimeout(go, 800);
+  }
+  setInterval(function () { if (location.hash !== last) { last = location.hash; setTimeout(kick, 120); } }, 200);
 })();
 
 /* auto-browse.js */
@@ -3812,7 +3825,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '<span class="tile-disc"><svg><use href="#' + it[1] + '"/></svg></span>' +
           '<span>' + esc(it[2]) + '</span></button>';
       }).join('');
-      if (sec.k === 'secDhikr') rows = '<div class="card" style="padding:6px 16px;grid-column:1 / -1">' + reminderRow + '</div>' + rows;
+      if (sec.k === 'secDhikr') /* auto dhikr entry removed from the menu on request; route and data kept */
       return '<div class="quick more-grid">' + rows + '</div>';
     }).join('');
 
@@ -7398,6 +7411,188 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     MIH.ruqDuaPlay(b.getAttribute('data-key'));
   });
   window.addEventListener('hashchange', function () { if (MIH.ruqStop) MIH.ruqStop(); });
+
+  /* ---- ruqyah: full offline recordings (two files, no reciter credit; shared with the owner's permission) ---- */
+  MIH._rqf = {};
+  MIH._rqfTracks = [
+    { id: 1, src: 'audio/ruqyah-full.mp3', dur: 790 },
+    { id: 2, src: 'audio/ruqyah-full-2.mp3', dur: 1208 }
+  ];
+  function rqfFmt(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  MIH.ruqFullSync = function () {
+    MIH._rqfTracks.forEach(function (T) {
+      var A = MIH._rqf[T.id], b = document.getElementById('rqf-btn-' + T.id), sk = document.getElementById('rqf-seek-' + T.id), tm = document.getElementById('rqf-time-' + T.id);
+      if (!b) return;
+      var on = !!(A && !A.paused);
+      b.querySelector('.ruq-i').textContent = on ? '\u2759\u2759' : '\u25b6';
+      b.setAttribute('aria-label', MIH.isAr() ? (on ? 'إيقاف مؤقت' : 'تشغيل') : (on ? 'Pause' : 'Play'));
+      var d = A && A.duration ? A.duration : T.dur;
+      if (sk) { sk.max = Math.floor(d); if (A) sk.value = Math.floor(A.currentTime); }
+      if (tm) tm.textContent = rqfFmt(A ? A.currentTime : 0) + ' / ' + rqfFmt(d);
+    });
+  };
+  MIH.ruqFull = function (id) {
+    var T = MIH._rqfTracks.filter(function (t) { return t.id === id; })[0]; if (!T) return;
+    var A = MIH._rqf[id];
+    if (!A) {
+      A = MIH._rqf[id] = new Audio(T.src); A.preload = 'none';
+      ['timeupdate', 'pause', 'play', 'ended', 'loadedmetadata'].forEach(function (ev) { A.addEventListener(ev, MIH.ruqFullSync); });
+      A.addEventListener('error', function () { if (MIH.toast) MIH.toast(MIH.isAr() ? 'الملف الصوتي مش متاح دلوقتي' : 'Audio file unavailable'); MIH.ruqFullSync(); });
+    }
+    if (A.paused) {
+      if (MIH.ruqStop) MIH.ruqStop();
+      try { if (MIH._odA) MIH._odA.pause(); } catch (e) { }
+      MIH._rqfTracks.forEach(function (o) { var B = MIH._rqf[o.id]; if (B && o.id !== id) B.pause(); });
+      var pr = A.play(); if (pr && pr.catch) pr.catch(function () { MIH.ruqFullSync(); });
+    } else A.pause();
+    MIH.ruqFullSync();
+  };
+  MIH.ruqFullHtml = function () {
+    var isAr = MIH.isAr(), esc = MIH.esc;
+    var h = '<h2 class="h2" style="margin:20px 0 6px">' + esc(isAr ? 'تسجيلات رقية كاملة' : 'Full ruqyah recordings') + '</h2>' +
+      '<p class="row-sub" style="margin:0 0 10px">' + esc(isAr ? 'بدون إنترنت. بإذن صاحب التسجيل.' : 'Work offline. Shared with the permission of the recording owner.') + '</p>';
+    MIH._rqfTracks.forEach(function (T) {
+      h += '<div class="card rqf-card"><div class="row-title" style="margin:0 0 8px">' + esc((isAr ? 'تسجيل ' : 'Recording ') + (isAr ? (T.id === 1 ? '١' : '٢') : T.id) + ' · ' + (isAr ? 'نحو ' : 'about ') + Math.round(T.dur / 60) + (isAr ? ' دقيقة' : ' min')) + '</div>' +
+        '<div class="rqf-row"><button class="btn btn-sm btn-ghost" id="rqf-btn-' + T.id + '" data-action="ruq-full" data-id="' + T.id + '"><span class="ruq-i" dir="ltr">\u25b6</span></button>' +
+        '<input type="range" id="rqf-seek-' + T.id + '" data-id="' + T.id + '" min="0" max="' + T.dur + '" value="0" step="1" aria-label="' + esc(isAr ? 'موضع التشغيل' : 'Seek') + '" dir="ltr">' +
+        '<span id="rqf-time-' + T.id + '" class="rqf-time" dir="ltr">0:00 / ' + rqfFmt(T.dur) + '</span></div></div>';
+    });
+    return h;
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-action="ruq-full"]') : null;
+    if (b) MIH.ruqFull(parseInt(b.getAttribute('data-id'), 10));
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.id || t.id.indexOf('rqf-seek-') !== 0) return;
+    var A = MIH._rqf[parseInt(t.getAttribute('data-id'), 10)];
+    if (A) { try { A.currentTime = +t.value; } catch (x) { } MIH.ruqFullSync(); }
+  });
+  /* the recordings sit on the Ruqyah audio page, right under its heading */
+  (function wrap() {
+    if (!MIH.views || !MIH.views.ruqyahSub) { setTimeout(wrap, 30); return; }
+    if (MIH.views.ruqyahSub._rqf) return;
+    var orig = MIH.views.ruqyahSub;
+    MIH.views.ruqyahSub = function (id) {
+      var r = orig.apply(this, arguments);
+      if (id === 'audio' && typeof r === 'string') { var k = r.indexOf('</div></div>'); if (k > -1) r = r.slice(0, k + 12) + MIH.ruqFullHtml() + r.slice(k + 12); else r += MIH.ruqFullHtml(); }
+      return r;
+    };
+    MIH.views.ruqyahSub._rqf = 1;
+  })();
+  window.addEventListener('hashchange', function () {
+    if (location.hash.indexOf('ruqyah') < 0) MIH._rqfTracks.forEach(function (o) { var B = MIH._rqf[o.id]; if (B && !B.paused) B.pause(); });
+  });
+
+  /* ---- ruqyah: the user's own recordings, stored on the device only ---- */
+  MIH.ruqOwn = { list: [], url: {}, audio: null, playing: 0 };
+  function rqoDb(cb) {
+    try {
+      var r = indexedDB.open('mihrabi-ruqyah', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('files', { keyPath: 'id' }); };
+      r.onsuccess = function () { cb(null, r.result); };
+      r.onerror = function () { cb(r.error || new Error('db')); };
+    } catch (e) { cb(e); }
+  }
+  function rqoAll(cb) {
+    rqoDb(function (er, db) {
+      if (er) return cb([]);
+      var q = db.transaction('files', 'readonly').objectStore('files').getAll();
+      q.onsuccess = function () { cb((q.result || []).sort(function (a, b) { return a.added - b.added; })); };
+      q.onerror = function () { cb([]); };
+    });
+  }
+  function rqoEsc(x) { return MIH.esc(String(x == null ? '' : x)); }
+  function rqoFmt(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  MIH.ruqOwnRender = function () {
+    var box = document.getElementById('rqo-list'); if (!box) return;
+    rqoAll(function (items) {
+      MIH.ruqOwn.list = items;
+      var isAr = MIH.isAr(), h = '';
+      if (!items.length) h = '<p class="row-sub" style="margin:0">' + rqoEsc(isAr ? 'لسه ما أضفتش تسجيلات. التسجيل بيتحفظ على جهازك بس.' : 'Nothing added yet. Recordings stay on this device only.') + '</p>';
+      items.forEach(function (it) {
+        var on = MIH.ruqOwn.playing === it.id;
+        h += '<div class="card rqf-card"><div class="row-title" style="margin:0 0 8px;word-break:break-word">' + rqoEsc(it.name) + '</div>' +
+          '<div class="rqf-row"><button class="btn btn-sm btn-ghost" data-action="rqo-play" data-id="' + it.id + '" aria-label="' + rqoEsc(isAr ? 'تشغيل' : 'Play') + '"><span class="ruq-i" dir="ltr">' + (on ? '\u2759\u2759' : '\u25b6') + '</span></button>' +
+          '<input type="range" class="rqo-seek" data-id="' + it.id + '" min="0" max="100" value="0" step="1" dir="ltr" aria-label="' + rqoEsc(isAr ? 'موضع التشغيل' : 'Seek') + '">' +
+          '<span class="rqf-time rqo-time" data-id="' + it.id + '" dir="ltr">0:00</span>' +
+          '<button class="btn btn-sm btn-ghost" data-action="rqo-del" data-id="' + it.id + '" aria-label="' + rqoEsc(isAr ? 'حذف' : 'Delete') + '">' + rqoEsc(isAr ? 'حذف' : 'Delete') + '</button></div>' +
+          '<div class="row-sub" style="margin-top:6px"><span dir="ltr">' + rqoEsc((it.size / 1048576).toFixed(1) + ' MB') + '</span></div></div>';
+      });
+      box.innerHTML = h;
+    });
+  };
+  MIH.ruqOwnHtml = function () {
+    var isAr = MIH.isAr();
+    setTimeout(MIH.ruqOwnRender, 0);
+    return '<h2 class="h2" style="margin:20px 0 6px">' + rqoEsc(isAr ? 'تسجيلاتك' : 'Your recordings') + '</h2>' +
+      '<p class="row-sub" style="margin:0 0 10px">' + rqoEsc(isAr ? 'أضف رقية من ملفات جهازك. بتتحفظ على الجهاز بس، ولا بتتبعت لأي مكان.' : 'Add a ruqyah from your device files. It is saved on this device only and never uploaded.') + '</p>' +
+      '<button class="btn" data-action="rqo-add">+ ' + rqoEsc(isAr ? 'إضافة رقية' : 'Add ruqyah') + '</button>' +
+      '<input type="file" id="rqo-file" accept="audio/*" style="display:none">' +
+      '<div id="rqo-list" style="margin-top:12px"></div>';
+  };
+  function rqoStop() { var A = MIH.ruqOwn.audio; if (A) { try { A.pause(); } catch (e) { } } MIH.ruqOwn.playing = 0; }
+  MIH.ruqOwnPlay = function (id) {
+    var o = MIH.ruqOwn;
+    if (o.playing === id && o.audio && !o.audio.paused) { o.audio.pause(); o.playing = 0; MIH.ruqOwnRender(); return; }
+    rqoStop();
+    var it = o.list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    if (MIH.ruqStop) MIH.ruqStop();
+    try { if (MIH._odA) MIH._odA.pause(); } catch (e) { }
+    (MIH._rqfTracks || []).forEach(function (t) { var B = MIH._rqf && MIH._rqf[t.id]; if (B) B.pause(); });
+    if (o.url[id]) { try { URL.revokeObjectURL(o.url[id]); } catch (e) { } }
+    o.url[id] = URL.createObjectURL(it.blob);
+    var A = o.audio || (o.audio = new Audio());
+    A.src = o.url[id]; o.playing = id;
+    A.ontimeupdate = function () {
+      var sk = document.querySelector('.rqo-seek[data-id="' + id + '"]'), tm = document.querySelector('.rqo-time[data-id="' + id + '"]');
+      if (sk && A.duration) { sk.max = Math.floor(A.duration); sk.value = Math.floor(A.currentTime); }
+      if (tm) tm.textContent = rqoFmt(A.currentTime) + ' / ' + rqoFmt(A.duration);
+    };
+    A.onended = function () { o.playing = 0; MIH.ruqOwnRender(); };
+    A.onerror = function () { o.playing = 0; if (MIH.toast) MIH.toast(MIH.isAr() ? 'الملف ده مش بيشتغل' : 'This file cannot be played'); MIH.ruqOwnRender(); };
+    var pr = A.play(); if (pr && pr.catch) pr.catch(function () { o.playing = 0; MIH.ruqOwnRender(); });
+    MIH.ruqOwnRender();
+  };
+  MIH.ruqOwnDel = function (id) {
+    var it = MIH.ruqOwn.list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    if (!window.confirm((MIH.isAr() ? 'حذف "' : 'Delete "') + it.name + (MIH.isAr() ? '" من جهازك؟' : '" from this device?'))) return;
+    if (MIH.ruqOwn.playing === id) rqoStop();
+    rqoDb(function (er, db) {
+      if (er) return;
+      var tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(id);
+      tx.oncomplete = function () { MIH.ruqOwnRender(); };
+    });
+  };
+  MIH.ruqOwnAdd = function (file) {
+    if (!file) return;
+    var isAr = MIH.isAr();
+    if (file.type && file.type.indexOf('audio') !== 0 && !/\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i.test(file.name)) { if (MIH.toast) MIH.toast(isAr ? 'اختار ملف صوتي' : 'Pick an audio file'); return; }
+    var rec = { id: Date.now(), name: String(file.name || 'ruqyah').replace(/\.[A-Za-z0-9]{2,5}$/, ''), size: file.size || 0, added: Date.now(), blob: file };
+    rqoDb(function (er, db) {
+      if (er) { if (MIH.toast) MIH.toast(isAr ? 'تعذر الحفظ على الجهاز' : 'Could not save on this device'); return; }
+      var tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(rec);
+      tx.oncomplete = function () { if (MIH.toast) MIH.toast(isAr ? 'تمت الإضافة' : 'Added'); MIH.ruqOwnRender(); };
+      tx.onerror = function () { if (MIH.toast) MIH.toast(isAr ? 'تعذر الحفظ (المساحة؟)' : 'Could not save (storage full?)'); };
+    });
+  };
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-action^="rqo-"]') : null; if (!t) return;
+    var a = t.getAttribute('data-action'), id = parseInt(t.getAttribute('data-id'), 10);
+    if (a === 'rqo-add') { var f = document.getElementById('rqo-file'); if (f) f.click(); }
+    else if (a === 'rqo-play') MIH.ruqOwnPlay(id);
+    else if (a === 'rqo-del') MIH.ruqOwnDel(id);
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'rqo-file') { MIH.ruqOwnAdd(e.target.files && e.target.files[0]); e.target.value = ''; }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('rqo-seek')) return;
+    var A = MIH.ruqOwn.audio; if (A && MIH.ruqOwn.playing === parseInt(t.getAttribute('data-id'), 10)) { try { A.currentTime = +t.value; } catch (x) { } }
+  });
+  window.addEventListener('hashchange', function () { if (location.hash.indexOf('ruqyah') < 0) rqoStop(); });
+  var _rqFullHtml = MIH.ruqFullHtml;
+  MIH.ruqFullHtml = function () { return _rqFullHtml() + MIH.ruqOwnHtml(); };
 
   MIH.views.dua = function () {
     var t = MIH.t;
@@ -12219,7 +12414,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       var cls = 'tsm-w', body;
       var shown = S.res || idx < S.shown;
       if (shown) {
-        body = w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w);
+        body = /[\u06DF\u06E2\u06ED]/.test(w) ? '<span class="q-am">' + esc(w) + '</span>' : esc(w);
         if (r && !S.revealed) cls += ' ' + r.st;
         else cls += ' shown';
       } else {
@@ -12282,7 +12477,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       '<div class="row-sub">' + esc(L('آيات مكشوفة (لا تحسب إتقانا): ', 'Ayahs revealed (not counted as mastery): ')) + num(revealedAy) + '</div>' +
       (revealedAy ? '<div class="row-sub">' + esc(L('درجة الكلمات أدناه تحسب الآيات غير المكشوفة فقط.', 'The word score below counts only the ayahs that were not revealed.')) + '</div>' : '') + '</div>' +
       (wrongs.length ? '<div class="card"><div class="row-title">' + esc(L('كلمات تحتاج مراجعة', 'Words to review')) + '</div><div class="tsm-words" dir="rtl" style="margin-top:8px">' +
-        wrongs.map(function (w) { return '<span class="tsm-w wrong"><span class="tsm-wt">' + (w.indexOf('\u06DF') >= 0 ? '<span class="q-am">' + esc(w) + '</span>' : esc(w)) + '</span></span>'; }).join('') + '</div></div>'
+        wrongs.map(function (w) { return '<span class="tsm-w wrong"><span class="tsm-wt">' + (/[\u06DF\u06E2\u06ED]/.test(w) ? '<span class="q-am">' + esc(w) + '</span>' : esc(w)) + '</span></span>'; }).join('') + '</div></div>'
         : (revealedAy ? '' : '<div class="card"><p>' + esc(L('ما شاء الله، كل الكلمات صحيحة في هذه الجلسة.', 'All words were right in this session.')) + '</p></div>')) +
       '<div class="tsm-actions">' + (wrongAy.length ? '<button class="btn btn-primary" data-tsm="again-wrong">' + esc(L('أعد الآيات التي فيها أخطاء', 'Redo the ayahs with mistakes')) + '</button>' : '') +
       '<button class="btn btn-ghost" data-tsm="exit">' + esc(L('رجوع', 'Back')) + '</button></div></div>';
