@@ -1,3 +1,4 @@
+window.MIH_BUILD='7420ff6b';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -3037,6 +3038,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 (function () {
   var MIH = window.MIH; if (!MIH) return;
   var lastHash = null;
+  MIH.mpFit = function () { fit(); };
   function fit() {
     var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
     if (!sh || !bd) return;
@@ -3120,6 +3122,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       Promise.all([document.fonts.load('20px "Mihrabi Quran"', '\u06DF\u06E2\u06ED'), document.fonts.load('20px "Uthmanic Hafs"')]).then(function () { setTimeout(go, 60); setTimeout(go, 700); }, go);
     } else setTimeout(go, 800);
   }
+  /* load the faces once, early, so the first turn onto a page with iqlab/ring marks is not measured with a stand-in face */
+  try { if (document.fonts && document.fonts.load) { document.fonts.load('20px "Mihrabi Quran"', 'ۭ۟ۢب'); document.fonts.load('20px "Amiri Quran"', 'ۭ۟ۢب'); document.fonts.load('20px "Uthmanic Hafs"', 'ب'); } } catch (e) { }
+  /* a turned page is fitted in the same frame its text appears, before it is painted: the old page's zoom must never show on the new text */
+  try {
+    var mpLast = '';
+    new MutationObserver(function () {
+      var bd = document.getElementById('mp-body');
+      if (!bd || location.hash.indexOf('#/mushaf/') !== 0) return;
+      var k = location.hash + '|' + bd.textContent.length;
+      if (k === mpLast) return;
+      mpLast = k;
+      if (window.MIH && MIH.mpFit) MIH.mpFit();
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
   /* watchdog: whatever left a page badly fitted (a cached size, a slow data load), look again after the page opens and refit once */
   function watch() {
     var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
@@ -4656,7 +4672,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     out += '<div class="section-head"><h2 class="h2">' + esc(ar ? 'التذكيرات' : 'Reminders') + '</h2></div><div class="card" style="padding:6px 16px">' +
       '<button class="row" data-action="nav" data-to="#/reminder"><span class="row-main"><span class="row-title">' + esc(ar ? 'التنبيهات والورد' : 'Reminders and wird') + '</span></span>' + chev + '</button></div>';
     out += '<div class="section-head"><h2 class="h2">' + esc(t('about')) + '</h2></div>' + (abt ? H(abt) : '');
-    return out + '<div class="footer-note">محرابي · MIHRABI — ' + esc(MIH.VERSION || '') + '</div></div>';
+    return out + '<div class="footer-note">محرابي · MIHRABI — ' + esc(MIH.VERSION || '') + '</div>' + '<div class="footer-note" id="mih-build-note" dir="ltr">build ' + esc(window.MIH_BUILD || '?') + ' · page ' + esc((document.querySelector('meta[name=mih-build]') || {}).content || '?') + '</div></div>';
   };
 
   /* ---------- project status ---------- */
