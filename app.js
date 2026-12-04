@@ -3054,13 +3054,21 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       else bd.style.fontSize = px + 'px';
     }
     function ok(px) { setPx(px); var h = bd.scrollHeight; return h > 0 && h <= avail && bd.scrollWidth <= bd.clientWidth + 1 && sh.scrollHeight <= sh.clientHeight + 1; }
+    /* the page fills the sheet: font as large as fits at a normal line gap; dense pages tighten the gap at the minimum font, short pages spread the lines */
+    var LH0 = 2.4, LHMIN = 2.0, LHMAX = 3.4;
+    function setLH(v) { bd.style.setProperty('line-height', String(v), 'important'); }
     var lo = 15, hi = 72;
-    if (!ok(lo)) { setPx(lo); return; }
+    setLH(LH0);
+    if (!ok(lo)) { var lt = LH0; while (lt > LHMIN + 0.001 && !ok(lo)) { lt -= 0.05; setLH(lt); } setPx(lo); return; }
     while (hi - lo > 0.5) {
       var mid = (lo + hi) / 2;
       if (ok(mid)) lo = mid; else hi = mid;
     }
-    setPx(Math.floor(lo * 2) / 2);
+    var fpx = Math.floor(lo * 2) / 2;
+    setPx(fpx);
+    var lg = LH0;
+    while (lg < LHMAX - 0.001) { setLH(lg + 0.05); if (!ok(fpx)) { setLH(lg); break; } lg += 0.05; }
+    setPx(fpx);
   }
   setInterval(function () {
     if (location.hash !== lastHash) {
@@ -4763,7 +4771,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     { whatAr: 'صوت الأطفال (المعلم)', whatEn: 'Kids mode audio (Muallim)', who: 'Mahmoud Khalil Al-Husary, Muallim, streamed from EveryAyah.com', lic: 'No licence stated by the site; used as streamed audio, not copied', url: 'https://everyayah.com' },
     { whatAr: 'فواصل صفحات المصحف (٦٠٤)', whatEn: 'Mushaf page boundaries (604)', who: 'Tanzil metadata via Mushaf-Learning/quran-text', lic: 'MIT (file), Tanzil attribution for the metadata', url: 'https://github.com/Mushaf-Learning/quran-text' },
     { whatAr: 'صور صفحات المصحف (٦٠٤ صفحة)', whatEn: 'Printed mushaf page images (604)', who: 'مجمع الملك فهد — النسخة الرقمية المتجهة، حولت إلى WebP من quran-ws/quran-svg @ b4155f0', lic: 'وفق حقوق الاستخدام المنشورة للمجمع (استخدام مجاني في المواقع والبرامج)؛ طبقة التحويل CC BY 4.0', url: 'https://qurancomplex.gov.sa/mushaf-printing' },
-    { whatAr: 'خط صفحة المصحف', whatEn: 'Mushaf page font', who: 'KFGQPC Uthmanic Hafs V22 (مجمع الملك فهد، ملف الخط بدون تعديل)', lic: 'Free to use, copy and distribute, not to be sold or modified (the licence text inside the font file)', url: 'https://fonts.qurancomplex.gov.sa/' },
+    { whatAr: 'خط صفحة المصحف', whatEn: 'Mushaf page font', who: 'Amiri Quran (Khaled Hosny)', lic: 'SIL Open Font License 1.1: free to use and redistribute, file shipped unmodified', url: 'https://openfontlicense.org' },
     { whatAr: 'خط احتياطي للمصحف', whatEn: 'Mushaf fallback font (also draws the small round zero mark)', who: 'Amiri Quran (Khaled Hosny)', lic: 'SIL Open Font License 1.1 — free to embed and redistribute', url: 'https://github.com/aliftype/amiri' },
     { whatAr: 'الخطوط', whatEn: 'Fonts', who: 'Cairo · IBM Plex Sans Arabic · Inter · Amiri Quran', lic: 'SIL Open Font License 1.1', url: 'https://fonts.google.com' }
   ];
