@@ -3864,7 +3864,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v232';
+  MIH.VERSION = 'v233';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -24480,7 +24480,29 @@ html[dir=ltr] .am-row{text-align:left}
     var r = (ev && ev.reason) || {};
     bar('REJ ' + (r.message || r));
   });
-  /* 3. if the first screen never renders, say so instead of showing a dead shell */
+  /* 3. the build he is actually running, and whether a touch reaches the page at all.
+        A tap that never arrives and a tap that arrives but routes nowhere look identical from
+        the outside; the counter tells them apart in one screenshot. */
+  var taps = 0, ver = null;
+  function paint() {
+    try {
+      if (!ver) {
+        ver = document.createElement('div'); ver.id = 'mih-ver';
+        ver.style.cssText = 'position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));' +
+          'text-align:center;font:10px/1.4 monospace;color:rgba(255,255,255,.5);pointer-events:none;z-index:1;direction:ltr';
+        document.body.appendChild(ver);
+      }
+      var v = (window.MIH && MIH.VERSION) || '?';
+      ver.textContent = 'v' + String(v).replace(/^v/, '') + ' · apk 139 · taps ' + taps;
+      ver.style.display = (location.hash || '').indexOf('#/home') === 0 ? 'block' : 'none';
+    } catch (e) { }
+  }
+  document.addEventListener('pointerdown', function () { taps++; paint(); }, true);
+  document.addEventListener('touchstart', function () { taps++; paint(); }, true);
+  window.addEventListener('hashchange', paint);
+  setTimeout(paint, 1500);
+
+  /* 4. if the first screen never renders, say so instead of showing a dead shell */
   setTimeout(function () {
     try { if (!document.querySelector('.view') && !document.querySelector('.am-reader')) bar('BOOT no screen rendered'); } catch (e) { }
   }, 7000);
