@@ -2795,10 +2795,13 @@ body{background:var(--bg);color:var(--ink)}
 .mp-imgbar{display:none!important}
 html:root:root .mp-stage{height:calc(100dvh - 190px)!important}
 html:root:root .mp-pageimg{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}
-/* v240 (his 4:36 review): heavy black Quran text (tajweed colors untouched); the ayah
-   markers go back on identity: gold rosette, navy number; tighter banners so the text
-   fills the page */
-html:root:root .mp-body{font-weight:700!important}
+/* v240 (his 4:36 review): the ayah markers go back on identity: gold rosette, navy
+   number; tighter banners so the text fills the page. Quran text stays at weight 400
+   with font-synthesis disabled: no Arabic Quran face in the bundle has a real bold, and
+   synthetic bold collides the tashkeel with the letters (his 5:39 note). Heaviness comes
+   from the large fitted size and the near-black color, never from synthesized weight.
+   letter-spacing stays 0 so mark anchoring is untouched */
+html:root:root .mp-body{font-weight:400!important;font-synthesis:none!important;letter-spacing:0!important;line-height:2.35!important}
 html:root:root .mp-sheet .mp-mark, html:root:root .mp-mark{color:#B08D4F!important}
 html:root:root .mp-mark b{color:#2D5877!important}
 html:root:root .mp-juzmark{margin:6px 0 4px!important}
