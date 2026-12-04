@@ -3050,6 +3050,30 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 })();
 
+/* v240: the typed page fills its sheet like a printed page */
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  var lastHash = null;
+  function fit() {
+    var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
+    if (!sh || !bd) return;
+    var foot = sh.querySelector('.mp-foot'), rule = sh.querySelector('.mp-rule');
+    var avail = sh.clientHeight - (foot ? foot.offsetHeight : 0) - (rule ? rule.offsetHeight : 0) - 20;
+    if (avail < 120) return;
+    for (var i = 0; i < 3; i++) {
+      var cur = parseFloat(getComputedStyle(bd).fontSize) || 22;
+      var h = bd.scrollHeight; if (!h) return;
+      var ns = Math.max(15, Math.min(64, Math.floor(cur * (avail / h) * 0.985)));
+      if (Math.abs(ns - cur) < 1) break;
+      bd.style.fontSize = ns + 'px';
+    }
+  }
+  setInterval(function () {
+    if (location.hash !== lastHash) { lastHash = location.hash; setTimeout(fit, 80); setTimeout(fit, 400); }
+  }, 150);
+  window.addEventListener('resize', function () { setTimeout(fit, 150); });
+})();
+
 /* auto-browse.js */
 /* MIHRABI — auto-browse (continuous, paced per juz)
    The page is read by a line that travels down it, not by ayah jumps. Speed is
