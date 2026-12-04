@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v229';
+  MIH.VERSION = 'v230';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -12820,7 +12820,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (!MIH.state.downloads || typeof MIH.state.downloads !== 'object') MIH.state.downloads = {};
     return MIH.state.downloads;
   }
-  MIH.dlHas = function (rid, n) { return !!store()[key(rid, n)]; };
+  /* the APK's own foreground download service, when the page is running inside it */
+  MIH.dlNative = function () { try { var N = window.MihrabiNative; return (N && N.quranDl && N.quranHas) ? N : null; } catch (e) { return null; } };
+  MIH.dlHas = function (rid, n) {
+    var N = MIH.dlNative();
+    try { if (N && N.quranHas(String(rid), n)) return true; } catch (e) { }
+    return !!store()[key(rid, n)];
+  };
   MIH.dlInfo = function (rid, n) { return store()[key(rid, n)] || null; };
   MIH.dlCount = function () { return Object.keys(store()).length; };
   MIH.dlBytes = function () {
@@ -12843,6 +12849,23 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   MIH.dlSurah = function (rid, n, onProgress, signal) {
     var url = audioUrl(rid, n);
     if (!url) return Promise.reject(new Error('no-reciter'));
+    /* inside the APK the surah goes to the foreground service, so it keeps downloading with the screen off */
+    var ND = MIH.dlNative();
+    if (ND) {
+      try {
+        if (ND.quranDl(JSON.stringify([{ rid: String(rid), n: n, url: url }]))) {
+          return new Promise(function (resolve, reject) {
+            var t0 = Date.now();
+            var iv = setInterval(function () {
+              var done = false;
+              try { done = !!ND.quranHas(String(rid), n); } catch (e) { }
+              if (done) { clearInterval(iv); if (onProgress) onProgress(100, 0); resolve(0); return; }
+              if (Date.now() - t0 > 45 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
+            }, 2000);
+          });
+        }
+      } catch (e) { }
+    }
     return openCache().then(function (cache) {
       return fetch(url, signal ? { mode: 'cors', signal: signal } : { mode: 'cors' }).then(function (res) {
         if (!res.ok) throw new Error('http-' + res.status);
@@ -12877,6 +12900,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   };
 
   MIH.dlDelete = function (rid, n) {
+    var ND = MIH.dlNative();
+    try { if (ND && ND.quranDel) ND.quranDel(String(rid), n); } catch (e) { }
     var url = audioUrl(rid, n);
     if (!url) return Promise.reject(new Error('no-reciter'));
     return openCache().then(function (cache) {
