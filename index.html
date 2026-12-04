@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v226';
+  MIH.VERSION = 'v227';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -7961,15 +7961,18 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var anTypes = [['camels', isAr ? 'إبل' : 'Camels'], ['cows', isAr ? 'بقر' : 'Cattle'], ['sheep', isAr ? 'غنم' : 'Sheep']];
       var n = zkNum(z.anN);
       var due = zkAnimals(z.anType, n);
-      return '<div class="card">' +
-        '<div class="zk-tabs zk-tabs-sub">' + anTypes.map(function (x) {
-          return '<button class="zk-tab' + (z.anType === x[0] ? ' is-on' : '') + '" data-zk="anType" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' +
-        field('anN', isAr ? 'العدد' : 'Number of animals', '0') +
-        '<div id="z-anout" class="z-sum">' +
+      var label = z.anType === 'cows' ? (isAr ? 'عدد البقر' : 'Cattle count')
+        : z.anType === 'sheep' ? (isAr ? 'عدد الغنم' : 'Sheep count') : (isAr ? 'عدد الإبل' : 'Camel count');
+      var tabsA = '<div class="zk-tabs zk-tabs-sub zk-an-tabs">' + anTypes.map(function (x) {
+        return '<button class="zk-tab' + (z.anType === x[0] ? ' is-on' : '') + '" data-zk="anType" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+      var outA = '<div class="card zk-result"><div id="z-anout" class="z-sum">' +
         (n ? (due ? '<div class="rowflex" style="justify-content:space-between"><span>' + esc(isAr ? 'الواجب' : 'Due') + '</span><b>' + esc(due) + '</b></div>'
           : '<span class="sub">' + esc(isAr ? 'أقل من النصاب — لا زكاة.' : 'Below nisab - nothing due.') + '</span>')
-          : '<span class="sub">' + esc(isAr ? 'اكتب العدد' : 'Enter the number') + '</span>') + '</div></div>' +
+          : '<span class="sub">' + esc(isAr ? 'لم تُدخل عددًا بعد' : 'No number entered yet') + '</span>') + '</div></div>';
+      var cardA = '<div class="card"><div class="row-title">' + esc(label) + '</div>' +
+        field('anN', isAr ? 'العدد' : 'Number of animals', '0') + '</div>';
+      return tabsA + outA + cardA +
         zkQuote(ZK_Q[z.anType] || ZK_Q.camels) +
         '<div class="footer-note">' + esc(isAr ? 'الجدول للماشية السائمة التي حال عليها الحول. تفاصيل الشروط في الباب نفسه داخل التطبيق.' : 'The table is for grazing livestock held for a lunar year. The conditions are in the same chapter inside the app.') + '</div>';
     }
@@ -7978,15 +7981,16 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       var rate = z.crWater === 'rain' ? 0.10 : (z.crWater === 'irrig' ? 0.05 : 0.075);
       var dueC = ws >= 5 ? ws * rate : 0;
       var waters = [['rain', isAr ? 'مطر أو عروق' : 'Rain / roots'], ['irrig', isAr ? 'نضح أو دولاب' : 'Irrigated'], ['mixed', isAr ? 'مختلط' : 'Mixed']];
-      return '<div class="card">' +
-        '<div class="zk-tabs zk-tabs-sub">' + waters.map(function (x) {
-          return '<button class="zk-tab' + (z.crWater === x[0] ? ' is-on' : '') + '" data-zk="crWater" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' +
-        field('crN', isAr ? 'الوزن بالأوسق' : 'Weight in wasq', '0') +
-        '<div id="z-crout" class="z-sum">' +
+      var tabsC = '<div class="zk-tabs zk-tabs-sub zk-cr-tabs">' + waters.map(function (x) {
+        return '<button class="zk-tab' + (z.crWater === x[0] ? ' is-on' : '') + '" data-zk="crWater" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+      var outC = '<div class="card zk-result"><div id="z-crout" class="z-sum">' +
         (ws ? (dueC ? '<div class="rowflex" style="justify-content:space-between"><span>' + esc(isAr ? 'الواجب' : 'Due') + '</span><b class="num">' + zkFmt(dueC) + ' ' + esc(isAr ? 'وسقًا' : 'wasq') + '</b></div>'
           : '<span class="sub">' + esc(isAr ? 'أقل من خمسة أوسق — لا زكاة.' : 'Below five wasq - nothing due.') + '</span>')
-          : '<span class="sub">' + esc(isAr ? 'اكتب الوزن' : 'Enter the weight') + '</span>') + '</div></div>' +
+          : '<span class="sub">' + esc(isAr ? 'لم تُدخل وزنًا بعد' : 'No weight entered yet') + '</span>') + '</div></div>';
+      var cardC = '<div class="card"><div class="row-title">' + esc(isAr ? 'وزن الثمار بالأوسق' : 'Produce weight in wasq') + '</div>' +
+        field('crN', isAr ? 'الوزن بالأوسق' : 'Weight in wasq', '0') + '</div>';
+      return tabsC + outC + cardC +
         zkQuote(ZK_Q.crops) + zkQuote(ZK_Q.water) +
         '<div class="footer-note">' + esc(isAr ? 'الوسق ستون صاعًا. الواجب: العشر إن سُقي بماء السماء، ونصفه إن سُقي بكلفة، وثلاثة أرباعه إن اختلط.' : 'A wasq is sixty sa. Due: a tenth if watered by rain, a twentieth if irrigated at cost, three quarters of a tenth if mixed.') + '</div>';
     }
