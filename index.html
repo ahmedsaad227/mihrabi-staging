@@ -3486,7 +3486,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       hadithTitle: 'الحديث النبوي', hadithSub: 'الأربعون النووية والأحاديث القدسية، كاملة بنصها وترجمتها',
       hadithNawawi: 'الأربعون النووية', hadithQudsi: 'الأحاديث القدسية الأربعون', hadithNum: 'الحديث',
       hadithSource: 'المصدر: مشروع hadith-json (AhmedBaset)، مجموعتا nawawi40 وqudsi40. لا يحتوي مستودعه ملف ترخيص ولم نتحقق من إذن إعادة النشر؛ النصوص معروضة بمسؤولية صاحب التطبيق، ولا ندّعي لها ترخيصًا. النص الإنجليزي المتداول هو ترجمة إبراهيم وجونسون-ديفيز (دار النشر الإسلامية، 1997) وهي محمية بحقوق نشر. هذه ليست مراجعة علمية.',
-      duaTitle: 'الدعاء والرقية الشرعية', duaSub: 'آيات الرقية وأدعية من القرآن، بنص المصحف نفسه',
+      duaTitle: 'الدعاء', duaSub: 'أدعية من القرآن، بنص المصحف نفسه',
       duaRuqyah: 'الرقية الشرعية', duaRuqyahSub: 'تُقرأ على الماء أو الزيت أو على المريض. افتح أي مقطع في المصحف بزر تحته.',
       duaQuran: 'أدعية من القرآن', duaQuranSub: 'كل دعاء هنا آية بنصها كما في شاشة القراءة.',
       duaOpen: 'افتح في المصحف',
@@ -3591,7 +3591,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       hadithTitle: 'Hadith', hadithSub: 'The forty of al-Nawawi and the forty sacred hadith, complete with translation',
       hadithNawawi: 'Al-Nawawi forty', hadithQudsi: 'Forty sacred hadith', hadithNum: 'Hadith',
       hadithSource: 'Source: the hadith-json project (AhmedBaset), collections nawawi40 and qudsi40. That repository carries no licence file and we have not verified permission to republish; the texts are shown on the app owner\'s responsibility and we claim no licence for them. The circulating English is the Ibrahim / Johnson-Davies translation (Islamic Texts Society, 1997), which is in copyright. This is not a scholarly review.',
-      duaTitle: 'Dua and ruqyah', duaSub: 'Ruqyah verses and Quranic duas, in the text of the mushaf itself',
+      duaTitle: 'Duas', duaSub: 'Duas from the Quran, in the text of the mushaf itself',
       duaRuqyah: 'Ruqyah', duaRuqyahSub: 'Recited over water, oil or the person. Each passage has a button to open it in the reader.',
       duaQuran: 'Duas from the Quran', duaQuranSub: 'Every dua here is a verse, in the same text the reader shows.',
       duaOpen: 'Open in the reader',
@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v227';
+  MIH.VERSION = 'v228';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -4243,7 +4243,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   function announceCard() {
     var an = MIH.state.announce || { on: false, min: 5, p: {} }, on = !!an.on;
     var names = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
-    return '<div class="section-head"><h2 class="h2">إعلان قرب الصلاة</h2></div><div class="card" id="ann-card">' +
+    return '<div class="section-head"><h2 class="h2">تنبيه قبل الأذان</h2></div><div class="card" id="ann-card">' +
       '<div class="field"><span class="field-label">نطق «اقتربت صلاة…» قبل الأذان</span><label class="switch"><input type="checkbox" data-action="ann-switch"' + (on ? ' checked' : '') + '><span></span></label></div>' +
       '<div class="field"><span class="field-label">قبل الأذان بـ</span><select data-action="ann-min"' + (on ? '' : ' disabled') + '>' + [3, 5, 10, 15].map(function (v) { return '<option value="' + v + '"' + ((an.min || 5) === v ? ' selected' : '') + '>' + v + ' د</option>'; }).join('') + '</select></div>' +
       names.map(function (n) { return '<div class="field"><span class="field-label">' + n[1] + '</span><label class="switch"><input type="checkbox" data-action="ann-p" data-k="' + n[0] + '"' + (!an.p || an.p[n[0]] !== false ? ' checked' : '') + (on ? '' : ' disabled') + '><span></span></label></div>'; }).join('') +
@@ -4346,7 +4346,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           '<label class="switch"><input type="checkbox" data-action="notif" data-key="wird"' + (MIH.state.notif.wird ? ' checked' : '') + '><span></span></label></div>' +
       '</div>' +
       '<div class="note mt-16"><svg><use href="#i-bell"/></svg><span>' + esc(t('notifNote')) + '</span></div>' +
-      countdownCard() + announceCard() + alertsBetaCard() +
+      countdownCard() + alertsBetaCard() +
       '<div class="section-head"><h2 class="h2">' + esc(t('adhanTitle')) + '</h2>' +
         '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/audio">' + esc(t('audioLibrary')) + '</button></div>' +
       '<div class="card">' +
@@ -4372,6 +4372,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
           '<div class="note mt-16"><svg><use href="#i-info"/></svg><span>' + esc(t('adhanPerNote')) + '</span></div>' +
         '</div>' +
       '</div>' +
+      announceCard() + /* mih-queue1: the before-prayer reminder lives with the adhan, not with the notifications */
       '<div class="note mt-16"><svg><use href="#i-bell"/></svg><span>' + esc(t('adhanNote')) + '</span></div>' +
       '</div>';
   };
@@ -6768,6 +6769,10 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       /* the source wraps the wording in (( )) and appends how many times in brackets: show only the wording */
       var txt = z.t.replace(/^\s*\(+\s*/, '').replace(/\s*\)+[^)]*$/, '').replace(/\)\)/g, '').trim();
       out.push({ k: p[0] + ':' + p[1], t: txt, n: z.c });
+    });
+    /* mih-queue1: the 34 mutanawwia adhkar are pickable in the tasbih too */
+    (window.MIH_MUTANAWWIA || []).forEach(function (m, i) {
+      if (m && m.t) out.push({ k: 'mut:' + i, t: String(m.t).replace(/^\s*\(+\s*/, '').replace(/\s*\)+[^)]*$/, '').replace(/\)\)/g, '').trim(), n: 1 });
     });
     ((MIH.state.tasbih.own) || []).forEach(function (o) { out.push({ k: o.k, t: o.t, n: o.n, own: true }); });
     return out;
@@ -9948,11 +9953,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('duaTitle')) + '</h1>' +
       '<p class="sub">' + esc(t('duaSub')) + '</p></div>' +
-      '<span class="badge badge-green num" id="dua-count">' + (D.ruqyah.length + D.duas.length) + '</span></div>' +
-      '<h2 class="h2" style="margin:18px 0 6px">' + esc(t('duaRuqyah')) + '</h2>' +
-      '<p class="row-sub" style="margin:0 0 10px">' + esc(t('duaRuqyahSub')) + '</p>' +
-      '<div id="dua-ruqyah">' + ruq + '</div>' +
-      MIH.ruqDuaHtml() +
+      '<span class="badge badge-green num" id="dua-count">' + (D.duas.length) + '</span></div>' +
+      /* mih-queue1: ruqyah moved to its own screen; this one is dua only */
       '<h2 class="h2" style="margin:20px 0 6px">' + esc(t('duaQuran')) + '</h2>' +
       '<p class="row-sub" style="margin:0 0 10px">' + esc(t('duaQuranSub')) + '</p>' +
       sitChips() +
