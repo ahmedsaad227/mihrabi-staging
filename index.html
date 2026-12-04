@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v223';
+  MIH.VERSION = 'v225';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -7728,6 +7728,22 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   function zkNum(v) { return parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0; }
   /* one rounding for both the card and the field: two decimals, half up */
   function zk2(v) { return Math.round(zkNum(v) * 100) / 100; }
+  /* the three nisab choices, shown once there is something to weigh */
+  function zkNisabRow(z) {
+    var isAr = MIH.isAr();
+    return '<div class="zk-tabs zk-tabs-sub" style="margin-top:10px">' +
+      [['lower', isAr ? 'الأقل من النصابين' : 'Lower of the two'], ['gold', isAr ? 'نصاب الذهب' : 'Gold nisab'], ['silver', isAr ? 'نصاب الفضة' : 'Silver nisab']].map(function (x) {
+        return '<button class="zk-tab' + ((z.nisabOn || 'lower') === x[0] ? ' is-on' : '') + '" data-zk="nisabOn" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+  }
+  /* true once any asset field carries a number */
+  function zkAnyIn(z) {
+    z = z || {};
+    return ['cash', 'gold', 'silver', 'goods', 'debts', 'g24', 'g21', 'g18'].some(function (k) {
+      var v = parseFloat(String(z[k] == null ? '' : z[k]).replace(/[^0-9.]/g, ''));
+      return !isNaN(v) && v > 0;
+    });
+  }
   /* the gold he owns counted as fine gold: grams x karat / 24, summed over the karats */
   function zkWithGold(z) {
     var g = zkNum(z.g24) + zkNum(z.g21) * 21 / 24 + zkNum(z.g18) * 18 / 24;
@@ -7914,7 +7930,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
       [['lower', isAr ? 'الأقل من النصابين' : 'Lower of the two'], ['gold', isAr ? 'نصاب الذهب' : 'Gold nisab'], ['silver', isAr ? 'نصاب الفضة' : 'Silver nisab']].map(function (x) {
         return '<button class="zk-tab' + ((z.nisabOn || 'lower') === x[0] ? ' is-on' : '') + '" data-zk="nisabOn" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
       }).join('') + '</div>';
-    var resultBar = '<div class="card zk-result"><div id="z-out">' + zakatOut(res) + '</div>' + nisabRow + '</div>';
+    var resultBar = '<div class="card zk-result"><div id="z-out">' + zakatOut(res) + '</div>' + (zkAnyIn(z) ? nisabRow : '') + '</div>';
 
     function moneyBody() {
       return '<div class="card">' + curSel +
@@ -8028,7 +8044,12 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   MIH.zakatRefresh = function () {
     var z = zakatState();
     var out = document.getElementById('z-out');
-    if (out) out.innerHTML = zakatOut(MIH.zakatCompute(zkWithGold(z)));
+    if (out) {
+      out.innerHTML = zakatOut(MIH.zakatCompute(zkWithGold(z)));
+      var host = out.parentNode, row = host ? host.querySelector('.zk-tabs-sub') : null;
+      if (host && zkAnyIn(z) && !row) host.insertAdjacentHTML('beforeend', zkNisabRow(z));
+      else if (row && !zkAnyIn(z) && row.parentNode) row.parentNode.removeChild(row);
+    }
     var pu = document.getElementById('z-pure');
     if (pu) { var pgg = zkWithGold(z).gold; pu.textContent = pgg ? zkFmt(pgg) + (MIH.isAr() ? ' جم ذهب خالص' : 'g fine gold') : (MIH.isAr() ? '٠ جم' : '0 g'); }
     var pg = document.getElementById('z-pg');
@@ -22975,8 +22996,8 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
       try {
         if (window.Notification && Notification.permission === 'granted') {
           new Notification(T(w.ar, w.en), { body: T('حان وقت ' + w.ar, 'Time for ' + w.en), tag: 'mihrabi-' + w.k });
-        } else if (MIH.toast) {
-          MIH.toast(T(w.ar, w.en));
+        } else if (MIH.sunnahNotice) {
+          MIH.sunnahNotice(T(w.ar, w.en), T(w.noteAr, w.noteEn));
         }
       } catch (e) { }
     });
@@ -23003,6 +23024,27 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
     sn()[k] = !!e.target.checked; MIH.save();
     try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
   });
+  /* the reminder sits in the flow at the top of the screen so it never covers a field */
+  MIH.sunnahNotice = function (title, note) {
+    try {
+      var host = document.getElementById('app');
+      if (!host) { if (MIH.toast) MIH.toast(title); return; }
+      var old = document.getElementById('sn-note');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var el = document.createElement('div');
+      el.id = 'sn-note';
+      el.className = 'card';
+      el.style.cssText = 'margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px';
+      el.innerHTML = '<span><b style="display:block">' + title + '</b><span class="row-sub">' + (note || '') + '</span></span>' +
+        '<button class="zk-mini" data-sn-close="1" style="flex:0 0 auto">' + (MIH.isAr() ? 'تم' : 'OK') + '</button>';
+      host.insertBefore(el, host.firstChild);
+      el.addEventListener('click', function (e) {
+        if (e.target && e.target.getAttribute('data-sn-close')) { if (el.parentNode) el.parentNode.removeChild(el); }
+      });
+      try { host.scrollTop = 0; } catch (e2) { }
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 20000);
+    } catch (e) { if (MIH.toast) MIH.toast(title); }
+  };
   setTimeout(MIH.sunnahCheck, 6000);
   setInterval(MIH.sunnahCheck, 300000);
 
