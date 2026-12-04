@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-s103';
+const CACHE = 'mihrabi-v239-b67cdb5f8';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -10,18 +10,20 @@ const ASSETS = [
 
 /* fonts and icons live in their own cache that survives updates, so a new version never makes them vanish */
 const STATIC = 'mihrabi-static';
-const STATIC_PRECACHE = ['./fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-600.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/cairo-latin-600.woff2', './fonts/cairo-latin-700.woff2', './fonts/reemkufi-600.woff2', './fonts/amiri-quran-full.woff2', './icon-192.png'];
-const isStatic = u => u.origin === self.location.origin && (/\/fonts\/[^/]+\.woff2$/.test(u.pathname) || /\/(icon-|maskable-|favicon)[^/]*\.(png|svg)$/.test(u.pathname));
+const STATIC_PRECACHE = ['./fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-600.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/cairo-latin-600.woff2', './fonts/cairo-latin-700.woff2', './fonts/reemkufi-600.woff2', './fonts/amiri-quran-full.woff2'];
+const isStatic = u => u.origin === self.location.origin && (/\/fonts\/[^/]+\.woff2$/.test(u.pathname));
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(STATIC).then(c => Promise.all(STATIC_PRECACHE.map(a => c.match(a).then(h => h || c.add(a)).catch(() => {})))));
   /* install must stay tiny: the 7 MB page is cached by the fetch handler when it is first loaded, never downloaded a second time here */
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.filter(a => !/(^\.\/$|index\.html)/.test(a)).map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.filter(a => !/(^\.\/$|index\.html)/.test(a)).map(a => c.add(new Request(a, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== PLAN && k !== PAGES_CACHE && k !== SHELL && k !== STATIC && k !== 'mihrabi-fiqh-pdf' && k !== 'mihrabi-audio' && k !== 'mihrabi-audio-core').map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(keys => { const old = keys.filter(k => k !== CACHE && k !== PLAN && k !== PAGES_CACHE && k !== SHELL && k !== STATIC && k !== 'mihrabi-fiqh-pdf' && k !== 'mihrabi-audio' && k !== 'mihrabi-audio-core'); return Promise.all(old.map(k => caches.delete(k))).then(() => old.some(k => /^mihrabi-v/.test(k))); })
+      .then(had => caches.open(STATIC).then(c => c.keys().then(ks => Promise.all(ks.filter(r => /\/(icon-|maskable-|favicon)/.test(r.url)).map(r => c.delete(r))))).catch(() => {}).then(() => had))
+      .then(had => self.clients.claim().then(() => had))
+      .then(had => { if (had) return self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => { try { c.navigate(c.url); } catch (x) { } })); })
   );
 });
 const PAGES_CACHE = 'mihrabi-pages';

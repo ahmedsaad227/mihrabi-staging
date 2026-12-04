@@ -4535,6 +4535,97 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '</div>';
   };
 
+
+  /* ---------- settings hub: sections -> rows -> sub-pages ---------- */
+  MIH.settingsHub = function (sub) {
+    var ar = MIH.isAr();
+    var tmp = document.createElement('div'); tmp.innerHTML = MIH.views.settings();
+    function fieldOf(root, sel) { var e = root.querySelector(sel); return e ? (e.closest('.field') || e) : null; }
+    var cards = tmp.querySelectorAll('.card');
+    var gen = null, adh = null, bgc = null, abt = null;
+    Array.prototype.forEach.call(cards, function (c) {
+      if (c.querySelector('[data-action="lang-sel"]')) gen = c;
+      else if (c.querySelector('[data-action="adhan-on"]')) { adh = c; bgc = c.nextElementSibling && c.nextElementSibling.nextElementSibling; }
+      else if (c.querySelector('[data-action="reset-data"]')) abt = c;
+    });
+    if (!gen || !adh) return MIH.views.settings();
+    var ptmp = document.createElement('div'); try { ptmp.innerHTML = MIH.views.prayer(); } catch (e) { }
+    function cardWith(sel) { var e = ptmp.querySelector(sel); return e ? e.closest('.card') : null; }
+    function H(e) { return e ? e.outerHTML : ''; }
+    var perF = fieldOf(adh, '[data-action="adhan-per"]');
+    var onF = fieldOf(adh, '[data-action="adhan-on"]');
+    var pickF = adh.children[0];
+    var playRow = null;
+    Array.prototype.forEach.call(adh.children, function (c) { if (c.classList.contains('rowflex') && c.querySelector('[data-action="play"]')) playRow = c; });
+    var extra = '';
+    Array.prototype.forEach.call(adh.children, function (c) {
+      if (c === perF || c === onF || c === pickF || c === playRow || c.classList.contains('note')) return;
+      extra += c.outerHTML;
+    });
+    var noteEl = adh.querySelector(':scope > .note');
+    var curCity = (MIH.state.city && (ar ? (MIH.state.city.ar || MIH.state.city.en) : (MIH.state.city.en || MIH.state.city.ar))) || '';
+    var themeName = { light: ar ? 'فاتح' : 'Light', dark: ar ? 'داكن' : 'Dark', auto: ar ? 'تلقائي' : 'Auto' }[MIH.state.theme] || '';
+    var langName = ''; (MIH.langs || []).forEach(function (l) { if (l[0] === MIH.lang()) langName = l[1]; });
+    var on = function (b) { return b ? (ar ? 'مفعل' : 'On') : (ar ? 'متوقف' : 'Off'); };
+    var resetBtn = '<div class="field"><span class="field-label">' + esc(ar ? 'استرجاع الإعدادات الافتراضية' : 'Reset to defaults') + '<div class="field-hint">' + esc(ar ? 'الطريقة المصرية، مذهب الشافعي، بدون تصحيح يدوي.' : 'Egypt method, Shafi madhab, no manual correction.') + '</div></span><button class="btn btn-sm btn-ghost" data-action="times-reset">' + esc(ar ? 'استرجاع' : 'Reset') + '</button></div>';
+    var tuneCard = cardWith('[data-action="tune"]');
+    var tuneHint = tuneCard && tuneCard.nextElementSibling ? H(tuneCard.nextElementSibling) : '';
+    var S = {
+      method: { t: t('methods'), v: (function () { try { var L = window.PrayerTimes.METHOD_LABELS[MIH.state.method]; return L ? (L[MIH.lang()] || L.en) : ''; } catch (e) { return ''; } })(), h: function () { return H(fieldOf(ptmp, 'select[data-key="method"]')) + H(ptmp.querySelector('.note.mt-16')); } },
+      madhab: { t: ar ? 'المذهب: تصحيح صلاة العصر' : 'Madhab: Asr time', v: MIH.state.madhab === 'hanafi' ? (ar ? 'حنفي' : 'Hanafi') : (ar ? 'شافعي / مالكي / حنبلي' : 'Shafi / Maliki / Hanbali'), h: function () { return H(fieldOf(ptmp, 'select[data-key="madhab"]')); } },
+      highlat: { t: t('highLat'), v: '', h: function () { return H(fieldOf(ptmp, 'select[data-key="highLat"]')); } },
+      tune: { t: t('tune'), v: '', h: function () { return (tuneCard ? tuneCard.innerHTML : '') + tuneHint; } },
+      reset: { t: ar ? 'استرجاع الإعدادات الافتراضية' : 'Reset prayer settings', v: '', h: function () { return resetBtn; } },
+      notif: { t: t('notifTitle'), v: '', h: function () { var c = cardWith('[data-action="notif"]'); return (c ? c.innerHTML : '') + H(c && c.nextElementSibling); } },
+      silent: { t: ar ? 'تنبيهات قبل وبعد الصلاة (تجريبي)' : 'Before/after prayer alerts (beta)', v: '', h: function () { var c = cardWith('[data-action="ab-switch"]'); return c ? c.innerHTML : ''; } },
+      lang:   { t: ar ? 'اللغة' : 'Language', v: langName, h: function () { return H(fieldOf(gen, '[data-action="lang-sel"]')); } },
+      theme:  { t: ar ? 'المظهر' : 'Appearance', v: themeName, h: function () { return H(fieldOf(gen, '[data-action="theme"]')); } },
+      time:   { t: t('timeFormat'), v: MIH.state.time24 ? '24' : '12', h: function () { return H(fieldOf(gen, '[data-action="time24"]')); } },
+      tajweed:{ t: ar ? 'ألوان التجويد في المصحف' : 'Tajweed colours', v: on(MIH.state.tajweed), h: function () { return H(gen.querySelector('#tj-setting')); } },
+      motion: { t: ar ? 'تقليل الحركة' : 'Reduce motion', v: on(MIH.state.rmMotion), h: function () { return H(gen.querySelector('#mo-setting')); } },
+      sound:  { t: t('adhanPick'), v: '', h: function () { return H(pickF) + H(playRow); } },
+      adhanon:{ t: t('adhanOn'), v: on(MIH.state.adhan && MIH.state.adhan.on), h: function () { return H(onF) + extra + H(noteEl); } },
+      per:    { t: t('adhanPer'), v: '', h: function () { return H(perF); } },
+      bg:     { t: ar ? 'العمل في الخلفية ومشاكل الأذان' : 'Background and adhan problems', v: '', h: function () {
+                  return H(bgc) + '<div class="card sub" style="margin-top:12px">' + (ar
+                    ? 'لو الأذان تأخر أو ما اشتغلش على جهازك: اسمح بالمنبهات والتذكيرات للتطبيق، وفي إعدادات أندرويد اجعل بطارية المحراب «غير مقيدة».'
+                    : 'If the adhan is late or silent on your device: allow Alarms and reminders for the app, and set the app battery to Unrestricted in Android settings.') + '</div>'; } },
+      city:   { t: t('city'), v: curCity, h: function () { return H(fieldOf(gen, '#city-search') || fieldOf(gen, '[data-action="city"]')); } },
+      geo:    { t: t('geoBtn'), v: '', h: function () { return H(fieldOf(gen, '[data-action="geo"]')); } }
+    };
+    var SECTIONS = [
+      [ar ? 'عام' : 'General', ['lang', 'theme', 'time', 'tajweed', 'motion']],
+      [ar ? 'الأذان' : 'Adhan', ['adhanon', 'sound', 'per', 'bg']],
+      [ar ? 'تصحيح المواقيت' : 'Prayer-time correction', ['method', 'madhab', 'highlat', 'tune', 'reset']],
+      [ar ? 'التنبيهات' : 'Alerts', ['notif', 'silent']],
+      [ar ? 'الموقع' : 'Location', ['city', 'geo']]
+    ];
+    var chev = '<svg class="chev"><use href="#i-chev"/></svg>';
+    if (sub && sub[0] && S[sub[0]]) {
+      var s = S[sub[0]];
+      var inner = s.h();
+      if (sub[0] === 'city') inner += H(fieldOf(gen, '[data-action="city"]'));
+      return '<div class="view">' +
+        '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/settings" style="margin-top:14px">' + esc(ar ? '‹ الإعدادات' : '‹ Settings') + '</button>' +
+        '<div class="section-head" style="margin-top:10px"><h1 class="h1">' + esc(s.t) + '</h1></div>' +
+        '<div class="card">' + inner + '</div></div>';
+    }
+    var out = '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('settings')) + '</h1></div></div>';
+    SECTIONS.forEach(function (sec) {
+      out += '<div class="section-head"><h2 class="h2">' + esc(sec[0]) + '</h2></div><div class="card" style="padding:6px 16px">';
+      sec[1].forEach(function (k) {
+        var s = S[k];
+        out += '<button class="row" data-action="nav" data-to="#/settings/' + k + '"><span class="row-main"><span class="row-title">' + esc(s.t) + '</span>' +
+          (s.v ? '<span class="row-sub">' + esc(s.v) + '</span>' : '') + '</span>' + chev + '</button>';
+      });
+      out += '</div>';
+    });
+    out += '<div class="section-head"><h2 class="h2">' + esc(ar ? 'التذكيرات' : 'Reminders') + '</h2></div><div class="card" style="padding:6px 16px">' +
+      '<button class="row" data-action="nav" data-to="#/reminder"><span class="row-main"><span class="row-title">' + esc(ar ? 'التنبيهات والورد' : 'Reminders and wird') + '</span></span>' + chev + '</button></div>';
+    out += '<div class="section-head"><h2 class="h2">' + esc(t('about')) + '</h2></div>' + (abt ? H(abt) : '');
+    return out + '<div class="footer-note">محرابي · MIHRABI — ' + esc(MIH.VERSION || '') + '</div></div>';
+  };
+
   /* ---------- project status ---------- */
   MIH.views.status = function () {
     var works = MIH.isAr() ? [
@@ -15960,7 +16051,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'tasbih-focus') { view = 'tasbihFocus'; html = MIH.views.tasbihFocus(); }
     else if (parts[0] === 'tasbih') { view = 'tasbih'; html = MIH.views.tasbih(); }
     else if (parts[0] === 'calendar') { view = 'calendar'; html = MIH.views.calendar(); }
-    else if (parts[0] === 'settings') { view = 'settings'; html = MIH.views.settings(); }
+    else if (parts[0] === 'settings') { view = 'settings'; html = MIH.settingsHub(parts.slice(1)); }
     else if (parts[0] === 'status') { view = 'status'; html = MIH.views.status(); }
     else if (parts[0] === 'audio') { view = 'audio'; html = MIH.views.audio(); }
     else if (parts[0] === 'credits') { view = 'credits'; html = MIH.views.credits(); }
@@ -16604,6 +16695,7 @@ MIH.render = render;
     var a = el.getAttribute('data-action');
     if (a === 'nav') { window.location.hash = el.getAttribute('data-to'); return; }
     if (a === 'prayer-tab') { MIH.state._prayerTab = el.getAttribute('data-tab'); render(); return; }
+    if (a === 'times-reset') { MIH.state.method = 'Egypt'; MIH.state.madhab = 'shafi'; MIH.state.highLat = 'angle'; MIH.state.tune = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }; saveAndRender(); return; }
     if (a === 'tune') {
       var k = el.getAttribute('data-k'), v = parseInt(el.getAttribute('data-v'), 10);
       MIH.state.tune[k] = Math.max(-30, Math.min(30, (MIH.state.tune[k] || 0) + v));
