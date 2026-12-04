@@ -2828,6 +2828,29 @@ html:root:root .np-datesep{display:inline-block;width:1.5px;height:.95em;backgro
 html:root:root body.mp-on .mp-body,html:root:root body.mp-on #mp-sheet .mp-body{line-height:2.55!important}
 /* tashkeel: Uthmanic Hafs draws U+06DF as a filled dot in a dotted ring; the words that carry it use Amiri Quran, which draws it correctly above the letter */
 html:root:root #mp-sheet .mp-body .q-am,html:root:root .mp-flowview .mp-body .q-am,html:root:root .mp-body .q-am{font-family:'Mihrabi Quran','Amiri Quran',serif!important}
+</style><style>/* tasbih-tabs css */
+.ts-page .section-head{margin:8px 0 6px!important}
+.ts-page .h1{font-size:20px!important}
+.ts-page #ts-open{margin-top:6px!important;padding:10px 12px 12px!important;border:1px solid var(--line);border-radius:14px;text-align:center;background:var(--surface)}
+.ts-page .tasbih-circle{width:120px!important;height:120px!important;margin:0 auto 8px!important}
+.ts-page .tasbih-num{font-size:38px!important;color:#F8F4EC!important}
+html[data-theme=dark] .ts-page .tasbih-num{color:var(--green-900,#1d3a52)!important}
+.ts-page .tasbih-label{font-size:11px!important;margin-top:4px!important;letter-spacing:.06em!important}
+.ts-dhikr{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;margin:0 0 8px;
+  background:var(--gold-100);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:'Cairo',system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.7;cursor:pointer}
+.ts-dhikr-t{flex:1 1 auto;text-align:center}
+.ts-dhikr-c{flex:0 0 auto;color:var(--gold-600);font-size:14px}
+.ts-page .ts-bar{margin-top:4px}
+.ts-focus{display:flex;justify-content:center;margin-top:4px}
+.ts-focus .btn{background:none!important;color:var(--ink-2)!important;border:1px solid var(--line)!important;font-size:12.5px;min-height:34px;padding:0 12px}
+.ts-page #ts-open .rowflex{margin-top:6px!important}
+.ts-page #ts-open .ts-bar{margin:2px 0 0}
+.ts-tabs{display:flex;gap:4px;margin:10px 0 8px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ts-tab{flex:1 1 0;min-height:38px;border:0;border-radius:9px;background:none;color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0 4px}
+.ts-tab.on{background:var(--green-800,#244B69);color:#fff}
+.ts-pane>.card{margin-top:0!important}
+html[data-theme=dark] .ts-tab.on{background:#F8F4EC!important;color:#1d3a52!important}
+#sheet .ts-list{display:flex;flex-direction:column;gap:6px}
 </style><style id="mih-text-v240">
 /* v240 (his 4:03): heavier, slightly larger text everywhere; ink stays ivory on dark, navy on light */
 html:root:root body{zoom:1.04;font-weight:500}

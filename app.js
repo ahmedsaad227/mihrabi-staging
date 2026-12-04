@@ -21741,3 +21741,65 @@ window.mihTapOk = function (btn, on) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1500); });
   else setTimeout(start, 1500);
 })();
+
+/* tasbih-tabs */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH || !MIH.views || !MIH.views.tasbih) return;
+  var prev = MIH.views.tasbih;
+  function ar() { return MIH.isAr(); }
+  function T(a, e) { return ar() ? a : e; }
+  var TABS = [['stats', 'الإحصاء', 'Stats'], ['log', 'السجل', 'Log'], ['add', 'ذكر جديد', 'Add'], ['rem', 'تذكير', 'Reminder']];
+  MIH.views.tasbih = function () {
+    var html = prev.apply(this, arguments);
+    try {
+      var tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      var nodes = Array.prototype.slice.call(tpl.content.children);
+      var view = nodes.filter(function (n) { return n.classList.contains('view'); })[0];
+      if (!view) return html;
+      var trailing = nodes.filter(function (n) { return n !== view; });
+      var q = function (sel, root) { return (root || view).querySelector(sel); };
+      var head = q('.section-head'), list = q('.ts-list'), open = q('#ts-open');
+      var hist = q('#ts-hist'), add = q('#ts-own-t'); add = add && add.closest('.card');
+      var focusBtn = q('[data-to="#/tasbih-focus"]'); var focusRow = focusBtn && focusBtn.closest('.rowflex');
+      if (!head || !list || !open || !hist || !add) return html;
+      MIH._tsListHtml = list.outerHTML;
+      var cur = list.querySelector('.ts-item.on .ts-t');
+      var curText = cur ? cur.textContent : '';
+      /* header: title + total only */
+      var sub = head.querySelector('.sub'); if (sub) sub.remove();
+      /* the dhikr text goes under the counter and opens the picker */
+      var oldT = open.querySelector('.row-sub'); if (oldT) oldT.remove();
+      var circle = open.querySelector('.tasbih-circle');
+      var pick = document.createElement('button');
+      pick.className = 'ts-dhikr'; pick.setAttribute('data-action', 'ts-picker');
+      pick.setAttribute('aria-label', T('اختيار الذكر', 'Choose dhikr'));
+      pick.innerHTML = '<span class="ts-dhikr-t"></span><span class="ts-dhikr-c" aria-hidden="true">\u25be</span>';
+      pick.firstChild.textContent = curText;
+      if (circle) circle.insertAdjacentElement('afterend', pick); else open.prepend(pick);
+      open.removeAttribute('style');
+      if (focusRow) { focusRow.className = 'ts-focus'; open.appendChild(focusRow); }
+      /* tabs */
+      var tab = MIH._tsTab || 'stats';
+      var panes = { stats: trailing[0], rem: trailing[1], log: hist.closest('.card') || hist, add: add };
+      var bar = '<div class="ts-tabs" role="tablist">' + TABS.map(function (x) {
+        return '<button role="tab" class="ts-tab' + (x[0] === tab ? ' on' : '') + '" aria-selected="' + (x[0] === tab) + '" data-action="ts-tab" data-v="' + x[0] + '">' + MIH.esc(T(x[1], x[2])) + '</button>';
+      }).join('') + '</div>';
+      var pane = panes[tab] || panes.stats;
+      if (pane) pane.style.marginTop = '0';
+      var out = '<div class="view ts-page">' + head.outerHTML + open.outerHTML + bar +
+        '<div class="ts-pane">' + (pane ? pane.outerHTML : '') + '</div>' + '</div>';
+      return out;
+    } catch (e) { return html; }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    if (a === 'ts-tab') { MIH._tsTab = el.getAttribute('data-v'); MIH.render(); return; }
+    if (a === 'ts-picker') { MIH.sheet(T('اختر الذكر', 'Choose dhikr'), MIH._tsListHtml || ''); return; }
+    if (a === 'tasbih-pick') { setTimeout(function () { MIH.closeSheet(); }, 0); }
+  });
+})();
+
