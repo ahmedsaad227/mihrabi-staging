@@ -4312,8 +4312,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (cur) {
       var n0 = MIH.tasbihToday(cur.k);
       var pct = Math.min(100, Math.round(n0 / Math.max(1, cur.n) * 100));
-      counter = '<div class="ts-open" id="ts-open" style="margin-top:12px;padding:14px;border:1px solid var(--gold-600,#B08D4F);border-radius:14px;text-align:center">' +
-        '<div class="row-sub" style="margin-bottom:10px">' + esc(cur.t) + '</div>' +
+      counter = '<div class="ts-open ts-mid" id="ts-open" style="margin:12px 0;padding:14px;border:1px solid var(--gold-600,#B08D4F);border-radius:14px;text-align:center">' +
+        '<div class="ts-dhikr" style="margin-bottom:14px">' + esc(cur.t) + '</div>' +
         '<button class="tasbih-circle" data-action="tasbih-tap" aria-label="' + esc(ar ? 'سبّح' : 'Count') + '">' +
           '<span class="tasbih-num num" id="tasbih-num">' + MIH.arNum(n0) + '</span>' +
           '<span class="tasbih-label">' + esc(t('target')) + ' ' + MIH.arNum(cur.n) + '</span></button>' +
@@ -4339,7 +4339,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('tasbihTitle')) + '</h1>' +
       '<p class="sub">' + esc(ar ? 'اختر ذكرًا وسبّح تحته' : 'Pick a dhikr, the counter is under the list') + '</p></div>' +
       '<span class="badge badge-gold num">' + MIH.arNum(tb.total || 0) + '</span></div>' +
-      '<div class="ts-list">' + list + '</div>' + counter + '<div class="card" style="margin-top:12px"><div class="h3">' + esc(ar ? 'أضف ذكرك' : 'Add your own') + '</div>' +
+      counter + '<div class="ts-list">' + list + '</div>' + '<div class="card" style="margin-top:12px"><div class="h3">' + esc(ar ? 'أضف ذكرك' : 'Add your own') + '</div>' +
         '<div class="wx-search"><input id="ts-own-t" aria-label="' + esc(ar ? 'نص الذكر' : 'Dhikr text') + '" placeholder="' + esc(ar ? 'نص الذكر' : 'Dhikr text') + '">' +
         '<input id="ts-own-n" type="number" min="1" max="100000" value="33" style="max-width:76px" aria-label="' + esc(ar ? 'العدد' : 'Target') + '">' +
         '<button class="chip" data-action="tasbih-add">' + esc(ar ? 'إضافة' : 'Add') + '</button></div></div>' +
