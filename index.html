@@ -2425,7 +2425,7 @@ html:root:root .hero .hero-label{color:inherit!important;opacity:.85}
 html:root:root .prayer-time{color:var(--ink)!important}
 html:root:root .hero-count,html:root:root .hero-count span{color:inherit!important}
 html:root:root .note,html:root:root .ai-vnote,html:root:root .hifz-state,html:root:root .hm0,html:root:root .ts-bar,html:root:root .rv-dot,html:root:root .mp-juzbox{background:var(--gold-100)!important}
-html:root:root .ts-item.on,html:root:root .ts-open,html:root:root .mp-side,html:root:root .aycard-back{background:var(--gold-100)!important;border:1px solid var(--line)!important}
+html:root:root .ts-item.on,html:root:root .ts-open,html:root:root .mp-side{background:var(--gold-100)!important;border:1px solid var(--line)!important}
 html:root:root .prayer-now{background:var(--green-700)!important;color:var(--bg)!important}
 html:root:root .mp-sheet,html:root:root .mp-page,html:root:root .mp-wrap{background:var(--bg)!important}
 html:root:root .mp-juzline,html:root:root .mp-rule{background:var(--line)!important;color:var(--ink)!important}
@@ -2813,7 +2813,15 @@ html:root:root .np-datesep{display:inline-block;width:1.5px;height:.95em;backgro
   background:var(--gold,#C9A227);color:#12241E;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
 .hg-morebtn .hg-more-c{font-size:18px;line-height:1}
 </style>
-<style id="mih-text-v240">
+<style>/* ayah-menu: small on-page sheet */
+.aycard-back{background:rgba(11,18,32,.16)!important;border:0!important}
+.aycard{width:min(232px,calc(100vw - 24px));max-height:min(66vh,420px);border-radius:14px;padding:4px 0}
+.aycard-head{padding:2px 10px 2px}
+.aycard-title{font-size:12.5px}
+.aycard-preview{display:none}
+.aycard-row{padding:8px 11px;font-size:13.5px;gap:8px}
+.aycard-ic{width:17px;height:17px;flex-basis:17px}
+</style><style id="mih-text-v240">
 /* v240 (his 4:03): heavier, slightly larger text everywhere; ink stays ivory on dark, navy on light */
 html:root:root body{zoom:1.04;font-weight:500}
 html:root:root body .mp-view .mp-sheet{zoom:1}
