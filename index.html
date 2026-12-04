@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v220';
+  MIH.VERSION = 'v223';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -7728,6 +7728,13 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   function zkNum(v) { return parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0; }
   /* one rounding for both the card and the field: two decimals, half up */
   function zk2(v) { return Math.round(zkNum(v) * 100) / 100; }
+  /* the gold he owns counted as fine gold: grams x karat / 24, summed over the karats */
+  function zkWithGold(z) {
+    var g = zkNum(z.g24) + zkNum(z.g21) * 21 / 24 + zkNum(z.g18) * 18 / 24;
+    if (!zkNum(z.g24) && !zkNum(z.g21) && !zkNum(z.g18) && zkNum(z.gold)) g = zkNum(z.gold);
+    var o = {}; for (var k in z) { if (Object.prototype.hasOwnProperty.call(z, k)) o[k] = z[k]; }
+    o.gold = g; o.karat = 24; return o;
+  }
   function zkFmt(v) {
     try { return new Intl.NumberFormat(MIH.isAr() ? 'ar-EG' : 'en-US', { maximumFractionDigits: 2 }).format(v); }
     catch (e) { return String(Math.round(v * 100) / 100); }
@@ -7864,10 +7871,18 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '</label>';
     }
     var tab = z.tab || 'money';
+    if (['money', 'animals', 'crops'].indexOf(tab) === -1) tab = 'money';
+    var sub = z.sub || 'money';
+    if (['money', 'gold', 'silver'].indexOf(sub) === -1) sub = 'money';
+
     var tabs = '<div class="zk-tabs">' +
-      ['money|' + tx('zakCash'), 'animals|' + (isAr ? 'الأنعام' : 'Livestock'), 'crops|' + (isAr ? 'الثمار' : 'Crops')].map(function (x) {
-        var k = x.split('|')[0], label = x.split('|')[1];
-        return '<button class="zk-tab' + (tab === k ? ' is-on' : '') + '" data-zk="tab" data-v="' + k + '">' + esc(label) + '</button>';
+      [['money', isAr ? 'زكاة المال والذهب' : 'Wealth and gold'], ['animals', isAr ? 'الأنعام' : 'Livestock'], ['crops', isAr ? 'الثمار' : 'Crops']].map(function (x) {
+        return '<button class="zk-tab' + (tab === x[0] ? ' is-on' : '') + '" data-zk="tab" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+
+    var subTabs = '<div class="zk-tabs zk-tabs-sub" id="zk-sub-' + sub + '">' +
+      [['money', isAr ? 'المال' : 'Money'], ['gold', isAr ? 'الذهب' : 'Gold'], ['silver', isAr ? 'الفضة' : 'Silver']].map(function (x) {
+        return '<button class="zk-tab' + (sub === x[0] ? ' is-on' : '') + '" data-zk="sub" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
       }).join('') + '</div>';
 
     var curSel = '<label style="display:block;margin:12px 0 0"><span class="sub">' + esc(isAr ? 'العملة' : 'Currency') + '</span>' +
@@ -7876,77 +7891,83 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         return '<option value="' + c + '"' + (z.cur === c ? ' selected' : '') + '>' + c + ' — ' + esc(ZK_CUR_AR[c] || c) + '</option>';
       }).join('') + '</select></label>';
 
-    var karatSel = '<label style="display:block;margin:12px 0 0"><span class="sub">' + esc(isAr ? 'عيار الذهب' : 'Gold karat') + '</span>' +
-      '<select id="z-karat" data-action="zakat-sel" data-k="karat" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit">' +
-      ['24', '21', '18'].map(function (k) {
-        return '<option value="' + k + '"' + (String(z.karat) === k ? ' selected' : '') + '>' + k + (isAr ? ' قيراط' : 'k') + '</option>';
-      }).join('') + '</select></label>';
+    /* the xaus card, for the metal this sub tab is about */
+    function priceCardFor(kind) {
+      var gold = kind === 'gold';
+      var v = gold ? z.gp : z.sp;
+      return '<div class="zk-price">' +
+        '<div class="zk-price-row"><b>' + esc(isAr ? (gold ? 'سعر جرام الذهب اليوم' : 'سعر جرام الفضة اليوم') : (gold ? "Today's gold price per gram" : "Today's silver price per gram")) + '</b>' +
+        '<span class="sub" id="z-psrc">' + esc(ZK_SRC) + '</span></div>' +
+        '<div class="zk-price-row"><span class="sub">' + esc(isAr ? (gold ? 'ذهب ٢٤' : 'فضة') : (gold ? 'Gold 24k' : 'Silver')) + '</span>' +
+        '<b class="num" id="' + (gold ? 'z-pg' : 'z-ps') + '">' + (v ? zkFmt(zk2(v)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
+        '<div class="zk-price-row"><span class="sub" id="z-pat">' + esc(isAr ? 'آخر تحديث' : 'Updated') + '</span><span class="sub num" id="z-patv">—</span></div>' +
+        '<button class="zk-mini" data-zk="refresh">' + esc(isAr ? 'تحديث السعر' : 'Refresh price') + '</button>' +
+        '</div>';
+    }
 
-    var priceBox = '<div class="zk-price">' +
-      '<div class="zk-price-row"><b>' + esc(isAr ? 'سعر الجرام اليوم' : "Today's price per gram") + '</b>' +
-      '<span class="sub" id="z-psrc">' + esc(ZK_SRC) + '</span></div>' +
-      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'ذهب ٢٤' : 'Gold 24k') + '</span><b class="num" id="z-pg">' + (z.gp ? zkFmt(zk2(z.gp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
-      '<div class="zk-price-row"><span class="sub">' + esc(isAr ? 'فضة' : 'Silver') + '</span><b class="num" id="z-ps">' + (z.sp ? zkFmt(zk2(z.sp)) + ' ' + esc(z.cur) : '—') + '</b></div>' +
-      '<div class="zk-price-row"><span class="sub" id="z-pat">' + esc(isAr ? 'آخر تحديث' : 'Updated') + '</span><span class="sub num" id="z-patv">—</span></div>' +
-      '<button class="zk-mini" data-zk="refresh">' + esc(isAr ? 'تحديث السعر' : 'Refresh price') + '</button>' +
-      '</div>';
+    var KARATS = ['24', '21', '18'];
+    var pureGold = zkWithGold(z).gold;
 
-    var body;
-    if (tab === 'money') {
-      var res = MIH.zakatCompute(z);
-      body =
-        /* 1. what he owns */
-        '<div class="section-head" id="zk-sec-assets"><h2 class="h2">' + esc(isAr ? 'أصولك' : 'Your assets') + '</h2></div>' +
-        '<div class="card">' + curSel + karatSel +
-        field('cash', tx('zakCash')) + field('gold', tx('zakGold')) + field('silver', tx('zakSilver')) +
-        field('goods', tx('zakGoods')) + field('debts', tx('zakDebts')) + '</div>' +
-        /* 2. today's price, once, with the two manual prices beside it */
-        '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'أسعار اليوم' : "Today's prices") + '</h2></div>' +
-        '<div class="card">' + priceBox +
-        '<div class="sub" style="margin:14px 0 2px">' + esc(isAr ? 'تقدر تعدّلها يدويًا' : 'You can edit them by hand') + '</div>' +
-        field('gp', tx('zakGoldPrice')) + field('sp', tx('zakSilverPrice')) + '</div>' +
-        /* 3. which nisab the verdict uses */
-        '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'اختيار النصاب' : 'Which nisab') + '</h2></div>' +
-        '<div class="card"><div class="zk-tabs zk-tabs-sub">' +
-        [['lower', isAr ? 'الأقل من النصابين' : 'Lower of the two'], ['gold', isAr ? 'نصاب الذهب' : 'Gold nisab'], ['silver', isAr ? 'نصاب الفضة' : 'Silver nisab']].map(function (x) {
-          return '<button class="zk-tab' + ((z.nisabOn || 'lower') === x[0] ? ' is-on' : '') + '" data-zk="nisabOn" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' +
-        '<div class="footer-note" style="margin-top:8px">' + esc(tx('zakNisabNote')) + '</div></div>' +
-        /* 4. the result, after the inputs */
-        '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'النتيجة' : 'The result') + '</h2></div>' +
-        '<div class="card"><div id="z-out" class="z-sum">' + zakatOut(res) + '</div>' +
-        estimateNote(tx('zakNote')) + '</div>' +
-        zkQuote(ZK_Q.money);
-    } else if (tab === 'animals') {
+    /* the result, right under the sub tabs, compact */
+    var res = MIH.zakatCompute(zkWithGold(z));
+    var nisabRow = '<div class="zk-tabs zk-tabs-sub" style="margin-top:10px">' +
+      [['lower', isAr ? 'الأقل من النصابين' : 'Lower of the two'], ['gold', isAr ? 'نصاب الذهب' : 'Gold nisab'], ['silver', isAr ? 'نصاب الفضة' : 'Silver nisab']].map(function (x) {
+        return '<button class="zk-tab' + ((z.nisabOn || 'lower') === x[0] ? ' is-on' : '') + '" data-zk="nisabOn" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+    var resultBar = '<div class="card zk-result"><div id="z-out">' + zakatOut(res) + '</div>' + nisabRow + '</div>';
+
+    function moneyBody() {
+      return '<div class="card">' + curSel +
+        field('cash', tx('zakCash')) + field('goods', tx('zakGoods')) + field('debts', tx('zakDebts')) + '</div>';
+    }
+    function goldBody() {
+      var pureTxt = pureGold ? (zkFmt(pureGold) + (isAr ? ' جم ذهب خالص' : 'g fine gold')) : (isAr ? '٠ جم' : '0 g');
+      return '<div class="card">' +
+        '<div class="sub" style="margin:0 0 4px">' + esc(isAr ? 'الجرامات اللي عندك في كل عيار' : 'Your grams at each karat') + '</div>' +
+        KARATS.map(function (k) {
+          return '<label style="display:block;margin:12px 0"><span class="sub">' + esc((isAr ? 'عيار ' : 'Karat ') + k) + '</span>' +
+            '<input id="z-g' + k + '" data-action="zakat-in" data-k="g' + k + '" inputmode="decimal" value="' + esc(z['g' + k] || '') + '" placeholder="0"' +
+            ' style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit"></label>';
+        }).join('') +
+        '<div class="rowflex" style="justify-content:space-between;margin-top:10px"><span class="sub">' + esc(isAr ? 'ما يعادلها ذهبًا خالصًا' : 'Fine-gold equivalent') + '</span>' +
+        '<b class="num" id="z-pure">' + esc(pureTxt) + '</b></div>' +
+        '<div class="sub" style="margin:14px 0 2px">' + esc(isAr ? 'سعر الجرام اليوم' : "Today's price per gram") + '</div>' +
+        priceCardFor('gold') + field('gp', tx('zakGoldPrice')) + '</div>';
+    }
+    function silverBody() {
+      return '<div class="card">' +
+        '<div class="sub" style="margin:0 0 4px">' + esc(isAr ? 'الجرامات اللي عندك' : 'Your grams') + '</div>' +
+        field('silver', tx('zakSilver')) +
+        '<div class="sub" style="margin:14px 0 2px">' + esc(isAr ? 'سعر الجرام اليوم' : "Today's price per gram") + '</div>' +
+        priceCardFor('silver') + field('sp', tx('zakSilverPrice')) + '</div>';
+    }
+    function animalsBody() {
       var anTypes = [['camels', isAr ? 'إبل' : 'Camels'], ['cows', isAr ? 'بقر' : 'Cattle'], ['sheep', isAr ? 'غنم' : 'Sheep']];
       var n = zkNum(z.anN);
       var due = zkAnimals(z.anType, n);
-      body = '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'نوع الأنعام والعدد' : 'Kind and number') + '</h2></div>' +
-        '<div class="card">' +
+      return '<div class="card">' +
         '<div class="zk-tabs zk-tabs-sub">' + anTypes.map(function (x) {
           return '<button class="zk-tab' + (z.anType === x[0] ? ' is-on' : '') + '" data-zk="anType" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
         }).join('') + '</div>' +
-        field('anN', isAr ? 'العدد' : 'Number of animals', '0') + '</div>' +
-        '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'النتيجة' : 'The result') + '</h2></div>' +
-        '<div class="card"><div id="z-anout" class="z-sum">' +
+        field('anN', isAr ? 'العدد' : 'Number of animals', '0') +
+        '<div id="z-anout" class="z-sum">' +
         (n ? (due ? '<div class="rowflex" style="justify-content:space-between"><span>' + esc(isAr ? 'الواجب' : 'Due') + '</span><b>' + esc(due) + '</b></div>'
           : '<span class="sub">' + esc(isAr ? 'أقل من النصاب — لا زكاة.' : 'Below nisab - nothing due.') + '</span>')
           : '<span class="sub">' + esc(isAr ? 'اكتب العدد' : 'Enter the number') + '</span>') + '</div></div>' +
         zkQuote(ZK_Q[z.anType] || ZK_Q.camels) +
         '<div class="footer-note">' + esc(isAr ? 'الجدول للماشية السائمة التي حال عليها الحول. تفاصيل الشروط في الباب نفسه داخل التطبيق.' : 'The table is for grazing livestock held for a lunar year. The conditions are in the same chapter inside the app.') + '</div>';
-    } else {
+    }
+    function cropsBody() {
       var ws = zkNum(z.crN);
       var rate = z.crWater === 'rain' ? 0.10 : (z.crWater === 'irrig' ? 0.05 : 0.075);
       var dueC = ws >= 5 ? ws * rate : 0;
       var waters = [['rain', isAr ? 'مطر أو عروق' : 'Rain / roots'], ['irrig', isAr ? 'نضح أو دولاب' : 'Irrigated'], ['mixed', isAr ? 'مختلط' : 'Mixed']];
-      body = '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'طريقة السقي والوزن' : 'Watering and weight') + '</h2></div>' +
-        '<div class="card">' +
+      return '<div class="card">' +
         '<div class="zk-tabs zk-tabs-sub">' + waters.map(function (x) {
           return '<button class="zk-tab' + (z.crWater === x[0] ? ' is-on' : '') + '" data-zk="crWater" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
         }).join('') + '</div>' +
-        field('crN', isAr ? 'الوزن بالأوسق' : 'Weight in wasq', '0') + '</div>' +
-        '<div class="section-head"><h2 class="h2">' + esc(isAr ? 'النتيجة' : 'The result') + '</h2></div>' +
-        '<div class="card"><div id="z-crout" class="z-sum">' +
+        field('crN', isAr ? 'الوزن بالأوسق' : 'Weight in wasq', '0') +
+        '<div id="z-crout" class="z-sum">' +
         (ws ? (dueC ? '<div class="rowflex" style="justify-content:space-between"><span>' + esc(isAr ? 'الواجب' : 'Due') + '</span><b class="num">' + zkFmt(dueC) + ' ' + esc(isAr ? 'وسقًا' : 'wasq') + '</b></div>'
           : '<span class="sub">' + esc(isAr ? 'أقل من خمسة أوسق — لا زكاة.' : 'Below five wasq - nothing due.') + '</span>')
           : '<span class="sub">' + esc(isAr ? 'اكتب الوزن' : 'Enter the weight') + '</span>') + '</div></div>' +
@@ -7954,12 +7975,24 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
         '<div class="footer-note">' + esc(isAr ? 'الوسق ستون صاعًا. الواجب: العشر إن سُقي بماء السماء، ونصفه إن سُقي بكلفة، وثلاثة أرباعه إن اختلط.' : 'A wasq is sixty sa. Due: a tenth if watered by rain, a twentieth if irrigated at cost, three quarters of a tenth if mixed.') + '</div>';
     }
 
+    var body;
+    if (tab === 'money') {
+      body = subTabs + resultBar + (sub === 'money' ? moneyBody() : sub === 'gold' ? goldBody() : silverBody()) +
+        zkQuote(ZK_Q.money) +
+        estimateNote(tx('zakNote')) +
+        '<div class="footer-note">' + esc(tx('zakNisabNote')) + '</div>';
+    } else if (tab === 'animals') {
+      body = animalsBody();
+    } else {
+      body = cropsBody();
+    }
+
     return '<div class="view">' + head(tx('zakTitle'), tx('zakSub')) + tabs + body + '</div>';
   };
   function zakatOut(r) {
     /* nothing typed yet: say so plainly instead of showing nisab figures from the start */
     var zs0 = MIH.state.zakat || {};
-    var anyIn = ['cash', 'gold', 'silver', 'goods', 'debts'].some(function (k) {
+    var anyIn = ['cash', 'gold', 'silver', 'goods', 'debts', 'g24', 'g21', 'g18'].some(function (k) {
       var v = parseFloat(String(zs0[k] == null ? '' : zs0[k]).replace(/[^0-9.]/g, ''));
       return !isNaN(v) && v > 0;
     });
@@ -7995,7 +8028,9 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
   MIH.zakatRefresh = function () {
     var z = zakatState();
     var out = document.getElementById('z-out');
-    if (out) out.innerHTML = zakatOut(MIH.zakatCompute(z));
+    if (out) out.innerHTML = zakatOut(MIH.zakatCompute(zkWithGold(z)));
+    var pu = document.getElementById('z-pure');
+    if (pu) { var pgg = zkWithGold(z).gold; pu.textContent = pgg ? zkFmt(pgg) + (MIH.isAr() ? ' جم ذهب خالص' : 'g fine gold') : (MIH.isAr() ? '٠ جم' : '0 g'); }
     var pg = document.getElementById('z-pg');
     if (pg) pg.textContent = z.gp ? zkFmt(zk2(z.gp)) + ' ' + z.cur : '—';
     var ps = document.getElementById('z-ps');
@@ -19370,6 +19405,7 @@ MIH.render = render;
     var z = MIH.zakState();
     var what = b.getAttribute('data-zk');
     if (what === 'tab') { z.tab = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
+    if (what === 'sub') { z.sub = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'anType') { z.anType = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'crWater') { z.crWater = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'nisabOn') { z.nisabOn = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
