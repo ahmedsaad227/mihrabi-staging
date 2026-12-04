@@ -3856,7 +3856,7 @@ window.MIH_TR_INDONESIAN=["Dengan menyebut nama Allah Yang Maha Pemurah lagi Mah
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'مِحرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
-  MIH.VERSION = 'v225';
+  MIH.VERSION = 'v226';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -23037,7 +23037,10 @@ html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F4EFDD;color:#245
       el.style.cssText = 'margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px';
       el.innerHTML = '<span><b style="display:block">' + title + '</b><span class="row-sub">' + (note || '') + '</span></span>' +
         '<button class="zk-mini" data-sn-close="1" style="flex:0 0 auto">' + (MIH.isAr() ? 'تم' : 'OK') + '</button>';
-      host.insertBefore(el, host.firstChild);
+      var view = host.querySelector('.view'), head = view && view.querySelector('.section-head');
+      if (view && head) view.insertBefore(el, head.nextSibling);
+      else if (view) view.insertBefore(el, view.firstChild);
+      else host.appendChild(el);
       el.addEventListener('click', function (e) {
         if (e.target && e.target.getAttribute('data-sn-close')) { if (el.parentNode) el.parentNode.removeChild(el); }
       });
