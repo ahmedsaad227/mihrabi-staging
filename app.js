@@ -1,4 +1,4 @@
-window.MIH_BUILD='35908a25';
+window.MIH_BUILD='5220dd31';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23014,7 +23014,8 @@ window.MP_NOFIT = 1;
         jHtml = '<span>\u0627\u0644\u062c\u0632\u0621 ' + toAr(rowH[5]) + '</span><i class="mih-sep"></i><span>\u0627\u0644\u062d\u0632\u0628 ' + toAr(rowH[4]) + '</span>';
       }
     } catch (eH) { }
-    if (j && j.getAttribute('data-k') !== jTxt) {
+    var vertFlow = document.body.classList.contains('mih-vert');
+    if (!vertFlow && j && j.getAttribute('data-k') !== jTxt) {
       j.setAttribute('data-k', jTxt);
       if (jHtml) j.innerHTML = jHtml; else j.textContent = jTxt;
     }
@@ -23022,7 +23023,7 @@ window.MP_NOFIT = 1;
     try {
       var nn = toInt(n);
       var key = nn == null ? '' : String(nn);
-      if (ft.getAttribute('data-k') !== key) {
+      if (!vertFlow && ft.getAttribute('data-k') !== key) {
         ft.setAttribute('data-k', key);
         ft.innerHTML = nn == null ? '' : '<span>' + toAr(nn) + '</span><span class="mih-fs">/</span><span>' + toAr(604) + '</span>';
       }
@@ -23037,7 +23038,7 @@ window.MP_NOFIT = 1;
       var curPage = toInt(n);
       var rv = rubOf(curPage);
       var rtxt = rv ? '\u0627\u0644\u0631\u0628\u0639 ' + toAr(rv) : '';
-      if (rb.textContent !== rtxt) rb.textContent = rtxt;
+      if (!document.body.classList.contains('mih-vert') && rb.textContent !== rtxt) rb.textContent = rtxt;
       rb.setAttribute('data-page', curPage == null ? '' : String(curPage));
     } catch (e) { }
     try {
@@ -23111,7 +23112,8 @@ window.MP_NOFIT = 1;
         var k = kids[i];
         try {
           if (k.id === 'mp-sheet') { k.style.setProperty('width', '100%', 'important'); k.style.setProperty('max-width', 'none', 'important'); k.style.setProperty('flex', '0 0 auto', 'important'); }
-          else if (k.tagName !== 'IMG') { k.style.setProperty('display', 'none', 'important'); }
+          else if (k.tagName === 'IMG' && document.body.classList.contains('mih-vert')) { k.style.setProperty('display', 'none', 'important'); }
+          else if (k.tagName !== 'IMG' && !(k.classList && k.classList.contains('mih-flow'))) { k.style.setProperty('display', 'none', 'important'); }
         } catch (e) { }
       }
     }
@@ -23217,4 +23219,142 @@ window.MP_NOFIT = 1;
   }, true);
   setInterval(kick, 700);
   kick();
+})();
+
+/* ---- vertical flow: continuous column of page images, dragged by finger, driven by auto ---- */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var MAX = 604, PV = '?pv=20261205a', MAXKEEP = 7;
+  var flowEl = null, winFrom = 0, winTo = 0, curPage = 0, lastHash = '', suppressUntil = 0, lastExtend = 0;
+  function vert() {
+    try { return !!(MIH.mushafMode && MIH.mushafMode() === 'vertical') && /^#\/mushaf\/\d+/.test(location.hash || ''); }
+    catch (e) { return false; }
+  }
+  function stage() { return document.getElementById('mp-stage'); }
+  function toAr(n) { try { return MIH.arNum ? MIH.arNum(n) : String(n); } catch (e) { return String(n); } }
+  function rowOf(p) {
+    var t = window.MIH_RUB; if (!t || !p) return null;
+    var r = null;
+    for (var i = 0; i < t.length; i++) { if (t[i][1] <= p) r = t[i]; else break; }
+    return r;
+  }
+  function label(p) {
+    var ft = document.querySelector('.mih-ft');
+    if (ft) { ft.setAttribute('data-k', 'v' + p); ft.innerHTML = '<span>' + toAr(p) + '</span><span class="mih-fs">/</span><span>' + toAr(MAX) + '</span>'; }
+    var r = rowOf(p);
+    if (!r) return;
+    var j = document.querySelector('.mih-hd-j'), rb = document.querySelector('.mih-hd-r');
+    if (j) { j.setAttribute('data-k', 'v' + p); j.innerHTML = '<span>\u0627\u0644\u062c\u0632\u0621 ' + toAr(r[5]) + '</span><i class="mih-sep"></i><span>\u0627\u0644\u062d\u0632\u0628 ' + toAr(r[4]) + '</span>'; }
+    if (rb) rb.textContent = '\u0627\u0644\u0631\u0628\u0639 ' + toAr(r[0]);
+  }
+  function makeImg(n) {
+    var im = document.createElement('img');
+    im.setAttribute('data-p', n);
+    im.src = 'pages/' + ('00' + n).slice(-3) + '.webp' + PV;
+    im.alt = ''; im.decoding = 'async'; im.loading = 'eager';
+    im.setAttribute('width', '750'); im.setAttribute('height', '1195');
+    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important;transform:none!important';
+    return im;
+  }
+  function build(p) {
+    var st = stage(); if (!st) return;
+    var f = document.createElement('div');
+    f.className = 'mih-flow';
+    f.style.cssText = 'display:block!important;width:100%!important;margin:0!important;padding:0!important';
+    winFrom = Math.max(1, p - 1); winTo = Math.min(MAX, p + 1);
+    for (var n = winFrom; n <= winTo; n++) f.appendChild(makeImg(n));
+    var old = st.querySelector('.mih-flow');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    st.appendChild(f);
+    flowEl = f; curPage = p;
+    st.scrollTop = 0;
+    suppressUntil = Date.now() + 150;
+    document.body.classList.add('mih-vert');
+    label(p);
+  }
+  function trim(down) {
+    var st = stage();
+    if (flowEl.children.length <= MAXKEEP) return;
+    if (down) {
+      var f = flowEl.firstChild, h = f.getBoundingClientRect().height;
+      flowEl.removeChild(f); winFrom++;
+      st.scrollTop = Math.max(0, st.scrollTop - h);
+    } else {
+      flowEl.removeChild(flowEl.lastChild); winTo--;
+    }
+  }
+  function extendDown() {
+    if (winTo >= MAX) return;
+    var st = stage(), before = st.scrollTop;
+    flowEl.appendChild(makeImg(winTo + 1)); winTo++;
+    st.scrollTop = before;
+    trim(true);
+  }
+  function extendUp() {
+    if (winFrom <= 1) return;
+    var st = stage(), h0 = st.scrollHeight;
+    flowEl.insertBefore(makeImg(winFrom - 1), flowEl.firstChild); winFrom--;
+    st.scrollTop = st.scrollTop + (st.scrollHeight - h0);
+    trim(false);
+  }
+  function measure() {
+    var st = stage(); if (!st || !flowEl) return { p: curPage, off: 0, topGap: 0, botGap: 0 };
+    var stR = st.getBoundingClientRect(), p = curPage, off = 0;
+    for (var i = 0; i < flowEl.children.length; i++) {
+      var c = flowEl.children[i], r = c.getBoundingClientRect();
+      if (r.top - stR.top <= 1) { p = parseInt(c.getAttribute('data-p'), 10); off = stR.top - r.top; }
+    }
+    var first = flowEl.children[0].getBoundingClientRect();
+    var last = flowEl.children[flowEl.children.length - 1].getBoundingClientRect();
+    return { p: p, off: off, topGap: first.top - stR.top, botGap: stR.bottom - last.bottom };
+  }
+  function onScroll() {
+    if (!flowEl) return;
+    if (Date.now() < suppressUntil) return;
+    var m = measure();
+    if (m.p !== curPage) { curPage = m.p; label(m.p); }
+    if (Date.now() - lastExtend < 120) return;
+    if (m.botGap < 300 && winTo < MAX) { lastExtend = Date.now(); extendDown(); var m2 = measure(); curPage = m2.p; label(m2.p); return; }
+    if (m.topGap > -300 && winFrom > 1) { lastExtend = Date.now(); extendUp(); var m3 = measure(); curPage = m3.p; label(m3.p); return; }
+  }
+  function sync() {
+    if (!vert()) {
+      document.body.classList.remove('mih-vert');
+      if (flowEl && flowEl.parentNode) flowEl.parentNode.removeChild(flowEl);
+      flowEl = null; lastHash = ''; return;
+    }
+    var st = stage();
+    if (flowEl && !flowEl.isConnected) flowEl = null;
+    if (!flowEl) {
+      var d0 = st && parseInt(st.getAttribute('data-page'), 10);
+      build(d0 || 1);
+      lastHash = location.hash || '';
+      return;
+    }
+    var h = location.hash || '';
+    if (h !== lastHash) {
+      lastHash = h;
+      var d = st && parseInt(st.getAttribute('data-page'), 10);
+      if (d && Math.abs(d - curPage) > 1) build(d);
+    }
+  }
+  var lastT = 0, acc = 0;
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (!flowEl) { lastT = ts; return; }
+    var on = false; try { on = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { }
+    if (!on || !lastT) { lastT = ts; return; }
+    var dt = Math.min(200, ts - lastT); lastT = ts;
+    var st = stage(); if (!st) return;
+    acc += dt * 0.0075;
+    if (acc >= 0.5) { var d = Math.floor(acc); acc -= d; st.scrollTop = st.scrollTop + d; }
+  }
+  function start() {
+    var st = stage();
+    if (st && !st.__mihFlowScroll) { st.__mihFlowScroll = 1; st.addEventListener('scroll', onScroll, { passive: true }); }
+    requestAnimationFrame(tick);
+  }
+  setInterval(function () { try { sync(); start(); } catch (e) { } }, 500);
+  window.mihFlow = { rebuild: function () { flowEl = null; lastHash = ''; sync(); } };
 })();
