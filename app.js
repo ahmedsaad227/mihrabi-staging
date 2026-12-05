@@ -1,4 +1,4 @@
-window.MIH_BUILD='f6545b07';
+window.MIH_BUILD='d2bfe9ce';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22903,6 +22903,10 @@ window.MP_NOFIT = 1;
       if (sh && st) {
         sh.style.setProperty('background', '#FFFFFF', 'important');
         sh.style.setProperty('color', '#3B2A16', 'important');
+        var bd2 = document.getElementById('mp-body');
+        if (bd2) { bd2.style.setProperty('background', '#FFFFFF', 'important'); bd2.style.setProperty('color', '#3B2A16', 'important'); }
+        var pn2 = sh.querySelectorAll('.mp-pagenum');
+        for (var pi = 0; pi < pn2.length; pi++) pn2[pi].style.setProperty('background', '#FFFFFF', 'important');
         var vw = document.querySelector('.mp-view');
         if (vw) vw.style.setProperty('background', '#FFFFFF', 'important');
         if (bd) bd.style.setProperty('background', '#FFFFFF', 'important');
