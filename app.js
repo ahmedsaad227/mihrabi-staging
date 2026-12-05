@@ -1,4 +1,4 @@
-window.MIH_BUILD='0c00d665';
+window.MIH_BUILD='43c765e3';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -2512,7 +2512,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* stop auto-scroll when leaving the reader */
   window.addEventListener('hashchange', function () {
-    if (MIH.state.mushafAuto && !/^#\/quran\/\d+/.test(window.location.hash)) MIH.mushafAuto(false);
+    if (MIH.state.mushafAuto && !/^#\/quran\/\d+/.test(window.location.hash) && window.location.hash.indexOf('#/mushaf/') !== 0) MIH.mushafAuto(false);
   });
 })();
 
@@ -3040,6 +3040,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var lastHash = null;
   MIH.mpFit = function () { fit(); };
   function fit() {
+    if (window.MP_NOFIT) return;
     var sh = document.getElementById('mp-sheet'), bd = document.getElementById('mp-body');
     if (!sh || !bd) return;
     var foot = sh.querySelector('.mp-foot'), rule = sh.querySelector('.mp-rule');
@@ -22358,6 +22359,7 @@ window.mihTapOk = function (btn, on) {
   setInterval(footOn, 350);
   window.addEventListener('hashchange', reset);
   document.addEventListener('click', function (e) {
+    if (window.__mpChips) return;
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('.mp-mode, .mp-nav, .ab-bar, .mp-bar, .mp-slider')) return;
@@ -22368,3 +22370,254 @@ window.mihTapOk = function (btn, on) {
     }
   }, true);
 })();
+
+/* v242: three chips over the mushaf page - display mode, auto-browse, index - each opening a
+   rounded cream sheet. The sheet overlays the page and never changes its size. */
+(function () {
+  if (window.__mpChips) return; window.__mpChips = 1;
+  var AR = function () { try { return MIH.isAr(); } catch (e) { return true; } };
+  function T(a, b) { return AR() ? a : b; }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+  function close() {
+    var b = document.getElementById('mp-back'), p = document.getElementById('mp-panel');
+    if (b) b.remove(); if (p) p.remove();
+    var c = document.querySelectorAll('#mp-chips button');
+    for (var i = 0; i < c.length; i++) c[i].setAttribute('aria-expanded', 'false');
+    window.__mpPanel = null;
+  }
+
+  function rows(list) {
+    return list.map(function (r) {
+      return '<button class="mp-row' + (r.on ? ' on' : '') + '" data-act="' + r.act + '"' + (r.val ? ' data-val="' + r.val + '"' : '') + '>' +
+        '<span class="mp-ic">' + (r.on ? '&#10003;' : (r.ic || '&#8250;')) + '</span>' +
+        '<span class="mp-lb">' + r.label + '</span>' +
+        (r.value ? '<span class="mp-val">' + r.value + '</span>' : '') +
+        '</button>';
+    }).join('');
+  }
+
+  function panel(title, bodyHTML) {
+    close();
+    var v = document.querySelector('.mp-view'); if (!v) return;
+    var back = document.createElement('div'); back.id = 'mp-back';
+    var p = document.createElement('div'); p.id = 'mp-panel';
+    p.innerHTML = '<div class="mp-ph"><span>' + title + '</span><span class="mp-x" data-act="close">&#10005;</span></div>' + bodyHTML;
+    v.appendChild(back); v.appendChild(p);
+    window.__mpPanel = title;
+    back.addEventListener('click', close);
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      act(b.getAttribute('data-act'), b.getAttribute('data-val'), b);
+    });
+  }
+
+  function layout() { return ls('mih.mpLayout', 'h'); }
+  function currentPage() { var m = /#\/mushaf\/(\d+)/.exec(location.hash); return m ? parseInt(m[1], 10) : 1; }
+  function fs() { return parseInt(ls('mih.mpFS', '21'), 10) || 21; }
+  function applyFS() { document.documentElement.style.setProperty('--mp-fs', fs() + 'px'); }
+  function applyTint() {
+    var t = paper();
+    document.documentElement.setAttribute('data-mp-paper', t);
+    var st = document.getElementById('mp-stage');
+    if (!st) return;
+    var el = document.getElementById('mp-tint');
+    if (!el) { el = document.createElement('div'); el.id = 'mp-tint'; }
+    el.style.background = t;
+    el.style.height = (st.scrollHeight + 8) + 'px';
+    if (el.parentNode !== st) { st.appendChild(el); }
+  }
+  var TINTS = [['#FFFFFF', 'أبيض', 'White'], ['#FFF8F0', 'كريمي', 'Cream'], ['#F3E9D8', 'رملي', 'Sand'], ['#E9EFEA', 'أخضر فاتح', 'Sage']];
+  function paper() { return ls('mih.mpPaper', '#FFFFFF'); }
+  function tintRow() {
+    var cur = paper();
+    return '<div class="mp-sw">' + TINTS.map(function (t) {
+      return '<button class="mp-sw-b' + (cur === t[0] ? ' on' : '') + '" data-act="tint" data-val="' + t[0] + '" style="background:' + t[0] + '" aria-label="' + T(t[1], t[2]) + '"></button>';
+    }).join('') + '</div>';
+  }
+  function dark() { try { return document.documentElement.getAttribute('data-theme') === 'dark'; } catch (e) { return false; } }
+
+  function act(a, v, node) {
+    if (a === 'close') { close(); return; }
+    if (a === 'layout') {
+      lset('mih.mpLayout', v);
+      try { MIH.state.pageMode = (v === 'v') ? 'text' : 'image'; MIH.save && MIH.save(); } catch (e) { }
+      setTimeout(function () {
+        try { if (MIH.render) { MIH.render(); return; } } catch (e) { }
+        var n = currentPage(); location.hash = '#/mushaf/' + (n === 604 ? 603 : n + 1);
+        setTimeout(function () { location.hash = '#/mushaf/' + n; }, 60);
+      }, 80);
+      try { MIH.state.mpLayout = v; MIH.save && MIH.save(); } catch (e) { }
+      document.documentElement.setAttribute('data-mp-layout', v);
+      if (v === 'v') { document.documentElement.removeAttribute('data-mp-zoom'); }
+      else if (uiOn()) { document.documentElement.setAttribute('data-mp-zoom', '1'); }
+      panel(T('طريقة العرض', 'Display'), layoutBody());
+      return;
+    }
+    if (a === 'auto') {
+      try {
+        var onNow = !!(MIH.abRunning && MIH.abRunning());
+        if (MIH.mushafAuto) { MIH.mushafAuto(!onNow); }
+        else if (onNow) { MIH.abPause(); } else { MIH.abStart(); }
+      } catch (e) { }
+      setTimeout(function () { panel(T('التصفح التلقائي', 'Auto-browse'), autoBody()); }, 60);
+      return;
+    }
+    if (a === 'speed') {
+      try { var m = MIH.abMinutes(); m = Math.max(10, Math.min(60, m + (v === '+' ? 5 : -5))); MIH.abSetSpeed(m); } catch (e) { }
+      setTimeout(function () { panel(T('التصفح التلقائي', 'Auto-browse'), autoBody()); }, 60);
+      return;
+    }
+    if (a === 'surahs') { close(); location.hash = '#/quran/index'; return; }
+    if (a === 'juz') { panel(T('الأجزاء', 'Juz'), juzBody()); return; }
+    if (a === 'juzgo') { close(); location.hash = '#/mushaf/' + v; return; }
+    if (a === 'tint') {
+      lset('mih.mpPaper', v); applyTint();
+      panel(T('طريقة العرض', 'Display'), layoutBody());
+      return;
+    }
+    if (a === 'fs') {
+      var nf = Math.max(16, Math.min(34, fs() + (v === '+' ? 2 : -2)));
+      lset('mih.mpFS', String(nf)); applyFS();
+      panel(T('طريقة العرض', 'Display'), layoutBody());
+      return;
+    }
+    if (a === 'night') {
+      var d = !dark();
+      document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+      try { MIH.state.theme = d ? 'dark' : 'light'; MIH.save && MIH.save(); } catch (e) { }
+      panel(T('طريقة العرض', 'Display'), layoutBody());
+      return;
+    }
+    if (a === 'paper') {
+      var np = paper() === 'white' ? 'cream' : 'white';
+      lset('mih.mpPaper', np);
+      document.documentElement.setAttribute('data-mp-paper', np);
+      try { MIH.state.mpPaper = np; MIH.save && MIH.save(); } catch (e) { }
+      panel(T('طريقة العرض', 'Display'), layoutBody());
+      return;
+    }
+  }
+
+  function layoutBody() {
+    var L = layout(), d = dark(), pp = paper();
+    return rows([
+      { act: 'layout', val: 'v', label: T('عرض عمودي', 'Vertical'), on: L === 'v' },
+      { act: 'layout', val: 'h', label: T('عرض أفقي', 'Horizontal'), on: L === 'h' },
+      { act: 'fs', val: '+', label: T('حجم الخط أكبر', 'Bigger text'), value: fs() + 'px' },
+      { act: 'fs', val: '-', label: T('حجم الخط أصغر', 'Smaller text') },
+      { act: 'night', label: T('الوضع الليلي', 'Night mode'), on: d, value: d ? T('مفعّل', 'On') : T('مغلق', 'Off') },
+      { act: 'paper', label: T('لون الصفحة', 'Page colour'), value: (TINTS.filter(function (t) { return t[0] === pp; })[0] || TINTS[0])[AR() ? 1 : 2] }
+    ]) + '<div class="mp-lb2">' + T('لون مصحفك', 'Page tint') + '</div>' + tintRow();
+  }
+
+  function autoBody() {
+    var on = false, m = 30;
+    try { on = !!(MIH.abRunning && MIH.abRunning()); m = MIH.abMinutes ? MIH.abMinutes() : 30; } catch (e) { }
+    return rows([
+      { act: 'auto', label: on ? T('إيقاف التصفح التلقائي', 'Stop auto-browse') : T('تشغيل التصفح التلقائي', 'Start auto-browse'), on: on, value: on ? T('يعمل', 'Running') : T('متوقف', 'Stopped') },
+      { act: 'speed', val: '-', label: T('أسرع', 'Faster'), value: '' },
+      { act: 'speed', val: '+', label: T('أبطأ', 'Slower'), value: '' },
+      { act: 'none', label: T('السرعة', 'Speed'), value: T('الجزء في ', 'One juz in ') + m + T(' دقيقة', ' min') }
+    ]);
+  }
+
+  var JUZ_P = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  function juzBody() {
+    var out = '';
+    for (var i = 0; i < JUZ_P.length; i++) {
+      out += '<button class="mp-row" data-act="juzgo" data-val="' + JUZ_P[i] + '"><span class="mp-ic">&#8250;</span><span class="mp-lb">' + T('الجزء ', 'Juz ') + (i + 1) + '</span><span class="mp-val">' + T('ص ', 'p ') + JUZ_P[i] + '</span></button>';
+    }
+    return rows([{ act: 'surahs', label: T('فهرس السور', 'Surah index'), ic: '&#8250;' }]) + out;
+  }
+
+  function build() {
+    var v = document.querySelector('.mp-view');
+    if (!v || document.getElementById('mp-chips')) return;
+    if (location.hash.indexOf('#/mushaf/') !== 0) return;
+    var bar = document.createElement('div'); bar.id = 'mp-chips';
+    bar.innerHTML =
+      '<button data-k="layout">' + T('طريقة العرض', 'Display') + '</button>' +
+      '<button data-k="auto">' + T('التصفح التلقائي', 'Auto') + '</button>' +
+      '<button data-k="index">' + T('الفهرس', 'Index') + '</button>' +
+      '<button data-k="exit" class="mp-xc" aria-label="close">&#10005;</button>';
+    v.appendChild(bar);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'exit') { setUI(false); return; }
+      var openNow = window.__mpPanel;
+      close();
+      if (openNow && ((k === 'layout' && openNow === T('طريقة العرض', 'Display')) || (k === 'auto' && openNow === T('التصفح التلقائي', 'Auto-browse')) || (k === 'index' && openNow === T('الفهرس', 'Index')))) return;
+      if (k === 'layout') panel(T('طريقة العرض', 'Display'), layoutBody());
+      if (k === 'auto') panel(T('التصفح التلقائي', 'Auto-browse'), autoBody());
+      if (k === 'index') panel(T('الفهرس', 'Index'), jukIndexBody());
+    });
+  }
+  function jukIndexBody() { return juzBody(); }
+
+  /* the saved layout drives the page: v = text page, h = printed page */
+  var fixing = 0;
+  function syncMode() {
+    if (fixing) return;
+    var L = layout(), hasImg = !!document.getElementById('mp-img');
+    if (L === 'v' && !hasImg) return;
+    if (L === 'h' && hasImg) return;
+    fixing = 1;
+    try {
+      MIH.state.pageMode = (L === 'v') ? 'text' : 'image';
+      MIH.save && MIH.save();
+      MIH.render && MIH.render();
+    } catch (e) { }
+    setTimeout(function () { fixing = 0; }, 1200);
+  }
+
+  /* auto-browse resumes where it left off, even after the app restarts */
+  var booted = 0;
+  function bootAuto() {
+    if (booted) return;
+    booted = 1;
+    setTimeout(function () {
+      try {
+        if (location.hash.indexOf('#/mushaf/') !== 0) return;
+        if (MIH.state && MIH.state.mushafAuto && MIH.abStart && !MIH.abRunning()) { MIH.abStart(); }
+      } catch (e) { }
+    }, 1500);
+  }
+
+  function uiOn() { return document.documentElement.getAttribute('data-mp-ui') === '1'; }
+  function setUI(on) {
+    document.documentElement.setAttribute('data-mp-ui', on ? '1' : '0');
+    if (on && layout() !== 'v') { document.documentElement.setAttribute('data-mp-zoom', '1'); }
+    else { document.documentElement.removeAttribute('data-mp-zoom'); }
+    if (!on) { close(); }
+    try { document.body.classList.toggle('mp-ui', !!on); } catch (e) { }
+  }
+  window.__mpSetUI = setUI;
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (location.hash.indexOf('#/mushaf/') !== 0) return;
+    if (t.closest('#mp-chips, #mp-panel, #mp-back, .mp-foot, .mp-nav, .ab-bar, .mp-mode, .mp-slider')) return;
+    if (t.closest('#mp-stage') || t.closest('.mp-view')) { setUI(!uiOn()); }
+  }, true);
+
+  var lastHash = '';
+  function tick() {
+    if (location.hash.indexOf('#/mushaf/') !== 0) { if (uiOn()) setUI(false); close(); return; }
+    if (location.hash !== lastHash) {
+      lastHash = location.hash;
+      var s0 = document.getElementById('mp-stage');
+      if (s0) { s0.scrollTop = 0; s0.scrollLeft = 0; }
+    }
+    build();
+    syncMode();
+    bootAuto();
+    document.documentElement.setAttribute('data-mp-paper', paper());
+    document.documentElement.setAttribute('data-mp-layout', layout());
+    applyFS(); applyTint();
+  }
+  setInterval(tick, 400);
+  window.addEventListener('hashchange', function () { close(); setTimeout(tick, 120); });
+})();
+window.MP_NOFIT = 1;
