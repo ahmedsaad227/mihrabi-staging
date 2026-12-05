@@ -1,4 +1,4 @@
-window.MIH_BUILD='f57201ff';
+window.MIH_BUILD='4a8b26c5';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23001,13 +23001,19 @@ window.MP_NOFIT = 1;
     var sRaw = (h.s || '').replace(/^\s*\u0633\u0648\u0631\u0629\s*/, '');
     var sTxt = sRaw ? ('\u0633\u0648\u0631\u0629 ' + sRaw) : '';
     if (s && s.textContent !== sTxt) s.textContent = sTxt;
-    var jTxt = h.j || '';
+    var jTxt = h.j || '', jHtml = null;
     try {
       var pgH = toInt(foot());
       var rowH = rowOf(pgH);
-      if (rowH) jTxt = '\u0627\u0644\u062c\u0632\u0621 ' + toAr(rowH[5]) + ' \u00b7 \u0627\u0644\u062d\u0632\u0628 ' + toAr(rowH[4]);
+      if (rowH) {
+        jTxt = '\u0627\u0644\u062c\u0632\u0621 ' + toAr(rowH[5]) + '|' + '\u0627\u0644\u062d\u0632\u0628 ' + toAr(rowH[4]);
+        jHtml = '<span>\u0627\u0644\u062c\u0632\u0621 ' + toAr(rowH[5]) + '</span><i class="mih-sep"></i><span>\u0627\u0644\u062d\u0632\u0628 ' + toAr(rowH[4]) + '</span>';
+      }
     } catch (eH) { }
-    if (j && j.textContent !== jTxt) j.textContent = jTxt;
+    if (j && j.getAttribute('data-k') !== jTxt) {
+      j.setAttribute('data-k', jTxt);
+      if (jHtml) j.innerHTML = jHtml; else j.textContent = jTxt;
+    }
     var n = foot();
     try {
       var nn = toInt(n);
