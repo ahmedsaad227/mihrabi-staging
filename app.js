@@ -1,4 +1,4 @@
-window.MIH_BUILD='d2bfe9ce';
+window.MIH_BUILD='3c4d456b';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22823,6 +22823,24 @@ window.MP_NOFIT = 1;
       document.body.appendChild(s);
     }
   }
+  var AR = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function toInt(s) {
+    if (!s) return null; var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), k = AR.indexOf(c);
+      if (k >= 0) out += k;
+      else if (c >= '0' && c <= '9') out += c;
+      else if (out) break;
+    }
+    return out ? parseInt(out, 10) : null;
+  }
+  function toAr(n) { return String(n).split('').map(function (d) { return AR.charAt(+d); }).join(''); }
+  function rubOf(p) {
+    var t = window.MIH_RUB; if (!t || !p) return null;
+    var r = null;
+    for (var i = 0; i < t.length; i++) { if (t[i][1] <= p) r = t[i][0]; else break; }
+    return r;
+  }
   function ensure() {
     lastStyle();
     var v = document.querySelector('.mp-view'); if (!v) return;
@@ -22838,6 +22856,19 @@ window.MP_NOFIT = 1;
     if (s && s.textContent !== h.s) s.textContent = h.s;
     if (j && j.textContent !== h.j) j.textContent = h.j;
     var n = foot(); if (ft.textContent !== n) ft.textContent = n;
+    try {
+      var rb = hd.querySelector('.mih-hd-r');
+      if (!rb) {
+        rb = document.createElement('span'); rb.className = 'mih-hd-r';
+        var dt = hd.querySelector('.mih-dots');
+        hd.insertBefore(rb, dt || null);
+      }
+      var curPage = toInt(n);
+      var rv = rubOf(curPage);
+      var rtxt = rv ? '\u0627\u0644\u0631\u0628\u0639 ' + toAr(rv) : '';
+      if (rb.textContent !== rtxt) rb.textContent = rtxt;
+      rb.setAttribute('data-page', curPage == null ? '' : String(curPage));
+    } catch (e) { }
     try {
       var afs = document.querySelectorAll('.mp-view .mp-foot, .mp-view .mp-flowfoot, .mp-view .mp-foot-h');
       for (var ai = 0; ai < afs.length; ai++) { afs[ai].style.setProperty('display', 'none', 'important'); }
