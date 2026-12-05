@@ -1,4 +1,4 @@
-window.MIH_BUILD='a78e2c47';
+window.MIH_BUILD='9c46497b';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -18963,7 +18963,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
-    if (x0 === null || !document.getElementById('mp-stage')) return;
+    if (x0 === null || !document.getElementById('mp-stage') || !document.getElementById('mp-img')) return;
     var c = e.changedTouches[0], dx = c.clientX - x0, dy = c.clientY - y0;
     x0 = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 700) return;
