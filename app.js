@@ -1,4 +1,4 @@
-window.MIH_BUILD='bb59ed77';
+window.MIH_BUILD='110cd416';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22649,6 +22649,16 @@ window.mihTapOk = function (btn, on) {
       '<button data-k="auto">' + T('التلقائي', 'Auto') + '</button>' +
       '<button data-k="index">' + T('الفهرس', 'Index') + '</button>';
     v.appendChild(bar);
+    /* measure the strip once, with the bar laid out but invisible, so the page never shifts later */
+    try {
+      var z = parseFloat(getComputedStyle(document.body).zoom) || 1;
+      bar.style.setProperty('display', 'flex', 'important');
+      bar.style.setProperty('visibility', 'hidden', 'important');
+      var h = bar.getBoundingClientRect().bottom;
+      bar.style.removeProperty('display');
+      bar.style.removeProperty('visibility');
+      if (h > 20) document.documentElement.style.setProperty('--mp-strip', Math.ceil((h + 2) / z) + 'px');
+    } catch (e) { }
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       e.stopPropagation();
@@ -22674,6 +22684,8 @@ window.mihTapOk = function (btn, on) {
     }
     var vh = Math.max(300, (navTop - 2) / z);
     rt.setProperty('--mp-viewh', vh + 'px');
+    /* the strip is reserved in every state, so the page never moves when the bar appears */
+    if (!rt.getPropertyValue('--mp-strip')) rt.setProperty('--mp-strip', '40px');
     var c = document.getElementById('mp-chips');
     if (c && getComputedStyle(c).display !== 'none') {
       var cr = c.getBoundingClientRect();
