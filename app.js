@@ -1,4 +1,4 @@
-window.MIH_BUILD='d2a5198f';
+window.MIH_BUILD='2f3d23df';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22829,6 +22829,21 @@ window.MP_NOFIT = 1;
     if (s && s.textContent !== h.s) s.textContent = h.s;
     if (j && j.textContent !== h.j) j.textContent = h.j;
     var n = foot(); if (ft.textContent !== n) ft.textContent = n;
+    var img = document.getElementById('mp-img');
+    var stA = document.getElementById('mp-stage');
+    if (stA) { try { stA.style.setProperty('align-items', img ? 'center' : 'stretch', 'important'); } catch (e) { } }
+    var pnl = document.getElementById('mp-panel');
+    if (pnl && !pnl.querySelector('.mih-extra')) {
+      var seg = pnl.querySelector('.mp-seg');
+      var box = document.createElement('div'); box.className = 'mih-extra';
+      box.innerHTML = '<button class="mp-row" data-act="auto"><span class="mp-ic">&#9654;</span><span class="mp-lb">\u0627\u0644\u062a\u0635\u0641\u062d \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a</span></button>' +
+        '<button class="mp-row" data-act="index"><span class="mp-ic">&#9776;</span><span class="mp-lb">\u0627\u0644\u0641\u0647\u0631\u0633</span></button>' +
+        '<button class="mp-row mih-search"><span class="mp-ic">&#9906;</span><span class="mp-lb">\u0627\u0644\u0628\u062d\u062b</span></button>';
+      if (seg && seg.parentNode) seg.parentNode.insertBefore(box, seg.nextSibling);
+      else pnl.appendChild(box);
+      var sb = box.querySelector('.mih-search');
+      if (sb) sb.addEventListener('click', function () { var x = document.querySelector('#mp-panel [data-act="close"]'); if (x) x.click(); location.hash = '#/search'; });
+    }
     try {
       hd.style.setProperty('display', 'flex', 'important');
       ft.style.setProperty('display', 'flex', 'important');
