@@ -1,4 +1,4 @@
-window.MIH_BUILD='60f508e3';
+window.MIH_BUILD='bb59ed77';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22662,6 +22662,25 @@ window.mihTapOk = function (btn, on) {
 
   window.__mpZ = Z;
   window.__mpPaint = paint;
+  function measure() {
+    var rt = document.documentElement.style;
+    var z = 1;
+    try { z = parseFloat(getComputedStyle(document.body).zoom) || 1; } catch (e) { z = 1; }
+    var nav = document.querySelector('.tabbar') || document.querySelector('.nav') || document.getElementById('nav');
+    var navTop = window.innerHeight - 65;
+    if (nav) {
+      var nr = nav.getBoundingClientRect();
+      if (nr.height > 20 && nr.top > 100) navTop = nr.top;
+    }
+    var vh = Math.max(300, (navTop - 2) / z);
+    rt.setProperty('--mp-viewh', vh + 'px');
+    var c = document.getElementById('mp-chips');
+    if (c && getComputedStyle(c).display !== 'none') {
+      var cr = c.getBoundingClientRect();
+      if (cr.height > 20) rt.setProperty('--mp-strip', Math.ceil((cr.bottom + 2) / z) + 'px');
+    }
+  }
+
   var lastHash = '';
   function tick() {
     if (location.hash.indexOf('#/mushaf/') !== 0) { close(); return; }
@@ -22673,6 +22692,7 @@ window.mihTapOk = function (btn, on) {
       if (s0) { s0.scrollTop = 0; s0.scrollLeft = 0; }
     }
     build();
+    measure();
     syncMode();
     bootAuto();
     document.documentElement.setAttribute('data-mp-layout', layout());
