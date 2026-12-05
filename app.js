@@ -1,4 +1,4 @@
-window.MIH_BUILD='bf7f2820';
+window.MIH_BUILD='e0a6b2ed';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22830,8 +22830,8 @@ window.MP_NOFIT = 1;
     if (j && j.textContent !== h.j) j.textContent = h.j;
     var n = foot(); if (ft.textContent !== n) ft.textContent = n;
     try {
-      var af = document.querySelector('.mp-view > .mp-foot');
-      if (af) af.style.setProperty('display', 'none', 'important');
+      var afs = document.querySelectorAll('.mp-view .mp-foot, .mp-view .mp-flowfoot, .mp-view .mp-foot-h');
+      for (var ai = 0; ai < afs.length; ai++) { afs[ai].style.setProperty('display', 'none', 'important'); }
       var ap = document.getElementById('mp-auto');
       if (ap) ap.style.setProperty('display', 'none', 'important');
       var tb = document.querySelector('body > .nav, body > nav.nav');
