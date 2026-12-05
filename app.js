@@ -1,4 +1,4 @@
-window.MIH_BUILD='b89724fa';
+window.MIH_BUILD='ae59e4f8';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23083,9 +23083,11 @@ window.MP_NOFIT = 1;
       var sb = box.querySelector('.mih-search');
       if (sb) sb.addEventListener('click', function () { var x = document.querySelector('#mp-panel [data-act="close"]'); if (x) x.click(); location.hash = '#/search'; });
     }
+    var autoNow = false;
+    try { autoNow = !!(MIH.abRunning && MIH.abRunning()); } catch (eAN) { }
     try {
-      hd.style.setProperty('display', 'flex', 'important');
-      ft.style.setProperty('display', 'flex', 'important');
+      hd.style.setProperty('display', autoNow ? 'none' : 'flex', 'important');
+      ft.style.setProperty('display', autoNow ? 'none' : 'flex', 'important');
       v.style.setProperty('display', 'flex', 'important');
       v.style.setProperty('flex-direction', 'column', 'important');
     } catch (e) { }
