@@ -1,4 +1,4 @@
-window.MIH_BUILD='1e115a6b';
+window.MIH_BUILD='667a1813';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22903,8 +22903,24 @@ window.MP_NOFIT = 1;
       var wasRun = false;
       try { wasRun = !!(MIH.abRunning && MIH.abRunning()); } catch (er) { }
       setTimeout(function () {
-        try { if (!wasRun && MIH.abRunning && MIH.abRunning()) suppressPanel = true; } catch (er) { }
+        try {
+          if (!wasRun && MIH.abRunning && MIH.abRunning()) {
+            var pn = document.getElementById('mp-panel'); if (pn) pn.parentNode.removeChild(pn);
+            var pb = document.getElementById('mp-back'); if (pb) pb.parentNode.removeChild(pb);
+          }
+        } catch (er) { }
       }, 320);
+    }
+    var sp = e.target && e.target.closest ? e.target.closest('#mp-panel [data-act="speed"]') : null;
+    if (sp) {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        var dv = sp.getAttribute('data-val');
+        MIH.abSetSpeed(dv === '+' ? 5 : -5);
+        var lab = document.querySelector('#mp-panel [data-act="none"] .mp-val');
+        if (lab && MIH.abMinutes) lab.textContent = '\u0627\u0644\u062c\u0632\u0621 \u0641\u064a ' + MIH.abMinutes() + ' \u062f\u0642\u064a\u0642\u0629';
+      } catch (er) { }
+      return;
     }
   }, true);
   document.addEventListener('click', function (e) {
