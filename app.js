@@ -1,4 +1,4 @@
-window.MIH_BUILD='17abe137';
+window.MIH_BUILD='87eba03c';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23398,3 +23398,43 @@ window.MP_NOFIT = 1;
   setInterval(function () { try { sync(); start(); } catch (e) { } }, 500);
   window.mihFlow = { rebuild: function () { flowEl = null; lastHash = ''; sync(); } };
 })();
+/* ---- page turn: the incoming page slides in from the side he turned, on a decoded image ---- */
+(function () {
+  var lastSrc = '', lastP = null, PV2 = '?pv=20261205a';
+  function pageUrl(n) { return 'pages/' + ('00' + n).slice(-3) + '.webp' + PV2; }
+  function preload(n) {
+    if (n < 1 || n > 604) return;
+    try { var im = new Image(); im.src = pageUrl(n); if (im.decode) { im.decode().catch(function () { }); } } catch (e) { }
+  }
+  function flip(img, dir) {
+    try {
+      img.style.setProperty('transition', 'none', 'important');
+      img.style.setProperty('transform', 'translate3d(' + (dir * 14) + '%,0,0)', 'important');
+      img.style.setProperty('opacity', '0.45', 'important');
+      void img.getBoundingClientRect();
+      img.style.setProperty('transition', 'transform 200ms cubic-bezier(.2,.6,.3,1), opacity 200ms linear', 'important');
+      img.style.setProperty('transform', 'translate3d(0,0,0)', 'important');
+      img.style.setProperty('opacity', '1', 'important');
+      window.mihFlipAt = (window.performance && performance.now) ? performance.now() : Date.now();
+      setTimeout(function () { try { img.style.setProperty('transition', 'none', 'important'); } catch (e2) { } }, 240);
+    } catch (e) { }
+  }
+  setInterval(function () {
+    var img = document.getElementById('mp-img');
+    if (!img) return;
+    var s = img.getAttribute('src') || '';
+    if (!s) return;
+    var st = document.getElementById('mp-stage');
+    var p = st ? parseInt(st.getAttribute('data-page'), 10) : null;
+    if (s !== lastSrc) {
+      var dir = (lastP != null && p != null && p < lastP) ? 1 : -1;
+      if (lastSrc) flip(img, dir);
+      lastSrc = s; lastP = p;
+      if (p) { preload(p + 1); preload(p - 1); }
+    } else if (p !== lastP) {
+      lastP = p;
+      if (p) { preload(p + 1); preload(p - 1); }
+    }
+  }, 120);
+})();
+
