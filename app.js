@@ -1,4 +1,4 @@
-window.MIH_BUILD='667a1813';
+window.MIH_BUILD='07291fa7';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22806,6 +22806,7 @@ window.MP_NOFIT = 1;
   }
   function openMenu() {
     suppressPanel = false;
+    if (document.getElementById('mp-panel')) return;
     var c = document.querySelector('#mp-chips button[data-k="display"]');
     if (c) { c.click(); return; }
     var d = document.querySelector('#mp-chips button');
