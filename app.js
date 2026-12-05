@@ -1,4 +1,4 @@
-window.MIH_BUILD='8591253c';
+window.MIH_BUILD='17abe137';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22895,13 +22895,25 @@ window.MP_NOFIT = 1;
     var show = document.body.classList.contains('mp-ui') && !window.mihBarOff;
     var running = false; try { running = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { }
     document.body.classList.toggle('mih-bar-on', !!show);
-    try { bar.style.setProperty('display', show ? 'flex' : 'none', 'important'); } catch (e) { }
+    try { bar.style.setProperty('display', 'none', 'important'); } catch (e) { }
     var lab = bar.querySelector('[data-mihb="val"]');
     if (lab) {
       var m = 20; try { m = MIH.abMinutes ? MIH.abMinutes() : 20; } catch (e) { }
       var u = '\u0627\u0644\u062c\u0632\u0621';
       var t = u + ' \u0641\u064a ' + toAr(m) + ' \u062f\u0642\u064a\u0642\u0629';
       if (lab.textContent !== t) lab.textContent = t;
+    }
+    var ab = document.getElementById('ab-bar');
+    if (ab) {
+      try { ab.style.setProperty('display', show ? 'flex' : 'none', 'important'); } catch (eA2) { }
+      try {
+        var mid = ab.querySelector('.ab-mid');
+        if (mid) mid.style.setProperty('display', 'block', 'important');
+        var trk = ab.querySelector('.ab-track');
+        if (trk) trk.style.setProperty('display', 'block', 'important');
+        var lab2 = ab.querySelector('.ab-label');
+        if (lab2) lab2.style.setProperty('display', 'block', 'important');
+      } catch (eA3) { }
     }
     var pb = bar.querySelector('[data-mihb="play"]');
     if (pb) {
