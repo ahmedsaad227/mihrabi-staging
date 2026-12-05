@@ -1,4 +1,4 @@
-window.MIH_BUILD='13899a87';
+window.MIH_BUILD='f6545b07';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22895,6 +22895,22 @@ window.MP_NOFIT = 1;
       }
     }
   }
+  function whitePage() {
+    try {
+      var sh = document.getElementById('mp-sheet');
+      var st = document.getElementById('mp-stage');
+      var bd = document.body;
+      if (sh && st) {
+        sh.style.setProperty('background', '#FFFFFF', 'important');
+        sh.style.setProperty('color', '#3B2A16', 'important');
+        var vw = document.querySelector('.mp-view');
+        if (vw) vw.style.setProperty('background', '#FFFFFF', 'important');
+        if (bd) bd.style.setProperty('background', '#FFFFFF', 'important');
+      } else if (bd && bd.style.getPropertyValue('background')) {
+        bd.style.removeProperty('background');
+      }
+    } catch (e) { }
+  }
   var speedRow = null;
   function syncSpeedRow() {
     var pnl = document.getElementById('mp-panel');
@@ -22937,7 +22953,7 @@ window.MP_NOFIT = 1;
     }
   }
   var pend = false;
-  function kick() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { ensure(); } catch (e) { } try { syncSpeedRow(); } catch (e) { } }); }
+  function kick() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { ensure(); } catch (e) { } try { whitePage(); } catch (e) { } try { syncSpeedRow(); } catch (e) { } }); }
   try {
     new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
   } catch (e) { }
