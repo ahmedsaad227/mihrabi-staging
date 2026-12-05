@@ -1,4 +1,4 @@
-window.MIH_BUILD='52346990';
+window.MIH_BUILD='13899a87';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22923,7 +22923,10 @@ window.MP_NOFIT = 1;
     row.style.setProperty('display', 'flex', 'important');
     try {
       var r = pnl.getBoundingClientRect();
-      row.style.setProperty('top', Math.round(r.bottom + 8) + 'px', 'important');
+      var rh = row.offsetHeight || 60;
+      var top = Math.min(r.bottom + 8, (window.innerHeight || 800) - rh - 14);
+      if (top < 8) top = 8;
+      row.style.setProperty('top', Math.round(top) + 'px', 'important');
       row.style.setProperty('left', Math.round(r.left) + 'px', 'important');
       row.style.setProperty('width', Math.round(r.width) + 'px', 'important');
     } catch (er) { }
