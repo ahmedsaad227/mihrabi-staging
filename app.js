@@ -1,4 +1,4 @@
-window.MIH_BUILD='3341409c';
+window.MIH_BUILD='55ba4cdc';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22840,6 +22840,14 @@ window.MP_NOFIT = 1;
     var img = document.getElementById('mp-img');
     var stA = document.getElementById('mp-stage');
     if (stA) { try { stA.style.setProperty('align-items', img ? 'center' : 'stretch', 'important'); } catch (e) { } }
+    if (pendingClose && Date.now() - pendingClose < 4000) {
+      try {
+        if (MIH.abRunning && MIH.abRunning()) {
+          var xc = document.querySelector('#mp-panel [data-act="close"]');
+          if (xc) { pendingClose = 0; xc.click(); }
+        }
+      } catch (e) { }
+    }
     var pnl = document.getElementById('mp-panel');
     if (pnl && !pnl.querySelector('.mih-extra')) {
       var seg = pnl.querySelector('.mp-seg');
@@ -22888,12 +22896,11 @@ window.MP_NOFIT = 1;
   try {
     new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
   } catch (e) { }
+  var pendingClose = 0;
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('#mp-panel [data-act="auto"]') : null;
-    if (a) setTimeout(function () {
-      try { if (MIH.abRunning && MIH.abRunning()) { var x = document.querySelector('#mp-panel [data-act="close"]'); if (x) x.click(); } } catch (er) { }
-    }, 220);
-  }, false);
+    if (a) pendingClose = Date.now();
+  }, true);
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t && t.closest && t.closest('#mp-stage,.mp-view .mp-bar')) setTimeout(kick, 60);
