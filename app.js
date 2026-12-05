@@ -1,4 +1,4 @@
-window.MIH_BUILD='046720a6';
+window.MIH_BUILD='69e76d52';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22807,10 +22807,12 @@ window.MP_NOFIT = 1;
   function openMenu() {
     suppressPanel = false;
     if (document.getElementById('mp-panel')) return;
-    var c = document.querySelector('#mp-chips button[data-k="display"]');
-    if (c) { c.click(); return; }
-    var d = document.querySelector('#mp-chips button');
-    if (d) d.click();
+    var c = document.querySelector('#mp-chips button[data-k="display"]') || document.querySelector('#mp-chips button');
+    if (!c) return;
+    c.click();
+    setTimeout(function () {
+      if (!document.getElementById('mp-panel')) c.click();
+    }, 80);
   }
   function lastStyle() {
     var s = document.getElementById('mih-shell-live');
