@@ -1,4 +1,4 @@
-window.MIH_BUILD='10922e6f';
+window.MIH_BUILD='8591253c';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23279,6 +23279,7 @@ window.MP_NOFIT = 1;
     var f = document.createElement('div');
     f.className = 'mih-flow';
     f.style.cssText = 'display:block!important;width:100%!important;margin:0!important;padding:0!important';
+    f.style.setProperty('margin-top', '44px', 'important');
     winFrom = Math.max(1, p - 1); winTo = Math.min(MAX, p + 1);
     for (var n = winFrom; n <= winTo; n++) f.appendChild(makeImg(n));
     var old = st.querySelector('.mih-flow');
