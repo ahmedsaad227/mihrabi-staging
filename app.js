@@ -1,4 +1,4 @@
-window.MIH_BUILD='90e117d0';
+window.MIH_BUILD='c3863446';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -7138,7 +7138,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 (function () {
   'use strict';
   var MIH = window.MIH, esc = MIH.esc, KEY = 'mihrabi.stories.v1';
-  function D() { return window.MIH_STORIES || { categories: [], stories: [] }; }
+  function D() { var d = window.MIH_STORIES || { categories: [], stories: [] }; var vis = function (s) { var st = (s && s.meta && s.meta.status) || ''; return st === 'published' || st === 'approved' || st === 'published_unreviewed'; }; return { categories: d.categories || [], stories: (d.stories || []).filter(vis) }; }
   function ar() { return MIH.isAr ? MIH.isAr() : true; }
   function L(o) { if (!o) return ''; return (!ar() && o.en) ? o.en : (o.ar || o.en || ''); }
   function st() { var s; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = {}; } s.fav = s.fav || []; s.rec = s.rec || []; s.pos = s.pos || {}; s.quiz = s.quiz || {}; s.lvl = s.lvl || 'medium'; return s; }
