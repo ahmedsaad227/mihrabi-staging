@@ -1,4 +1,4 @@
-window.MIH_BUILD='e48d00ac';
+window.MIH_BUILD='8a6c8d2e';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -22886,13 +22886,14 @@ window.MP_NOFIT = 1;
     if (st && st.parentNode === v) v.insertBefore(bar, st.nextSibling); else v.appendChild(bar);
     return bar;
   }
-  document.addEventListener('click', function (e) {
-    try { if (e.target && e.target.closest && e.target.closest('#mp-stage')) window.mihBarOff = 0; } catch (er) { }
-  }, true);
+  /* the bar is reached from the menu, and appears on its own while auto is running;
+     no page tap brings it back */
+  try { if (window.mihBarOff === undefined) window.mihBarOff = 1; } catch (er0) { }
   function syncBar() {
     var v = document.querySelector('.mp-view'); if (!v) return;
     var bar = buildBar(); if (!bar) return;
-    var show = document.body.classList.contains('mp-ui') && !window.mihBarOff && !document.body.classList.contains('mih-vert');
+    var runNow0 = false; try { runNow0 = !!(MIH.abRunning && MIH.abRunning()); } catch (eR0) { }
+    var show = ((document.body.classList.contains('mp-ui') && !window.mihBarOff) || runNow0) && !document.body.classList.contains('mih-vert');
     var running = false; try { running = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { }
     document.body.classList.toggle('mih-bar-on', !!show);
     try { bar.style.setProperty('display', 'none', 'important'); } catch (e) { }
@@ -23425,7 +23426,7 @@ window.MP_NOFIT = 1;
   function blankPageTarget(e) {
     var t = e.target;
     if (!t || !t.closest || !t.closest('#mp-stage')) return false;
-    if (t.closest('[data-action],button,a,input,select,textarea,.mih-hd,.mih-ft')) return false;
+    if (t.closest('.mih-dots,.mih-ft,button.mih-dots')) return false;
     return true;
   }
   ['pointerdown', 'touchstart'].forEach(function (n) {
@@ -23433,7 +23434,6 @@ window.MP_NOFIT = 1;
       window.addEventListener(n, function (e) {
         if (!blankPageTarget(e)) return;
         e.stopPropagation();
-        if (!document.body.classList.contains('mih-vert')) return;
         window.mihBarOff = 1;
         try { document.body.classList.remove('mih-bar-on'); document.body.classList.remove('mp-ui'); } catch (eB) { }
         var abx = document.getElementById('ab-bar');
@@ -23445,7 +23445,6 @@ window.MP_NOFIT = 1;
     window.addEventListener(n, function (e) {
       if (!blankPageTarget(e)) return;
       e.preventDefault(); e.stopPropagation();
-      if (!document.body.classList.contains('mih-vert')) return;
       window.mihBarOff = 1;
       try { document.body.classList.remove('mih-bar-on'); document.body.classList.remove('mp-ui'); } catch (eC) { }
       var ab2 = document.getElementById('ab-bar');
