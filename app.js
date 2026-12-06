@@ -1,4 +1,4 @@
-window.MIH_BUILD='8a6c8d2e';
+window.MIH_BUILD='8dc0ad06';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23429,18 +23429,8 @@ window.MP_NOFIT = 1;
     if (t.closest('.mih-dots,.mih-ft,button.mih-dots')) return false;
     return true;
   }
-  ['pointerdown', 'touchstart'].forEach(function (n) {
-    try {
-      window.addEventListener(n, function (e) {
-        if (!blankPageTarget(e)) return;
-        e.stopPropagation();
-        window.mihBarOff = 1;
-        try { document.body.classList.remove('mih-bar-on'); document.body.classList.remove('mp-ui'); } catch (eB) { }
-        var abx = document.getElementById('ab-bar');
-        if (abx) { try { abx.style.setProperty('display', 'none', 'important'); } catch (eB2) { } }
-      }, { capture: true, passive: true });
-    } catch (er) { }
-  });
+  /* touch and pointer events are left alone: the swipe handlers need them to turn pages.
+     The bar cannot be summoned by a tap any more, so there is nothing to suppress here. */
   ['click'].forEach(function (n) {
     window.addEventListener(n, function (e) {
       if (!blankPageTarget(e)) return;
