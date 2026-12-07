@@ -2972,7 +2972,7 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="0b0acc37">
+<script src="data/rub.js"></script><meta name="mih-build" content="62b37ae0">
 <style id="mih-ab-stop">
 /* while it runs the bar must be on screen: the idle rule hides every bar */
 html:root:root:root:root:root body.mp-on.mih-auto-run .ab-bar,html:root:root:root:root:root body.mp-on.mih-auto-run #ab-bar{display:flex!important}
@@ -3022,7 +3022,8 @@ html:root:root body.mp-on .mp-view{overflow-x:clip!important}
 html:root:root body.mp-on #mp-stage{overflow-x:clip!important}
 /* landscape: one page, fitted in both dimensions, nothing to drag sideways */
 body:not(.mih-vert) #mp-stage{overflow:hidden!important;overflow-anchor:none!important;height:calc(100dvh - 74px)!important;max-height:calc(100dvh - 74px)!important;display:flex!important;align-items:center!important;justify-content:center!important}
-body:not(.mih-vert) #mp-stage>#mp-img.mp-pageimg,body:not(.mih-vert) #mp-stage>#mp-img{width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:auto!important;display:block!important}
+body:not(.mih-vert) #mp-stage>#mp-img.mp-pageimg,body:not(.mih-vert) #mp-stage>#mp-img{width:auto!important;height:calc(100dvh - 80px)!important;max-width:100%!important;max-height:calc(100dvh - 80px)!important;object-fit:contain!important;margin:auto!important;display:block!important}
+/* build token: fit-v3 */
 </style>
 </head>
 <body>
@@ -3077,7 +3078,7 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=0b0acc37" defer></script>
+<script src="app.js?v=62b37ae0" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
