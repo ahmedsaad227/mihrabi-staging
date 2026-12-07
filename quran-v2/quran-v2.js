@@ -745,9 +745,13 @@
     if (what === 'mark') { remember(); if (MIH.toast) MIH.toast(T('حُفظ موضعك', 'Position saved')); closeMenu(); return; }
     if (what === 'old') {
       autoStop();
+      remember();
       try { MIH.quranV2Set ? MIH.quranV2Set(false) : (MIH.state.quranV2 = false, MIH.save && MIH.save()); } catch (x) { }
       closeMenu();
-      location.hash = '#/mushaf/' + (R.mode === 'page' ? R.page : pageOf(R.cur.s, R.cur.a));
+      unmount();                       /* the old reader must be visible at once */
+      if (MIH.render) { try { MIH.render(); } catch (x) { } }
+      var want = '#/mushaf/' + (R.mode === 'page' ? R.page : pageOf(R.cur.s, R.cur.a));
+      if (location.hash !== want) location.hash = want;
       return;
     }
   }
