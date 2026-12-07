@@ -1,4 +1,4 @@
-window.MIH_BUILD='8dc0ad06';
+window.MIH_BUILD='9b03da10';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -2802,7 +2802,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.pagesBase = 'https://ahmedsaad227.github.io/mihrabi-staging/pages/';
   MIH.pageUrl = function (n) {
     var f = pad3(n) + '.webp';
-    return (MIH.pagesRemote ? MIH.pagesBase + f : 'pages/' + f) + '?pv=20261205a';
+    return (MIH.pagesRemote ? MIH.pagesBase + f : 'pages/' + f) + '?pv=1f799016';
   };
   MIH.pagesCachePut = function (u) {
     try {
@@ -23145,8 +23145,31 @@ window.MP_NOFIT = 1;
     var autoNow = false;
     try { autoNow = !!(MIH.abRunning && MIH.abRunning()); } catch (eAN) { }
     try {
+      var pgNow = 1, mdNow = '';
+      try { var stP = document.getElementById('mp-stage'); pgNow = stP ? (parseInt(stP.getAttribute('data-page'), 10) || 1) : 1; } catch (eP) { }
+      try { mdNow = (MIH.state && MIH.state.mushafMode) || ''; } catch (eM) { }
+      var printedHd = (mdNow === 'page' && pgNow > 2);
+      var printedFt = true; /* Ahmed Dec 7: no app footer band at all, every page, both modes */
+      try {
+        var imAs = document.getElementById('mp-img');
+        if (imAs) { imAs.style.setProperty('aspect-ratio', (pgNow <= 2 ? '885/1247' : '1222/2027'), 'important'); imAs.style.setProperty('max-width', '100%', 'important'); imAs.style.setProperty('width', '100%', 'important'); }
+        var stAs = document.getElementById('mp-stage');
+        if (stAs) stAs.style.setProperty('padding', '0', 'important');
+        var flAs = document.querySelectorAll('.mih-flow img');
+        for (var fi = 0; fi < flAs.length; fi++) {
+          var fm = (flAs[fi].getAttribute('src') || '').match(/pages\/(\d{3})\.webp/);
+          var fpn = fm ? parseInt(fm[1], 10) : 0;
+          flAs[fi].style.setProperty('aspect-ratio', (fpn && fpn <= 2 ? '885/1247' : '1222/2027'), 'important');
+        }
+      } catch (eAs) { }
+      try {
+        var hdS = hd.querySelector('.mih-hd-s'), hdJ = hd.querySelector('.mih-hd-j'), hdR = hd.querySelector('.mih-hd-r');
+        if (hdS) hdS.style.setProperty('display', printedHd ? 'none' : '', printedHd ? 'important' : '');
+        if (hdJ) hdJ.style.setProperty('display', printedHd ? 'none' : '', printedHd ? 'important' : '');
+        if (hdR) hdR.style.setProperty('display', printedHd ? 'none' : '', printedHd ? 'important' : '');
+      } catch (eHd) { }
       hd.style.setProperty('display', autoNow ? 'none' : 'flex', 'important');
-      ft.style.setProperty('display', autoNow ? 'none' : 'flex', 'important');
+      ft.style.setProperty('display', (autoNow || printedFt) ? 'none' : 'flex', 'important');
       v.style.setProperty('display', 'flex', 'important');
       v.style.setProperty('flex-direction', 'column', 'important');
     } catch (e) { }
@@ -23283,7 +23306,7 @@ window.MP_NOFIT = 1;
 (function () {
   'use strict';
   var MIH = window.MIH; if (!MIH) return;
-  var MAX = 604, PV = '?pv=20261205a', MAXKEEP = 7;
+  var MAX = 604, PV = '?pv=1f799016', MAXKEEP = 7;
   var flowEl = null, winFrom = 0, winTo = 0, curPage = 0, lastHash = '', suppressUntil = 0, lastExtend = 0;
   function vert() {
     try { return !!(MIH.mushafMode && MIH.mushafMode() === 'vertical') && /^#\/mushaf\/\d+/.test(location.hash || ''); }
@@ -23311,8 +23334,8 @@ window.MP_NOFIT = 1;
     im.setAttribute('data-p', n);
     im.src = 'pages/' + ('00' + n).slice(-3) + '.webp' + PV;
     im.alt = ''; im.decoding = 'async'; im.loading = 'eager';
-    im.setAttribute('width', '750'); im.setAttribute('height', '1195');
-    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important;transform:none!important';
+    im.setAttribute('width', '1222'); im.setAttribute('height', '2027');
+    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1222/2027!important;margin:0!important;padding:0!important;transform:none!important';
     return im;
   }
   function build(p) {
@@ -23382,6 +23405,10 @@ window.MP_NOFIT = 1;
   function sync() {
     if (!vert()) {
       document.body.classList.remove('mih-vert');
+      /* leaving the vertical column must undo the inline display:none the column put on the landscape page,
+         or the reader keeps a hidden page until it is rebuilt */
+      var imV = document.getElementById('mp-img');
+      if (imV && imV.style) { try { imV.style.removeProperty('display'); } catch (eD) { } }
       var vv = document.querySelector('.mp-view'), hh = document.querySelector('.mih-hd');
       if (vv && hh && hh.parentNode !== vv) vv.insertBefore(hh, vv.firstChild);
       if (flowEl && flowEl.parentNode) flowEl.parentNode.removeChild(flowEl);
@@ -23444,7 +23471,7 @@ window.MP_NOFIT = 1;
 })();
 /* ---- page turn: the incoming page slides in from the side he turned, on a decoded image ---- */
 (function () {
-  var lastSrc = '', lastP = null, PV2 = '?pv=20261205a';
+  var lastSrc = '', lastP = null, PV2 = '?pv=1f799016';
   function pageUrl(n) { return 'pages/' + ('00' + n).slice(-3) + '.webp' + PV2; }
   function preload(n) {
     if (n < 1 || n > 604) return;
