@@ -1,4 +1,4 @@
-window.MIH_BUILD='8dc0ad06';
+window.MIH_BUILD='08332006';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23480,5 +23480,36 @@ window.MP_NOFIT = 1;
       if (p) { preload(p + 1); preload(p - 1); }
     }
   }, 120);
+})();
+
+/* ---- the Quran tile takes a supplied image, and shows no built-in mushaf art ---- */
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  var SLOT = 'assets/mushaf-tile.png';
+  function fixTile() {
+    var t = document.querySelector('.quick-btn.tile[data-to="#/mushaf"]');
+    if (!t) return;
+    var d = t.querySelector('.tile-disc'); if (!d) return;
+    var svg = d.querySelector('svg');
+    if (svg) svg.style.setProperty('display', 'none', 'important');
+    if (!d.querySelector('img.mih-tile-art')) {
+      var im = document.createElement('img');
+      im.className = 'mih-tile-art';
+      im.alt = '';
+      im.setAttribute('width', '256'); im.setAttribute('height', '256');
+      im.onload = function () { try { im.style.setProperty('display', 'block', 'important'); } catch (e) { } };
+      im.onerror = function () { try { im.parentNode.removeChild(im); } catch (e) { } };
+      im.src = SLOT;
+      d.appendChild(im);
+    }
+  }
+  try {
+    var r = MIH.render;
+    if (r && !r.__mihTile) {
+      var w = function () { var out = r.apply(this, arguments); setTimeout(fixTile, 0); return out; };
+      w.__mihTile = 1; MIH.render = w;
+    }
+  } catch (e) { }
+  setInterval(fixTile, 700);
 })();
 
