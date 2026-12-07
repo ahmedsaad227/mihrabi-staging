@@ -434,3 +434,36 @@
 @media (max-height: 520px) {
   #mv2 .mv2-sheet { max-width: none; }
 }
+
+/* ======================= CHOSEN LOOK: الورق الدافئ =======================
+   He picked this one: warm cream paper, slim gold rules, compact cream header.
+   One look for the reader, light in both app themes, so page and chrome match. */
+#mv2 {
+  --mv2-paper: #FAF2E0;
+  --mv2-rule: rgba(176, 141, 79, .30);
+  --mv2-accent: #6B4F1D;
+  background: #F6EDDA !important;
+  color: #33280F !important;
+}
+#mv2 .mv2-bar { background: #FBF4E4 !important; border-bottom: 2px solid rgba(200, 162, 74, .55) !important; }
+#mv2 .mv2-ico { border: 1px solid rgba(176, 141, 79, .35) !important; background: #FFFBF0 !important; color: #6B4F1D !important; }
+#mv2 .mv2-sura { color: #33280F !important; }
+#mv2 .mv2-sub { color: #8A6A1F !important; }
+#mv2 .mv2-sheet {
+  background: #FAF2E0 !important;
+  border: 1px solid rgba(176, 141, 79, .30) !important;
+  border-top: 2px solid #C8A24A !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(120, 90, 28, .10) !important;
+}
+#mv2 .mv2-ptext { color: #33280F !important; }
+#mv2 .mv2-pnum { color: #8A6A1F !important; }
+[data-theme="dark"] #mv2 { background: #F6EDDA !important; color: #33280F !important; }
+[data-theme="dark"] #mv2 .mv2-bar { background: #FBF4E4 !important; }
+[data-theme="dark"] #mv2 .mv2-ico { background: #FFFBF0 !important; color: #6B4F1D !important; }
+[data-theme="dark"] #mv2 .mv2-sura { color: #33280F !important; }
+[data-theme="dark"] #mv2 .mv2-sub { color: #8A6A1F !important; }
+[data-theme="dark"] #mv2 .mv2-sheet { background: #FAF2E0 !important; }
+[data-theme="dark"] #mv2 .mv2-ptext { color: #33280F !important; }
+[data-theme="dark"] #mv2 .mv2-pnum { color: #8A6A1F !important; }
+[data-theme="dark"] #mv2 .mv2-ab { background: #FFFBF0 !important; color: #33280F !important; border-color: rgba(176, 141, 79, .35) !important; }
