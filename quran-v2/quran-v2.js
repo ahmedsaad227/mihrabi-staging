@@ -324,7 +324,7 @@
     var p = R.mode === 'page' ? R.page : pageOf(R.cur.s, R.cur.a);
     R.el.sura.textContent = T('سورة ', 'Surah ') + d.name(R.cur.s || 1);
     R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz) +
-      ' · ' + T('صفحة ', 'Page ') + arNum(p) + ' / ' + arNum(d.total);
+      ' · ' + T('صفحة ', 'Page ') + arNum(p) + T(' من ', ' of ') + arNum(d.total);
     R.el.pos.textContent = arNum(p) + ' / ' + arNum(d.total);
     if (R.el.modeBtn) R.el.modeBtn.textContent = R.mode === 'page' ? T('وضع التمرير', 'Scroll mode') : T('وضع الصفحات', 'Page mode');
     paintAuto();
@@ -602,6 +602,25 @@
     R.el.durLab = document.getElementById('mv2-durlab');
     R.el.pause = document.getElementById('mv2-pause');
 
+    /* the overlay is sized to the viewport in pixels: if the app's view carries a
+       transform, a fixed overlay would otherwise take the view's width instead */
+    try {
+      R.el.root.style.width = window.innerWidth + 'px';
+      R.el.root.style.height = window.innerHeight + 'px';
+    } catch (e) { }
+
+    /* the stage must not reserve a scrollbar: a page is exactly the screen wide */
+    try {
+      R.el.stage.style.scrollbarWidth = 'none';
+      if (!document.getElementById('mv2-sb')) {
+        var sb = document.createElement('style');
+        sb.id = 'mv2-sb';
+        sb.textContent = '#mv2 .mv2-stage{scrollbar-width:none!important}' +
+          '#mv2 .mv2-stage::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}';
+        document.head.appendChild(sb);
+      }
+    } catch (e) { }
+
     if (R.mode === 'page') {
       buildPages();
       goToPage(R.page, true);
@@ -620,6 +639,16 @@
     }
     paintChrome();
     bind();
+    /* the stage's width can settle after the first layout (a scrollbar appearing
+       or going away); watch it so a page is always exactly one screen wide */
+    try {
+      if (window.ResizeObserver && !R.ro) {
+        R.ro = new ResizeObserver(function () {
+          if (R.mode === 'page' && R.el.stage) setPageWidth();
+        });
+        R.ro.observe(R.el.stage);
+      }
+    } catch (e) { }
   }
 
   function bind() {
@@ -685,6 +714,10 @@
       clearTimeout(rt);
       rt = setTimeout(function () {
         if (!document.getElementById('mv2')) return;
+        try {
+          R.el.root.style.width = window.innerWidth + 'px';
+          R.el.root.style.height = window.innerHeight + 'px';
+        } catch (e) { }
         if (R.mode === 'page') {
           var p = R.page;
           setPageWidth();
