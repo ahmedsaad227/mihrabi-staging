@@ -467,3 +467,7 @@
 [data-theme="dark"] #mv2 .mv2-ptext { color: #33280F !important; }
 [data-theme="dark"] #mv2 .mv2-pnum { color: #8A6A1F !important; }
 [data-theme="dark"] #mv2 .mv2-ab { background: #FFFBF0 !important; color: #33280F !important; border-color: rgba(176, 141, 79, .35) !important; }
+
+/* the page stage never scrolls vertically: without this Chrome reserves a
+   scrollbar gutter and every page comes out 14px narrower than the screen */
+#mv2 .mv2-stage { overflow-y: hidden !important; }

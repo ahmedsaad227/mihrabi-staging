@@ -626,11 +626,14 @@
     R.el.durLab = document.getElementById('mv2-durlab');
     R.el.pause = document.getElementById('mv2-pause');
 
-    /* the overlay is sized to the viewport in pixels: if the app's view carries a
-       transform, a fixed overlay would otherwise take the view's width instead */
+    /* the app zooms its shell, so the overlay must not be sized in viewport
+       pixels (that lands 4% too big and pushes the footer off the screen);
+       inset:0 keeps it exactly the screen, and the root scroller is locked so
+       no scrollbar gutter is reserved */
     try {
-      R.el.root.style.width = window.innerWidth + 'px';
-      R.el.root.style.height = window.innerHeight + 'px';
+      R.el.root.style.width = '';
+      R.el.root.style.height = '';
+      document.documentElement.style.overflow = 'hidden';
     } catch (e) { }
 
     /* the stage must not reserve a scrollbar: a page is exactly the screen wide */
@@ -738,10 +741,7 @@
       clearTimeout(rt);
       rt = setTimeout(function () {
         if (!document.getElementById('mv2')) return;
-        try {
-          R.el.root.style.width = window.innerWidth + 'px';
-          R.el.root.style.height = window.innerHeight + 'px';
-        } catch (e) { }
+        try { document.documentElement.style.overflow = 'hidden'; } catch (e) { }
         if (R.mode === 'page') {
           var p = R.page;
           setPageWidth();
