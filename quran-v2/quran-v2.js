@@ -108,6 +108,15 @@
   function juzOfPage(p) { var d = data(); return d.pageStart[Math.max(1, Math.min(d.total, p))].juz; }
   function juzFirstPage(j) { var d = data(); var st = d.juzStart[j]; return pageOf(st.s, st.a); }
   function juzLastPage(j) { return j < 30 ? juzFirstPage(j + 1) - 1 : 604; }
+  /* juz lengths are not equal: count the pages this juz really has, straight
+     from the page map's own juz column, instead of assuming twenty */
+  function pagesInJuz(j) {
+    var d = data(), n = 0, i;
+    for (i = 1; i <= d.total; i++) if (d.pageStart[i].juz === j) n++;
+    if (!n) n = juzLastPage(j) - juzFirstPage(j) + 1;
+    return n;
+  }
+  function ayahsInJuz(j) { var rg = juzRange(j); return ayahList(rg[0], rg[1]).length; }
 
   /* every ayah in [from, to], in order */
   function ayahList(from, to) {
@@ -221,7 +230,7 @@
      page scroll inside itself rather than cut a line */
   function fitPage(box) {
     var base = FS_PX[S.fs] || 25, size = base, guard = 0;
-    var floor = Math.max(14, Math.round(base * 0.55));
+    var floor = Math.max(16, Math.round(base * 0.55));
     box.style.fontSize = size + 'px';
     box.style.overflowY = 'hidden';
     /* a whole page always fits the screen: nothing is ever cut off. A page with
@@ -343,24 +352,35 @@
   }
 
   /* the ayah at the top of the reading area, and how far into the view it sits */
+  /* the ayah under the eye: the first line in view, and on that line the ayah
+     that starts it (rightmost, because the text runs right to left). Two ayahs
+     often share a line, so the line decides, not the individual box. */
   function topAyah() {
     var st = R.el.stage, b = st.getBoundingClientRect();
-    var nodes = st.querySelectorAll('.mv2-ay'), best = null, bestD = 1e9;
-    for (var i = 0; i < nodes.length; i++) {
-      var r = nodes[i].getBoundingClientRect();
-      var d = r.bottom - b.top;
-      if (d > 0 && Math.abs(d) < bestD) { bestD = Math.abs(d); best = { el: nodes[i], off: r.top - b.top }; }
+    var nodes = st.querySelectorAll('.mv2-ay'), i, r, lineTop = null;
+    for (i = 0; i < nodes.length; i++) {
+      r = nodes[i].getBoundingClientRect();
+      if (r.bottom > b.top + 1 && r.top >= b.top - 6) {
+        if (lineTop === null || r.top < lineTop) lineTop = r.top;
+      }
+    }
+    if (lineTop === null) return null;
+    var best = null;
+    for (i = 0; i < nodes.length; i++) {
+      r = nodes[i].getBoundingClientRect();
+      if (Math.abs(r.top - lineTop) > 6) continue;
+      if (!best || r.right > best.right) best = { el: nodes[i], right: r.right, off: r.top - b.top };
     }
     if (!best) return null;
     return { s: parseInt(best.el.getAttribute('data-s'), 10), a: parseInt(best.el.getAttribute('data-a'), 10), off: best.off };
   }
 
-  function anchorTo(s, a) {
+  function anchorTo(s, a, off) {
     var st = R.el.stage;
     var el = st.querySelector('.mv2-ay[data-s="' + s + '"][data-a="' + a + '"]');
     if (!el) return;
     var b = st.getBoundingClientRect(), r = el.getBoundingClientRect();
-    st.scrollTop += (r.top - b.top) - 6;
+    st.scrollTop += (r.top - b.top) - (off == null ? 6 : off);
   }
 
   /* ============================ 4. AUTO ================================== */
@@ -376,7 +396,8 @@
       var range = Math.max(1, st.scrollHeight - st.clientHeight);
       R.auto.pxPerMs = range / (S.juzMin * 60000);
     } else {
-      R.auto.secPerPage = (S.juzMin * 60) / 20;   /* a juz is 20 pages */
+      /* the real page count of THIS juz, not an assumed twenty */
+      R.auto.secPerPage = (S.juzMin * 60) / Math.max(1, pagesInJuz(R.juz));
     }
   }
 
@@ -454,7 +475,9 @@
         R.auto.acc -= whole;
         st.scrollTop = Math.min(max, st.scrollTop + whole);
       }
-      if (st.scrollTop >= max - 1) { endOfScope(); return; }
+      /* the last step is fractional, so compare the distance left, not the
+         rounded scroll position: within 2px of the end is the end */
+      if (max - st.scrollTop < 2) { endOfScope(); return; }
     } else {
       R.auto.pageAcc += dt / 1000;
       if (R.auto.pageAcc >= R.auto.secPerPage) {
@@ -472,7 +495,7 @@
     if (S.endOfJuz === 'next' && R.juz < 30) {
       var j = R.juz + 1;
       autoStop();
-      if (R.mode === 'page') { R.juz = j; goToPage(juzFirstPage(j)); }
+      if (R.mode === 'page') { R.juz = j; goToPage(juzFirstPage(j)); deriveSpeed(); }
       else { R.juz = j; buildFlow(); }
       paintChrome();
       autoStart();
@@ -671,7 +694,7 @@
         } else {
           var t = topAyah();
           deriveSpeed();
-          if (t) anchorTo(t.s, t.a);
+          if (t) anchorTo(t.s, t.a, t.off);
         }
         paintChrome();
       }, 160);
@@ -737,21 +760,38 @@
 
   function setMode(mode) {
     if (mode === R.mode) { closeMenu(); return; }
-    var keep = R.mode === 'page' ? pageRange(R.page)[0] : { s: R.cur.s, a: R.cur.a };
-    var keepTop = R.mode === 'flow' ? topAyah() : null;
+    /* the exact ayah under the eye travels with the switch, so coming back to
+       the same mode lands on the same line, not on the top of the page */
+    var keep;
+    if (R.mode === 'page') {
+      keep = (R.anchor && pageOf(R.anchor.s, R.anchor.a) === R.page) ? R.anchor : pageRange(R.page)[0];
+    } else {
+      var t = topAyah();
+      keep = t ? { s: t.s, a: t.a } : { s: R.cur.s, a: R.cur.a };
+      R.anchor = keep;
+    }
     autoStop();
     R.mode = mode; S.mode = mode; saveS();
     R.el.root.setAttribute('data-mode', mode);
     if (mode === 'page') {
       R.page = pageOf(keep.s, keep.a);
+      R.anchor = keep;
       buildPages();
       goToPage(R.page, true);
-      R.cur = pageRange(R.page)[0];
+      R.cur = keep;
     } else {
       R.juz = juzOfPage(pageOf(keep.s, keep.a));
       buildFlow();
       R.cur = keep;
-      setTimeout(function () { anchorTo(keep.s, keep.a); }, 30);
+      /* the flow list is long; anchor once the layout has settled, then again
+         a moment later in case the font metrics were still landing */
+      setTimeout(function () { anchorTo(keep.s, keep.a); }, 40);
+      setTimeout(function () { anchorTo(keep.s, keep.a); }, 320);
+      /* the mushaf font can land after the first paint and move every line;
+         anchor again once the faces are ready */
+      try {
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { anchorTo(keep.s, keep.a); });
+      } catch (e) { }
     }
     paintChrome();
     scheduleRemember();
@@ -767,7 +807,7 @@
     } else {
       var t = topAyah();
       deriveSpeed();
-      if (t) anchorTo(t.s, t.a);
+      if (t) anchorTo(t.s, t.a, t.off);
     }
     paintChrome();
   }
@@ -780,7 +820,7 @@
       var j = parseInt(t.value, 10);
       if (j >= 1 && j <= 30) {
         autoStop();
-        if (R.mode === 'page') { R.juz = j; goToPage(juzFirstPage(j)); }
+        if (R.mode === 'page') { R.juz = j; goToPage(juzFirstPage(j)); deriveSpeed(); }
         else { R.juz = j; buildFlow(); }
         R.cur = juzRange(j)[0];
         paintChrome(); closeMenu();
@@ -843,6 +883,29 @@
     MIH.quranV2On = !!on;
     try { MIH.state.quranV2 = !!on; if (MIH.save) MIH.save(); } catch (e) { }
   };
+  /* the real juz lengths, for verification and for the report */
+  MIH.quranV2Facts = function () {
+    var d = data();
+    if (!d) return null;
+    var out = { pages: {}, ayahs: {}, longest: null, shortest: null };
+    for (var j = 1; j <= 30; j++) {
+      out.pages[j] = pagesInJuz(j);
+      out.ayahs[j] = ayahsInJuz(j);
+      if (!out.longest || out.ayahs[j] > out.longest.ayahs) out.longest = { juz: j, ayahs: out.ayahs[j], pages: out.pages[j] };
+      if (!out.shortest || out.ayahs[j] < out.shortest.ayahs) out.shortest = { juz: j, ayahs: out.ayahs[j], pages: out.pages[j] };
+    }
+    return out;
+  };
+
+  MIH.quranV2Debug = function () {
+    if (!R) return null;
+    var st = R.el.stage || {};
+    return { mode: R.mode, juz: R.juz, page: R.page, on: R.auto.on, paused: R.auto.paused,
+      top: Math.round(st.scrollTop || 0), max: Math.round((st.scrollHeight || 0) - (st.clientHeight || 0)),
+      pxPerMs: R.auto.pxPerMs, secPerPage: R.auto.secPerPage, acc: R.auto.acc, pageAcc: R.auto.pageAcc,
+      endOfJuz: S.endOfJuz, juzMin: S.juzMin };
+  };
+
   MIH.quranV2Row = function () {
     var on = MIH.quranV2On !== false;
     return '<div class="card" style="margin-top:12px">' +
