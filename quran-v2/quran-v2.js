@@ -200,41 +200,47 @@
   function buildPages() {
     mk('build-start');
     var d = data(), i, html = '';
-    for (i = 1; i <= d.total; i++) {
-      html += '<div class="mv2-pg" data-p="' + i + '"><div class="mv2-sheet">' +
-        '<div class="mv2-ptext" data-p="' + i + '"></div>' +
-        '<div class="mv2-pnum" dir="ltr"><span>' + arNum(i) + '</span><span class="mv2-psep">/</span><span>' + arNum(d.total) + '</span></div></div></div>';
-    }
+    /* bare shells only: the paper, the text box and the page number are built
+       when that page is first needed, so opening does not parse 604 pages */
+    for (i = 1; i <= d.total; i++) html += '<div class="mv2-pg" data-p="' + i + '"></div>';
     R.el.stage.className = 'mv2-stage mv2-x';
     requestAnimationFrame(function () { syncPage(); });
     R.el.track.className = 'mv2-track';
     R.el.track.innerHTML = html;
     R.el.pages = R.el.track.querySelectorAll('.mv2-pg');
     R.el.pbox = [];
-    for (i = 0; i < R.el.pages.length; i++) {
-      R.el.pbox.push(R.el.pages[i].querySelector('.mv2-ptext'));
-    }
     R.rendered = {};
     setPageWidth();
     mk('build-end');
   }
 
+  function ensureShell(i) {
+    var pg = R.el.pages && R.el.pages[i - 1];
+    if (!pg) return null;
+    if (!pg.firstChild) {
+      pg.innerHTML = '<div class="mv2-sheet"><div class="mv2-ptext" data-p="' + i + '"></div>' +
+        '<div class="mv2-pnum" dir="ltr"><span>' + arNum(i) + '</span><span class="mv2-psep">/</span><span>' + arNum(604) + '</span></div></div>';
+    }
+    return pg.querySelector('.mv2-ptext');
+  }
+
   function renderPageWindow(p, onlyP) {
     var lo = Math.max(1, p - 2), hi = Math.min(604, p + 2), i, box;
     var pb = R.el.pbox || [];
-    for (i = lo; i <= hi; i++) if (!R.rendered[i] || !pb[i - 1]) { /* fill below */ }
     for (var k in R.rendered) {
       var kk = +k;
       if (kk < lo || kk > hi) {
-        box = pb[kk - 1];
-        if (box) box.innerHTML = '';
+        var pgk = (R.el.pages || [])[kk - 1];
+        if (pgk) pgk.innerHTML = '';       /* back to a bare shell, nothing kept in memory */
+        pb[kk - 1] = null;
         delete R.rendered[kk];
       }
     }
     for (i = lo; i <= hi; i++) {
       if (R.rendered[i]) continue;
-      box = pb[i - 1];
+      box = ensureShell(i);
       if (!box) continue;
+      pb[i - 1] = box;
       box.innerHTML = '<div class="mv2-pin">' + pageHTML(i) + '</div>';
       R.rendered[i] = 1;
       if (onlyP && i !== p) continue;   /* neighbours are fitted right after the first paint */
