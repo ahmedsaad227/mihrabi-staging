@@ -23589,6 +23589,9 @@ window.MP_NOFIT = 1;
   'use strict';
   var MIH = window.MIH; if (!MIH) return;
   window.__mihTouch = false;
+  /* a new page starts at its top in landscape */
+  function topOfPage() { try { var st = document.getElementById('mp-stage'); if (st && window.innerWidth > window.innerHeight) st.scrollTop = 0; } catch (e) { } }
+  window.addEventListener('hashchange', function () { setTimeout(topOfPage, 150); setTimeout(topOfPage, 600); });
   function down() { window.__mihTouch = true; }
   function up() {
     window.__mihTouch = false;
