@@ -510,3 +510,10 @@ html[data-theme="dark"] #mv2 .mv2-surah { background: #FBF4E4 !important; border
 html[data-theme="dark"] #mv2 .mv2-surah small { color: #8A6A1F !important; }
 html[data-theme="dark"] #mv2 .mv2-juzmark, html[data-theme="dark"] #mv2 .mv2-juzbox { color: #8A6A1F !important; border-color: rgba(176,141,79,.45) !important; }
 html[data-theme="dark"] #mv2 .mv2-basmala { color: #33280F !important; }
+
+/* the Arabic-Indic zero is a dot: at 11px it disappears and ٦٠٤ reads as ٦٤.
+   Page numbers and the juz line get a size and weight that survive the screen. */
+#mv2 .mv2-pnum { font: 700 13.5px/1 var(--font-ui) !important; color: #6B4F1D !important; letter-spacing: .5px; }
+#mv2 .mv2-sub { font: 700 13px/1.5 var(--font-ui) !important; color: #8A6A1F !important; }
+#mv2 .mv2-pos { font-weight: 700 !important; font-size: 13.5px !important; }
+#mv2 .mv2-rem { font-weight: 700 !important; }

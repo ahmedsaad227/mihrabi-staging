@@ -349,6 +349,11 @@
     R.el.track.innerHTML =
       '<div class="mv2-juzmark">' + esc(T('الجزء', 'Juz')) + ' ' + arNum(R.juz) + '</div>' + out;
     R.el.stage.scrollTop = 0;
+    /* the first ayah must clear the header, never sit under it */
+    try {
+      var barH = (document.querySelector('#mv2 .mv2-bar') || {}).offsetHeight || 0;
+      R.el.track.style.paddingTop = (barH ? barH + 10 : 16) + 'px';
+    } catch (e) { }
     paintChrome();
   }
 
