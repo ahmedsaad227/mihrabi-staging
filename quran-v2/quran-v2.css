@@ -496,3 +496,8 @@ html[data-theme="dark"] #mv2, html[data-theme="dark"] #mv2 .mv2-ptext, html[data
 html[data-theme="dark"] #mv2 .mv2-sub, html[data-theme="dark"] #mv2 .mv2-pnum { color: #8A6A1F !important; }
 html[data-theme="dark"] #mv2 .mv2-ico { background: #FFFBF0 !important; color: #6B4F1D !important; border-color: rgba(176,141,79,.35) !important; }
 html[data-theme="dark"] #mv2 .mv2-foot { background: #FAF2E0 !important; }
+/* Android Chrome inflates text in wide blocks (font boosting) unless told not
+   to; that is what made the text enormous on his phone while it looked right
+   on a desktop. The reader sets its own sizes, so boosting is off for all of it. */
+#mv2, #mv2 * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+#mv2 .mv2-ptext, #mv2 .mv2-run, #mv2 .mv2-ay { -webkit-text-size-adjust: none !important; text-size-adjust: none !important; }
