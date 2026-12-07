@@ -501,3 +501,12 @@ html[data-theme="dark"] #mv2 .mv2-foot { background: #FAF2E0 !important; }
    on a desktop. The reader sets its own sizes, so boosting is off for all of it. */
 #mv2, #mv2 * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
 #mv2 .mv2-ptext, #mv2 .mv2-run, #mv2 .mv2-ay { -webkit-text-size-adjust: none !important; text-size-adjust: none !important; }
+
+/* ---- his phone, round two: scroll-mode ink and the surah card must follow the
+   chosen cream page, not the app's dark theme ---- */
+#mv2 .mv2-run, #mv2 .mv2-ay, #mv2 .mv2-y .mv2-run, #mv2 .mv2-y .mv2-ay { color: #33280F !important; }
+html[data-theme="dark"] #mv2 .mv2-run, html[data-theme="dark"] #mv2 .mv2-ay { color: #33280F !important; }
+html[data-theme="dark"] #mv2 .mv2-surah { background: #FBF4E4 !important; border-color: rgba(176,141,79,.35) !important; color: #4A3608 !important; }
+html[data-theme="dark"] #mv2 .mv2-surah small { color: #8A6A1F !important; }
+html[data-theme="dark"] #mv2 .mv2-juzmark, html[data-theme="dark"] #mv2 .mv2-juzbox { color: #8A6A1F !important; border-color: rgba(176,141,79,.45) !important; }
+html[data-theme="dark"] #mv2 .mv2-basmala { color: #33280F !important; }

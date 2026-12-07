@@ -171,7 +171,8 @@
   function surahHead(sn, withBasmala) {
     var d = data();
     return '<div class="mv2-surah">' + esc(d.name(sn)) +
-      '<small>' + esc(T('سورة', 'Surah')) + ' ' + arNum(sn) + ' · ' + arNum(d.count(sn)) + ' ' + esc(T('آية', 'ayahs')) + '</small></div>' +
+      '<small>' + esc(T('سورة', 'Surah')) + ' <bdi>' + arNum(sn) + '</bdi> · <bdi>' + arNum(d.count(sn)) + ' ' +
+        esc(T('آيات', 'ayahs')) + '</bdi></small></div>' +
       (withBasmala ? '<div class="mv2-basmala">' + BASMALA + '</div>' : '');
   }
 
