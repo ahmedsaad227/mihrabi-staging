@@ -883,6 +883,41 @@
     MIH.quranV2On = !!on;
     try { MIH.state.quranV2 = !!on; if (MIH.save) MIH.save(); } catch (e) { }
   };
+  /* ---- self-route: never let a stale cached app.js send him to the old reader
+     when the flag says the new one is in use. If the router did not mount us on
+     a mushaf route, mount the component ourselves over the app. ---- */
+  function routeParam(hash) {
+    var h = String(hash || '').replace(/^#\//, '');
+    var parts = h.split('/');
+    if (parts[0] === 'mushaf') return 'page/' + (parts[1] || '');
+    if (parts[0] === 'mushaf-flow') return 'flow/' + (parts[1] || '') + (parts[2] ? '/' + parts[2] : '');
+    return null;
+  }
+  function unmount() {
+    var el = document.getElementById('mv2');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+  function selfRoute() {
+    try {
+      if (MIH.quranV2On === false) { unmount(); return; }
+      var param = routeParam(location.hash);
+      if (!param) { unmount(); return; }
+      if (document.getElementById('mv2')) return;              /* the router mounted it */
+      if (typeof MIH.views.mushafV2 !== 'function') return;
+      var html = MIH.views.mushafV2(param);
+      if (!html) return;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      var node = wrap.firstChild;
+      if (!node) return;
+      document.body.appendChild(node);
+      setTimeout(boot, 0);
+    } catch (e) { }
+  }
+  window.addEventListener('hashchange', function () { setTimeout(selfRoute, 140); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(selfRoute, 900); });
+  else setTimeout(selfRoute, 900);
+
   /* the real juz lengths, for verification and for the report */
   MIH.quranV2Facts = function () {
     var d = data();
