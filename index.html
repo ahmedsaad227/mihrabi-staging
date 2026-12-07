@@ -2972,7 +2972,7 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="8df3611b">
+<script src="data/rub.js"></script><meta name="mih-build" content="0b0acc37">
 <style id="mih-ab-stop">
 /* while it runs the bar must be on screen: the idle rule hides every bar */
 html:root:root:root:root:root body.mp-on.mih-auto-run .ab-bar,html:root:root:root:root:root body.mp-on.mih-auto-run #ab-bar{display:flex!important}
@@ -2992,9 +2992,37 @@ body.mih-auto-run .mih-ft>span{display:inline-block!important}
 #mp-auto.on{background:#F6EFE1!important;border-color:rgba(176,141,79,.55)!important}
 body.mp-idle #mp-auto,body.mp-on #mp-auto{display:flex!important;opacity:1!important;visibility:visible!important}
 html:root:root:root body #mp-auto,html:root:root:root body.mih-vert #mp-auto{display:flex!important;opacity:1!important;visibility:visible!important}
+/* the page number sits on the screen, not below the fold */
 /* landscape page mode: the single page fits the screen and never overflows */
 body:not(.mih-vert) #mp-stage{overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important}
 body:not(.mih-vert) #mp-stage>#mp-img{max-height:100%!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important;margin:auto!important}
+</style>
+<style id="mih-stage2">
+/* the reader must not inherit the 1.04 body zoom: with it, viewport-relative sizes overflow the screen */
+html:root:root:root body.mp-on{zoom:1!important}
+/* the page is sized by its container, never by a fixed width */
+html:root:root body.mp-on #mp-img.mp-pageimg{width:auto!important;max-width:100%!important;height:auto!important;max-height:100%!important;object-fit:contain!important}
+/* the control is fixed on the page: as an absolute box it sat 49px off the left edge and made the document wider than the screen */
+html:root:root:root body #mp-auto{position:fixed!important;left:12px!important;right:auto!important;bottom:14px!important;transform:none!important;width:auto!important;max-width:calc(100% - 24px)!important}
+/* the control in landscape is a small icon on the page, not a bar */
+@media (orientation: landscape) {
+  #mp-auto{width:44px!important;min-width:44px!important;padding:0!important;height:40px!important;justify-content:center!important;bottom:12px!important;left:12px!important;transform:none!important}
+  #mp-auto .mp-auto-t{display:none!important}
+  #mp-auto .mp-auto-i{font-size:15px!important}
+}
+</style>
+<style id="mih-stage3">
+/* build token: fit-v2 */
+/* no rubber band and no anchoring shift, without changing what scrolls */
+html:root:root body.mp-on #mp-stage{overflow-anchor:none!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
+html:root:root body.mp-on .mih-pg{overflow-anchor:none!important}
+/* nothing may sit outside the page frame: these edge buttons made the document 49px wider than the screen */
+html:root:root body.mp-on .mp-view .mp-side,html:root:root body.mp-on .mp-view .mp-side-next,html:root:root body.mp-on .mp-view .mp-side-prev{display:none!important}
+html:root:root body.mp-on .mp-view{overflow-x:clip!important}
+html:root:root body.mp-on #mp-stage{overflow-x:clip!important}
+/* landscape: one page, fitted in both dimensions, nothing to drag sideways */
+body:not(.mih-vert) #mp-stage{overflow:hidden!important;overflow-anchor:none!important;height:calc(100dvh - 74px)!important;max-height:calc(100dvh - 74px)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body:not(.mih-vert) #mp-stage>#mp-img.mp-pageimg,body:not(.mih-vert) #mp-stage>#mp-img{width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:auto!important;display:block!important}
 </style>
 </head>
 <body>
@@ -3049,7 +3077,7 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=8df3611b" defer></script>
+<script src="app.js?v=0b0acc37" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */

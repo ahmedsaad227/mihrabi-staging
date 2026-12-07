@@ -23401,6 +23401,7 @@ window.MP_NOFIT = 1;
   }
   function onScroll() {
     if (!flowEl) return;
+    if (window.__mihTouch) return;
     if (Date.now() < suppressUntil) return;
     var m = measure();
     if (m.p !== curPage) { curPage = m.p; label(m.p); }
@@ -23551,4 +23552,48 @@ window.MP_NOFIT = 1;
   }
   setInterval(function () { try { fixFoot(); } catch (e) { } }, 400);
   window.addEventListener('hashchange', function () { setTimeout(function () { try { fixFoot(); } catch (e) { } }, 120); });
+})();
+
+/* ---- the page fits the viewport, and each orientation has its own state ---- */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var wasLand = null, timer = 0;
+  function land() { try { return window.innerWidth > window.innerHeight; } catch (e) { return false; } }
+  function inReader() { return /^#\/mushaf(\/|$)/.test(location.hash || ''); }
+  function apply() {
+    var L = land();
+    if (wasLand === L) return;
+    wasLand = L;
+    if (!inReader()) return;
+    try {
+      MIH.state.mushafMode = L ? 'page' : 'vertical';
+      if (MIH.save) MIH.save();
+    } catch (e) { }
+    try { if (MIH.render) MIH.render(); } catch (e2) { }
+    try { window.scrollTo(0, 0); } catch (e3) { }
+    try { var st = document.getElementById('mp-stage'); if (st) st.scrollTop = 0; } catch (e4) { }
+    try { if (window.mihFlow && window.mihFlow.rebuild) window.mihFlow.rebuild(); } catch (e5) { }
+  }
+  function onResize() { clearTimeout(timer); timer = setTimeout(apply, 260); }
+  wasLand = land();
+  window.addEventListener('orientationchange', onResize);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('hashchange', function () { setTimeout(function () { wasLand = null; apply(); }, 60); });
+  /* a reader opened straight into landscape must start in page mode, not inherit a column */
+  setTimeout(function () { if (inReader() && land()) { try { MIH.state.mushafMode = 'page'; if (MIH.save) MIH.save(); if (MIH.render) MIH.render(); } catch (e) { } } }, 400);
+})();
+
+/* ---- nothing moves under the finger ---- */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  window.__mihTouch = false;
+  function down() { window.__mihTouch = true; }
+  function up() {
+    window.__mihTouch = false;
+    try { var st = document.getElementById('mp-stage'); if (st) st.dispatchEvent(new Event('scroll')); } catch (e) { }
+  }
+  ['touchstart', 'pointerdown'].forEach(function (n) { document.addEventListener(n, down, { capture: true, passive: true }); });
+  ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, up, { capture: true, passive: true }); });
 })();
