@@ -3312,6 +3312,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '<span class="ab-x" id="ab-x">' + esc(t('abJuzIn')) + ' ' + esc(arNum(mins)) + ' ' + esc(t('abMinUnit')) + '</span>' +
         '<button class="ab-sbtn" data-action="ab-inc" aria-label="' + esc(t('abSlower')) + '">+</button>' +
       '</div>' +
+      '<button class="ab-stop" data-action="ab-stop" aria-label="' + esc(MIH.isAr() ? '\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u062a\u0635\u0641\u062d \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a' : 'Stop auto-browse') + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '</div>';
   };
 
@@ -3609,6 +3610,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
+    try { MIH.state.mushafAuto = false; MIH.save(); } catch (eSF) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     MIH.abRefreshBar();
@@ -3654,13 +3656,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* tapping the screen while it runs pauses it; the tap must not also open the
      ayah sheet or follow a link, so this listens in the capture phase */
-  document.addEventListener('click', function (e) {
+  window.addEventListener('click', function (e) {
     if (!MIH._abOn) return;
     var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume') : null;
     if (el) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!MIH._abPaused) MIH.abPause();
+    if (MIH.mushafAuto) { try { MIH.mushafAuto(false); } catch (eM) { } }
+    if (MIH.abStop) MIH.abStop();
   }, true);
 
   document.addEventListener('click', function (e) {
@@ -16870,6 +16873,7 @@ MIH.render = render;
       Notification.requestPermission().then(function () { render(); });
       return;
     }
+    if (a === 'ab-stop') { if (MIH.mushafAuto) { try { MIH.mushafAuto(false); } catch (eS) { } } if (MIH.abRunning && MIH.abRunning() && MIH.abStop) MIH.abStop(); return; }
     if (a === 'ab-toggle') { if (MIH.abToggle) MIH.abToggle(); return; }
     if (a === 'ab-inc') { if (MIH.abSetSpeed) MIH.abSetSpeed(1); return; }
     if (a === 'ab-dec') { if (MIH.abSetSpeed) MIH.abSetSpeed(-1); return; }
@@ -22646,7 +22650,7 @@ window.mihTapOk = function (btn, on) {
     setTimeout(function () {
       try {
         if (location.hash.indexOf('#/mushaf/') !== 0) return;
-        if (MIH.state && MIH.state.mushafAuto && MIH.abStart && !MIH.abRunning()) { MIH.abStart(); }
+        if (MIH.state && MIH.state.mushafAuto) { MIH.state.mushafAuto = false; try { MIH.save(); } catch (eS2) { } }
       } catch (e) { }
     }, 1500);
   }
@@ -22718,12 +22722,25 @@ window.mihTapOk = function (btn, on) {
     if (location.hash.indexOf('#/mushaf/') !== 0) return;
     var el = document.createElement('div');
     el.id = 'mp-auto';
-    el.innerHTML = '<span>&#10074;&#10074;</span><span>' + T('تصفح تلقائي', 'Auto') + '</span>';
+    el.innerHTML = '<span class="mp-auto-i" aria-hidden="true">\u25B6</span><span class="mp-auto-t">' + T('\u062a\u0635\u0641\u062d \u062a\u0644\u0642\u0627\u0626\u064a', 'Auto') + '</span>';
     el.addEventListener('click', function (e) {
-      e.stopPropagation();
-      try { if (MIH.mushafAuto) { MIH.mushafAuto(false); } else if (MIH.abPause) { MIH.abPause(); } } catch (x) { }
+      e.preventDefault(); e.stopPropagation();
+      var on = false; try { on = !!(MIH.abRunning && MIH.abRunning()); } catch (x0) { }
+      try {
+        if (on) { if (MIH.mushafAuto) MIH.mushafAuto(false); if (MIH.abStop) MIH.abStop(); }
+        else { if (MIH.mushafAuto) MIH.mushafAuto(true); else if (MIH.abStart) MIH.abStart(); }
+      } catch (x) { }
     });
-    v.appendChild(el);
+    setInterval(function () {
+      try {
+        var on = !!(MIH.abRunning && MIH.abRunning());
+        var i = el.querySelector('.mp-auto-i'), t = el.querySelector('.mp-auto-t');
+        if (i) i.textContent = on ? '\u25A0' : '\u25B6';
+        if (t) t.textContent = on ? T('\u0625\u064a\u0642\u0627\u0641', 'Stop') : T('\u062a\u0635\u0641\u062d \u062a\u0644\u0642\u0627\u0626\u064a', 'Auto');
+        el.classList.toggle('on', on);
+      } catch (x2) { }
+    }, 400);
+    document.body.appendChild(el);
   }
 
   /* vertical mode: scroll the column at a steady pace, then hand over to the printed page */
@@ -23072,10 +23089,12 @@ window.MP_NOFIT = 1;
       rb.setAttribute('data-page', curPage == null ? '' : String(curPage));
     } catch (e) { }
     try {
-      var afs = document.querySelectorAll('.mp-view .mp-foot, .mp-view .mp-flowfoot, .mp-view .mp-foot-h, .mp-view .mp-nav');
+      var afs = document.querySelectorAll('.mp-view .mp-flowfoot, .mp-view .mp-foot-h, .mp-view .mp-nav');
+      var fkeep = document.querySelector('.mp-view .mp-foot');
+      if (fkeep) { fkeep.style.setProperty('display', 'flex', 'important'); fkeep.style.setProperty('visibility', 'visible', 'important'); }
       for (var ai = 0; ai < afs.length; ai++) { afs[ai].style.setProperty('display', 'none', 'important'); }
       var ap = document.getElementById('mp-auto');
-      if (ap) ap.style.setProperty('display', 'none', 'important');
+      if (ap) { ap.style.setProperty('display', 'flex', 'important'); ap.style.setProperty('visibility', 'visible', 'important'); ap.style.setProperty('opacity', '1', 'important'); }
       var tb = document.querySelector('body > .nav, body > nav.nav');
       if (tb) tb.style.setProperty('display', 'none', 'important');
       var rs = document.querySelectorAll('.ab-resume, .ab-mid, .ab-fade, .ab-bar');
@@ -23171,7 +23190,7 @@ window.MP_NOFIT = 1;
         try {
           if (k.id === 'mp-sheet') { k.style.setProperty('width', '100%', 'important'); k.style.setProperty('max-width', 'none', 'important'); k.style.setProperty('flex', '0 0 auto', 'important'); }
           else if (k.tagName === 'IMG' && document.body.classList.contains('mih-vert')) { k.style.setProperty('display', 'none', 'important'); }
-          else if (k.tagName !== 'IMG' && !(k.classList && k.classList.contains('mih-flow'))) { k.style.setProperty('display', 'none', 'important'); }
+          else if (k.tagName !== 'IMG' && !(k.classList && (k.classList.contains('mih-flow') || k.classList.contains('mih-pg')))) { k.style.setProperty('display', 'none', 'important'); }
         } catch (e) { }
       }
     }
@@ -23286,7 +23305,7 @@ window.MP_NOFIT = 1;
   var MAX = 604, PV = '?pv=20261205a', MAXKEEP = 7;
   var flowEl = null, winFrom = 0, winTo = 0, curPage = 0, lastHash = '', suppressUntil = 0, lastExtend = 0;
   function vert() {
-    try { return !!(MIH.mushafMode && MIH.mushafMode() === 'vertical') && /^#\/mushaf\/\d+/.test(location.hash || ''); }
+    try { return !!(MIH.mushafMode && MIH.mushafMode() === 'vertical') && (window.innerHeight >= window.innerWidth - 4) && /^#\/mushaf\/\d+/.test(location.hash || ''); }
     catch (e) { return false; }
   }
   function stage() { return document.getElementById('mp-stage'); }
@@ -23307,13 +23326,23 @@ window.MP_NOFIT = 1;
     if (rb) rb.textContent = '\u0627\u0644\u0631\u0628\u0639 ' + toAr(r[0]);
   }
   function makeImg(n) {
+    var w = document.createElement('div');
+    w.className = 'mih-pg';
+    w.setAttribute('data-p', n);
+    w.style.cssText = 'display:block!important;position:relative!important;margin:0!important;padding:0!important';
+    var h = document.createElement('div');
+    h.className = 'mih-pg-num';
+    h.setAttribute('dir', 'rtl');
+    h.textContent = '\u0635\u0641\u062d\u0629 ' + toAr(n) + ' \u00b7 ' + toAr(MAX);
+    w.appendChild(h);
     var im = document.createElement('img');
     im.setAttribute('data-p', n);
     im.src = 'pages/' + ('00' + n).slice(-3) + '.webp' + PV;
     im.alt = ''; im.decoding = 'async'; im.loading = 'eager';
     im.setAttribute('width', '750'); im.setAttribute('height', '1195');
-    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important;transform:none!important';
-    return im;
+    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important';
+    w.appendChild(im);
+    return w;
   }
   function build(p) {
     var st = stage(); if (!st) return;
@@ -23413,7 +23442,7 @@ window.MP_NOFIT = 1;
     var st = stage(); if (!st) return;
     var dur = 60000, hh = 574;
     try { var stt = MIH.abState ? MIH.abState() : null; if (stt && stt.pageDur > 0) dur = stt.pageDur; } catch (eD) { }
-    try { if (flowEl && flowEl.children[0]) { var h0 = flowEl.children[0].getBoundingClientRect().height; if (h0 > 10) hh = h0; } } catch (eH2) { }
+    try { if (flowEl && flowEl.children[0]) { var h0 = flowEl.children[0].getBoundingClientRect().height; var sn0 = flowEl.children[0].querySelector ? flowEl.children[0].querySelector('.mih-pg-num') : null; if (sn0) h0 -= sn0.getBoundingClientRect().height; if (h0 > 10) hh = h0; } } catch (eH2) { }
     acc += dt * (hh / dur);
     if (acc >= 0.5) { var d = Math.floor(acc); acc -= d; st.scrollTop = st.scrollTop + d; }
   }
@@ -23483,3 +23512,34 @@ window.MP_NOFIT = 1;
   }, 120);
 })();
 
+
+/* ---- stage 1: the page number is written once, in Arabic-Indic digits, and never blank ---- */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  function ar(n) { try { return MIH.arNum ? MIH.arNum(n) : String(n); } catch (e) { return String(n); } }
+  function pageNow() {
+    var st = document.getElementById('mp-stage');
+    var n = st ? parseInt(st.getAttribute('data-page'), 10) : 0;
+    return n || 0;
+  }
+  function fixFoot() {
+    var n = pageNow(); if (!n) return;
+    var fp = document.querySelector('.mp-view .mp-foot-p');
+    var fh = document.querySelector('.mp-view .mp-foot-h');
+    var want = '\u0635\u0641\u062d\u0629 ' + ar(n) + ' \u00b7 ' + ar(604);
+    if (fp && fp.textContent !== want) fp.textContent = want;
+    if (fh) {
+      var t = fh.textContent || '';
+      if (t.indexOf('\u0660') === -1 && /[0-9]/.test(t)) { fh.textContent = t.replace(/[0-9]+/g, function (d) { return ar(d); }); }
+    }
+    var ft = document.querySelector('.mp-view > .mih-ft');
+    var inColumn = document.querySelectorAll('.mih-flow .mih-pg-num').length > 0;
+    if (ft && !inColumn && ft.getAttribute('data-k') !== 'v' + n) {
+      ft.setAttribute('data-k', 'v' + n);
+      ft.innerHTML = '<span>' + ar(n) + '</span><span class="mih-fs">/</span><span>' + ar(604) + '</span>';
+    }
+  }
+  setInterval(function () { try { fixFoot(); } catch (e) { } }, 400);
+  window.addEventListener('hashchange', function () { setTimeout(function () { try { fixFoot(); } catch (e) { } }, 120); });
+})();
