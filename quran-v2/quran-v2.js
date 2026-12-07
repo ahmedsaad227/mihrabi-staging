@@ -222,7 +222,7 @@
       if (R.rendered[i]) continue;
       box = R.el.track.querySelector('.mv2-ptext[data-p="' + i + '"]');
       if (!box) continue;
-      box.innerHTML = pageInner(i);
+      box.innerHTML = '<div class="mv2-pin">' + pageInner(i) + '</div>';
       R.rendered[i] = 1;
       fitPage(box);
     }
@@ -230,52 +230,47 @@
 
   /* text never gets cropped: shrink toward the floor first, then let that one
      page scroll inside itself rather than cut a line */
-  /* real height of the text itself: scrollHeight is clamped to the box, so it
-     cannot tell a full page from a half-empty one */
+  /* the real height of the page's text: measured on its own wrapper, because
+     scrollHeight is clamped to the box and a Range can be measured before the
+     Quran font has loaded (that is what made the type tiny on a tall phone) */
   function contentH(box) {
     try {
+      var pin = box.firstElementChild;
+      if (pin && pin.className === 'mv2-pin') return pin.getBoundingClientRect().height || 0;
       var r = document.createRange();
       r.selectNodeContents(box);
       return r.getBoundingClientRect().height || 0;
-    } catch (e) { return box.scrollHeight || 0; }
+    } catch (e) { return 0; }
   }
 
+  /* fit both ways, per page, on the sheet's real height: the largest size at
+     which the whole page still fits, then centre it. A page can never overflow
+     the paper: if even the floor does not fit, the floor is used and the page
+     scrolls inside itself rather than clip a line. */
   function fitPage(box) {
-    var base = FS_PX[S.fs] || 25, size = base, guard = 0, h;
-    /* a page wider than it is tall (landscape) is fitted by height: the whole
-       page on the screen, centred, never scrolling inside itself */
-    var wide = box.clientHeight < box.clientWidth;
-    var floor = wide ? 8 : Math.max(14, Math.round(base * 0.55));
+    var base = FS_PX[S.fs] || 25, i, mid, h, best;
+    var floor = 9, cap = Math.round(base * 2.6);
     box.style.paddingTop = '0px';
-    box.style.fontSize = size + 'px';
     box.style.overflowY = 'hidden';
-    while (size > floor && guard++ < 80) {
-      if (contentH(box) <= box.clientHeight - 2) break;
-      size -= 1;
-      box.style.fontSize = size + 'px';
+    var avail = box.clientHeight - 4;
+    if (!avail || avail < 20) return;
+    box.style.fontSize = base + 'px';
+    var lo = floor, hi = cap;
+    best = floor;
+    for (i = 0; i < 16; i++) {
+      mid = Math.round((lo + hi) / 2);
+      box.style.fontSize = mid + 'px';
+      h = contentH(box);
+      if (h <= avail) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+      if (lo > hi) break;
     }
-    /* the chosen size is a ceiling, never a floor: the fit only ever shrinks.
-       Growing into spare room was tried and reverted - if the measurement is
-       taken before the Quran font has loaded it over-grows and the page shows
-       two giant lines. White space at the foot of a page is the better failure. */
-    if (size > base) size = base;
-    box.style.fontSize = size + 'px';
-    /* centre the text block in the paper */
+    box.style.fontSize = best + 'px';
     h = contentH(box);
+    /* a page that still does not fit at the floor scrolls inside itself: no
+       line is ever cut at the paper's edge */
+    if (h > avail + 1) { box.style.overflowY = 'auto'; box.style.paddingTop = '0px'; return; }
     var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
     if (pad > 0) box.style.paddingTop = pad + 'px';
-    box.style.overflowY = 'hidden';
-    /* the first measurement can happen before the Quran font is ready, and the
-       fallback font is far more compact: measure again once it has loaded */
-    try {
-      if (!fitPage.armed && document.fonts && document.fonts.ready) {
-        fitPage.armed = 1;
-        document.fonts.ready.then(function () {
-          var all = document.querySelectorAll('#mv2 .mv2-ptext');
-          for (var k = 0; k < all.length; k++) fitPage(all[k]);
-        }).catch(function () { });
-      }
-    } catch (e) { }
   }
 
   /* page geometry: in an RTL scroller the start (page 1) is the right edge and
