@@ -23070,7 +23070,7 @@ window.MP_NOFIT = 1;
     try {
       var nn = toInt(n);
       var key = nn == null ? '' : String(nn);
-      if (!vertFlow && ft.getAttribute('data-k') !== key) {
+      if (!vertFlow && !document.querySelector('.mih-flow .mih-pg-num') && ft.getAttribute('data-k') !== key) {
         ft.setAttribute('data-k', key);
         ft.innerHTML = nn == null ? '' : '<span>' + toAr(nn) + '</span><span class="mih-fs">/</span><span>' + toAr(604) + '</span>';
       }
@@ -23535,6 +23535,15 @@ window.MP_NOFIT = 1;
     }
     var ft = document.querySelector('.mp-view > .mih-ft');
     var inColumn = document.querySelectorAll('.mih-flow .mih-pg-num').length > 0;
+    if (inColumn) {
+      var stg = document.getElementById('mp-stage');
+      var pgs = document.querySelectorAll('.mih-flow .mih-pg');
+      if (stg && pgs.length) {
+        var top = stg.getBoundingClientRect().top + 2, seen = 0;
+        for (var i = 0; i < pgs.length; i++) { var r = pgs[i].getBoundingClientRect(); if (r.top <= top) seen = parseInt(pgs[i].getAttribute('data-p'), 10) || seen; }
+        if (seen) n = seen;
+      }
+    }
     if (ft && !inColumn && ft.getAttribute('data-k') !== 'v' + n) {
       ft.setAttribute('data-k', 'v' + n);
       ft.innerHTML = '<span>' + ar(n) + '</span><span class="mih-fs">/</span><span>' + ar(604) + '</span>';
