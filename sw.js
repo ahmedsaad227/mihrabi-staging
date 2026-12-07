@@ -1,9 +1,10 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-bb0033c1c';
+const CACHE = 'mihrabi-v239-b9ad7f687';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
   './app.js',
+  './quran-v2/quran-v2.js', './quran-v2/quran-v2.css',
   './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png'
 ];

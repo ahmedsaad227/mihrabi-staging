@@ -4502,6 +4502,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return '<option value="' + i + '"' + sel + '>' + esc(MIH.isAr() ? c.ar : c.en) + '</option>';
     }).join('');
     return '<div class="view">' +
+      (MIH.quranV2Row ? MIH.quranV2Row() : '') +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('settings')) + '</h1></div></div>' +
       '<div class="card sub" id="privacy-note"><b>الخصوصية:</b> الأسئلة التي ترسل إلى محراب AI تعالج عبر خدمة ذكاء اصطناعي من طرف ثالث. لا ترسل بيانات شخصية أو خاصة. قد تستخدم المدخلات في الخدمات المجانية لتحسين الخدمة. بقية التطبيق (الصلاة، القرآن، الأذكار، البحث المحلي) تعمل على جهازك ولا ترسل شيئا.</div>' +
       '<div class="card">' +
@@ -16070,6 +16071,15 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       else if (parts.length >= 3 && parts[2] === 'all') { view = 'azkarCat'; html = MIH.views.azkarCat(parts[1]); }
       else if (parts.length >= 2) { view = 'azkarOne'; html = MIH.views.azkarOne(parts[1]); }
       else { view = 'azkar'; html = MIH.views.azkar(); }
+    }
+    else if ((parts[0] === 'mushaf' || parts[0] === 'mushaf-flow') &&
+             MIH.quranV2On !== false && typeof MIH.views.mushafV2 === 'function') {
+      /* quran-v2: the new mushaf component; the old reader stays untouched and
+         is reached the moment the flag in Settings is switched off */
+      view = parts[0] === 'mushaf-flow' ? 'mushafFlow' : 'mushafPage';
+      html = MIH.views.mushafV2(parts[0] === 'mushaf-flow'
+        ? ('flow/' + (parts[1] || '') + (parts[2] ? '/' + parts[2] : ''))
+        : ('page/' + (parts[1] || '')));
     }
     else if (parts[0] === 'mushaf-flow') {
       MIH._flowAyah = parts[2] ? parseInt(parts[2], 10) : 0;

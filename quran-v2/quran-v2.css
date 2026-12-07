@@ -1,0 +1,418 @@
+/* ============================================================================
+   MIHRABI — mushaf v2 (self-contained reader component)
+   Sections: layout · page mode · flow mode · auto bar · menu sheet · dark · motion
+   Rules kept from the app's identity: navy/cream, gold hairline accents,
+   no gradients, no glow, no blur, no green, no pink.
+   ========================================================================== */
+
+#mv2 {
+  --mv2-paper: #FFF8F0;
+  --mv2-rule: #E8DECB;
+  --mv2-accent: #244B69;
+  --mv2-gold: #A67C1E;
+  --mv2-fs: 25px;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+#mv2, #mv2 * { box-sizing: border-box; }
+
+/* ---------- top bar ---------- */
+#mv2 .mv2-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#mv2 .mv2-ico {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 700 17px/1 var(--font-ui);
+  padding: 0;
+  cursor: pointer;
+}
+#mv2 .mv2-ico:active { background: var(--bg-2); }
+#mv2 .mv2-title { flex: 1 1 auto; min-width: 0; text-align: center; }
+#mv2 .mv2-sura {
+  display: block;
+  font: 700 15px/1.3 var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mv2 .mv2-sub {
+  display: block;
+  font: 400 11.5px/1.4 var(--font-ui);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- stage ---------- */
+#mv2 .mv2-stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---------- bottom bar ---------- */
+#mv2 .mv2-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+#mv2 .mv2-fbtn {
+  flex: 1 1 0;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12.5px/1.2 var(--font-ui);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+#mv2 .mv2-fbtn[aria-pressed="true"] { border-color: var(--mv2-gold); color: var(--mv2-accent); }
+#mv2 .mv2-pos {
+  flex: 0 0 auto;
+  min-width: 84px;
+  text-align: center;
+  font: 600 12.5px/1.2 var(--font-ui);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================ PAGE MODE (horizontal) ====================== */
+#mv2 .mv2-x {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  direction: rtl;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+#mv2 .mv2-x::-webkit-scrollbar { width: 0; height: 0; display: none; }
+#mv2 .mv2-x .mv2-track { scrollbar-width: none; }
+#mv2 .mv2-x .mv2-track {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  height: 100%;
+}
+#mv2 .mv2-pg {
+  flex: 0 0 var(--mv2-pw, 100vw);
+  width: var(--mv2-pw, 100vw);
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+#mv2 .mv2-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--mv2-paper);
+  border: 1px solid var(--mv2-rule);
+  border-radius: 10px;
+  padding: 10px 10px 24px;
+  overflow: hidden;
+}
+#mv2 .mv2-sheet::after {
+  /* gold hairline frame, drawn not typed */
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(166, 124, 30, .38);
+  border-radius: 7px;
+  pointer-events: none;
+}
+#mv2 .mv2-ptext {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  direction: rtl;
+  text-align: justify;
+  text-align-last: center;
+  font-family: 'Uthmanic Hafs', 'Mihrabi Quran', 'Amiri Quran', serif;
+  font-size: var(--mv2-fs);
+  line-height: 1.62;
+  color: #1F2F40;
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+  padding: 0 4px;
+}
+#mv2 .mv2-pnum {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  text-align: center;
+  font: 600 11.5px/1 var(--font-ui);
+  color: #6B6250;
+  font-variant-numeric: tabular-nums;
+}
+#mv2 .mv2-psura {
+  flex: 0 0 auto;
+  text-align: center;
+  font: 700 13px/1.4 var(--font-ui);
+  color: var(--mv2-accent);
+  border-bottom: 1px solid var(--mv2-rule);
+  margin: 0 6px 6px;
+  padding-bottom: 5px;
+}
+
+/* ============================ FLOW MODE (vertical) ======================== */
+#mv2 .mv2-y {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: auto;
+  touch-action: pan-y;
+}
+#mv2 .mv2-y .mv2-track {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 14px 40vh;
+}
+#mv2 .mv2-surah {
+  margin: 18px 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--mv2-rule);
+  border-radius: 12px;
+  background: var(--mv2-paper);
+  text-align: center;
+  font: 700 15px/1.5 var(--font-ui);
+  color: var(--mv2-accent);
+}
+#mv2 .mv2-surah small { display: block; font: 400 11px/1.4 var(--font-ui); color: var(--muted); }
+#mv2 .mv2-basmala {
+  margin: 4px 0 10px;
+  text-align: center;
+  font-family: 'Uthmanic Hafs', 'Mihrabi Quran', 'Amiri Quran', serif;
+  font-size: calc(var(--mv2-fs) * .92);
+  color: #1F2F40;
+}
+#mv2 .mv2-juzmark {
+  margin: 14px 0;
+  text-align: center;
+  font: 600 12px/1.4 var(--font-ui);
+  color: var(--mv2-gold);
+  letter-spacing: 0;
+}
+#mv2 .mv2-juzmark::before,
+#mv2 .mv2-juzmark::after {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  margin: 0 8px;
+  vertical-align: middle;
+  background: var(--mv2-rule);
+}
+#mv2 .mv2-run {
+  direction: rtl;
+  text-align: justify;
+  text-align-last: right;
+  font-family: 'Uthmanic Hafs', 'Mihrabi Quran', 'Amiri Quran', serif;
+  font-size: var(--mv2-fs);
+  line-height: 2.1;
+  color: #1F2F40;
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+  margin: 0 0 10px;
+}
+#mv2 .mv2-ay { cursor: pointer; }
+#mv2 .mv2-ay.mv2-on { background: #F3E9CF; border-radius: 4px; }
+#mv2 .mv2-ayn {
+  display: inline-block;
+  margin: 0 2px;
+  font-family: 'Mihrabi Quran', 'Amiri Quran', serif;
+  font-size: .82em;
+  color: var(--mv2-gold);
+  white-space: nowrap;
+}
+
+/* ============================ AUTO BAR ==================================== */
+#mv2 .mv2-auto {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px -4px rgba(18, 36, 30, .28);
+  z-index: 5;
+  max-width: calc(100% - 20px);
+}
+#mv2 .mv2-auto[hidden] { display: none; }
+#mv2 .mv2-ab {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 700 14px/1 var(--font-ui);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+#mv2 .mv2-ab.mv2-main { background: var(--mv2-accent); color: #fff; border-color: var(--mv2-accent); }
+#mv2 .mv2-rem {
+  flex: 0 0 auto;
+  min-width: 46px;
+  text-align: center;
+  font: 600 12px/1 var(--font-ui);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#mv2 .mv2-dur {
+  flex: 0 0 auto;
+  width: 92px;
+  accent-color: var(--mv2-accent);
+}
+#mv2 .mv2-pause {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+#mv2 .mv2-pause[hidden] { display: none; }
+#mv2 .mv2-pause span {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(18, 36, 30, .62);
+  color: #fff;
+  font: 700 22px/64px var(--font-ui);
+  text-align: center;
+}
+
+/* ============================ MENU SHEET ================================== */
+#mv2 .mv2-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 36, 30, .34);
+  z-index: 8;
+}
+#mv2 .mv2-veil[hidden] { display: none; }
+#mv2 .mv2-sheetmenu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  max-height: 82%;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+#mv2 .mv2-sheetmenu[hidden] { display: none; }
+#mv2 .mv2-mrow { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+#mv2 .mv2-mrow:last-child { border-bottom: 0; }
+#mv2 .mv2-mlab { flex: 1 1 auto; font: 600 13px/1.4 var(--font-ui); }
+#mv2 .mv2-mval { font: 600 12.5px/1.4 var(--font-ui); color: var(--muted); }
+#mv2 .mv2-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+#mv2 .mv2-seg button {
+  border: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 12.5px/1 var(--font-ui);
+  padding: 9px 12px;
+  cursor: pointer;
+}
+#mv2 .mv2-seg button[aria-pressed="true"] { background: var(--mv2-accent); color: #fff; }
+#mv2 .mv2-sel, #mv2 .mv2-inp {
+  font: 600 12.5px/1 var(--font-ui);
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  max-width: 58%;
+}
+#mv2 .mv2-fsbtn {
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 700 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+#mv2 .mv2-note { font: 400 11.5px/1.6 var(--font-ui); color: var(--muted); padding: 6px 0 0; }
+#mv2 .mv2-go { width: 100%; margin-top: 8px; }
+
+/* ============================ DARK THEME ================================= */
+[data-theme="dark"] #mv2 .mv2-sheet,
+[data-theme="dark"] #mv2 .mv2-surah { background: #1E4060; border-color: #33617F; }
+[data-theme="dark"] #mv2 .mv2-ptext,
+[data-theme="dark"] #mv2 .mv2-basmala,
+[data-theme="dark"] #mv2 .mv2-run { color: #F5F0E6; }
+[data-theme="dark"] #mv2 .mv2-pnum { color: #C9C2B2; }
+[data-theme="dark"] #mv2 .mv2-ay.mv2-on { background: #33617F; }
+
+/* ============================ REDUCED MOTION ============================= */
+@media (prefers-reduced-motion: reduce) {
+  #mv2 .mv2-x, #mv2 .mv2-y { scroll-behavior: auto; }
+}
+
+/* ============================ SMALL / LANDSCAPE =========================== */
+@media (max-width: 380px) {
+  #mv2 .mv2-sheet { padding: 10px 9px 24px; }
+  #mv2 .mv2-pos { min-width: 72px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #mv2 .mv2-pg { padding: 4px 6px; }
+  #mv2 .mv2-sheet { padding: 8px 10px 22px; }
+  #mv2 .mv2-sheet { max-width: 460px; }
+}
