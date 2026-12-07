@@ -18897,6 +18897,14 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
       }).catch(function () { });
     });
     navigator.serviceWorker.addEventListener('controllerchange', function () {
+      /* a new worker has taken over: reload once, so the page, app.js and the
+         reader are all the new build without him clearing anything */
+      try {
+        if (navigator.serviceWorker.controller && !sessionStorage.getItem('mih.reloaded')) {
+          sessionStorage.setItem('mih.reloaded', '1');
+          setTimeout(function () { location.reload(); }, 80);
+        }
+      } catch (e) { }
       if (MIH.updateReady) MIH.showUpdateBar();
     });
   }
