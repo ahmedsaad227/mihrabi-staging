@@ -517,3 +517,18 @@ html[data-theme="dark"] #mv2 .mv2-basmala { color: #33280F !important; }
 #mv2 .mv2-sub { font: 700 13px/1.5 var(--font-ui) !important; color: #8A6A1F !important; }
 #mv2 .mv2-pos { font-weight: 700 !important; font-size: 13.5px !important; }
 #mv2 .mv2-rem { font-weight: 700 !important; }
+
+/* quick controls under the sheet: font size and juz duration, reachable while
+   reading, outside the paper so they never cover a line */
+#mv2 .mv2-quick { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); background: #FBF4E4;
+  border-top: 1px solid rgba(176,141,79,.35); }
+#mv2 .mv2-qlab { font: 600 11.5px/1 var(--font-ui); color: #8A6A1F; }
+#mv2 .mv2-qb { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(176,141,79,.45);
+  background: #FFFBF0; color: #4A3608; font: 700 15px/1 var(--font-ui); padding: 0; }
+#mv2 .mv2-qv { min-width: 30px; text-align: center; font: 700 12.5px/1 var(--font-ui); color: #4A3608; }
+#mv2 .mv2-qsep { width: 1px; height: 18px; background: rgba(176,141,79,.35); margin: 0 4px; }
+[data-theme="dark"] #mv2 .mv2-quick { background: #FBF4E4 !important; }
+[data-theme="dark"] #mv2 .mv2-qlab { color: #8A6A1F !important; }
+[data-theme="dark"] #mv2 .mv2-qv { color: #4A3608 !important; }
+[data-theme="dark"] #mv2 .mv2-qb { background: #FFFBF0 !important; color: #4A3608 !important; }

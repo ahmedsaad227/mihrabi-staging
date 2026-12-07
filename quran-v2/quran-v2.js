@@ -27,6 +27,9 @@
   };
   var isAr = function () { return !MIH.isAr || MIH.isAr(); };
   var T = function (ar, en) { return isAr() ? ar : en; };
+  /* small internal timings, used to keep the open path fast; invisible to the UI */
+  var __t = [];
+  function mk(n) { try { __t.push([n, Math.round(performance.now())]); window.__mv2t = __t; } catch (e) { } }
   var arNum = function (n) { return MIH.arNum ? MIH.arNum(n) : String(n); };
   var BASMALA = '\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650';
 
@@ -192,6 +195,7 @@
   }
 
   function buildPages() {
+    mk('build-start');
     var d = data(), i, html = '';
     for (i = 1; i <= d.total; i++) {
       html += '<div class="mv2-pg" data-p="' + i + '"><div class="mv2-sheet">' +
@@ -203,28 +207,35 @@
     R.el.track.className = 'mv2-track';
     R.el.track.innerHTML = html;
     R.el.pages = R.el.track.querySelectorAll('.mv2-pg');
+    R.el.pbox = [];
+    for (i = 0; i < R.el.pages.length; i++) {
+      R.el.pbox.push(R.el.pages[i].querySelector('.mv2-ptext'));
+    }
     R.rendered = {};
     setPageWidth();
+    mk('build-end');
   }
 
   function renderPageWindow(p) {
     var lo = Math.max(1, p - 2), hi = Math.min(604, p + 2), i, box;
-    for (i = 1; i <= 604; i++) {
-      if (i < lo || i > hi) {
-        if (R.rendered[i]) {
-          box = R.el.track.querySelector('.mv2-ptext[data-p="' + i + '"]');
-          if (box) box.innerHTML = '';
-          delete R.rendered[i];
-        }
+    var pb = R.el.pbox || [];
+    for (i = lo; i <= hi; i++) if (!R.rendered[i] || !pb[i - 1]) { /* fill below */ }
+    for (var k in R.rendered) {
+      var kk = +k;
+      if (kk < lo || kk > hi) {
+        box = pb[kk - 1];
+        if (box) box.innerHTML = '';
+        delete R.rendered[kk];
       }
     }
     for (i = lo; i <= hi; i++) {
       if (R.rendered[i]) continue;
-      box = R.el.track.querySelector('.mv2-ptext[data-p="' + i + '"]');
+      box = pb[i - 1];
       if (!box) continue;
       box.innerHTML = '<div class="mv2-pin">' + pageInner(i) + '</div>';
       R.rendered[i] = 1;
       fitPage(box);
+      if (!window.__mv2fill) { window.__mv2fill = Math.round(performance.now()); mk('fill'); }
     }
   }
 
@@ -257,7 +268,7 @@
     box.style.fontSize = base + 'px';
     var lo = floor, hi = cap;
     best = floor;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 7; i++) {
       mid = Math.round((lo + hi) / 2);
       box.style.fontSize = mid + 'px';
       h = contentH(box);
@@ -607,6 +618,17 @@
           '<span class="mv2-pos" id="mv2-pos"></span>' +
           '<button class="mv2-fbtn" data-mv2="auto" id="mv2-autoBtn" aria-pressed="false">' + esc(T('تلقائي', 'Auto')) + '</button>' +
         '</div>' +
+        '<div class="mv2-quick">' +
+          '<span class="mv2-qlab">' + esc(T('حجم الخط', 'Font')) + '</span>' +
+          '<button class="mv2-qb" data-mv2="fs-down" aria-label="-">\u2212</button>' +
+          '<span class="mv2-qv" id="mv2-qfs">' + arNum(S.fs) + '</span>' +
+          '<button class="mv2-qb" data-mv2="fs-up" aria-label="+">+</button>' +
+          '<span class="mv2-qsep"></span>' +
+          '<span class="mv2-qlab">' + esc(T('المدة', 'Duration')) + '</span>' +
+          '<button class="mv2-qb" data-mv2="dur-down" aria-label="-">\u2212</button>' +
+          '<span class="mv2-qv" id="mv2-qdur">' + arNum(S.juzMin) + ' ' + esc(T('د', 'min')) + '</span>' +
+          '<button class="mv2-qb" data-mv2="dur-up" aria-label="+">+</button>' +
+        '</div>' +
         '<div class="mv2-veil" id="mv2-veil" data-mv2="veil" hidden></div>' +
         '<div class="mv2-sheetmenu" id="mv2-menu" hidden>' + menuHtml() + '</div>' +
       '</div>';
@@ -645,8 +667,14 @@
   }
 
   function boot() {
+    mk('boot');
     var root = document.getElementById('mv2');
     if (!root || !R) return;
+    /* the router and the self-route can both mount us; never build the pages twice */
+    try {
+      if (R._bootAt && Date.now() - R._bootAt < 1500 && R.el.root === root) return;
+      R._bootAt = Date.now();
+    } catch (e) { }
     if (R.el.root && R.el.root !== root) R.bound = false;
     R.el.root = root;
     R.el.stage = document.getElementById('mv2-stage');
@@ -688,14 +716,21 @@
     } catch (e) { }
 
     if (R.mode === 'page') {
-      buildPages();
-      goToPage(R.page, true);
-      R.cur = pageRange(R.page)[0];
-      /* the stage only has its real width after the first layout */
+      /* paint the header, the paper and the controls first, then build the 604
+         page shells and the text: the screen is never blank while it opens */
+      mk('shell');
       requestAnimationFrame(function () {
-        setPageWidth();
-        renderPageWindow(R.page);
-        goToPage(R.page, true);
+        requestAnimationFrame(function () {
+          if (!document.getElementById('mv2')) return;
+          buildPages();
+          goToPage(R.page, true);
+          R.cur = pageRange(R.page)[0];
+          setPageWidth();
+          renderPageWindow(R.page);
+          goToPage(R.page, true);
+          paintChrome();
+          mk('filled');
+        });
       });
     } else {
       buildFlow();
@@ -819,11 +854,25 @@
     if (what === 'ap') { if (R.auto.paused) autoStart(); else autoPause(); return; }
     if (what === 'ac') { autoStop(); return; }
     if (what === 'ah') { R.el.abar.hidden = true; return; }
+    if (what === 'dur-up' || what === 'dur-down') {
+      var nm = Math.max(10, Math.min(40, S.juzMin + (what === 'dur-up' ? 1 : -1)));
+      if (nm !== S.juzMin) {
+        S.juzMin = nm; saveS(); deriveSpeed(); paintAuto();
+        var qd = document.getElementById('mv2-qdur');
+        if (qd) qd.textContent = arNum(S.juzMin) + ' ' + T('د', 'min');
+        var d2 = document.getElementById('mv2-dur'); if (d2) d2.value = String(S.juzMin);
+        var d3 = document.getElementById('mv2-dur2'); if (d3) d3.value = String(S.juzMin);
+        var l2 = document.getElementById('mv2-dur2lab'); if (l2) l2.textContent = arNum(S.juzMin) + ' ' + T('د', 'min');
+      }
+      return;
+    }
     if (what === 'fs-up' || what === 'fs-down') {
       var nf = Math.max(1, Math.min(5, S.fs + (what === 'fs-up' ? 1 : -1)));
       if (nf !== S.fs) setFontSize(nf);
       var lab = document.getElementById('mv2-fslab');
       if (lab) lab.textContent = arNum(S.fs) + ' / ' + arNum(5);
+      var qf = document.getElementById('mv2-qfs');
+      if (qf) qf.textContent = arNum(S.fs);
       return;
     }
     if (what === 'page-go') {
@@ -949,7 +998,10 @@
   }, true);
 
   /* ============================ VIEW ENTRY =============================== */
+  var _mAt = 0;
   MIH.views.mushafV2 = function (param) {
+    mk('entry');
+    _mAt = Date.now();
     try {
       var d = data();
       if (!d) throw new Error('quran data missing');
@@ -1023,6 +1075,7 @@
       var param = routeParam(location.hash);
       if (!param) { unmount(); return; }
       if (document.getElementById('mv2')) return;              /* the router mounted it */
+      if (Date.now() - _mAt < 1500) return;                    /* the router is mounting it right now */
       if (typeof MIH.views.mushafV2 !== 'function') return;
       var html = MIH.views.mushafV2(param);
       if (!html) return;
