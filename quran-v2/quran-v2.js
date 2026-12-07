@@ -194,6 +194,9 @@
     return out;
   }
 
+  var PCH = {}, FIT = {};
+  function pageHTML(p) { if (!PCH[p]) PCH[p] = pageInner(p); return PCH[p]; }
+
   function buildPages() {
     mk('build-start');
     var d = data(), i, html = '';
@@ -216,7 +219,7 @@
     mk('build-end');
   }
 
-  function renderPageWindow(p) {
+  function renderPageWindow(p, onlyP) {
     var lo = Math.max(1, p - 2), hi = Math.min(604, p + 2), i, box;
     var pb = R.el.pbox || [];
     for (i = lo; i <= hi; i++) if (!R.rendered[i] || !pb[i - 1]) { /* fill below */ }
@@ -232,8 +235,9 @@
       if (R.rendered[i]) continue;
       box = pb[i - 1];
       if (!box) continue;
-      box.innerHTML = '<div class="mv2-pin">' + pageInner(i) + '</div>';
+      box.innerHTML = '<div class="mv2-pin">' + pageHTML(i) + '</div>';
       R.rendered[i] = 1;
+      if (onlyP && i !== p) continue;   /* neighbours are fitted right after the first paint */
       fitPage(box);
       if (!window.__mv2fill) { window.__mv2fill = Math.round(performance.now()); mk('fill'); }
     }
@@ -261,6 +265,12 @@
   function fitPage(box) {
     var base = FS_PX[S.fs] || 25, i, mid, h, best;
     var floor = 9, cap = Math.round(base * 2.6);
+    /* the same page at the same sheet height always fits the same way, so a
+       re-render (the app redraws its shell) reuses the answer instead of
+       measuring the page again; a resize changes the key and refits */
+    var fkey = (box.getAttribute('data-p') || '0') + ':' + Math.round(box.clientHeight) + ':' + base;
+    var fc = FIT[fkey];
+    if (fc) { box.style.fontSize = fc.fs + 'px'; box.style.paddingTop = fc.pad + 'px'; box.style.overflowY = fc.ov; return; }
     box.style.paddingTop = '0px';
     box.style.overflowY = 'hidden';
     var avail = box.clientHeight - 4;
@@ -279,9 +289,14 @@
     h = contentH(box);
     /* a page that still does not fit at the floor scrolls inside itself: no
        line is ever cut at the paper's edge */
-    if (h > avail + 1) { box.style.overflowY = 'auto'; box.style.paddingTop = '0px'; return; }
+    if (h > avail + 1) {
+      box.style.overflowY = 'auto'; box.style.paddingTop = '0px';
+      FIT[fkey] = { fs: best, pad: 0, ov: 'auto' };
+      return;
+    }
     var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
     if (pad > 0) box.style.paddingTop = pad + 'px';
+    FIT[fkey] = { fs: best, pad: pad, ov: 'hidden' };
   }
 
   /* page geometry: in an RTL scroller the start (page 1) is the right edge and
@@ -719,17 +734,33 @@
       /* paint the header, the paper and the controls first, then build the 604
          page shells and the text: the screen is never blank while it opens */
       mk('shell');
+      var mine = R;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
+          /* the app can call the view twice for one open; only the newest mount
+             builds, or the pages and the fit are done twice for nothing */
+          if (mine !== R) return;
           if (!document.getElementById('mv2')) return;
           buildPages();
           goToPage(R.page, true);
           R.cur = pageRange(R.page)[0];
           setPageWidth();
-          renderPageWindow(R.page);
+          renderPageWindow(R.page, true);
           goToPage(R.page, true);
           paintChrome();
           mk('filled');
+          /* the pages either side get their type fitted after the current one is
+             on screen, so the reader is readable in the first frame */
+          requestAnimationFrame(function () {
+            if (mine !== R || !document.getElementById('mv2')) return;
+            var lo = Math.max(1, R.page - 2), hi = Math.min(604, R.page + 2), bx;
+            for (var q = lo; q <= hi; q++) {
+              if (q === R.page) continue;
+              bx = (R.el.pbox || [])[q - 1];
+              if (bx && R.rendered[q]) fitPage(bx);
+            }
+            mk('neighbours');
+          });
         });
       });
     } else {
