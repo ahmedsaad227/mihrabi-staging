@@ -869,11 +869,34 @@
     }
   };
 
-  /* re-boot if the app re-renders the view under us (theme change, save, etc.) */
+  /* the Settings page is assembled by several functions in the app, so the flag
+     row is placed in the rendered page instead of inside one of them */
+  function ensureSettingsRow() {
+    try {
+      var view = document.querySelector('.view');
+      if (!view) return;
+      var h1 = view.querySelector('.h1') || view.querySelector('h1');
+      if (!h1 || !/الإعدادات|Settings/.test(h1.textContent || '')) return;
+      if (view.querySelector('[data-action="quranv2-toggle"]')) return;
+      if (!MIH.quranV2Row) return;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = MIH.quranV2Row();
+      var node = wrap.firstChild;
+      if (!node) return;
+      var head = view.querySelector('.section-head');
+      if (head && head.parentNode === view) view.insertBefore(node, head);
+      else view.insertBefore(node, view.firstChild);
+    } catch (e) { }
+  }
+
+  /* re-boot if the app re-renders the view under us (theme change, save, etc.)
+     and keep the Settings flag row present on whichever page is showing */
   setInterval(function () {
-    if (!R || !R.el.root) return;
-    var root = document.getElementById('mv2');
-    if (root && root !== R.el.root) boot();
+    if (R && R.el.root) {
+      var root = document.getElementById('mv2');
+      if (root && root !== R.el.root) boot();
+    }
+    ensureSettingsRow();
   }, 600);
 
   /* the feature flag, one place for both the settings row and the reader */
