@@ -409,7 +409,7 @@
 
   /* ============================ 4. AUTO ================================== */
   function juzSecondsLeft() {
-    if (R.mode === 'page') return Math.max(0, (juzLastPage(R.juz) - R.page + 1) * R.auto.secPerPage);
+    if (R.mode === 'page') return Math.max(0, (juzLastPage(R.juz) - R.page + 1) * R.auto.secPerPage - R.auto.pageAcc);
     var st = R.el.stage, max = Math.max(1, st.scrollHeight - st.clientHeight);
     return Math.max(0, (max - st.scrollTop) / Math.max(0.000001, R.auto.pxPerMs) / 1000);
   }
@@ -547,6 +547,10 @@
     if (R.mode === 'flow') {
       var seed = R.flowS ? { s: R.flowS, a: R.flowA } : { s: S.last.s || 1, a: S.last.a || 1 };
       R.juz = Math.max(1, Math.min(30, juzOfPage(pageOf(seed.s, seed.a))));
+    } else {
+      /* the page is the truth: opening at page 100 must put the reader in that
+         page's juz, or the juz-end stop and the remaining time are wrong */
+      R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     }
     return '' +
       '<div id="mv2" data-mode="' + R.mode + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px">' +
@@ -691,7 +695,7 @@
       if (R.lock && Date.now() < R.lock) return;
       if (R.mode === 'page') {
         var p = currentPage();
-        if (p !== R.page) { R.page = p; R.cur = pageRange(p)[0]; renderPageWindow(p); paintChrome(); scheduleRemember(); }
+        if (p !== R.page) { R.page = p; R.juz = Math.max(1, Math.min(30, juzOfPage(p))); R.cur = pageRange(p)[0]; renderPageWindow(p); paintChrome(); scheduleRemember(); }
       } else {
         var t = topAyah();
         if (t && (t.s !== R.cur.s || t.a !== R.cur.a)) { R.cur = { s: t.s, a: t.a }; paintChrome(); scheduleRemember(); }
