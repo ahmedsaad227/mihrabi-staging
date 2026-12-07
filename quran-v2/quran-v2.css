@@ -421,3 +421,16 @@
   #mv2 .mv2-sheet { padding: 8px 10px 22px; }
   #mv2 .mv2-sheet { max-width: 460px; }
 }
+
+/* ============================ PAGE FIT / FOOTER ========================== */
+/* the page number reads page-then-total in that order, in an RTL page */
+/* the footer is laid out as three boxes, not as bidi text: page, slash, total,
+   left to right, so the order cannot flip with the page direction */
+#mv2 .mv2-pnum { display: flex; align-items: baseline; justify-content: center; gap: 6px; direction: ltr; }
+#mv2 .mv2-psep { opacity: .7; }
+/* the last line keeps the paper's own bottom margin, clear of the page number */
+#mv2 .mv2-sheet { padding-bottom: 32px; }
+/* in landscape the paper uses the full width so the fitted page stays legible */
+@media (max-height: 520px) {
+  #mv2 .mv2-sheet { max-width: none; }
+}

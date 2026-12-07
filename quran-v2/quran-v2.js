@@ -195,7 +195,7 @@
     for (i = 1; i <= d.total; i++) {
       html += '<div class="mv2-pg" data-p="' + i + '"><div class="mv2-sheet">' +
         '<div class="mv2-ptext" data-p="' + i + '"></div>' +
-        '<div class="mv2-pnum">' + arNum(i) + ' / ' + arNum(d.total) + '</div></div></div>';
+        '<div class="mv2-pnum" dir="ltr"><span>' + arNum(i) + '</span><span class="mv2-psep">/</span><span>' + arNum(d.total) + '</span></div></div></div>';
     }
     R.el.stage.className = 'mv2-stage mv2-x';
     R.el.track.className = 'mv2-track';
@@ -228,19 +228,43 @@
 
   /* text never gets cropped: shrink toward the floor first, then let that one
      page scroll inside itself rather than cut a line */
+  /* real height of the text itself: scrollHeight is clamped to the box, so it
+     cannot tell a full page from a half-empty one */
+  function contentH(box) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(box);
+      return r.getBoundingClientRect().height || 0;
+    } catch (e) { return box.scrollHeight || 0; }
+  }
+
   function fitPage(box) {
-    var base = FS_PX[S.fs] || 25, size = base, guard = 0;
-    var floor = Math.max(16, Math.round(base * 0.55));
+    var base = FS_PX[S.fs] || 25, size = base, guard = 0, h;
+    /* a page wider than it is tall (landscape) is fitted by height: the whole
+       page on the screen, centred, never scrolling inside itself */
+    var wide = box.clientHeight < box.clientWidth;
+    var floor = wide ? 8 : Math.max(14, Math.round(base * 0.55));
+    box.style.paddingTop = '0px';
     box.style.fontSize = size + 'px';
     box.style.overflowY = 'hidden';
-    /* a whole page always fits the screen: nothing is ever cut off. A page with
-       little text keeps the chosen size; a dense page is fitted down to the floor.
-       Below the floor the page scrolls inside itself rather than lose a line. */
-    while (box.scrollHeight > box.clientHeight + 1 && size > floor && guard++ < 40) {
+    while (size > floor && guard++ < 80) {
+      if (contentH(box) <= box.clientHeight - 2) break;
       size -= 1;
       box.style.fontSize = size + 'px';
     }
-    if (box.scrollHeight > box.clientHeight + 1) box.style.overflowY = 'auto';
+    /* grow back into any room left, so a short page fills the paper instead of
+       sitting at the top with blank space under it */
+    var g = 0;
+    while (size < Math.round(base * 1.9) && g++ < 80) {
+      box.style.fontSize = (size + 1) + 'px';
+      if (contentH(box) > box.clientHeight - 2) { box.style.fontSize = size + 'px'; break; }
+      size += 1;
+    }
+    /* centre the text block in the paper */
+    h = contentH(box);
+    var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
+    if (pad > 0) box.style.paddingTop = pad + 'px';
+    box.style.overflowY = 'hidden';
   }
 
   /* page geometry: in an RTL scroller the start (page 1) is the right edge and
