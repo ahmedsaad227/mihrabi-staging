@@ -468,9 +468,10 @@
 [data-theme="dark"] #mv2 .mv2-pnum { color: #8A6A1F !important; }
 [data-theme="dark"] #mv2 .mv2-ab { background: #FFFBF0 !important; color: #33280F !important; border-color: rgba(176, 141, 79, .35) !important; }
 
-/* the page stage never scrolls vertically: without this Chrome reserves a
-   scrollbar gutter and every page comes out 14px narrower than the screen */
-#mv2 .mv2-stage { overflow-y: hidden !important; }
+/* page mode never scrolls the stage vertically (a scrollbar gutter would make
+   every page 14px narrower than the screen); scroll mode must keep scrolling */
+#mv2[data-mode="page"] .mv2-stage { overflow-y: hidden !important; }
+#mv2[data-mode="flow"] .mv2-stage { overflow-y: auto !important; }
 
 /* the auto bar floats above the footer, over whatever the stage is showing */
 #mv2 .mv2-auto { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 6; }
@@ -481,3 +482,17 @@
 #mv2 .mv2-ab.mv2-main { background: #6B4F1D !important; color: #FFFBF0 !important; border-color: #6B4F1D !important; }
 [data-theme="dark"] #mv2 .mv2-auto { background: #FFFBF0 !important; }
 [data-theme="dark"] #mv2 .mv2-rem { color: #6B4F1D !important; }
+
+/* ---- fixes from his phone screenshot ---- */
+/* scroll mode always reads at the font-size setting, never at a page-fit size */
+#mv2[data-mode="flow"] .mv2-ptext { font-size: var(--mv2-fs) !important; padding-top: 0 !important; }
+/* the chosen look is the look: the reader stays on the warm paper in both app themes */
+html #mv2, html #mv2 .mv2-bar, html #mv2 .mv2-sheet { background-color: #FAF2E0 !important; }
+html #mv2 .mv2-bar { background-color: #FBF4E4 !important; }
+html #mv2, html #mv2 .mv2-ptext { color: #33280F !important; }
+html[data-theme="dark"] #mv2, html[data-theme="dark"] #mv2 .mv2-bar, html[data-theme="dark"] #mv2 .mv2-sheet { background-color: #FAF2E0 !important; }
+html[data-theme="dark"] #mv2 .mv2-bar { background-color: #FBF4E4 !important; }
+html[data-theme="dark"] #mv2, html[data-theme="dark"] #mv2 .mv2-ptext, html[data-theme="dark"] #mv2 .mv2-sura { color: #33280F !important; }
+html[data-theme="dark"] #mv2 .mv2-sub, html[data-theme="dark"] #mv2 .mv2-pnum { color: #8A6A1F !important; }
+html[data-theme="dark"] #mv2 .mv2-ico { background: #FFFBF0 !important; color: #6B4F1D !important; border-color: rgba(176,141,79,.35) !important; }
+html[data-theme="dark"] #mv2 .mv2-foot { background: #FAF2E0 !important; }

@@ -198,6 +198,7 @@
         '<div class="mv2-pnum" dir="ltr"><span>' + arNum(i) + '</span><span class="mv2-psep">/</span><span>' + arNum(d.total) + '</span></div></div></div>';
     }
     R.el.stage.className = 'mv2-stage mv2-x';
+    requestAnimationFrame(function () { syncPage(); });
     R.el.track.className = 'mv2-track';
     R.el.track.innerHTML = html;
     R.el.pages = R.el.track.querySelectorAll('.mv2-pg');
@@ -252,19 +253,28 @@
       size -= 1;
       box.style.fontSize = size + 'px';
     }
-    /* grow back into any room left, so a short page fills the paper instead of
-       sitting at the top with blank space under it */
-    var g = 0;
-    while (size < Math.round(base * 1.9) && g++ < 80) {
-      box.style.fontSize = (size + 1) + 'px';
-      if (contentH(box) > box.clientHeight - 2) { box.style.fontSize = size + 'px'; break; }
-      size += 1;
-    }
+    /* the chosen size is a ceiling, never a floor: the fit only ever shrinks.
+       Growing into spare room was tried and reverted - if the measurement is
+       taken before the Quran font has loaded it over-grows and the page shows
+       two giant lines. White space at the foot of a page is the better failure. */
+    if (size > base) size = base;
+    box.style.fontSize = size + 'px';
     /* centre the text block in the paper */
     h = contentH(box);
     var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
     if (pad > 0) box.style.paddingTop = pad + 'px';
     box.style.overflowY = 'hidden';
+    /* the first measurement can happen before the Quran font is ready, and the
+       fallback font is far more compact: measure again once it has loaded */
+    try {
+      if (!fitPage.armed && document.fonts && document.fonts.ready) {
+        fitPage.armed = 1;
+        document.fonts.ready.then(function () {
+          var all = document.querySelectorAll('#mv2 .mv2-ptext');
+          for (var k = 0; k < all.length; k++) fitPage(all[k]);
+        }).catch(function () { });
+      }
+    } catch (e) { }
   }
 
   /* page geometry: in an RTL scroller the start (page 1) is the right edge and
@@ -342,6 +352,27 @@
   }
 
   /* ---- 3c. chrome ---- */
+  /* the page the reader is really showing wins over any stored number: the
+     header, the surah name and the footer must never disagree */
+  function syncPage() {
+    try {
+      if (R.mode !== 'page' || !R.el.stage) return;
+      var st = R.el.stage, b = st.getBoundingClientRect(), mid = b.left + b.width / 2, best = null, bd = 1e9;
+      var pgs = st.querySelectorAll('.mv2-pg');
+      for (var i = 0; i < pgs.length; i++) {
+        var r = pgs[i].getBoundingClientRect();
+        if (!r.width) continue;
+        var d = Math.abs((r.left + r.width / 2) - mid);
+        if (d < bd) { bd = d; best = pgs[i]; }
+      }
+      if (!best) return;
+      var p = parseInt(best.getAttribute('data-p'), 10);
+      if (p && p >= 1 && p <= 604 && p !== R.page) {
+        R.page = p; R.cur = pageRange(p)[0]; renderPageWindow(p); paintChrome(); scheduleRemember();
+      }
+    } catch (e) { }
+  }
+
   function paintChrome() {
     if (!R.el.sura) return;
     var d = data();
