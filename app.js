@@ -4657,6 +4657,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var inner = s.h();
       if (sub[0] === 'city') inner += H(fieldOf(gen, '[data-action="city"]'));
       return '<div class="view">' +
+        (MIH.quranV2Row ? MIH.quranV2Row() : '') +
         '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/settings" style="margin-top:14px">' + esc(ar ? '‹ الإعدادات' : '‹ Settings') + '</button>' +
         '<div class="section-head" style="margin-top:10px"><h1 class="h1">' + esc(s.t) + '</h1></div>' +
         '<div class="card">' + inner + '</div></div>';
