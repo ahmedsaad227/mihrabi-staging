@@ -607,7 +607,7 @@
         '<button data-mv2="e-next" aria-pressed="' + (S.endOfJuz === 'next') + '">' + esc(T('الجزء التالي', 'Next juz')) + '</button></span></div>' +
       '<div class="mv2-mrow"><span class="mv2-mlab">' + esc(T('موضعي', 'My position')) + '</span>' +
         '<button class="mv2-fsbtn" data-mv2="mark" style="width:auto;padding:0 12px">' + esc(T('احفظ', 'Save')) + '</button></div>' +
-      '<button class="mv2-fbtn mv2-go" data-mv2="old">' + esc(T('المصحف القديم', 'Old mushaf')) + '</button>' +
+      '' +
       '<p class="mv2-note">' + esc(T('النص العثماني: مشروع تنزيل (CC BY 3.0) · فواصل الصفحات من بيانات تنزيل · الخط: KFGQPC Uthmanic Hafs.',
         'Uthmani text: Tanzil (CC BY 3.0) · page breaks from Tanzil metadata · font: KFGQPC Uthmanic Hafs.')) + '</p>';
   }
@@ -964,12 +964,9 @@
   }, 600);
 
   /* the feature flag, one place for both the settings row and the reader */
-  if (typeof MIH.quranV2On !== 'boolean') {
-    try {
-      var st = MIH.state || {};
-      MIH.quranV2On = st.quranV2 !== false;      /* new reader is the default */
-    } catch (e) { MIH.quranV2On = true; }
-  }
+  /* one reader now: the old mushaf is out of the app, so the flag is always on
+     and no stored value can bring the old reader back */
+  MIH.quranV2On = true;
   MIH.quranV2Set = function (on) {
     MIH.quranV2On = !!on;
     try { MIH.state.quranV2 = !!on; if (MIH.save) MIH.save(); } catch (e) { }
@@ -1033,6 +1030,7 @@
   };
 
   MIH.quranV2Row = function () {
+    return '';                                 /* no switch: nothing to show */
     var on = MIH.quranV2On !== false;
     return '<div class="card" style="margin-top:12px">' +
       '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +

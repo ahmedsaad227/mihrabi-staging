@@ -4502,7 +4502,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return '<option value="' + i + '"' + sel + '>' + esc(MIH.isAr() ? c.ar : c.en) + '</option>';
     }).join('');
     return '<div class="view">' +
-      (MIH.quranV2Row ? MIH.quranV2Row() : '') +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('settings')) + '</h1></div></div>' +
       '<div class="card sub" id="privacy-note"><b>الخصوصية:</b> الأسئلة التي ترسل إلى محراب AI تعالج عبر خدمة ذكاء اصطناعي من طرف ثالث. لا ترسل بيانات شخصية أو خاصة. قد تستخدم المدخلات في الخدمات المجانية لتحسين الخدمة. بقية التطبيق (الصلاة، القرآن، الأذكار، البحث المحلي) تعمل على جهازك ولا ترسل شيئا.</div>' +
       '<div class="card">' +
@@ -4657,8 +4656,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var inner = s.h();
       if (sub[0] === 'city') inner += H(fieldOf(gen, '[data-action="city"]'));
       return '<div class="view">' +
-        (MIH.quranV2Row ? MIH.quranV2Row() : '') +
-        '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/settings" style="margin-top:14px">' + esc(ar ? '‹ الإعدادات' : '‹ Settings') + '</button>' +
+          '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/settings" style="margin-top:14px">' + esc(ar ? '‹ الإعدادات' : '‹ Settings') + '</button>' +
         '<div class="section-head" style="margin-top:10px"><h1 class="h1">' + esc(s.t) + '</h1></div>' +
         '<div class="card">' + inner + '</div></div>';
     }
@@ -16074,9 +16072,10 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       else { view = 'azkar'; html = MIH.views.azkar(); }
     }
     else if ((parts[0] === 'mushaf' || parts[0] === 'mushaf-flow') &&
-             MIH.quranV2On !== false && typeof MIH.views.mushafV2 === 'function') {
-      /* quran-v2: the new mushaf component; the old reader stays untouched and
-         is reached the moment the flag in Settings is switched off */
+             typeof MIH.views.mushafV2 === 'function') {
+      /* quran-v2 is the only reader: every mushaf route lands here. The old
+         reader's code stays in the repo untouched but nothing routes to it,
+         so a rollback is this one condition. */
       view = parts[0] === 'mushaf-flow' ? 'mushafFlow' : 'mushafPage';
       html = MIH.views.mushafV2(parts[0] === 'mushaf-flow'
         ? ('flow/' + (parts[1] || '') + (parts[2] ? '/' + parts[2] : ''))
