@@ -471,3 +471,6 @@
 /* the page stage never scrolls vertically: without this Chrome reserves a
    scrollbar gutter and every page comes out 14px narrower than the screen */
 #mv2 .mv2-stage { overflow-y: hidden !important; }
+
+/* the auto bar floats above the footer, over whatever the stage is showing */
+#mv2 .mv2-auto { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 6; }

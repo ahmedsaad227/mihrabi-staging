@@ -22045,7 +22045,7 @@ window.mihTapOk = function (btn, on) {
 
   /* 4. if the first screen never renders, say so instead of showing a dead shell */
   setTimeout(function () {
-    try { if (!document.querySelector('.view') && !document.querySelector('.am-reader')) bar('BOOT no screen rendered'); } catch (e) { }
+    try { if (!document.querySelector('.view') && !document.querySelector('.am-reader') && !document.getElementById('mv2')) bar('BOOT no screen rendered'); } catch (e) { }
   }, 7000);
 })();
 /* auto-geo: follow the device */

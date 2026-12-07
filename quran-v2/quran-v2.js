@@ -624,6 +624,9 @@
     R.el.pos = document.getElementById('mv2-pos');
     R.el.modeBtn = document.getElementById('mv2-mode');
     R.el.abar = document.getElementById('mv2-abar');
+    /* the auto bar lives over the screen, not inside the scrolling track: inside
+       it, page mode scrolls it away to page one and the controls vanish */
+    try { if (R.el.abar && R.el.abar.parentNode !== R.el.root) R.el.root.appendChild(R.el.abar); } catch (e) { }
     R.el.apBtn = document.getElementById('mv2-ap');
     R.el.rem = document.getElementById('mv2-rem');
     R.el.dur = document.getElementById('mv2-dur');
