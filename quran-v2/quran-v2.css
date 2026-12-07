@@ -474,3 +474,10 @@
 
 /* the auto bar floats above the footer, over whatever the stage is showing */
 #mv2 .mv2-auto { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 6; }
+/* the auto bar belongs to the warm paper, not to the navy chrome */
+#mv2 .mv2-auto { background: #FFFBF0 !important; border: 1px solid rgba(176,141,79,.45) !important; box-shadow: 0 2px 8px -4px rgba(120,90,28,.35) !important; }
+#mv2 .mv2-auto .mv2-rem { color: #6B4F1D !important; }
+#mv2 .mv2-ab { background: #FBF4E4 !important; border-color: rgba(176,141,79,.45) !important; color: #4A3608 !important; }
+#mv2 .mv2-ab.mv2-main { background: #6B4F1D !important; color: #FFFBF0 !important; border-color: #6B4F1D !important; }
+[data-theme="dark"] #mv2 .mv2-auto { background: #FFFBF0 !important; }
+[data-theme="dark"] #mv2 .mv2-rem { color: #6B4F1D !important; }
