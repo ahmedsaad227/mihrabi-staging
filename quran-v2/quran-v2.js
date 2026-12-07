@@ -242,8 +242,9 @@
     var st = R.el.stage;
     if (!st) return;
     var w = st.clientWidth;
-    if (!w || R.pw === w) return;
-    R.pw = w;
+    if (!w) return;
+    if (R.pw === w && R.pwDone) return;
+    R.pw = w; R.pwDone = true;
     R.el.root.style.setProperty('--mv2-pw', w + 'px');
     var list = st.querySelectorAll('.mv2-pg');
     for (var i = 0; i < list.length; i++) {
