@@ -23377,7 +23377,8 @@ window.MP_NOFIT = 1;
     if (m.p !== curPage) { curPage = m.p; label(m.p); }
     if (Date.now() - lastExtend < 120) return;
     if (m.botGap > -300 && winTo < MAX) { lastExtend = Date.now(); suppressUntil = Date.now() + 160; extendDown(); var m2 = measure(); curPage = m2.p; label(m2.p); return; }
-    if (m.topGap > -300 && winFrom > 1 && st.scrollTop > 0) { lastExtend = Date.now(); suppressUntil = Date.now() + 160; extendUp(); var m3 = measure(); curPage = m3.p; label(m3.p); return; }
+    var stS = document.getElementById('mp-stage');
+    if (m.topGap > -300 && winFrom > 1 && stS && stS.scrollTop > 0) { lastExtend = Date.now(); suppressUntil = Date.now() + 160; extendUp(); var m3 = measure(); curPage = m3.p; label(m3.p); return; }
   }
   function sync() {
     if (!vert()) {
