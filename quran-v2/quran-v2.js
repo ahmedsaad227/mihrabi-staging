@@ -623,7 +623,7 @@
       R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     }
     return '' +
-      '<div id="mv2" data-mode="' + R.mode + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px">' +
+      '<div id="mv2" data-mode="' + R.mode + '" data-route="' + esc(param) + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px">' +
         '<div class="mv2-bar">' +
           '<button class="mv2-ico" data-mv2="back" aria-label="' + esc(T('رجوع', 'Back')) + '">\u2039</button>' +
           '<div class="mv2-title"><span class="mv2-sura" id="mv2-sura"></span><span class="mv2-sub" id="mv2-sub"></span></div>' +
@@ -704,6 +704,14 @@
     } catch (e) { }
     if (R.el.root && R.el.root !== root) R.bound = false;
     R.el.root = root;
+    /* exactly one reader in the page: an earlier mount left behind by the app's
+       own re-render is removed, or he sees the old page on top of the new one */
+    try {
+      var all = document.querySelectorAll('#mv2');
+      for (var mi = 0; mi < all.length; mi++) {
+        if (all[mi] !== root && all[mi].parentNode) all[mi].parentNode.removeChild(all[mi]);
+      }
+    } catch (e) { }
     R.el.stage = document.getElementById('mv2-stage');
     R.el.track = document.getElementById('mv2-track');
     R.el.sura = document.getElementById('mv2-sura');
@@ -1120,16 +1128,24 @@
     return null;
   }
   function unmount() {
-    var el = document.getElementById('mv2');
-    if (el && el.parentNode) el.parentNode.removeChild(el);
+    /* more than one reader can be in the page if the app and the self-route both
+       mounted; the top one is what he sees, so drop them all */
+    var ns = document.querySelectorAll('#mv2');
+    for (var i = 0; i < ns.length; i++) { if (ns[i].parentNode) ns[i].parentNode.removeChild(ns[i]); }
   }
   function selfRoute() {
     try {
       if (MIH.quranV2On === false) { unmount(); return; }
       var param = routeParam(location.hash);
       if (!param) { unmount(); return; }
-      if (document.getElementById('mv2')) return;              /* the router mounted it */
       if (Date.now() - _mAt < 1500) return;                    /* the router is mounting it right now */
+      var ex = document.getElementById('mv2');
+      if (ex) {
+        /* a reader is already up: if it is showing another page, replace it so
+           there is exactly one reader and it is the page in the address bar */
+        if (ex.getAttribute('data-route') === param) return;
+        unmount();
+      }
       if (typeof MIH.views.mushafV2 !== 'function') return;
       var html = MIH.views.mushafV2(param);
       if (!html) return;
