@@ -761,6 +761,17 @@
           goToPage(R.page, true);
           paintChrome();
           mk('filled');
+          /* the track can still be laying out when the first scroll happens (the
+             app re-renders the view under us), which leaves the reader showing
+             page one while the header says the page he asked for; settle it */
+          var settle = function () {
+            if (mine !== R || !document.getElementById('mv2')) return;
+            setPageWidth();
+            goToPage(R.page, true);
+          };
+          requestAnimationFrame(settle);
+          setTimeout(settle, 120);
+          setTimeout(settle, 400);
           /* the pages either side get their type fitted after the current one is
              on screen, so the reader is readable in the first frame */
           requestAnimationFrame(function () {
