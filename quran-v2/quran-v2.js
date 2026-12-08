@@ -595,6 +595,12 @@
 
   /* ============================ BOOT / BINDING ============================ */
   function html(param) {
+    /* the app re-renders the view with the route it captured earlier, which can
+       drag him back to the page he opened on; the address bar is the truth */
+    try {
+      var hp = routeParam(location.hash);
+      if (hp && hp !== String(param || '')) param = hp;
+    } catch (e) { }
     var parts = String(param || '').split('/');
     loadS();
     R = newReader();
