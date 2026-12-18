@@ -988,3 +988,9 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 /* A compact drawer overlays the page without changing the reading area. */
 #mvi .mvi-dw{width:min(70vw,300px);max-width:calc(100% - 72px);box-sizing:border-box;overscroll-behavior:contain}
 #mvi .mvi-veil{background:rgba(6,14,24,.18)}
+
+/* The panel starts at the top, keeps its close control in reach, and stops above
+   the bottom bar so the page can still be left while it is open. */
+#mvi .mvi-dw{display:block;align-content:flex-start;padding-top:6px}
+#mvi .mvi-dw .mvi-dh{position:sticky;top:0;z-index:2;background:#122234;padding:6px 2px 8px}
+#mvi .mvi-cx{min-width:34px;height:34px}

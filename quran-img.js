@@ -368,6 +368,10 @@
       if (v.mode==='page') setTimeout(warmAround,0);
     }
     /* The moving cells have their dimensions and image pixels prepared off the hot path. */
+    /* ---- page-turn direction: the only place it is decided ----
+       TURN_DIR = 1  : a rightward swipe advances, the next page enters from the left
+       TURN_DIR = -1 : a leftward swipe advances, the next page enters from the right */
+    var TURN_DIR = 1;
     var warm = {}, turnSerial = 0, moving = [];
     function warmPlate(p) {
       if (p < 1 || p > TOTAL || st().mode !== 'page') return null;
@@ -427,7 +431,7 @@
         if (!ok) { delete warm[p]; turning=false; toast(T('تعذّر تحميل الصفحة. حاول مرة أخرى.', 'Page did not load. Try again.')); return; }
         placeWarm(entry,1-old);
         to.classList.add('on');
-        var incoming=dir>0 ? '100%' : '-100%', outgoing=dir>0 ? '-100%' : '100%';
+        var incoming=dir*TURN_DIR>0 ? '-100%' : '100%', outgoing=dir*TURN_DIR>0 ? '100%' : '-100%';
         var finished=false;
         function done() {
           if (finished || serial!==turnSerial) return;
@@ -631,6 +635,30 @@
     }
 
     /* ---------------- which ayah did he touch ---------------- */
+    /* the number in its rosette, or else the ayah whose words were touched */
+    function resolveTap(p, ix, iy) {
+      var hit = resolveRosette(p, ix, iy);
+      if (hit) { hit.rosette = true; return hit; }
+      var w = resolveAyah(p, ix, iy);
+      if (w) w.rosette = false;
+      return w;
+    }
+    function resolveAyah(p, ix, iy) {
+      var rows = pageAyahs(p), best = null, bd = 1e9, word = null;
+      for (var i=0;i<rows.length;i++) {
+        var r = rows[i];
+        if (r.x != null) {
+          var dx=r.x-ix, dy=r.y-iy, d=dx*dx+dy*dy;
+          if (d<bd) { best=r; bd=d; }
+        }
+        for (var k=0;k<r.bands.length;k++) {
+          var b=r.bands[k];
+          if (ix>=b[0] && ix<b[0]+b[2] && iy>=b[1] && iy<b[1]+b[3]) { word=r; break; }
+        }
+      }
+      if (best && bd<=Math.pow(natSize(p).w*.019,2)) return {r:best,near:true};
+      return word ? {r:word,near:false} : null;
+    }
     function resolveRosette(p, ix, iy) {
       var rows=pageAyahs(p), hit=null, best=1;
       /* Use only the number's interior, never the ayah bands as input targets. */
@@ -652,7 +680,7 @@
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
             var ir = plateRect(im, pp, true);
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
-            return wrap(pp, resolveRosette(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
+            return wrap(pp, resolveTap(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
         }
         return null;
@@ -661,9 +689,9 @@
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
-      return wrap(p, resolveRosette(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
+      return wrap(p, resolveTap(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
     }
-    function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
+    function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near, rosette: !!hit.rosette } : null; }
 
     /* The plate provides a verse-end marker, not word or line bounds. */
     var CARD = null;
@@ -798,8 +826,34 @@
     }
     /* ---------------- the drawer ---------------- */
     function dw() { var d = q('mvi-dw'); return d; }
-    function openDrawer() { var d = dw(), v = q('mvi-veil'); if (!d) return; d.hidden = false; d.classList.add('on'); if (v) v.hidden = false; q('mvi').__dw = 1; drawDrawer(); }
-    function closeDrawer() { var d = dw(), v = q('mvi-veil'); if (d) { d.hidden = true; d.classList.remove('on'); } if (v) v.hidden = true; if (q('mvi')) q('mvi').__dw = 0; }
+    /* The panel stops above the bottom bar so the page can still be left while it is
+       open, and one back gesture closes it instead of leaving the page. */
+    function panelBounds(d) {
+      var bar = q('mvi-nav'), root = q('mvi');
+      if (!d || !root) return;
+      /* start under the reader's top bar so its own controls stay reachable, and
+         run to the bottom of the page area */
+      var r = bar ? bar.getBoundingClientRect() : null;
+      var top = r && r.height ? Math.round(r.bottom) : 0;
+      d.style.top = top + 'px';
+      d.style.bottom = '0';
+    }
+    function openDrawer() {
+      var d = dw(), v = q('mvi-veil'); if (!d) return;
+      var root = q('mvi');
+      if (root && root.classList.contains('no-bars')) root.classList.remove('no-bars');
+      d.hidden = false; d.classList.add('on'); if (v) v.hidden = false;
+      panelBounds(d); d.scrollTop = 0;
+      q('mvi').__dw = 1; drawDrawer();
+      try { history.pushState({ mviDw: 1 }, ''); } catch (e) { }
+    }
+    function closeDrawer(fromBack) {
+      var d = dw(), v = q('mvi-veil'), was = q('mvi') && q('mvi').__dw;
+      if (d) { d.hidden = true; d.classList.remove('on'); }
+      if (v) v.hidden = true;
+      if (q('mvi')) q('mvi').__dw = 0;
+      if (was && !fromBack) { try { if (history.state && history.state.mviDw) history.back(); } catch (e) { } }
+    }
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
@@ -1150,7 +1204,7 @@
         x0 = null;
         if (moved) {
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
-            turn(dx < 0 ? 1 : -1);
+            turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
           return;
         }
@@ -1159,9 +1213,9 @@
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
-        if (!(CARD && CARD.s === h.s && CARD.a === h.a)) {
-          if (!isFav(h.s, h.a)) toggleFav(h.s, h.a);
-          if (h.near) { S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
+        /* the menu comes from touching the ayah; the bookmark comes only from its number */
+        if (h.rosette) {
+          if (!isFav(h.s, h.a)) { toggleFav(h.s, h.a); S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
         }
         openCard(h.s, h.a, h.p);
       }, { passive: true });
@@ -1327,10 +1381,13 @@
       loadAyat(function () { paintMarks(); });
       loadGeometry();
     }
+    window.addEventListener('popstate', function () {
+      if (q('mvi') && q('mvi').__dw) closeDrawer(true);
+    });
     document.addEventListener('keydown', function (e) {
       if (!q('mvi')) return;
-      if (e.key === 'ArrowLeft') goPage(page() + 1);
-      else if (e.key === 'ArrowRight') goPage(page() - 1);
+      if (e.key === 'ArrowLeft') goPage(page() - TURN_DIR);
+      else if (e.key === 'ArrowRight') goPage(page() + TURN_DIR);
     });
     setInterval(function () {
       var root=q('mvi');
