@@ -134,7 +134,6 @@
   max-width: var(--mv2-pw, 100vw);
   height: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -532,3 +531,36 @@ html[data-theme="dark"] #mv2 .mv2-basmala { color: #33280F !important; }
 [data-theme="dark"] #mv2 .mv2-qlab { color: #8A6A1F !important; }
 [data-theme="dark"] #mv2 .mv2-qv { color: #4A3608 !important; }
 [data-theme="dark"] #mv2 .mv2-qb { background: #FFFBF0 !important; color: #4A3608 !important; }
+
+/* two-segment mode switch: both modes visible on the reader screen, no menu */
+#mv2 .mv2-modes { flex: 1 1 0; display: flex; gap: 4px; }
+#mv2 .mv2-modes .mv2-mseg { flex: 1 1 0; min-height: 34px; font-size: 12px; padding: 4px 2px; border-radius: 10px; }
+#mv2 .mv2-modes .mv2-mseg[aria-pressed="true"] { background: var(--mv2-accent, #B08D4F); border-color: var(--mv2-accent, #B08D4F); color: #FFFDF6; font-weight: 700; }
+
+/* ============================ WHITE AND BLACK ============================
+   Dec 18: he asked for the brown gone — white sheet, black text, nothing cream
+   or gold anywhere in the reader. Same layout, same fonts, same positions.
+   The app's own stylesheet carries !important rules on its shell, so these are
+   written at a specificity the app's rules cannot beat. */
+html:root:root:root:root:root #mv2, html:root:root:root:root:root #mv2 * { --mv2-paper: #FFFFFF; --mv2-rule: #E3E3E3; --mv2-accent: #111111; --mv2-gold: #111111; }
+html:root:root:root:root:root #mv2 { background: #FFFFFF !important; color: #000000 !important; }
+html:root:root:root:root:root #mv2 .mv2-bar { background: #FFFFFF !important; border-bottom: 1px solid #E3E3E3 !important; color: #000 !important; box-shadow: none !important; }
+html:root:root:root:root:root #mv2 .mv2-title, html:root:root:root:root:root #mv2 .mv2-sura { color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-sub { color: #666666 !important; }
+html:root:root:root:root:root #mv2 .mv2-ico { background: #FFFFFF !important; border: 1px solid #E3E3E3 !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-sheet { background: #FFFFFF !important; border: 1px solid #DDDDDD !important; box-shadow: none !important; }
+html:root:root:root:root:root #mv2 .mv2-sheet::after { border-color: #E3E3E3 !important; }
+html:root:root:root:root:root #mv2 .mv2-ptext, html:root:root:root:root:root #mv2 .mv2-ay, html:root:root:root:root:root #mv2 .mv2-run, html:root:root:root:root:root #mv2 .mv2-ayn { color: #000000 !important; }
+html:root:root:root:root:root #mv2 .mv2-pnum, html:root:root:root:root:root #mv2 .mv2-psep { color: #666666 !important; }
+html:root:root:root:root:root #mv2 .mv2-foot, html:root:root:root:root:root #mv2 .mv2-quick { background: #FFFFFF !important; border-color: #E3E3E3 !important; }
+html:root:root:root:root:root #mv2 .mv2-fbtn, html:root:root:root:root:root #mv2 .mv2-qb { background: #FFFFFF !important; border: 1px solid #DDDDDD !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-fbtn[aria-pressed="true"] { border-color: #111 !important; color: #000 !important; background: #F2F2F2 !important; }
+html:root:root:root:root:root #mv2 .mv2-modes .mv2-mseg[aria-pressed="true"] { background: #111111 !important; border-color: #111111 !important; color: #FFFFFF !important; }
+html:root:root:root:root:root #mv2 .mv2-qlab, html:root:root:root:root:root #mv2 .mv2-qv, html:root:root:root:root:root #mv2 .mv2-pos { color: #333333 !important; }
+html:root:root:root:root:root #mv2 .mv2-juzmark, html:root:root:root:root:root #mv2 .mv2-surah-card, html:root:root:root:root:root #mv2 .mv2-shead { background: #FFFFFF !important; border-color: #E3E3E3 !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-ab { background: #FFFFFF !important; border-color: #DDDDDD !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-ab.mv2-main { background: #111111 !important; border-color: #111111 !important; color: #FFFFFF !important; }
+html:root:root:root:root:root #mv2 .mv2-rem { color: #333 !important; }
+html:root:root:root:root:root #mv2 .mv2-sheetmenu, html:root:root:root:root:root #mv2 .mv2-menu-inner { background: #FFFFFF !important; border-color: #E3E3E3 !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-pause { background: #FFFFFF !important; border-color: #DDDDDD !important; color: #000 !important; }
+html:root:root:root:root:root #mv2 .mv2-track { color: #000 !important; background: #FFFFFF !important; }

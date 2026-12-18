@@ -166,8 +166,14 @@
     };
   }
 
+  /* U+06DE (۞ start of rub' al-hizb) is in the Tanzil text as a marker, and the
+     bundled font has no glyph for it, so it lands as a small black circle between
+     the words. It is removed from the DISPLAY only: the text and the data are not
+     touched, and the ayah number is still shown by our own marker below. */
+  function cleanText(t) { return String(t).replace(/\u06DE/g, '').replace(/\s{2,}/g, ' '); }
+
   function ayahSpan(x) {
-    return '<span class="mv2-ay" data-s="' + x.s + '" data-a="' + x.a + '">' + esc(x.t) +
+    return '<span class="mv2-ay" data-s="' + x.s + '" data-a="' + x.a + '">' + esc(cleanText(x.t)) +
       ' <span class="mv2-ayn">\uFD3F' + arNum(x.a) + '\uFD3E</span></span> ';
   }
 
@@ -268,13 +274,28 @@
      which the whole page still fits, then centre it. A page can never overflow
      the paper: if even the floor does not fit, the floor is used and the page
      scrolls inside itself rather than clip a line. */
+  /* a phone changes the sheet size under us: the browser bar hides or shows,
+     the app redraws its shell, the footer lands after the first paint. Every one
+     of those moves the sheet, so the page on screen is measured again rather
+     than keeping a fit that was computed for a different height. */
+  function refitVisible() {
+    if (R.mode !== 'page' || !R.el.stage) return;
+    setPageWidth();
+    var pb = R.el.pbox || [];
+    var lo = Math.max(1, R.page - 2), hi = Math.min(604, R.page + 2);
+    for (var i = lo; i <= hi; i++) {
+      var bx = pb[i - 1];
+      if (bx && R.rendered[i]) { bx.style.paddingTop = '0px'; fitPage(bx); }
+    }
+  }
+
   function fitPage(box) {
     var base = FS_PX[S.fs] || 25, i, mid, h, best;
     var floor = 9, cap = Math.round(base * 2.6);
     /* the same page at the same sheet height always fits the same way, so a
        re-render (the app redraws its shell) reuses the answer instead of
        measuring the page again; a resize changes the key and refits */
-    var fkey = (box.getAttribute('data-p') || '0') + ':' + Math.round(box.clientHeight) + ':' + base;
+    var fkey = (box.getAttribute('data-p') || '0') + ':' + Math.round(box.clientWidth) + 'x' + Math.round(box.clientHeight) + ':' + base;
     var fc = FIT[fkey];
     if (fc) { box.style.fontSize = fc.fs + 'px'; box.style.paddingTop = fc.pad + 'px'; box.style.overflowY = fc.ov; return; }
     box.style.paddingTop = '0px';
@@ -291,7 +312,22 @@
       if (h <= avail) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
       if (lo > hi) break;
     }
+    /* the search can stop a step or two short (line breaks move in jumps);
+       grow while it still fits so the page really fills the sheet */
+    var grew = 0;
     box.style.fontSize = best + 'px';
+    while (best < cap && grew < 8) {
+      box.style.fontSize = (best + 1) + 'px';
+      if (contentH(box) <= avail) { best++; grew++; } else { box.style.fontSize = best + 'px'; break; }
+    }
+    /* line breaks move in whole steps, so a whole-pixel size can leave a gap;
+       a quarter-pixel of growth at a time closes most of it */
+    var frac = best;
+    for (var q = 1; q <= 4; q++) {
+      box.style.fontSize = (best + q * 0.25) + 'px';
+      if (contentH(box) <= avail) frac = best + q * 0.25; else break;
+    }
+    box.style.fontSize = frac + 'px';
     h = contentH(box);
     /* a page that still does not fit at the floor scrolls inside itself: no
        line is ever cut at the paper's edge */
@@ -302,7 +338,7 @@
     }
     var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
     if (pad > 0) box.style.paddingTop = pad + 'px';
-    FIT[fkey] = { fs: best, pad: pad, ov: 'hidden' };
+    FIT[fkey] = { fs: frac, pad: pad, ov: 'hidden' };
   }
 
   /* page geometry: in an RTL scroller the start (page 1) is the right edge and
@@ -414,7 +450,9 @@
     R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz) +
       ' · ' + T('صفحة ', 'Page ') + arNum(p) + T(' من ', ' of ') + arNum(d.total);
     R.el.pos.textContent = arNum(p) + ' / ' + arNum(d.total);
-    if (R.el.modeBtn) R.el.modeBtn.textContent = R.mode === 'page' ? T('وضع التمرير', 'Scroll mode') : T('وضع الصفحات', 'Page mode');
+    var mp = document.getElementById('mv2-mpage'), mf = document.getElementById('mv2-mflow');
+    if (mp) mp.setAttribute('aria-pressed', R.mode === 'page' ? 'true' : 'false');
+    if (mf) mf.setAttribute('aria-pressed', R.mode === 'flow' ? 'true' : 'false');
     paintAuto();
   }
 
@@ -641,7 +679,10 @@
           '<div class="mv2-pause" id="mv2-pause" hidden><span>\u23F8</span></div>' +
         '</div>' +
         '<div class="mv2-foot">' +
-          '<button class="mv2-fbtn" data-mv2="mode" id="mv2-mode" aria-pressed="false"></button>' +
+          '<div class="mv2-modes" role="group" aria-label="' + esc(T('وضع القراءة', 'Reading mode')) + '">' +
+            '<button class="mv2-fbtn mv2-mseg" data-mv2="mode-page" id="mv2-mpage" aria-pressed="false">' + esc(T('أفقي', 'Page')) + '</button>' +
+            '<button class="mv2-fbtn mv2-mseg" data-mv2="mode-flow" id="mv2-mflow" aria-pressed="false">' + esc(T('عمودي', 'Scroll')) + '</button>' +
+          '</div>' +
           '<span class="mv2-pos" id="mv2-pos"></span>' +
           '<button class="mv2-fbtn" data-mv2="auto" id="mv2-autoBtn" aria-pressed="false">' + esc(T('تلقائي', 'Auto')) + '</button>' +
         '</div>' +
@@ -769,6 +810,15 @@
           goToPage(R.page, true);
           paintChrome();
           mk('filled');
+          setTimeout(refitVisible, 250);
+          setTimeout(refitVisible, 800);
+          /* the first measurement can run on the fallback font, which is wider;
+             once the real face is in, every cached fit is stale */
+          try {
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+              FIT = {}; setTimeout(refitVisible, 60); setTimeout(refitVisible, 400);
+            });
+          } catch (e) { }
           /* the track can still be laying out when the first scroll happens (the
              app re-renders the view under us), which leaves the reader showing
              page one while the header says the page he asked for; settle it */
@@ -807,9 +857,20 @@
     try {
       if (window.ResizeObserver && !R.ro) {
         R.ro = new ResizeObserver(function () {
-          if (R.mode === 'page' && R.el.stage) setPageWidth();
+          if (R.mode !== 'page' || !R.el.stage) return;
+          var w = R.el.stage.clientWidth, h = R.el.stage.clientHeight;
+          if (w === R.lastW && h === R.lastH) return;
+          R.lastW = w; R.lastH = h;
+          refitVisible();
         });
         R.ro.observe(R.el.stage);
+        try {
+          if (window.visualViewport && !R.vv) {
+            R.vv = 1;
+            window.visualViewport.addEventListener('resize', function () { setTimeout(refitVisible, 60); });
+            window.addEventListener('orientationchange', function () { setTimeout(refitVisible, 200); });
+          }
+        } catch (e) { }
       }
     } catch (e) { }
   }
@@ -827,7 +888,7 @@
       if (R.lock && Date.now() < R.lock) return;
       if (R.mode === 'page') {
         var p = currentPage();
-        if (p !== R.page) { R.page = p; R.juz = Math.max(1, Math.min(30, juzOfPage(p))); R.cur = pageRange(p)[0]; renderPageWindow(p); paintChrome(); scheduleRemember(); }
+        if (p !== R.page) { R.page = p; R.juz = Math.max(1, Math.min(30, juzOfPage(p))); R.cur = pageRange(p)[0]; renderPageWindow(p); paintChrome(); scheduleRemember(); if (R.zReset) R.zReset(); }
       } else {
         var t = topAyah();
         if (t && (t.s !== R.cur.s || t.a !== R.cur.a)) { R.cur = { s: t.s, a: t.a }; paintChrome(); scheduleRemember(); }
@@ -836,6 +897,124 @@
 
     /* touch / drag vs tap: a drag pauses and resumes 3s after the finger lifts,
        a tap pauses for good and the next tap resumes */
+    /* a real swipe must always turn the page: if the native scroller did not
+       move (short flick, snap-stop, an odd Android gesture) the page is turned
+       here, and only when the scroll position did not already change */
+    var sw = null;
+    st.addEventListener('touchstart', function (e) {
+      if (R.mode !== 'page' || !e.touches || e.touches.length !== 1) { sw = null; return; }
+      sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, p: currentPage(), t: Date.now() };
+    }, { passive: true });
+    st.addEventListener('touchend', function (e) {
+      if (!sw || R.mode !== 'page') { sw = null; return; }
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      var dx = t ? t.clientX - sw.x : 0, dy = t ? t.clientY - sw.y : 0;
+      var p0 = sw.p, moved = currentPage();
+      sw = null;
+      if (R.zoomed) return;
+      if (Math.abs(dx) < 28 || Math.abs(dx) < Math.abs(dy)) return;
+      if (moved !== p0) return;                  /* the scroller did it already */
+      goToPage(Math.max(1, Math.min(604, p0 + (dx > 0 ? 1 : -1))), false);
+    }, { passive: true });
+
+    /* two-finger pinch in both modes: scales the page (page mode) or the text
+       (scroll mode) around the fingers, never by itself, and returns to fit when
+       pinched back out. While zoomed, one finger pans and never turns a page. */
+    var Z = { s: 1, x: 0, y: 0 }, zpg = null, pz = null;
+    function zTarget() {
+      if (R.mode === 'flow') return R.el.track;
+      var pb = R.el.pbox || [], box = pb[R.page - 1];
+      return box ? box.parentNode : null;
+    }
+    function zApply() {
+      var t = zpg; if (!t) return;
+      if (Z.s <= 1.01) { zReset(); return; }
+      R.zoomed = true;
+      st.style.touchAction = 'none';
+      t.style.willChange = 'transform';
+      t.style.transformOrigin = '0 0';
+      t.style.transform = 'translate3d(' + Math.round(Z.x) + 'px,' + Math.round(Z.y) + 'px,0) scale(' + Z.s + ')';
+    }
+    function zReset() {
+      var t = zpg; if (t) { t.style.transform = ''; t.style.willChange = ''; }
+      Z = { s: 1, x: 0, y: 0 }; pz = null; R.zoomed = false;
+      try { st.style.touchAction = ''; } catch (e) { }
+      zpg = null;
+    }
+    R.zReset = zReset;
+    /* the app keeps a document-level two-finger handler for the old image
+       reader and it swallows the gesture before the stage sees it, so the pinch
+       is taken at window capture, ahead of it, and stopped there */
+    window.addEventListener('touchstart', function (e) {
+      if (!document.getElementById('mv2') || !e.touches || e.touches.length !== 2) return;
+      e.stopPropagation();
+      zpg = zTarget(); if (!zpg) return;
+      var a = e.touches[0], b2 = e.touches[1];
+      var d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+      var mx = (a.clientX + b2.clientX) / 2, my = (a.clientY + b2.clientY) / 2;
+      var r = zpg.getBoundingClientRect();
+      pz = { d0: d, s0: Z.s, px: (mx - r.left) / Z.s, py: (my - r.top) / Z.s };
+    }, { capture: true, passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (!pz || !e.touches || e.touches.length !== 2) return;
+      e.stopPropagation(); e.preventDefault();
+      var a = e.touches[0], b2 = e.touches[1];
+      var d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+      var s2 = Math.max(1, Math.min(3.2, pz.s0 * d / pz.d0));
+      var mx = (a.clientX + b2.clientX) / 2, my = (a.clientY + b2.clientY) / 2;
+      var r = zpg.getBoundingClientRect();
+      Z.s = s2;
+      Z.x = (mx - r.left) - pz.px * s2;
+      Z.y = (my - r.top) - pz.py * s2;
+      zApply();
+    }, { capture: true, passive: false });
+    window.addEventListener('touchend', function (e) {
+      if (!pz) return;
+      if (e.touches && e.touches.length > 0) return;
+      pz = null;
+      if (Z.s <= 1.06) zReset(); else zApply();
+    }, { capture: true, passive: true });
+    st.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        zpg = zTarget(); if (!zpg) return;
+        var a = e.touches[0], b2 = e.touches[1];
+        var d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+        var mx = (a.clientX + b2.clientX) / 2, my = (a.clientY + b2.clientY) / 2;
+        var r = zpg.getBoundingClientRect();
+        pz = { d0: d, s0: Z.s, px: (mx - r.left) / Z.s, py: (my - r.top) / Z.s };
+        e.preventDefault();
+        return;
+      }
+      if (e.touches.length === 1 && Z.s > 1.01) {
+        pz = { pan: 1, x0: Z.x, y0: Z.y, lx: e.touches[0].clientX, ly: e.touches[0].clientY };
+      }
+    }, { passive: false });
+    st.addEventListener('touchmove', function (e) {
+      if (!pz) return;
+      if (pz.pan) {
+        if (e.touches.length !== 1) return;
+        Z.x = pz.x0 + (e.touches[0].clientX - pz.lx);
+        Z.y = pz.y0 + (e.touches[0].clientY - pz.ly);
+        zApply(); e.preventDefault(); return;
+      }
+      if (e.touches.length !== 2) return;
+      var a = e.touches[0], b2 = e.touches[1];
+      var d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+      var s2 = Math.max(1, Math.min(3.2, pz.s0 * d / pz.d0));
+      var mx = (a.clientX + b2.clientX) / 2, my = (a.clientY + b2.clientY) / 2;
+      var r = zpg.getBoundingClientRect();
+      Z.s = s2;
+      Z.x = (mx - r.left) - pz.px * s2;
+      Z.y = (my - r.top) - pz.py * s2;
+      zApply(); e.preventDefault();
+    }, { passive: false });
+    st.addEventListener('touchend', function (e) {
+      if (!pz) return;
+      if (e.touches && e.touches.length > 0) return;
+      pz = null;
+      if (Z.s <= 1.06) zReset(); else zApply();
+    }, { passive: true });
+
     st.addEventListener('pointerdown', function (e) {
       R.auto.down = { x: e.clientX, y: e.clientY, t: Date.now(), was: R.auto.on && !R.auto.paused };
       if (R.auto.down.was) autoPause();
@@ -910,6 +1089,8 @@
     if (what === 'menu') { document.getElementById('mv2-veil').hidden = false; document.getElementById('mv2-menu').hidden = false; return; }
     if (what === 'veil') { closeMenu(); return; }
     if (what === 'mode') { setMode(R.mode === 'page' ? 'flow' : 'page'); return; }
+    if (what === 'mode-page') { setMode('page'); return; }
+    if (what === 'mode-flow') { setMode('flow'); return; }
     if (what === 'm-page') { setMode('page'); closeMenu(); return; }
     if (what === 'm-flow') { setMode('flow'); closeMenu(); return; }
     if (what === 'auto') { if (R.auto.on && !R.auto.paused) autoPause(); else autoStart(); b.setAttribute('aria-pressed', String(R.auto.on && !R.auto.paused)); return; }
@@ -990,6 +1171,8 @@
       buildPages();
       goToPage(R.page, true);
       R.cur = keep;
+      setTimeout(refitVisible, 60);
+      setTimeout(refitVisible, 400);
     } else {
       R.juz = juzOfPage(pageOf(keep.s, keep.a));
       buildFlow();
