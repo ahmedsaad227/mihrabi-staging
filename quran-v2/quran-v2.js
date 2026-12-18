@@ -409,6 +409,27 @@
         h = contentH(box);
       }
     } catch (e) { }
+    /* page mode must never scroll: if a sliver of overflow is left, the type
+       comes down by a fraction until the last line sits inside the sheet */
+    try {
+      if (R.mode === 'page') {
+        var g2 = 0;
+        while (g2++ < 120 && contentH(box) > box.clientHeight - 1) {
+          frac = Math.max(8, frac - 0.25);
+          box.style.fontSize = frac + 'px';
+          if (frac <= 8) break;
+        }
+        if (contentH(box) <= box.clientHeight - 1) box.style.overflowY = 'hidden';
+        /* still over at the floor: bring the lines a little closer */
+        if (contentH(box) > box.clientHeight - 1) {
+          var lhNow = 1.85;
+          while (lhNow > 1.35 && contentH(box) > box.clientHeight - 1) {
+            lhNow = Math.round((lhNow - 0.03) * 100) / 100;
+            box.style.lineHeight = lhNow;
+          }
+        }
+      }
+    } catch (e) { }
     /* no top padding: the text starts at the top of the sheet, and the fit has
        already grown the type to use the height, so nothing floats in the middle */
     var pad = 0;
@@ -690,6 +711,7 @@
   }
 
   function autoStart() {
+    if (R.mode === 'page') return;
     if (!R.auto.on) {
       R.auto.on = true; R.auto.acc = 0; R.auto.pageAcc = 0;
       deriveSpeed();
@@ -719,6 +741,8 @@
 
   function tick(ts) {
     if (!R.auto.on || R.auto.paused) return;
+    /* page mode never advances on its own: one page, one size, no timer */
+    if (R.mode === 'page') { autoStop(); return; }
     if (!R.auto.last) R.auto.last = ts;
     var dt = Math.min(120, Math.max(0, ts - R.auto.last));
     R.auto.last = ts;

@@ -701,3 +701,15 @@ html:root:root:root:root:root #mv2[data-mode="page"] #mv2-qfs {
 }
 /* page mode: the label alone says it, no second string beside it */
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qlab:first-of-type { display: none !important; }
+
+/* page mode carries no auto-scroll and no duration: the strip keeps the mode
+   switch, the page position and «ملء الصفحة» */
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-auto { display: none !important; }
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qlab:last-of-type,
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick [data-mv2="dur-down"],
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick [data-mv2="dur-up"],
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick #mv2-qdur,
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qsep { display: none !important; }
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qlab:not(:first-of-type) { display: none !important; }
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-foot [data-mv2="auto"],
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-foot #mv2-autoBtn { display: none !important; }
