@@ -363,6 +363,7 @@
     box.style.setProperty('padding-top', '0px', 'important');
     box.style.setProperty('padding-bottom', '0px', 'important');
     box.style.setProperty('overflow-y', 'hidden', 'important');
+    box.style.setProperty('overflow-x', 'hidden', 'important');
     box.style.setProperty('line-height', '1.45', 'important');
     var maxW = box.clientWidth - 1;
     /* the size is found by halving, not by stepping: a quarter-pixel walk over
@@ -410,6 +411,7 @@
       }
     } catch (e) { box.style.fontSize = size + 'px'; }
 
+    box.__fw = box.clientWidth;
     FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
     return true;
   }
@@ -1132,6 +1134,24 @@
           paintChrome();
           mk('filled');
           applyLevelZoom();
+          /* the sheet can settle to its real width after the first fit (the app
+             re-renders the view under us). Refit whenever that width changes, or
+             the type stays sized for the wide frame and the page overflows. */
+          try {
+            if (window.ResizeObserver) {
+              if (R._ro) { try { R._ro.disconnect(); } catch (e0) { } }
+              R._ro = new ResizeObserver(function () {
+                if (R !== mine || R.mode !== 'page' || !document.getElementById('mv2')) return;
+                var pbx = (R.el.pbox || [])[R.page - 1];
+                if (!pbx) return;
+                var w = pbx.clientWidth;
+                if (pbx.__fw === w) return;
+                pbx.__fw = w; fitPage(pbx);
+              });
+              var pb1 = (R.el.pbox || [])[R.page - 1];
+              if (pb1) R._ro.observe(pb1);
+            }
+          } catch (e1) { }
           setTimeout(refitVisible, 250);
           setTimeout(refitVisible, 800);
           /* the first measurement can run on the fallback font, which is wider;
