@@ -3808,6 +3808,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       { k: 'secQuran', items: [
         ['#/tasmee', 'i-check', MIH.isAr() ? 'التسميع' : 'Tasmee\u02BF (recite from memory)'],
         ['#/quran', 'i-quran', t('quran')],
+        ['#/mushaf-img', 'i-quran', MIH.isAr() ? 'المصحف المصور (تجربة)' : 'Printed-page mushaf (test)'],
         ['#/tajweed', 'i-book', MIH.isAr() ? 'موسوعة التجويد' : 'Tajweed encyclopedia'],
         ['#/notes', 'i-note', MIH.tx('mpNotesTitle')],
         ['#/plan', 'i-bookmark', MIH.isAr() ? 'خطة الختمة والورد' : 'Khatma & wird plan'],
