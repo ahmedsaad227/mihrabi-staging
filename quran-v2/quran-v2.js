@@ -412,9 +412,18 @@
   /* ---- 3b. flow mode ---- */
   function buildFlow() {
     var d = data(), rg = juzRange(R.juz), list = ayahList(rg[0], rg[1]);
-    var out = '', lastS = 0, open = false;
+    var out = '', lastS = 0, open = false, lastP = 0;
     for (var i = 0; i < list.length; i++) {
       var x = list[i];
+      /* a quiet rule between one page and the next, carrying that page's number:
+         it sits between blocks, so it never eats into the text height */
+      var xp = pageOf(x.s, x.a);
+      if (lastP && xp !== lastP) {
+        if (open) { out += '</p>'; }
+        out += '<div class="mv2-pgdiv" data-p="' + xp + '"><span>' + arNum(xp) + '</span></div>';
+        if (open) { out += '<p class="mv2-run">'; }
+      }
+      lastP = xp;
       if (x.s !== lastS) {
         if (open) { out += '</p>'; open = false; }
         out += surahHead(x.s, x.a === 1 && x.s !== 1 && x.s !== 9);

@@ -630,3 +630,32 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-sheet {
   transform-origin: top center !important;
 }
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { overflow-y: auto !important; }
+
+/* the page boundary in continuous mode: a hairline with the page number, no card */
+html:root:root:root:root:root #mv2 .mv2-pgdiv {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 7px 2px !important;
+  color: #555555 !important;
+  font: 700 11.5px/1 var(--font-ui) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html:root:root:root:root:root #mv2 .mv2-pgdiv::before,
+html:root:root:root:root:root #mv2 .mv2-pgdiv::after {
+  content: '' !important;
+  flex: 1 1 auto !important;
+  height: 1px !important;
+  background: #D8D8D8 !important;
+}
+
+/* the surah header in continuous mode is part of the page: white, black, no cream */
+html:root:root:root:root:root #mv2 .mv2-surah {
+  background: #FFFFFF !important;
+  border: 1px solid #E0E0E0 !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+html:root:root:root:root:root #mv2 .mv2-surah small { color: #555555 !important; }
