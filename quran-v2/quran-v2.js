@@ -218,6 +218,9 @@
     R.el.stage.className = 'mv2-stage mv2-x';
     requestAnimationFrame(function () { syncPage(); });
     R.el.track.className = 'mv2-track';
+    /* scroll mode pads the track down to clear the header; that padding must not
+       survive the switch back, or the sheet sits 68px low and 68px short */
+    R.el.track.style.paddingTop = '';
     R.el.track.innerHTML = html;
     R.el.pages = R.el.track.querySelectorAll('.mv2-pg');
     R.el.pbox = [];
@@ -1191,8 +1194,12 @@
       buildPages();
       goToPage(R.page, true);
       R.cur = keep;
+      /* the sheet is still laying out right after the switch; measure it again
+         once it has settled, and again after the browser bar has had its say */
       setTimeout(refitVisible, 60);
       setTimeout(refitVisible, 400);
+      setTimeout(refitVisible, 1200);
+      requestAnimationFrame(function () { requestAnimationFrame(refitVisible); });
     } else {
       R.juz = juzOfPage(pageOf(keep.s, keep.a));
       buildFlow();
