@@ -24049,3 +24049,152 @@ window.MP_NOFIT = 1;
     document.head.appendChild(st);
   } catch (e) { }
 })();
+
+/* ---- download queue: module-level, IndexedDB-backed, resumable ----
+   State per ayah lives in IndexedDB (pending / done / failed) and the files in
+   the audio cache. The runner is not tied to any view, so navigating away cannot
+   stop it; after a reload it picks up at the first ayah that is not done. */
+(function () {
+  'use strict';
+  var DB = 'mihrabi_dl', STORE = 'ayah', CACHE = 'mihrabi-audio';
+  var running = false, inflight = 0, CONC = 2, listeners = [];
+  function db() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(STORE, { keyPath: 'k' }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function put(rec) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(rec); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
+  function all() { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction(STORE, 'readonly'), q = t.objectStore(STORE).getAll(); q.onsuccess = function () { res(q.result || []); }; q.onerror = function () { rej(q.error); }; }); }); }
+  function del(k) { return db().then(function (d) { return new Promise(function (res) { var t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(k); t.oncomplete = res; }); }); }
+  function emit() { listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
+  function count(n) { try { return window.MIH_QURAN.s[n - 1][4]; } catch (e) { return 0; } }
+  function gnum(n, a) { var g = 0; for (var i = 1; i < n; i++) g += count(i); return g + a; }
+  function url(n, a) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + gnum(n, a) + '.mp3'; }
+
+  function start(n) {
+    var total = count(n), jobs = [];
+    for (var a = 1; a <= total; a++) jobs.push({ k: n + ':' + a, surah: n, ayah: a, state: 'pending', tries: 0 });
+    Promise.all(jobs.map(put)).then(function () { pump(); emit(); });
+  }
+  function pump() {
+    if (running) return;
+    running = true;
+    all().then(function (rows) {
+      var todo = rows.filter(function (r) { return r.state !== 'done' && r.tries < 3; });
+      if (!todo.length) { running = false; emit(); return; }
+      var i = 0;
+      function next() {
+        if (i >= todo.length) { running = false; emit(); return; }
+        if (inflight >= CONC) { setTimeout(next, 120); return; }
+        var rec = todo[i++];
+        inflight++;
+        (async function () {
+          try {
+            var cache = await caches.open(CACHE);
+            var u = url(rec.surah, rec.ayah);
+            var hit = await cache.match(u);
+            if (!hit) {
+              var res = await fetch(u, { mode: 'no-cors' });
+              if (res.type !== 'opaque' && !res.ok) throw new Error('http ' + res.status);
+              await cache.put(u, res.clone());
+            }
+            rec.state = 'done'; rec.at = Date.now();
+          } catch (e) {
+            rec.tries = (rec.tries || 0) + 1;
+            rec.state = rec.tries >= 3 ? 'failed' : 'pending';
+            rec.err = String(e && e.message || e);
+          }
+          inflight--;
+          await put(rec);
+          emit();
+          next();
+        })();
+      }
+      next();
+    }).catch(function () { running = false; });
+  }
+  function resume() { pump(); }
+  function remove(n) {
+    all().then(function (rows) {
+      var mine = rows.filter(function (r) { return r.surah === n; });
+      Promise.all(mine.map(function (r) { return del(r.k); })).then(function () {
+        caches.open(CACHE).then(function (c) { mine.forEach(function (r) { c.delete(url(r.surah, r.ayah)); }); });
+        emit();
+      });
+    });
+  }
+  function list() { return all(); }
+  window.MIH_DLQ = { start: start, resume: resume, remove: remove, list: list, onChange: function (f) { listeners.push(f); } };
+  window.addEventListener('load', function () { setTimeout(resume, 1200); });
+  setTimeout(resume, 1500);
+})();
+
+/* the downloads screen: a list with progress, retry and delete */
+(function () {
+  'use strict';
+  function name(n) { try { return window.MIH_QURAN.s[n - 1][0]; } catch (e) { return ''; } }
+  function total(n) { try { return window.MIH_QURAN.s[n - 1][4]; } catch (e) { return 0; } }
+  function render(el) {
+    window.MIH_DLQ.list().then(function (rows) {
+      var by = {};
+      rows.forEach(function (r) { (by[r.surah] = by[r.surah] || []).push(r); });
+      var keys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+      if (!keys.length) { el.innerHTML = '<div class="dl-empty">مفيش تنزيلات لسه</div>'; return; }
+      el.innerHTML = keys.map(function (n) {
+        var rs = by[n], done = rs.filter(function (r) { return r.state === 'done'; }).length;
+        var failed = rs.filter(function (r) { return r.state === 'failed'; }).length;
+        var t = total(n) || rs.length, pct = Math.round(done / t * 100);
+        var st = failed ? 'فشل' : (done >= t ? 'مكتمل' : 'بيتنزل');
+        return '<div class="dl-row"><div class="dl-top"><b>سورة ' + name(n) + '</b><span>' + st + ' · ' + done + ' / ' + t + '</span></div>' +
+          '<div class="dl-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="dl-act"><button data-dl-retry="' + n + '">إعادة</button><button data-dl-del="' + n + '">حذف</button></div></div>';
+      }).join('');
+    });
+  }
+  function open() {
+    var w = document.getElementById('dl-page');
+    if (!w) {
+      w = document.createElement('div');
+      w.id = 'dl-page';
+      w.innerHTML = '<div class="dl-bar-top"><button class="dl-x" aria-label="إغلاق">×</button><span>التنزيلات</span></div><div class="dl-body" id="dl-body"></div>';
+      document.body.appendChild(w);
+      w.querySelector('.dl-x').addEventListener('click', function () { w.remove(); });
+      w.addEventListener('click', function (e) {
+        var r = e.target.closest('[data-dl-retry]'), d = e.target.closest('[data-dl-del]');
+        if (r) window.MIH_DLQ.start(+r.getAttribute('data-dl-retry'));
+        if (d) window.MIH_DLQ.remove(+d.getAttribute('data-dl-del'));
+        setTimeout(function () { render(document.getElementById('dl-body')); }, 300);
+      });
+      var st = document.createElement('style');
+      st.textContent = '#dl-page{position:fixed;inset:0;z-index:85;background:#FBF7EC;display:flex;flex-direction:column}' +
+        '#dl-page .dl-bar-top{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#0F2A45;color:#FBF7EC;font-weight:800}' +
+        '#dl-page .dl-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#FBF7EC;font-size:18px}' +
+        '#dl-page .dl-body{flex:1;overflow:auto;padding:12px}' +
+        '#dl-page .dl-row{background:#fff;border:1px solid #E6DCC4;border-radius:12px;padding:10px 12px;margin-bottom:10px}' +
+        '#dl-page .dl-top{display:flex;justify-content:space-between;font-size:12.5px;color:#1D2B24;margin-bottom:8px}' +
+        '#dl-page .dl-bar{height:6px;border-radius:4px;background:#EDE6D6;overflow:hidden}' +
+        '#dl-page .dl-bar i{display:block;height:100%;background:#0F2A45}' +
+        '#dl-page .dl-act{display:flex;gap:8px;margin-top:8px}' +
+        '#dl-page .dl-act button{border:1px solid #CBB98F;background:#fff;border-radius:9px;padding:6px 10px;font:700 11.5px/1 inherit;color:#0F2A45}' +
+        '#dl-page .dl-empty{padding:24px;text-align:center;color:#5A6B62}';
+      document.head.appendChild(st);
+      window.MIH_DLQ.onChange(function () { var b = document.getElementById('dl-body'); if (b) render(b); });
+    }
+    render(w.querySelector('#dl-body'));
+  }
+  window.MIH_DLSHOW = open;
+  function addRow() {
+    if ((location.hash || '').indexOf('#/more') !== 0) return;
+    var v = document.querySelector('.view') || document.body;
+    if (v.querySelector('.more-dl-row')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'more-guide-row more-dl-row';
+    b.innerHTML = '<span style="flex:1;text-align:start;font-weight:700">التنزيلات</span><span style="color:#8A7448">›</span>';
+    b.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    v.appendChild(b);
+  }
+  setInterval(addRow, 900);
+})();
