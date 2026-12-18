@@ -381,16 +381,7 @@
     }
     /* equal quiet above and below: the ink sits 1px from the top and ~11px from
        the bottom, so the column gets that difference as top padding */
-    var pad = 0, g = 0;
-    while (g++ < 24) {
-      var rr = pin.getBoundingClientRect();
-      var firstL = lns[0].getBoundingClientRect().top - rr.top;
-      var lastB = rr.bottom - lns[lns.length - 1].getBoundingClientRect().bottom;
-      if (Math.abs(lastB - firstL) <= 2 || pad > 40) break;
-      pad += 1;
-      pin.style.setProperty('padding-top', pad + 'px', 'important');
-      pin.style.setProperty('box-sizing', 'border-box', 'important');
-    }
+    var pad = 0;
     FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
     return true;
   }

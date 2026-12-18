@@ -6548,7 +6548,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (!em || !pw) { say('', 'اكتب الإيميل وكلمة السر'); return; }
       run(startAuth().then(function () { return load(); }).then(function () { return a === 'signup' ? window.MIHFB.signUp(em, pw) : window.MIHFB.signIn(em, pw); })); return;
     }
-    if (a === 'google') { run(startAuth().then(function () { return window.MIHFB.google(); })); return; }
+    if (a === 'google') {
+      /* the modular SDK is the path that works inside Android Chrome: it keeps
+         the result in local persistence and signs in with a popup, falling back
+         to a redirect only if the popup is blocked */
+      run(startAuth().then(function () {
+        if (window.MIH_AUTH && window.MIH_AUTH.ready) return window.MIH_AUTH.signIn();
+        return window.MIHFB.google();
+      }).catch(function (e) {
+        var msg = (e && e.message) || 'تعذر إتمام العملية. جرّب تاني بعد شوية.';
+        if (window.MIH_AUTH && window.MIH_AUTH.ready) throw new Error(msg);
+        throw e;
+      }));
+      return;
+    }
     if (a === 'reset') { var em2 = val('acc-email'); if (!em2) { say('', 'اكتب الإيميل الأول'); return; } run(load().then(function () { return window.MIHFB.reset(em2); }).then(function () { say('بعتنا لك رابط تغيير كلمة السر على الإيميل (اتأكد من الرسائل غير المرغوبة).'); })); return; }
     if (a === 'sync') { sync(true); return; }
     if (a === 'out') { run(load().then(function () { return window.MIHFB.signOut(); }).then(function () { acc.user = null; acc.conflict = null; say('تم تسجيل الخروج. بياناتك لسه على الجهاز.'); })); return; }
