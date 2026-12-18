@@ -16021,7 +16021,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   var NAV = [
     ['#/home', 'i-home', 'home'],
     ['#/prayer', 'i-prayer', 'prayer'],
-    ['#/mushaf', 'i-quran', 'quran'],
+    ['#/mushaf-img', 'i-quran', 'quran'],
     ['#/azkar', 'i-azkar', 'azkar'],
     ['#/more', 'i-more', 'more']
   ];
@@ -16142,6 +16142,23 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   };
 
   function render() {
+    /* The printed-page reader is THE mushaf now. Every older way in - the tab, the
+       home tile, a saved position, an ayah link - is sent here, and the page it
+       asked for is kept. The text engine is untouched and still lives at its own
+       routes; nothing opens it by default any more. */
+    try {
+      var _h = (window.location.hash || '').replace(/^#\/?/, '');
+      var _p = _h.split('/').filter(Boolean);
+      if (_p[0] === 'mushaf' || _p[0] === 'mushaf-flow') {
+        var _want = 0;
+        if (_p[0] === 'mushaf' && _p[1]) _want = parseInt(_p[1], 10) || 0;
+        if (_p[0] === 'mushaf-flow' && _p[1] && _p[2] && MIH.pageForAyah) _want = MIH.pageForAyah(parseInt(_p[1], 10) || 1, parseInt(_p[2], 10) || 1) || 0;
+        if (_want) { if (!MIH.state.mvi) MIH.state.mvi = {}; MIH.state.mvi.page = _want; try { MIH.save(); } catch (e2) { } }
+        window.location.replace('#/mushaf-img');
+        return '';
+      }
+      if (_p[0] === 'quran' && !_p[1]) { window.location.replace('#/mushaf-img'); return ''; }
+    } catch (e0) { }
     MIH.applyChrome();
     if (MIH.mushafZoomApply) MIH.mushafZoomApply();
     var bs = document.getElementById('boot-shell'); if (bs) bs.parentNode.removeChild(bs);
