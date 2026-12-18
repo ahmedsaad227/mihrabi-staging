@@ -777,7 +777,7 @@
     try {
       R.el.root.style.width = '';
       R.el.root.style.height = '';
-      document.documentElement.style.overflow = 'hidden';
+      lockDoc();
     } catch (e) { }
 
     /* the stage must not reserve a scrollbar: a page is exactly the screen wide */
@@ -1290,6 +1290,7 @@
     if (R && R.el.root) {
       var root = document.getElementById('mv2');
       if (root && root !== R.el.root) boot();
+    if (!document.getElementById('mv2') && !routeParam(location.hash)) unlockDoc();
     }
     ensureSettingsRow();
   }, 600);
@@ -1312,11 +1313,26 @@
     if (parts[0] === 'mushaf-flow') return 'flow/' + (parts[1] || '') + (parts[2] ? '/' + parts[2] : '');
     return null;
   }
+  /* the reader locks the document scroll so no gutter appears; that lock must be
+     handed back the moment he leaves, or every list in the app stops scrolling
+     (that is exactly what "all lists are like adhkar" was) */
+  var _prevOv = null;
+  function lockDoc() {
+    try {
+      if (_prevOv === null) _prevOv = document.documentElement.style.overflow || '';
+      document.documentElement.style.overflow = 'hidden';
+    } catch (e) { }
+  }
+  function unlockDoc() {
+    try { if (_prevOv !== null) { document.documentElement.style.overflow = _prevOv; _prevOv = null; } } catch (e) { }
+  }
+
   function unmount() {
     /* more than one reader can be in the page if the app and the self-route both
        mounted; the top one is what he sees, so drop them all */
     var ns = document.querySelectorAll('#mv2');
     for (var i = 0; i < ns.length; i++) { if (ns[i].parentNode) ns[i].parentNode.removeChild(ns[i]); }
+    unlockDoc();
   }
   function selfRoute() {
     try {
