@@ -24215,3 +24215,49 @@ window.MP_NOFIT = 1;
     document.head.appendChild(st);
   } catch (e) { }
 })();
+
+/* the home icons: same shapes, same palette, more relief — a soft inner shadow
+   and top light on the tile, a cast shadow under it, a gold rim, and a shadow
+   pass on the object itself */
+(function () {
+  'use strict';
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      '.quick-btn.tile .tile-disc{' +
+        'box-shadow: inset 0 2px 5px rgba(12,26,36,.20), inset 0 -3px 7px rgba(12,26,36,.14), 0 5px 10px -4px rgba(12,26,36,.28) !important;' +
+        'background-image: radial-gradient(120% 78% at 50% -6%, rgba(255,255,255,.42), rgba(255,255,255,0) 62%) !important;' +
+        'border: 1px solid rgba(176,141,79,.55) !important;' +
+      '}' +
+      '.quick-btn.tile .tile-disc svg{filter: drop-shadow(0 2px 2px rgba(10,22,32,.30)) drop-shadow(0 -1px 0 rgba(255,255,255,.35))}' +
+      '.quick-btn.tile .tile-disc svg g[filter]{filter:url(#amb) drop-shadow(0 1px 1px rgba(10,22,32,.35))}';
+    document.head.appendChild(st);
+  } catch (e) { }
+})();
+
+/* Google sign-in: one silent retry, and never a raw Firebase code on screen.
+   The bundled SDK only exposes the redirect path, so the retry is the whole
+   resilience we can add without swapping the SDK. */
+(function () {
+  'use strict';
+  function wrap() {
+    var F = window.MIHFB;
+    if (!F || !F.google || F.google.__wrapped) return;
+    var orig = F.google;
+    F.google = function () {
+      return orig().catch(function (e1) {
+        return new Promise(function (r) { setTimeout(r, 500); })
+          .then(function () { return orig(); })
+          .catch(function () {
+            var ar = window.MIH && MIH.isAr ? MIH.isAr() : true;
+            var err = new Error(ar ? 'تعذر إتمام الدخول. جرّب تاني بعد شوية.' : 'Sign-in could not complete. Please try again in a moment.');
+            err.code = 'auth/friendly';
+            err.friendly = true;
+            throw err;
+          });
+      });
+    };
+    F.google.__wrapped = true;
+  }
+  setInterval(wrap, 600);
+})();
