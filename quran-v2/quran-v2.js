@@ -1521,6 +1521,40 @@
   }
   window.addEventListener('pointerup', end, true);
   window.addEventListener('pointercancel', end, true);
-  window.addEventListener('touchstart', function (e) { tch++; if (e.touches && e.touches.length === 2) two++; paint(); }, true);
+  /* a second path by touch events, which the browser keeps sending while it
+     scrolls: distance is recomputed on every move, and touch-action is cleared
+     on the sheet the moment two fingers are down so nothing cancels the stream */
+  var t0d = 0, t0s = 1, savedTA = null;
+  function setTA(v) {
+    try {
+      var els = [document.getElementById('mv2-stage')].concat([].slice.call(document.querySelectorAll('#mv2 .mv2-sheet')));
+      for (var i = 0; i < els.length; i++) if (els[i]) els[i].style.touchAction = v;
+    } catch (x) { }
+  }
+  window.addEventListener('touchstart', function (e) {
+    tch++;
+    if (e.touches && e.touches.length === 2) {
+      two++;
+      var a = e.touches[0], b2 = e.touches[1];
+      t0d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+      t0s = sc;
+      setTA('none');
+    }
+    paint();
+  }, { capture: true, passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (!e.touches || e.touches.length !== 2 || !t0d) return;
+    var a = e.touches[0], b2 = e.touches[1];
+    var d = Math.hypot(a.clientX - b2.clientX, a.clientY - b2.clientY) || 1;
+    apply(t0s * d / t0d);
+    try { e.preventDefault(); } catch (x) { }
+  }, { capture: true, passive: false });
+  window.addEventListener('touchend', function (e) {
+    if (e.touches && e.touches.length < 2) {
+      t0d = 0;
+      setTA('');
+    }
+  }, { capture: true, passive: true });
+  window.addEventListener('touchcancel', function () { t0d = 0; setTA(''); }, { capture: true, passive: true });
   setInterval(paint, 900);
 })();
