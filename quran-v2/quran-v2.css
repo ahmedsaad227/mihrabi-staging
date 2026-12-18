@@ -730,3 +730,15 @@ html:root:root:root:root:root #mv2 .mv2-run {
   word-spacing: normal !important;
 }
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { overflow-y: hidden !important; }
+
+/* the marks: the served KFGQPC file is intact (GPOS mark-to-base and
+   mark-to-mark lookups are present), but this engine sets its marks low and
+   tight, so stacked marks crowd the next letter at reading sizes. Amiri Quran
+   is drawn for Uthmani text with full anchors and separates them cleanly, and
+   the app already ships it. The reader's text uses it; Hafs stays as fallback. */
+html:root:root:root:root:root #mv2 .mv2-ptext,
+html:root:root:root:root:root #mv2 .mv2-ln,
+html:root:root:root:root:root #mv2 .mv2-run,
+html:root:root:root:root:root #mv2 .mv2-ay {
+  font-family: 'Mihrabi Quran', 'Amiri Quran', 'Uthmanic Hafs', serif !important;
+}
