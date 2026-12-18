@@ -462,6 +462,27 @@
         }
       }
     } catch (e) { }
+    /* a full fifteen-line page: whatever height is left after the type is set
+       goes into the leading, so the sheet is filled instead of ending in a gap */
+    try {
+      if (R.mode === 'page') {
+        var flns = box.querySelectorAll('.mv2-ln');
+        if (flns.length) {
+          var gap = Math.round(box.clientHeight - contentH(box));
+          if (gap >= 4) {
+            var lh0 = parseFloat(getComputedStyle(box).lineHeight) || 0;
+            var add = Math.floor(gap / flns.length);
+            var g4 = 0;
+            while (add > 0 && g4++ < 60) {
+              box.style.lineHeight = (lh0 + add) + 'px';
+              if (contentH(box) <= box.clientHeight - 1) break;
+              add -= 1;
+            }
+            if (contentH(box) > box.clientHeight - 1) box.style.lineHeight = lh0 + 'px';
+          }
+        }
+      }
+    } catch (e) { }
     /* no top padding: the text starts at the top of the sheet, and the fit has
        already grown the type to use the height, so nothing floats in the middle */
     var pad = 0;

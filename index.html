@@ -2972,7 +2972,7 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="8b98d212">
+<script src="data/rub.js"></script><meta name="mih-build" content="a0915e54">
 <link rel="stylesheet" href="quran-v2/quran-v2.css">
 </head>
 <body>
@@ -3027,9 +3027,9 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=8b98d212" defer></script>
+<script src="app.js?v=a0915e54" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=8b98d212" defer></script>
+<script src="quran-v2/quran-v2.js?v=a0915e54" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3643,6 +3643,38 @@ html[data-mp-layout="v"] .mp-phead .mp-ph-s{color:#1F2F40!important;font-size:13
 html[data-mp-layout="v"] .mp-view .mp-bar,html[data-mp-layout="v"] .mp-view .mp-juzbar,html[data-mp-layout="v"] .mp-view .mp-side,html[data-mp-layout="v"] .mp-view .mp-zoom{display:none!important}
 html[data-mp-layout="v"] .mp-view .mp-banner:not(.mp-banner-flow){display:none!important}
 </style>
+
+/* home tile motion: entrance already existed (tileIn, 28ms stagger). Added here:
+   a slow 2px idle float on the tiles in view only, a quicker press-down with a
+   calm settle, and the label travelling with its tile because both sit inside
+   the tile. Everything off under prefers-reduced-motion. */
+@keyframes hgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+html:root:root .hg-box .tile.fl{animation:tileIn .45s var(--ease) both,hgFloat 7.5s ease-in-out infinite;animation-delay:calc(var(--i,0) * 28ms),calc(900ms + var(--i,0) * 260ms)}
+html:root:root .hg-box .tile{transition:transform .18s var(--ease)}
+html:root:root .hg-box .tile:active{transform:scale(.955);transition-duration:.09s}
+html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-duration:.09s}
+@media (prefers-reduced-motion: reduce){
+  html:root:root .hg-box .tile,html:root:root .hg-box .tile.fl{animation:none!important;transition:none!important}
+  html:root:root .hg-box .tile:active,html:root:root .hg-box .tile:active .tile-disc{transform:none!important}
+}
+
+<script>
+/* only the tiles actually on screen float, and only while the home is the screen */
+(function(){
+  var io=null;
+  function wire(){
+    var b=document.querySelector('.hg-box');
+    if(!b||b.dataset.mot)return; b.dataset.mot='1';
+    if(!io) io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('fl',e.isIntersecting);});},{threshold:0.6});
+    [].forEach.call(b.querySelectorAll('.tile'),function(t,i){t.style.setProperty('--i',i);io.observe(t);});
+  }
+  wire();
+  new MutationObserver(wire).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden) document.querySelectorAll('.hg-box .tile.fl').forEach(function(t){t.classList.remove('fl');});
+  });
+})();
+</script>
 </body>
 
 
