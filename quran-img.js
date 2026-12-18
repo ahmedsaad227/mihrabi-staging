@@ -1076,7 +1076,8 @@
       var r = img.getBoundingClientRect();
       if (!r.height) return;
       var h = bar.offsetHeight || 44;
-      var bars = q('mvi-bars'), bt = bars ? bars.getBoundingClientRect().top : 1e9;
+      var bars = q('mvi-bars'), root0 = q('mvi');
+      var bt = (bars && bars.offsetHeight) ? bars.getBoundingClientRect().top : (root0 ? root0.getBoundingClientRect().bottom - 8 : 1e9);
       var top = (bt - r.bottom >= h + 6) ? r.bottom + 2 : r.bottom - h - 4;
       bar.style.bottom = 'auto';
       bar.style.top = Math.round(top) + 'px';

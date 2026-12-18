@@ -967,3 +967,8 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-aprog{position:absolute;height:3px;border-radius:2px;background:rgba(162,128,79,.18);z-index:25;overflow:hidden;pointer-events:none}
 #mvi .mvi-aprog[hidden]{display:none}
 #mvi .mvi-aprog i{display:block;height:100%;width:0;background:#A2804F;border-radius:2px}
+
+/* the ordinary bottom bar is gone: the ayah menu carries listening, and the plate
+   takes the height the bar was using. The top bar and the auto-turn bar stay. */
+#mvi .mvi-bars{display:none !important}
+#mvi .mvi-stage{padding:0}
