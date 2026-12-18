@@ -411,6 +411,9 @@
 
   /* ---- 3b. flow mode ---- */
   function buildFlow() {
+    /* the juz follows the page he is on: a juz left over from an earlier open
+       built a range that ran out early and left a screen of white after it */
+    if (R.page) R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     var d = data(), rg = juzRange(R.juz), list = ayahList(rg[0], rg[1]);
     var out = '', lastS = 0, open = false, lastP = 0;
     for (var i = 0; i < list.length; i++) {
@@ -438,6 +441,7 @@
     R.el.track.className = 'mv2-track';
     R.el.track.innerHTML =
       '<div class="mv2-juzmark">' + esc(T('الجزء', 'Juz')) + ' ' + arNum(R.juz) + '</div>' + out;
+    R.flowJuz = R.juz;
     R.el.stage.scrollTop = 0;
     /* the first ayah must clear the header, never sit under it */
     try {
@@ -445,6 +449,39 @@
       R.el.track.style.paddingTop = (barH ? barH + 10 : 16) + 'px';
     } catch (e) { }
     paintChrome();
+  }
+
+  /* continuous reading: the next juz is appended when he nears the end, so the
+     pages follow one another and the track never runs out mid-page */
+  function appendNextJuz() {
+    try {
+      if (!R.el.track || !R.flowJuz || R.flowJuz >= 30 || R.flowBusy) return;
+      R.flowBusy = true;
+      var j = R.flowJuz + 1, rg = juzRange(j), list = ayahList(rg[0], rg[1]);
+      var out = '', lastS = 0, open = false, lastP = 0;
+      for (var i = 0; i < list.length; i++) {
+        var x = list[i];
+        var xp = pageOf(x.s, x.a);
+        if (lastP && xp !== lastP) {
+          if (open) { out += '</p>'; }
+          out += '<div class="mv2-pgdiv" data-p="' + xp + '"><span>' + arNum(xp) + '</span></div>';
+          if (open) { out += '<p class="mv2-run">'; }
+        }
+        lastP = xp;
+        if (x.s !== lastS) {
+          if (open) { out += '</p>'; open = false; }
+          out += surahHead(x.s, x.a === 1 && x.s !== 1 && x.s !== 9);
+          out += '<p class="mv2-run">';
+          open = true;
+          lastS = x.s;
+        }
+        out += ayahSpan(x);
+      }
+      if (open) out += '</p>';
+      R.el.track.insertAdjacentHTML('beforeend',
+        '<div class="mv2-pgdiv" data-juz="' + j + '"><span>' + esc(T('الجزء', 'Juz')) + ' ' + arNum(j) + '</span></div>' + out);
+      R.flowJuz = j;
+    } catch (e) { } finally { R.flowBusy = false; }
   }
 
   /* ---- 3c. chrome ---- */
@@ -926,6 +963,7 @@
       if (R.mode !== 'page') {
         var t0 = topAyah();
         if (t0 && (t0.s !== R.cur.s || t0.a !== R.cur.a)) { R.cur = { s: t0.s, a: t0.a }; paintChrome(); scheduleRemember(); }
+        if (st.scrollTop + st.clientHeight > st.scrollHeight - 1400) appendNextJuz();
         return;
       }
       if (R.lock && Date.now() < R.lock) return;
