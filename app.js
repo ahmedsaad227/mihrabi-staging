@@ -15857,7 +15857,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   var prev = MIH.views.home;
   MIH.views.home = function () {
     var wc = MIH.weatherCard, wx = '';
-    try { wx = (wc && MIH.state && MIH.state._wxOpen) ? wc() : ''; MIH.weatherCard = function () { return ''; }; var h = prev.apply(this, arguments); } finally { MIH.weatherCard = wc; }
+    try { wx = wc ? wc() : ''; MIH.weatherCard = function () { return ''; }; var h = prev.apply(this, arguments); } finally { MIH.weatherCard = wc; }
     var a = h.indexOf('<div class="quick tiles" id="home-quick">'), f = h.indexOf('<div class="footer-note"');
     if (a < 0) a = h.indexOf('<div class="quick" id="home-quick">');
     if (a > 0 && f > a) { var sh0 = h.lastIndexOf('<div class="section-head"', a); var gone = h.slice(sh0, f).replace('id="home-quick"', 'id="home-quick-old"'); h = h.slice(0, sh0) + grid() + '<div hidden aria-hidden="true" class="home-legacy">' + gone + '</div>' + h.slice(f); }
@@ -16009,7 +16009,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '</button>' +
       '<div class="topbar-spacer"></div>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
-      (isHome ? '<button class="icon-btn" data-action="wx-toggle" aria-label="' + (MIH.isAr() ? 'الطقس' : 'Weather') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.5A3.5 3.5 0 0 0 7 18h10z"/></svg></button>' : '') +
+
       '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
       '</div>';
   }
@@ -24018,4 +24018,34 @@ window.MP_NOFIT = 1;
   };
   window.addEventListener('load', function () { setTimeout(resumeAll, 1500); });
   setTimeout(resumeAll, 2000);
+})();
+
+/* home strip and weather line: the wordmark never sits under the tile, the
+   strip breathes, and the weather is one quiet line above the prayer times */
+(function () {
+  'use strict';
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      '.topbar{display:flex;align-items:center;gap:8px;padding:0 12px;height:60px;box-sizing:border-box}' +
+      '.topbar .brand{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;overflow:visible}' +
+      '.topbar .brand img.brand-mark{width:36px;height:36px;flex:0 0 auto;border-radius:10px}' +
+      '.topbar .brand>div{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:1px}' +
+      '.topbar .brand-name{font-size:15px;line-height:1.05;white-space:nowrap;overflow:visible}' +
+      '.topbar .brand-sub{font-size:8.5px;letter-spacing:2.2px;line-height:1.05;white-space:nowrap;opacity:.85}' +
+      '.topbar .topbar-spacer{flex:1 1 auto;min-width:4px}' +
+      '.topbar .icon-btn{flex:0 0 auto}' +
+      /* the weather line: no card, no box, the same surface as the page */
+      '.wx-chip{display:flex !important;align-items:center;gap:8px;width:100%;justify-content:flex-start;' +
+      'background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;' +
+      'padding:2px 2px 6px !important;margin:0 !important;color:inherit;font-size:12.5px;text-align:start}' +
+      '.wx-chip .wx-t{font-size:13.5px;font-weight:700}' +
+      '.wx-chip .wx-chip-c{font-size:12px;opacity:.9}' +
+      '.wx-chip .wx-chip-s{font-size:12px;opacity:.75}' +
+      '.wx-chip .wx-caret{display:none !important}' +
+      '.wx-chip .wx-ico svg{width:16px;height:16px;display:block}' +
+      '.wx-wrap, .wx-card, .wx-compact{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important}' +
+      '#home-weather{margin:0 2px 6px !important;border:0 !important;background:transparent !important}';
+    document.head.appendChild(st);
+  } catch (e) { }
 })();
