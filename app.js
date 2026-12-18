@@ -10626,6 +10626,26 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   /* one surah, with a real progress figure from the bytes that arrived */
   MIH.dlSurah = function (rid, n, onProgress, signal) {
+    /* through the persistent queue: leaving the screen or reloading does not
+       stop it, and the state is the same IndexedDB record the queue resumes */
+    if (window.MIH_DLQ && window.MIH_DLQ.startAudio) {
+      var k = 'a:' + rid + ':' + n;
+      return window.MIH_DLQ.startAudio(rid, n).then(function () {
+        return new Promise(function (resolve, reject) {
+          var t0 = Date.now();
+          var iv = setInterval(function () {
+            window.MIH_DLQ.list().then(function (rows) {
+              var r = rows.filter(function (x) { return x.k === k; })[0];
+              if (!r) return;
+              if (r.state === 'done') { clearInterval(iv); if (onProgress) onProgress(100); resolve(1); }
+              else if (r.state === 'failed') { clearInterval(iv); reject(new Error(r.err || 'dl-failed')); }
+              else if (Date.now() - t0 > 45 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
+              else if (onProgress) onProgress(1);
+            });
+          }, 1200);
+        });
+      });
+    }
     var url = audioUrl(rid, n);
     if (!url) return Promise.reject(new Error('no-reciter'));
     /* inside the APK the surah goes to the foreground service, so it keeps downloading with the screen off */
@@ -10716,6 +10736,24 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* the whole mushaf for one reciter, one surah after another: skipping what is
      already on the device, reporting real progress, and stoppable at any moment */
   MIH.dlAll = function (rid, opts) {
+    if (window.MIH_DLQ && window.MIH_DLQ.startAllAudio) {
+      opts = opts || {};
+      window.MIH_DLQ.startAllAudio(rid);
+      var t0 = Date.now();
+      return new Promise(function (resolve) {
+        var iv = setInterval(function () {
+          window.MIH_DLQ.list().then(function (rows) {
+            var mine = rows.filter(function (r) { return r.kind === 'audio' && String(r.rid) === String(rid); });
+            var done = mine.filter(function (r) { return r.state === 'done'; }).length;
+            if (opts.onProgress) opts.onProgress(done, 114);
+            if (done >= 114 || Date.now() - t0 > 6 * 3600 * 1000) {
+              clearInterval(iv);
+              resolve({ done: done, total: 114, cancelled: false });
+            }
+          });
+        }, 2000);
+      });
+    }
     opts = opts || {};
     var from = Math.max(1, opts.from || 1), to = Math.min(114, opts.to || 114);
     var st = { from: from, to: to, total: 0, done: 0, failed: 0, current: 0, cancelled: false, finished: false };
@@ -24140,8 +24178,72 @@ window.MP_NOFIT = 1;
     });
   }
   function list() { return all(); }
-  window.MIH_DLQ = { start: start, resume: resume, remove: remove, list: list, onChange: function (f) { listeners.push(f); } };
-  window.addEventListener('load', function () { setTimeout(resume, 1200); });
+  /* surah-level audio (the audio section, the reciter list and the whole-mushaf
+     download) goes through this same queue and the same IndexedDB store, so it
+     survives leaving the screen and a reload exactly like the reader's queue */
+  var aRunning = false, aInflight = 0;
+  function reciterUrl(rid, n) {
+    try {
+      var list = window.MIH_RECITERS || [];
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].id) === String(rid)) return MIH.reciterUrl(list[i], n);
+      }
+    } catch (e) { }
+    return '';
+  }
+  function startAudio(rid, n) {
+    return put({ k: 'a:' + rid + ':' + n, kind: 'audio', rid: String(rid), n: n, state: 'pending', tries: 0 })
+      .then(function () { audioPump(); emit(); });
+  }
+  function startAllAudio(rid) {
+    var jobs = [];
+    for (var n = 1; n <= 114; n++) {
+      jobs.push(put({ k: 'a:' + rid + ':' + n, kind: 'audio', rid: String(rid), n: n, state: 'pending', tries: 0 }));
+    }
+    return Promise.all(jobs).then(function () { audioPump(); emit(); });
+  }
+  function audioPump() {
+    if (aRunning) return;
+    aRunning = true;
+    all().then(function (rows) {
+      var todo = rows.filter(function (r) { return r.kind === 'audio' && r.state !== 'done' && (r.tries || 0) < 3; });
+      if (!todo.length) { aRunning = false; emit(); return; }
+      var i = 0;
+      function next() {
+        if (i >= todo.length) { aRunning = false; emit(); return; }
+        if (aInflight >= 1) { setTimeout(next, 150); return; }
+        var rec = todo[i++];
+        aInflight++;
+        (async function () {
+          try {
+            var cache = await caches.open(CACHE);
+            var u = reciterUrl(rec.rid, rec.n);
+            if (!u) throw new Error('no-url');
+            var hit = await cache.match(u);
+            if (!hit) {
+              var res = await fetch(u, { mode: 'cors' });
+              if (!res.ok) throw new Error('http ' + res.status);
+              await cache.put(u, res.clone());
+            }
+            rec.state = 'done'; rec.at = Date.now();
+          } catch (e) {
+            rec.tries = (rec.tries || 0) + 1;
+            rec.state = rec.tries >= 3 ? 'failed' : 'pending';
+            rec.err = String((e && e.message) || e);
+          }
+          aInflight--;
+          await put(rec);
+          emit();
+          next();
+        })();
+      }
+      next();
+    }).catch(function () { aRunning = false; });
+  }
+  window.MIH_DLQ = { start: start, resume: resume, remove: remove, list: list,
+    startAudio: startAudio, startAllAudio: startAllAudio, audioPump: audioPump,
+    onChange: function (f) { listeners.push(f); } };
+  window.addEventListener('load', function () { setTimeout(resume, 1200); setTimeout(audioPump, 1600); });
   setTimeout(resume, 1500);
 })();
 
