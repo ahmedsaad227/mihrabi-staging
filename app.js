@@ -19749,8 +19749,8 @@ document.addEventListener('click', function (e) {
     return '<div class="view hj">' + head(L('اسأل محراب AI', 'Ask MIHRABI AI')) +
       '<div class="card hj-card"><p class="hj-note">' + esc(L('الأسئلة تفتح في محراب AI الموجود في التطبيق، بنفس ضوابطه ومصادره. لا يقدم رأي قاطع من الذكاء الاصطناعي بلا سند. اقرأ المصدر المعروض مع كل جواب.',
         'Questions open in the app\u2019s existing MIHRABI AI with its own rules and sources. The AI does not give a final ruling without a source. Read the source shown with each answer.')) + '</p>' +
-      AIQ.map(function (x, i) { return '<button class="btn btn-ghost hj-wide" data-hj="ai" data-i="' + i + '" lang="ar" dir="rtl">' + esc(x[0]) + '</button>'; }).join('') +
-      '<button class="btn hj-wide" data-action="nav" data-to="#/ai">' + esc(L('افتح محراب AI', 'Open MIHRABI AI')) + '</button></div>' + disclaimer() + '</div>';
+      '<button class="btn hj-wide" data-action="nav" data-to="#/assistant">' + esc(L('افتح محراب AI', 'Open MIHRABI AI')) + '</button>' +
+      '<ul class="hj-qs">' + AIQ.map(function (x) { return '<li lang="ar" dir="rtl">' + esc(x[0]) + '</li>'; }).join('') + '</ul></div>' + disclaimer() + '</div>';
   }
 
   var OFFN = [
