@@ -24376,3 +24376,5 @@ window.MP_NOFIT = 1;
   }
   setInterval(wrap, 600);
 })();
+
+/* build bump: tile-motion CSS moved into a style element */
