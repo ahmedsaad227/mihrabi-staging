@@ -759,4 +759,17 @@ html:root:root:root:root:root #mv2 .mv2-ln{text-align:justify!important;text-ali
 /* quiet at the bottom, matched at the top: the fit leaves the last line a few
    pixels off the frame instead of pressed against it */
 html:root:root:root:root:root #mv2 .mv2-ptext{padding-bottom:6px!important}
-
+/* ---- image mushaf (behind the switch) ---- */
+#mvi{position:fixed;inset:0;display:flex;flex-direction:column;background:#0E1B2A}
+#mvi .mvi-top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#122234;color:#F4E9CC;border-bottom:1px solid rgba(215,180,122,.35)}
+#mvi .mvi-ttl{flex:1;text-align:center;line-height:1.35}
+#mvi .mvi-ttl b{display:block;font-size:15px;font-weight:700}
+#mvi .mvi-ttl span{font-size:11.5px;opacity:.8}
+#mvi .mvi-ico{width:38px;height:38px;border-radius:12px;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.06);color:#F4E9CC;font-size:18px;line-height:1}
+#mvi .mvi-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+html:root:root:root:root:root #mvi .mvi-stage img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;display:block!important;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35);background:transparent}
+html:root:root:root:root:root #mvi .mvi-stage{overflow:hidden!important;align-items:stretch!important}
+html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-index:9000!important}
+#mvi .mvi-bot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:#122234;border-top:1px solid rgba(215,180,122,.35)}
+#mvi .mvi-ar{width:44px;height:38px;border-radius:12px;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.06);color:#F4E9CC;font-size:20px;line-height:1}
+#mvi .mvi-pos{color:#F4E9CC;font-size:13px;font-weight:700}

@@ -16168,6 +16168,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
     else if (parts[0] === 'khatma') { view = 'khatma'; html = MIH.views.khatma(); }
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
+    else if (parts[0] === 'mushaf-img') { view = 'mushafImg'; html = (MIH.views.mushafImg ? MIH.views.mushafImg() : '<div class="view"><p>المصحف المصور غير محمّل</p></div>'); }
     else if (parts[0] === 'assistant') { view = 'assistant'; html = (MIH.views.assistant ? MIH.views.assistant() : '<div class="view"><div class="section-head"><div><h1 class="h1">المساعد</h1></div></div><div id="openmind-assistant" style="min-height:560px"></div></div>'); }
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
