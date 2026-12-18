@@ -1453,3 +1453,24 @@
     return MIH.quranV2On;
   };
 })();
+
+/* ---- temporary diagnostic: counts the touch pointers the reader receives ----
+   He tries a pinch; the number tells us whether the gesture reaches the page at
+   all (count stays 0) or arrives and the maths is wrong (count climbs). */
+(function () {
+  var ptr = 0, tch = 0, two = 0, badge = null;
+  function paint() {
+    if (!document.getElementById('mv2')) { if (badge) { badge.remove(); badge = null; } return; }
+    if (!badge || !document.body.contains(badge)) {
+      badge = document.createElement('div');
+      badge.id = 'mv2-dbg';
+      badge.style.cssText = 'position:fixed;left:8px;bottom:74px;z-index:99;background:#000;color:#0f0;' +
+        'font:700 11px/1.35 monospace;padding:5px 7px;border-radius:6px;opacity:.85;pointer-events:none';
+      document.body.appendChild(badge);
+    }
+    badge.textContent = 'ptr ' + ptr + ' · touch ' + tch + ' · 2f ' + two;
+  }
+  window.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { ptr++; paint(); } }, true);
+  window.addEventListener('touchstart', function (e) { tch++; if (e.touches && e.touches.length === 2) two++; paint(); }, true);
+  setInterval(paint, 900);
+})();

@@ -23701,3 +23701,16 @@ window.MP_NOFIT = 1;
   setInterval(addRow, 800);
   window.addEventListener('hashchange', function () { setTimeout(addRow, 200); });
 })();
+
+/* contrast pass, time-boxed: the three failures the measured walk found */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      '.more-guide-row{color:#0F2A45 !important}' +
+      '.more-guide-row span{color:#0F2A45 !important}' +
+      '.surah-meta{color:#D7E2EC !important}' +
+      'html body .row-sub,html body .row-sub span{color:#EAF2EC !important}';
+    document.head.appendChild(st);
+  } catch (e) { }
+})();
