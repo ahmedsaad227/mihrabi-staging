@@ -917,6 +917,13 @@
 
     /* scroll: keep chrome + position honest */
     st.addEventListener('scroll', function () {
+      /* the header must follow the page he is reading, so in continuous mode it
+         updates even while a programmatic scroll is settling */
+      if (R.mode !== 'page') {
+        var t0 = topAyah();
+        if (t0 && (t0.s !== R.cur.s || t0.a !== R.cur.a)) { R.cur = { s: t0.s, a: t0.a }; paintChrome(); scheduleRemember(); }
+        return;
+      }
       if (R.lock && Date.now() < R.lock) return;
       if (R.mode === 'page') {
         var p = currentPage();
