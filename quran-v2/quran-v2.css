@@ -974,3 +974,10 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-stage{padding:0}
 #mvi .mvi-plate-fail{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;min-width:160px;max-width:85%;padding:14px;text-align:center;line-height:1.5;color:#332818;background:#fff8eb;border:1px solid #b89b6a;border-radius:12px}
 #mvi .mvi-plate-fail button{padding:6px;color:#332818;background:#f5e7cb;border:1px solid #b89b6a;border-radius:8px}
+/* Keep the printed ayah number readable; the ring marks only the rosette. */
+#mvi .mvi-mk i.mvi-bookmark-ring,#mvi #mvi-ayah-ring{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;margin:0;box-sizing:border-box;border-radius:50%;background:none;border:2px solid #664612;box-shadow:0 0 0 1px #fff5db;pointer-events:none}
+#mvi .mvi-mk i.mvi-bookmark-ring.colored{background:rgba(219,158,39,.20)}
+#mvi #mvi-ayah-ring{z-index:24;border-color:#9c5b13;width:19px;height:19px}
+#mvi[data-mode="flow"] .mvi-blk .mvi-mk i.mvi-bookmark-ring{width:16px;height:16px;margin:0}
+#mvi[data-mode="page"] .mvi-stage{touch-action:none}
+#mvi[data-mode="page"] .mvi-cell img{flex:0 0 auto;max-width:none!important;max-height:none!important;user-select:none;-webkit-user-drag:none}

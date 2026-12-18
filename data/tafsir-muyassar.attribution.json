@@ -1,0 +1,59 @@
+{
+ "work": {
+  "ar": "التفسير الميسر",
+  "en": "al-Tafsir al-Muyassar"
+ },
+ "publisher": {
+  "ar": "مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة",
+  "en": "King Fahd Glorious Qur'an Printing Complex, Madinah"
+ },
+ "edition": {
+  "distributor": "QuranEnc.com (موسوعة القرآن الكريم)",
+  "key": "arabic_moyassar",
+  "version": "1.0.1",
+  "last_update_unix": 1794228852,
+  "retrieved": "2026-12-18"
+ },
+ "licence": {
+  "name": "QuranEnc terms and conditions for downloading and re-publishing",
+  "url": "https://quranenc.com/en#terms",
+  "url_ar": "https://quranenc.com/ar#terms",
+  "terms_en": [
+   "No modification, addition, or deletion of the content.",
+   "Clearly referring to the publisher and the source (QuranEnc.com).",
+   "Mentioning the version number when re-publishing the translation.",
+   "Notifying the source (QuranEnc.com) of any note on the translation.",
+   "Updating the translation according to the latest version issued from the source (QuranEnc.com).",
+   "Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran."
+  ],
+  "terms_ar": [
+   "عدم التعديل أو الإضافة أو الحذف على المحتوى.",
+   "الإشارة بوضوح للناشر وللمصدر (QuranEnc.com).",
+   "ذكر رقم الإصدار عند إعادة نشر الترجمة.",
+   "إفادة المصدر (QuranEnc.com) بأي ملاحظة على الترجمة.",
+   "تطوير الترجمات وفق النسخ الجديدة الصادرة من المصدر (QuranEnc.com).",
+   "عدم تضمين إعلانات لا تليق بترجمات معاني القرآن الكريم عند العرض."
+  ],
+  "publisher_own_terms": "None published. The Complex's own site (qurancomplex.gov.sa) states no redistribution terms for the tafsir text; its published usage-rights statement covers the digital mushaf (text, page files, fonts) only.",
+  "modification_allowed": false
+ },
+ "attribution_line_ar": "التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1",
+ "attribution_line_en": "al-Tafsir al-Muyassar — King Fahd Glorious Qur'an Printing Complex, via QuranEnc.com, version 1.0.1",
+ "source_file": {
+  "url": "https://quranenc.com/downloads/sqlite/arabic_moyassar.sqlite",
+  "sha256": "fc13633092c980060a7bcf2b558e88bd276df6c801d8de53f96355ee9e6310c8",
+  "ayahs": 6236
+ },
+ "checks": {
+  "keys_match_tanzil_uthmani": true,
+  "per_surah_counts_standard": true,
+  "no_empty_entries": true,
+  "sqlite_vs_api_identical": true
+ },
+ "notes": [
+  "The distributor (QuranEnc.com) does not state which printed edition of al-Tafsir al-Muyassar it digitised; the version identifier it publishes is arabic_moyassar 1.0.1 (last update 2026-11-09).",
+  "QuranEnc's terms are worded for 'translations' (التراجم) on its portal; the tafsir editions are published on the same portal under the same terms modal, and its download pages state that downloading the files means accepting those terms.",
+  "The publisher's own site (qurancomplex.gov.sa) publishes no redistribution terms for the tafsir text. Its published usage-rights statement (حقوق الاستخدام) covers the digital mushaf only.",
+  "Modification is not permitted: the text must be shown exactly as published, with the publisher and QuranEnc.com credited and the version number stated, and updated when a newer version is issued."
+ ]
+}

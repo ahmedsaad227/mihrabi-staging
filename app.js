@@ -4962,6 +4962,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('credits')) + '</h1>' +
       '<p class="sub">' + esc(t('creditsSub')) + '</p></div></div>' +
       '<div class="card" style="padding:6px 16px">' + rows + '</div>' +
+      '<p class="footer-note" id="mih-tafsir-credit" lang="ar" dir="rtl">' + esc("التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1") + '</p>' +
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +

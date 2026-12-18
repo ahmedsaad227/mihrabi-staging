@@ -96,7 +96,7 @@
     function pageAyahs(p) {
       var rows = AY && AY[p];
       if (!rows || !rows.length) return [];
-      return rows.map(function (r) { var x = g2s(r.aya); return { g: r.aya, s: x ? x.s : 0, a: x ? x.a : 0, x: r.x, y: r.y }; })
+      return rows.map(function (r) { var x = g2s(r.aya); return { g: r.aya, s: x ? x.s : 0, a: x ? x.a : 0, x: r.x + 15, y: r.y + 21 }; })
         .filter(function (r) { return r.s; });
     }
 
@@ -142,7 +142,7 @@
         else showPlateFailure(el, p);
       }
       el.onerror = failed;
-      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); };
+      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); paintMarks(); };
       timer = setTimeout(failed, 10000);
       el.src = url;
     }
@@ -218,8 +218,6 @@
         '<button class="mvi-ico" data-mvi="menu" aria-label="' + esc(T('قائمة المصحف', 'Mushaf menu')) + '">\u2630</button>' +
         '<div class="mvi-ttl"><b id="mvi-sura"></b><span id="mvi-sub"></span></div>' +
         '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
-        '<button class="mvi-ico" data-mvi="prev" aria-label="' + esc(T('السابق', 'Previous')) + '">\u203A</button>' +
-        '<button class="mvi-ico" data-mvi="next" aria-label="' + esc(T('التالي', 'Next')) + '">\u2039</button>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
@@ -361,6 +359,7 @@
       to.setAttribute('data-p', p);
       img.setAttribute('data-p', p);
       img.alt = T('صفحة ' + p, 'Page ' + p);
+      fitImg(img,p);
       turning = true;
       var go = function () {
         /* the incoming plate is placed off-screen on the side it comes from and
@@ -385,7 +384,7 @@
           to.style.zIndex = '';
           to.classList.add('on');
           curCell = 1 - curCell;
-          turning = false;
+          turning = false; paintMarks();
         };
         to.addEventListener('transitionend', done, { once: true });
         setTimeout(done, 420);
@@ -405,46 +404,53 @@
       if (n < 1 || n > TOTAL || PRE[n]) return;
       PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
     }
+    function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
+    function pageSize(stage, p, z) {
+      var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
+      var fitHeight = h / n.h, fitWhole = Math.min(w / n.w, fitHeight);
+      var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
+      var iw = n.w * scale, ih = n.h * scale;
+      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
+    }
+    function viewScale() { return Number(st().plateZoom) || 0; } /* default to the complete framed page */
+    function fitImg(img, p) {
+      var stage = q('mvi-stage'), v = st();
+      if (!stage || !img || v.mode !== 'page' || !p) return;
+      var box = pageSize(stage,p,viewScale());
+      img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
+      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+    }
     function applyZoom() {
-      var stage = q('mvi-stage'), img = q('mvi-img'), v = st();
-      if (!stage || !img) return;
-      var z = v.zoom || 1, w = stage.clientWidth - 16;
-      if (z <= 1.001) { img.style.width = ''; img.style.height = ''; stage.classList.remove('is-zoom'); return; }
-      stage.classList.add('is-zoom');
-      img.style.width = Math.round(w * z) + 'px';
-      img.style.height = 'auto';
+      var a = q('mvi-img'), b = q('mvi-img2');
+      if (a) fitImg(a,+a.getAttribute('data-p'));
+      if (b) fitImg(b,+b.getAttribute('data-p'));
     }
     function zoomTo(z, cx, cy) {
       var stage = q('mvi-stage'), v = st();
       if (!stage) return;
-      var z0 = v.zoom || 1;
-      z = Math.max(1, Math.min(3, z));
       if (v.mode === 'flow') {
-        /* keep the page he is reading where it is: anchor on its block, not on the
-           scroll fraction, so the text under his eyes does not move */
-        var flow = q('mvi-flow'), box = flowBox();
+        var flow = q('mvi-flow'), box = flowBox(), z0 = v.zoom || 1;
         if (!flow || !box) return;
+        z = clamp(z,1,3);
         var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
         var off = blk ? (box.scrollTop - blk.offsetTop) : 0;
-        v.zoom = z; save();
-        applyFlowZoom();
+        v.zoom = z; save(); applyFlowZoom();
         if (blk) box.scrollTop = blk.offsetTop + off * (z / z0);
-        paintMarks();
-        return;
+        paintMarks(); return;
       }
-      var img = q('mvi-img');
-      if (!img) return;
-      var r = stage.getBoundingClientRect();
-      var px = (cx == null ? r.left + r.width / 2 : cx) - r.left;
-      var py = (cy == null ? r.top + r.height / 2 : cy) - r.top;
-      var ix = (stage.scrollLeft + px) / z0, iy = (stage.scrollTop + py) / z0;
-      v.zoom = z; save();
-      applyZoom();
-      if (z > 1.001) {
-        stage.scrollLeft = Math.max(0, ix * z - px);
-        stage.scrollTop = Math.max(0, iy * z - py);
-      } else { stage.scrollLeft = 0; stage.scrollTop = 0; }
-      paintMarks();
+      var img = visiblePlate();
+      if (!img || turning) return;
+      var r = stage.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      if (!r.width || !r.height || !ir.width || !ir.height) return;
+      if (cx == null) cx = r.left + r.width/2;
+      if (cy == null) cy = r.top + r.height/2;
+      var fx = clamp((cx-ir.left)/ir.width,0,1), fy = clamp((cy-ir.top)/ir.height,0,1);
+      var bx = (cx-r.left)/r.width*stage.clientWidth, by = (cy-r.top)/r.height*stage.clientHeight;
+      var next = pageSize(stage,page(),z);
+      v.plateZoom = clamp(z,next.min,3);
+      v.plateX = next.x ? clamp(((stage.clientWidth-next.w)/2+fx*next.w-bx)/next.x,-1,1) : 0;
+      v.plateY = next.y ? clamp(((stage.clientHeight-next.h)/2+fy*next.h-by)/next.y,-1,1) : 0;
+      applyZoom(); paintMarks();
     }
 
     /* ---------------- the stage: vertical flow ---------------- */
@@ -490,6 +496,7 @@
       for (var k = -1; k <= 1; k++) { var el = flow.querySelector('.mvi-blk[data-p="' + (page() + k) + '"]'); if (el && !el.__got) { el.__got = 1; var im = el.querySelector('img'); if (im) putImg(im, page() + k); } }
     }
     function flowScroll() {
+      if (CARD) closeCard();
       flowSync();
     }
     function paintChromeOnly() {
@@ -510,9 +517,8 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    function natSize(p) { return p === 1 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
     function marksOn(p) {
-      var v = st(); if (!v.marks) return [];
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
       rows.forEach(function (r) {
@@ -530,26 +536,42 @@
           var r = blk[i].getBoundingClientRect();
           if (r.bottom < top - 200 || r.top > top + h + 200) continue;
           var layer = blk[i].querySelector('.mvi-mk');
-          if (layer) dots(layer, +blk[i].getAttribute('data-p'), blk[i].querySelector('img'));
+          if (layer) { var im = blk[i].querySelector('img'), p0 = +blk[i].getAttribute('data-p');
+            if (positionMarkLayer(layer, im, p0, layer.parentElement, true)) dots(layer, p0, im); }
         }
         return;
       }
-      var layer2 = q('mvi-mk'), stage2 = q('mvi-stage'), img = q('mvi-img');
+      var layer2 = q('mvi-mk'), stage2 = q('mvi-fit'), img = visiblePlate();
       if (!layer2 || !stage2 || !img) return;
-      var ir = img.getBoundingClientRect(), sr = stage2.getBoundingClientRect();
-      if (!ir.width) return;
-      layer2.style.left = (ir.left - sr.left) + 'px';
-      layer2.style.top = (ir.top - sr.top) + 'px';
-      layer2.style.width = ir.width + 'px';
-      layer2.style.height = ir.height + 'px';
-      dots(layer2, page(), img);
+      if (turning || !img.naturalWidth) { layer2.style.visibility = 'hidden'; return; }
+      layer2.style.visibility = '';
+      if (positionMarkLayer(layer2, img, page(), stage2, false)) dots(layer2, page(), img);
+    }
+    function visiblePlate() { var cell = q(curCell ? 'mvi-c1' : 'mvi-c0'); return cell && cell.querySelector('img'); }
+    function plateRect(img, p, contain) {
+      if (!img) return null;
+      var r = img.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      if (!contain) return r;
+      var n = natSize(p), ratio = Math.min(r.width / n.w, r.height / n.h);
+      var w = n.w * ratio, h = n.h * ratio;
+      return {left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h};
+    }
+    function positionMarkLayer(layer, img, p, parent, contain) {
+      var ir = plateRect(img, p, contain);
+      if (!ir) return false;
+      var sr = parent.getBoundingClientRect();
+      var sx = parent.offsetWidth / sr.width || 1, sy = parent.offsetHeight / sr.height || 1;
+      layer.style.left = ((ir.left - sr.left) * sx) + 'px'; layer.style.top = ((ir.top - sr.top) * sy) + 'px';
+      layer.style.width = (ir.width * sx) + 'px'; layer.style.height = (ir.height * sy) + 'px';
+      return true;
     }
     function dots(layer, p, img) {
       /* the plate's own size wins: the manifest's sizes are not exact for every page */
       var list = marksOn(p), n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
       var html = '';
       list.forEach(function (r) {
-        html += '<i style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
+        html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
@@ -566,7 +588,7 @@
       var n = natSize(p);
       /* the nearest rosette is always the ayah he touched; only a hit close to the
          rosette itself counts as "the ayah head", which sets the reading position */
-      return { r: best, d: bd, near: bd <= n.w * 0.028 };
+      return { r: best, d: bd, near: bd <= n.w * 0.019 };
     }
     function hitTest(cx, cy) {
       var v = st(), p = page();
@@ -576,15 +598,15 @@
         for (var i = 0; i < blk.length; i++) {
           var r = blk[i].getBoundingClientRect();
           if (cy >= r.top && cy <= r.bottom) {
-            var im = blk[i].querySelector('img'); var ir = im ? im.getBoundingClientRect() : r;
-            var pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
-            if (cx < ir.left || cx > ir.right) return null;
+            var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
+            var ir = plateRect(im, pp, true);
+            if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
             return wrap(pp, nearestAyah(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
         }
         return null;
       }
-      var img = q('mvi-img'); if (!img) return null;
+      var img = visiblePlate(); if (!img || turning) return null;
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
@@ -592,10 +614,7 @@
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
 
-    /* ---------------- the ayah menu ----------------
-       Tapping an ayah tints it where it sits and opens a small panel under the
-       finger: five rows, icon and label, thin rules between them. It is not a
-       sheet and not a full-width card, and it never leaves the screen. */
+    /* The plate provides a verse-end marker, not word or line bounds. */
     var CARD = null;
     function trText(s, a, which) {
       var i = (MIH.surahStart ? MIH.surahStart(s) : 0) + a - 1;
@@ -626,64 +645,38 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(function () { toast(T('نُسخت الآية', 'Ayah copied')); }).catch(function () { toast(T('تعذّر النسخ', 'Could not copy')); });
       else toast(T('تعذّر النسخ', 'Could not copy'));
     }
-    /* the ayah's own band on the plate: from the rosette above it to its rosette */
-    function ayahBand(p, s, a, img) {
-      var rows = pageAyahs(p); if (!rows.length) return null;
-      var n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
-      var idx = -1;
-      for (var i = 0; i < rows.length; i++) if (rows[i].s === s && rows[i].a === a) { idx = i; break; }
-      if (idx < 0) return null;
-      var r = rows[idx], prev = idx > 0 ? rows[idx - 1] : null;
-      var y0 = prev ? prev.y : Math.max(0, r.y - (n.h * 0.075));
-      var y1 = r.y;
-      var x0 = n.w * 0.06, x1 = n.w * 0.94;
-      return { x: x0 / n.w * 100, y: y0 / n.h * 100, w: (x1 - x0) / n.w * 100, h: Math.max(1.2, (y1 - y0) / n.h * 100) };
-    }
-    function openCard(s, a, anchor) {
+    function openCard(s, a, p) {
       if (CARD && CARD.s === s && CARD.a === a) { closeCard(); return; }
-      CARD = { s: s, a: a };
-      paintMenu(anchor);
+      CARD = { s: s, a: a, p: p || page() };
+      paintMenu();
     }
+    function clearSelection() { var ring = q('mvi-ayah-ring'); if (ring) ring.remove(); }
     function closeCard() {
       CARD = null;
-      var m = q('mvi-menu2'); if (m) m.remove();
-      var hl = q('mvi-hl'); if (hl) hl.remove();
-      var hl2 = document.querySelectorAll('#mvi .mvi-hl-in'); for (var i = 0; i < hl2.length; i++) hl2[i].remove();
+      var menu = q('mvi-menu2'); if (menu) menu.remove();
+      clearSelection();
     }
-    function paintMenu(anchor) {
+    function paintMenu() {
       if (!CARD) return;
       var root = q('mvi'); if (!root) return;
-      var s = CARD.s, a = CARD.a, fav = isFav(s, a);
+      var s = CARD.s, a = CARD.a, p0 = CARD.p, fav = isFav(s, a);
       var old = q('mvi-menu2'); if (old) old.remove();
-      var hlOld = q('mvi-hl'); if (hlOld) hlOld.remove();
-
-      /* the tint, in place */
-      var v = st(), band = null, host = null;
-      if (v.mode === 'flow') {
-        var blk = q('mvi-flowwrap') && q('mvi-flowwrap').querySelector('.mvi-blk[data-p="' + page() + '"]');
-        if (blk) {
-          var pl = blk.querySelector('.mvi-pl');
-          band = ayahBand(page(), s, a, pl.querySelector('img'));
-          if (band && pl) {
-            var d = document.createElement('div');
-            d.className = 'mvi-hl-in';
-            d.style.cssText = 'position:absolute;left:' + band.x + '%;top:' + band.y + '%;width:' + band.w + '%;height:' + band.h + '%;background:rgba(215,180,122,.26);border-radius:4px;pointer-events:none;z-index:1';
-            pl.appendChild(d); host = d;
-          }
-        }
-      } else {
-        var img = q('mvi-img'), mk = q('mvi-mk');
-        if (img && mk) {
-          band = ayahBand(page(), s, a, img);
-          var ir = img.getBoundingClientRect(), sr = q('mvi-stage').getBoundingClientRect();
-          if (band) {
-            var e = document.createElement('div');
-            e.id = 'mvi-hl';
-            e.style.cssText = 'position:absolute;left:' + (ir.left - sr.left + ir.width * band.x / 100) + 'px;top:' + (ir.top - sr.top + ir.height * band.y / 100) +
-              'px;width:' + (ir.width * band.w / 100) + 'px;height:' + (ir.height * band.h / 100) + 'px;background:rgba(215,180,122,.26);border-radius:4px;pointer-events:none;z-index:3';
-            q('mvi-stage').appendChild(e); host = e;
-          }
-        }
+      clearSelection();
+      var flow = st().mode === 'flow', img = visiblePlate(), anchor = null;
+      if (flow) {
+        var blk = root.querySelector('.mvi-blk[data-p="' + p0 + '"]');
+        img = blk && blk.querySelector('img');
+      }
+      var frame = plateRect(img, p0, flow), origin = root.getBoundingClientRect();
+      var scaleX = root.offsetWidth / origin.width || 1, scaleY = root.offsetHeight / origin.height || 1;
+      var mark = pageAyahs(p0).filter(function (r) { return r.s === s && r.a === a; })[0];
+      if (mark && frame) {
+        var n0 = natSize(p0);
+        anchor = {x: frame.left + frame.width * mark.x / n0.w, y: frame.top + frame.height * mark.y / n0.h};
+        var ring = document.createElement('i');
+        ring.id = 'mvi-ayah-ring'; ring.setAttribute('aria-hidden', 'true');
+        ring.style.left = ((anchor.x - origin.left) * scaleX) + 'px'; ring.style.top = ((anchor.y - origin.top) * scaleY) + 'px';
+        root.appendChild(ring);
       }
 
       var menu = document.createElement('div');
@@ -697,7 +690,7 @@
       root.appendChild(menu);
 
       /* place it under the finger, inside the screen, above it when there is no room below */
-      var ar0 = root.getBoundingClientRect();
+      var ar0 = origin;
       var mr = menu.getBoundingClientRect();
       var ax = anchor ? anchor.x : ar0.left + ar0.width / 2;
       var ay = anchor ? anchor.y : ar0.top + ar0.height / 2;
@@ -705,8 +698,8 @@
       var below = ay - ar0.top + 10;
       var top = below;
       if (below + mr.height > ar0.height - 8) top = Math.max(8, (ay - ar0.top) - mr.height - 10);
-      menu.style.left = Math.round(left) + 'px';
-      menu.style.top = Math.round(top) + 'px';
+      menu.style.left = Math.round(left * scaleX) + 'px';
+      menu.style.top = Math.round(top * scaleY) + 'px';
     }
     function row(k, icon, label, cls) {
       return '<button class="mvi-mrow' + (cls ? ' ' + cls : '') + '" data-mvi="m-' + k + '">' +
@@ -766,7 +759,7 @@
         '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
         '</div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
-        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
+        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i>‹</i></button>' +
         '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
         '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
         '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
@@ -889,6 +882,35 @@
         '<button data-mvi="autotog"><span>' + esc(on ? T('إيقاف', 'Stop') : T('ابدأ', 'Start')) + '</span><i>' + (on ? '\u23F8' : '\u25B6') + '</i></button>' +
         '</div><div class="mvi-hint">' + esc(T('ينتقل بالصفحات وحدها في الوضع الرأسي. المس الشاشة لإيقافه.', 'Scrolls the vertical view on its own. Tap the screen to stop.')) + '</div>');
     }
+    var TAFSIR, tafsirPending;
+    function loadTafsir() {
+      if (TAFSIR) return Promise.resolve(TAFSIR);
+      if (!tafsirPending) tafsirPending = fetch('data/tafsir-muyassar-1.0.1.json', {cache:'no-cache'}).then(function (r) {
+        if (!r.ok) throw new Error('Tafsir unavailable');
+        return r.json();
+      }).then(function (d) {
+        if (!d || !d.meta || !d.ayahs || Object.keys(d.ayahs).length !== 6236) throw new Error('Tafsir incomplete');
+        return (TAFSIR = d.ayahs);
+      }).catch(function (e) { tafsirPending = null; throw e; });
+      return tafsirPending;
+    }
+    function sheetTafsir(s, a) {
+      if (!s || !a) { sheet2(T('التفسير', 'Tafsir'), '<p class="mvi-hint">' + esc(T('اضغط على آية لقراءة تفسيرها.', 'Tap an ayah to read its tafsir.')) + '</p>'); return; }
+      var credit = "التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1";
+      var node = sheet2(T('التفسير', 'Tafsir') + ' · ' + surahName(s) + ' ' + ar(a),
+        '<p id="mvi-tafsir-text" dir="rtl" style="white-space:pre-wrap;line-height:1.9" aria-live="polite">' + esc(T('جارٍ تحميل التفسير…', 'Loading tafsir…')) + '</p>' +
+        '<p id="mvi-tafsir-credit" class="mvi-hint" lang="ar" dir="rtl" hidden>' + esc(credit) + '</p>');
+      loadTafsir().then(function (d) {
+        if (!node.isConnected) return;
+        var text = d[s + ':' + a];
+        if (typeof text !== 'string' || !text.length) throw new Error('Ayah not found');
+        node.querySelector('#mvi-tafsir-text').textContent = text;
+        node.querySelector('#mvi-tafsir-credit').hidden = false;
+      }).catch(function () {
+        if (!node.isConnected) return;
+        node.querySelector('#mvi-tafsir-text').textContent = T('تعذّر تحميل التفسير. اتصل بالإنترنت ثم أعد المحاولة.', 'Tafsir did not load. Connect to the internet and try again.');
+      });
+    }
     function sheetNa(what) {
       sheet2(what, '<div class="mvi-hint">' +
         esc(T('لا يوجد نص مرخّص لهذا في التطبيق، فلا نكتبه من الذاكرة. حين يوجد مصدر مرخّص سيظهر هنا.',
@@ -904,10 +926,8 @@
         var stage = flowBox(), flow = q('mvi-flow');
         if (stage && flow) { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; }
       } else {
-        var img = q('mvi-img');
-        if (img) { img.setAttribute('data-p', page()); putImg(img, page()); preload(page() + 1); preload(page() - 1); preload(page() + 2); }
-        var c1 = q('mvi-img2');
-        if (c1) { c1.removeAttribute('src'); c1.removeAttribute('data-p'); }
+        var img = visiblePlate();
+        if (img) { img.setAttribute('data-p', page()); fitImg(img,page()); putImg(img, page()); preload(page() + 1); preload(page() - 1); preload(page() + 2); }
       }
       paint();
     }
@@ -996,7 +1016,7 @@
         case 'd-index': sheetIndex(); break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-hifz': sheetHifz(); break;
-        case 'd-tafsir': sheetNa(T('التفسير', 'Tafsir')); break;
+        case 'd-tafsir': sheetTafsir(); break;
         case 'd-maani': sheetNa(T('المعاني', 'Word meanings')); break;
         case 'd-audio': sheetAudio(); break;
         case 'd-trans': sheetTrans(); break;
@@ -1019,7 +1039,7 @@
           var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
           if (v2 >= 1 && v2 <= TOTAL) { goPage(v2); closeSheet2(); }
           break;
-        case 'm-tafsir': sheetNa(T('التفسير', 'Tafsir')); break;
+        case 'm-tafsir': if (CARD) sheetTafsir(CARD.s, CARD.a); break;
         case 'm-trans': if (CARD) { var c0 = CARD; ensureTr(function () { var tr = trText(c0.s, c0.a, st().tr); MIH.sheet(T('الترجمة', 'Translation'), '<div class="mvi-trq">' + esc(ayahTextOf(c0.s, c0.a)) + '</div><div class="mvi-tren" dir="ltr">' + esc(tr || T('لا توجد ترجمة محمّلة.', 'No translation loaded.')) + '</div><div class="mvi-hint">' + esc(T('الترجمة: عبد الله يوسف علي (ت ١٩٥٣) — ملك عام', 'Abdullah Yusuf Ali (d. 1953) - public domain')) + '</div>'); }); } break;
         case 'm-listen': if (CARD) { var c1 = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c1.s, c1.a); } break;
         case 'm-fav': if (CARD) toggleFav(CARD.s, CARD.a); break;
@@ -1030,43 +1050,52 @@
     /* ---------------- touch: swipe, pinch, tap ---------------- */
     function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, pinch = 0;
+      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '';
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { pinch = dist(e.touches); return; }
-        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false;
+        if (e.touches.length === 2) { x0 = null; closeCard(); pinch = dist(e.touches); return; }
+        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
         if (e.touches.length === 2 && pinch) {
           var d = dist(e.touches), r = d / pinch;
           if (Math.abs(r - 1) > 0.02) {
             if (e.cancelable) e.preventDefault();
-            zoomTo((st().zoom || 1) * r, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
             pinch = d;
           }
           return;
         }
-        if (x0 != null) { var t2 = e.touches[0]; if (Math.abs(t2.clientX - x0) > 10 || Math.abs(t2.clientY - y0) > 10) moved = true; }
+        if (x0 != null && e.touches.length === 1) {
+          var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
+          if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
+            moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
+          }
+
+        }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (e.touches.length) return;
-        pinch = 0;
+        if (pinch) { pinch = 0; x0 = null; save(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          if (st().mode === 'page' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-            var d2 = dx < 0 ? 1 : -1;
-            if (!turn(d2)) goPage(page() + d2);
-          }
+          if (st().mode === 'page' && axis === 'y' && Math.abs(dy) > 45 && !turning) {
+            turn(dy < 0 ? 1 : -1);
+          } else if (st().mode === 'page' && axis === 'x') save();
           return;
         }
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (!h || h.outside) { closeCard(); toggleBars(); return; }
-        if (h.near) { closeCard(); setLastRead(h.s, h.a); return; }
-        openCard(h.s, h.a, { x: t.clientX, y: t.clientY });
+        if (h.near && !(CARD && CARD.s === h.s && CARD.a === h.a)) {
+          if (!isFav(h.s, h.a)) toggleFav(h.s, h.a);
+          S.lastRead = {s: h.s, a: h.a, at: Date.now()}; save();
+        }
+        openCard(h.s, h.a, h.p);
       }, { passive: true });
+      stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
     }
 
     /* ---------------- auto page turn ----------------
@@ -1197,7 +1226,7 @@
       buildStage();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { autoUI(); } catch (e) { } }); }
+      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();
@@ -1218,7 +1247,7 @@
       page: function () { return page(); },
       state: function () { return st(); },
       hit: function (x, y) { return hitTest(x, y); },
-      zoom: function (z, x, y) { zoomTo(z, x, y); return st().zoom; }
+      zoom: function (z, x, y) { zoomTo(z, x, y); return st().mode === 'page' ? viewScale() : st().zoom; }
     };
     try {
       if (location.hash.indexOf('#/mushaf-img') === 0 && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 60);
