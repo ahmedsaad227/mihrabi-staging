@@ -368,6 +368,7 @@
   }
 
   function pageWidth() {
+    if (!R || !R.el || !R.el.stage) return 0;
     var w = R.el.stage.clientWidth;
     if (w) return w;
     var pg = R.el.track.querySelector('.mv2-pg');
