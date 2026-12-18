@@ -748,3 +748,14 @@ html:root:root:root:root:root #mv2 .mv2-run,
 html:root:root:root:root:root #mv2 .mv2-ay {
   font-family: 'Scheherazade New', 'Uthmanic Hafs', 'Mihrabi Quran', serif !important;
 }
+
+/* printed lines: justify stretched the word gaps wide on pages whose line data
+   runs a little short. Each line is its own block, so it can sit at its natural
+   width against the right edge instead, which keeps the gaps even. */
+/* measured: at natural width these lines run 25-81px short of the frame, which
+   looks ragged, so the lines stay justified. The wide gaps are the line data's,
+   not the CSS's. */
+html:root:root:root:root:root #mv2 .mv2-ln{text-align:justify!important;text-align-last:justify!important}
+/* quiet at the bottom, matched at the top: the fit leaves the last line a few
+   pixels off the frame instead of pressed against it */
+html:root:root:root:root:root #mv2 .mv2-ptext{padding-bottom:6px!important}
