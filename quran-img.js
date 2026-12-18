@@ -50,8 +50,10 @@
     /* ---------------- page facts, from the app's own tables ---------------- */
     function pageInfo(p) {
       var P = window.MIH_PAGES, r = P && P.p && P.p[p - 1];
-      var s = r ? r[0] : 1, a = r ? r[1] : 1;
-      var j = (MIH.juzOfPage ? MIH.juzOfPage(p) : (r && r[2])) || 1;
+      var printed = GEO && GEO[p] && GEO[p].rows[0];
+      var s = printed ? printed[0] : r ? r[0] : 1, a = printed ? printed[1] : r ? r[1] : 1;
+      var j = (r && r[2]) || 1;
+      if (printed && P && P.j) { for (var k = 0; k < P.j.length; k++) { var start = P.j[k]; if (start[0] < s || start[0] === s && start[1] <= a) j = k + 1; else break; } }
       return { s: s, a: a, j: j };
     }
     function surahName(s) { try { return MIH.surahName(s); } catch (e) { return String(s); } }
@@ -71,6 +73,7 @@
       return out;
     }
     function firstPageOfSurah(s) {
+      if (GEP[s + ':1']) return GEP[s + ':1'];
       if (MIH.pageForAyah) { var p = MIH.pageForAyah(s, 1); if (p) return p; }
       return 1;
     }
@@ -93,11 +96,33 @@
       }
       return G2S[g] || null;
     }
+    var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
+    function loadGeometry() {
+      if (GEO || geometryLoading) return;
+      geometryLoading = true;
+      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+        if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
+        GEO = j.pages;
+        Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
+        if (q('mvi')) paint();
+      }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
+    }
     function pageAyahs(p) {
-      var rows = AY && AY[p];
-      if (!rows || !rows.length) return [];
-      return rows.map(function (r) { var x = g2s(r.aya); return { g: r.aya, s: x ? x.s : 0, a: x ? x.a : 0, x: r.x + 15, y: r.y + 21 }; })
-        .filter(function (r) { return r.s; });
+      if (GROWS[p]) return GROWS[p];
+      var old = (AY && AY[p] || []).map(function (r) {
+        var x = g2s(r.aya); return {g:r.aya,s:x ? x.s : 0,a:x ? x.a : 0,x:r.x + 15,y:r.y + 21,bands:[]};
+      }).filter(function (r) { return r.s; });
+      var src = GEO && GEO[p];
+      if (!src) return old;
+      var n = natSize(p);
+      if (src.image[0] !== n.w || src.image[1] !== n.h) return old;
+      var out = src.rows.map(function (r) {
+        if (r.length >= 4) return {s:r[0],a:r[1],x:r[2],y:r[3],bands:r[4] || []};
+        for (var i=0;i<old.length;i++) if (old[i].s===r[0] && old[i].a===r[1]) return old[i];
+        return {s:r[0],a:r[1],x:null,y:null,bands:[]};
+      });
+      if (src.p95_px != null || old.length) GROWS[p] = out;
+      return out;
     }
 
     /* ---------------- the images: cache first, then the network -------------- */
@@ -204,12 +229,7 @@
     }
 
     /* ---------------- the shell ---------------- */
-    function bookmarkedOnPage(p) {
-      var bm = S.bookmarks || [], inf = pageInfo(p), b = p < TOTAL ? pageInfo(p + 1) : null;
-      var hi = b ? b.a : 1e9;
-      return bm.some(function (b2) { return b2.s === inf.s && b2.a >= inf.a && (b ? (b2.s < b.s || b2.a < hi) : true); }) ||
-        bm.some(function (b2) { return b2.s === inf.s && b2.a === inf.a; });
-    }
+    function bookmarkedOnPage(p) { return marksOn(p).length > 0; }
 
     MIH.views.mushafImg = function () {
       var v = st();
@@ -522,7 +542,7 @@
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
       rows.forEach(function (r) {
-        if (bm.some(function (b) { return b.s === r.s && b.a === r.a; })) out.push(r);
+        if (r.x != null && bm.some(function (b) { return b.s === r.s && b.a === r.a; })) out.push(r);
       });
       return out;
     }
@@ -571,24 +591,30 @@
       var list = marksOn(p), n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
       var html = '';
       list.forEach(function (r) {
+        if (st().marks && r.bands.length) r.bands.forEach(function (b) {
+          html += '<b class="mvi-bookmark-band" aria-hidden="true" style="left:' + (b[0]/n.w*100).toFixed(4) + '%;top:' + (b[1]/n.h*100).toFixed(4) + '%;width:' + (b[2]/n.w*100).toFixed(4) + '%;height:' + (b[3]/n.h*100).toFixed(4) + '%"></b>';
+        });
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 
     /* ---------------- which ayah did he touch ---------------- */
-    function nearestAyah(p, ix, iy) {
-      var rows = pageAyahs(p); if (!rows.length) return null;
-      var best = null, bd = 1e9;
-      rows.forEach(function (r) {
-        var d = Math.sqrt((r.x - ix) * (r.x - ix) + (r.y - iy) * (r.y - iy));
-        if (d < bd) { bd = d; best = r; }
-      });
-      if (!best) return null;
-      var n = natSize(p);
-      /* the nearest rosette is always the ayah he touched; only a hit close to the
-         rosette itself counts as "the ayah head", which sets the reading position */
-      return { r: best, d: bd, near: bd <= n.w * 0.019 };
+    function resolveAyah(p, ix, iy) {
+      var rows = pageAyahs(p), best = null, bd = 1e9, word = null;
+      for (var i=0;i<rows.length;i++) {
+        var r = rows[i];
+        if (r.x != null) {
+          var dx=r.x-ix, dy=r.y-iy, d=dx*dx+dy*dy;
+          if (d<bd) { best=r; bd=d; }
+        }
+        for (var k=0;k<r.bands.length;k++) {
+          var b=r.bands[k];
+          if (ix>=b[0] && ix<b[0]+b[2] && iy>=b[1] && iy<b[1]+b[3]) { word=r; break; }
+        }
+      }
+      if (best && bd<=Math.pow(natSize(p).w*.019,2)) return {r:best,near:true};
+      return word ? {r:word,near:false} : null;
     }
     function hitTest(cx, cy) {
       var v = st(), p = page();
@@ -601,7 +627,7 @@
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
             var ir = plateRect(im, pp, true);
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
-            return wrap(pp, nearestAyah(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
+            return wrap(pp, resolveAyah(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
         }
         return null;
@@ -610,7 +636,7 @@
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
-      return wrap(p, nearestAyah(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
+      return wrap(p, resolveAyah(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
 
@@ -650,7 +676,7 @@
       CARD = { s: s, a: a, p: p || page() };
       paintMenu();
     }
-    function clearSelection() { var ring = q('mvi-ayah-ring'); if (ring) ring.remove(); }
+    function clearSelection() { var ring = q('mvi-ayah-ring'); if (ring) ring.remove(); var bands=document.querySelectorAll('#mvi .mvi-ayah-band'); for(var i=0;i<bands.length;i++) bands[i].remove(); }
     function closeCard() {
       CARD = null;
       var menu = q('mvi-menu2'); if (menu) menu.remove();
@@ -670,13 +696,25 @@
       var frame = plateRect(img, p0, flow), origin = root.getBoundingClientRect();
       var scaleX = root.offsetWidth / origin.width || 1, scaleY = root.offsetHeight / origin.height || 1;
       var mark = pageAyahs(p0).filter(function (r) { return r.s === s && r.a === a; })[0];
-      if (mark && frame) {
+      if (mark && mark.x != null && frame) {
         var n0 = natSize(p0);
         anchor = {x: frame.left + frame.width * mark.x / n0.w, y: frame.top + frame.height * mark.y / n0.h};
+        if (mark.bands.length) {
+          mark.bands.forEach(function (b) {
+            var el=document.createElement('i'); el.className='mvi-ayah-band'; el.setAttribute('aria-hidden','true');
+            el.style.left=((frame.left-origin.left+frame.width*b[0]/n0.w)*scaleX)+'px';
+            el.style.top=((frame.top-origin.top+frame.height*b[1]/n0.h)*scaleY)+'px';
+            el.style.width=(frame.width*b[2]/n0.w*scaleX)+'px'; el.style.height=(frame.height*b[3]/n0.h*scaleY)+'px';
+            root.appendChild(el);
+          });
+          var last=mark.bands[mark.bands.length-1];
+          anchor={x:clamp(frame.left+frame.width*(last[0]+last[2]/2)/n0.w,origin.left+10,origin.right-10),y:clamp(frame.top+frame.height*(last[1]+last[3])/n0.h,origin.top+54,origin.bottom-10)};
+        } else {
         var ring = document.createElement('i');
         ring.id = 'mvi-ayah-ring'; ring.setAttribute('aria-hidden', 'true');
         ring.style.left = ((anchor.x - origin.left) * scaleX) + 'px'; ring.style.top = ((anchor.y - origin.top) * scaleY) + 'px';
         root.appendChild(ring);
+        }
       }
 
       var menu = document.createElement('div');
@@ -825,7 +863,7 @@
       if (!bm.length) { sheet2(T('العلامات المرجعية', 'Bookmarks'), '<div class="mvi-hint">' + esc(T('لا علامات بعد. المس آية على الصفحة ثم «أضف للمفضلة».', 'No bookmarks yet. Tap an ayah then Favourite.')) + '</div>'); return; }
       var html = '<div class="mvi-list">';
       bm.forEach(function (b) {
-        var p = MIH.pageForAyah ? MIH.pageForAyah(b.s, b.a) : 1;
+        var p = GEP[b.s + ':' + b.a] || (MIH.pageForAyah ? MIH.pageForAyah(b.s, b.a) : 1);
         html += '<button data-mvi="gobm" data-p="' + p + '" data-s="' + b.s + '" data-a="' + b.a + '"><span>' + esc(surahName(b.s)) + ' \u00B7 ' + esc(ar(b.a)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
       });
       sheet2(T('العلامات المرجعية', 'Bookmarks'), html + '</div>');
@@ -1089,9 +1127,9 @@
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (!h || h.outside) { closeCard(); toggleBars(); return; }
-        if (h.near && !(CARD && CARD.s === h.s && CARD.a === h.a)) {
+        if (!(CARD && CARD.s === h.s && CARD.a === h.a)) {
           if (!isFav(h.s, h.a)) toggleFav(h.s, h.a);
-          S.lastRead = {s: h.s, a: h.a, at: Date.now()}; save();
+          if (h.near) { S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
         }
         openCard(h.s, h.a, h.p);
       }, { passive: true });
@@ -1231,6 +1269,7 @@
       paint();
       if (st().auto && st().autoRun) autoArm();
       loadAyat(function () { paintMarks(); });
+      loadGeometry();
     }
     document.addEventListener('keydown', function (e) {
       if (!q('mvi')) return;
@@ -1243,7 +1282,8 @@
     MIH.mushafImgGo = function (p) { goPage(p); };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
     MIH.__mvi = {
-      ay: function () { return AY ? Object.keys(AY).length : 0; },
+      ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },
+      geometry: function () { return !!GEO; },
       page: function () { return page(); },
       state: function () { return st(); },
       hit: function (x, y) { return hitTest(x, y); },

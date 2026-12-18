@@ -981,3 +981,6 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi[data-mode="flow"] .mvi-blk .mvi-mk i.mvi-bookmark-ring{width:16px;height:16px;margin:0}
 #mvi[data-mode="page"] .mvi-stage{touch-action:none}
 #mvi[data-mode="page"] .mvi-cell img{flex:0 0 auto;max-width:none!important;max-height:none!important;user-select:none;-webkit-user-drag:none}
+#mvi .mvi-ayah-band{position:absolute;z-index:22;pointer-events:none;background:rgba(219,158,39,.23);border-radius:2px}
+#mvi .mvi-bookmark-band{position:absolute;pointer-events:none;background:rgba(219,158,39,.14);border-radius:2px}
+#mvi .mvi-ayah-band{background:rgba(219,158,39,.19)}
