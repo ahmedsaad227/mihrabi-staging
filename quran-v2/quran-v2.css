@@ -715,3 +715,18 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qsep { disp
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-quick .mv2-qlab:not(:first-of-type) { display: none !important; }
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-foot [data-mv2="auto"],
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-foot #mv2-autoBtn { display: none !important; }
+
+/* mark positioning: the Quran font carries its own GPOS anchors, and asking the
+   engine to re-optimise legibility or to re-enable liga/calt/kern can break them.
+   The text renders with the font's own rules, and page mode cannot scroll. */
+html:root:root:root:root:root #mv2 .mv2-ptext,
+html:root:root:root:root:root #mv2 .mv2-ln,
+html:root:root:root:root:root #mv2 .mv2-ay,
+html:root:root:root:root:root #mv2 .mv2-run {
+  text-rendering: auto !important;
+  font-feature-settings: normal !important;
+  font-kerning: normal !important;
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+}
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { overflow-y: hidden !important; }
