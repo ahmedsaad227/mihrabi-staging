@@ -343,8 +343,10 @@
       FIT[fkey] = { fs: best, pad: 0, ov: 'auto' };
       return;
     }
-    var pad = Math.max(0, Math.round((box.clientHeight - h) / 2));
-    if (pad > 0) box.style.paddingTop = pad + 'px';
+    /* no top padding: the text starts at the top of the sheet, and the fit has
+       already grown the type to use the height, so nothing floats in the middle */
+    var pad = 0;
+    box.style.paddingTop = '0px';
     FIT[fkey] = { fs: frac, pad: pad, ov: 'hidden' };
   }
 
@@ -454,7 +456,10 @@
     if (!R.el.sura) return;
     var d = data();
     var p = R.mode === 'page' ? R.page : pageOf(R.cur.s, R.cur.a);
-    R.el.sura.textContent = T('سورة ', 'Surah ') + d.name(R.cur.s || 1);
+    /* the header follows the page on screen; R.cur can still hold the ayah the
+       reader opened on while the deferred build moves the page under it */
+    var hdrS = R.mode === 'page' ? pageRange(R.page)[0].s : (R.cur.s || 1);
+    R.el.sura.textContent = T('سورة ', 'Surah ') + d.name(hdrS);
     R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz) +
       ' · ' + T('صفحة ', 'Page ') + arNum(p) + T(' من ', ' of ') + arNum(d.total);
     R.el.pos.textContent = arNum(p) + ' / ' + arNum(d.total);

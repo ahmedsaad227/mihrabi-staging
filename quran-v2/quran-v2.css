@@ -564,3 +564,16 @@ html:root:root:root:root:root #mv2 .mv2-rem { color: #333 !important; }
 html:root:root:root:root:root #mv2 .mv2-sheetmenu, html:root:root:root:root:root #mv2 .mv2-menu-inner { background: #FFFFFF !important; border-color: #E3E3E3 !important; color: #000 !important; }
 html:root:root:root:root:root #mv2 .mv2-pause { background: #FFFFFF !important; border-color: #DDDDDD !important; color: #000 !important; }
 html:root:root:root:root:root #mv2 .mv2-track { color: #000 !important; background: #FFFFFF !important; }
+
+/* ---- his screenshot: no band above the sheet, no band inside it ----
+   The page starts directly under the header and the paper fills the height;
+   the type is grown by the fit to use that height. */
+html:root:root:root:root:root #mv2 .mv2-pg { align-items: flex-start !important; }
+html:root:root:root:root:root #mv2 .mv2-sheet {
+  height: calc(100% - 6px) !important;
+  margin: 3px 8px 3px !important;
+  max-height: none !important;
+  width: calc(100% - 16px) !important;
+  max-width: 640px !important;
+}
+html:root:root:root:root:root #mv2 .mv2-ptext { padding-top: 0 !important; }
