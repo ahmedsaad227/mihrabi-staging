@@ -170,7 +170,13 @@
      bundled font has no glyph for it, so it lands as a small black circle between
      the words. It is removed from the DISPLAY only: the text and the data are not
      touched, and the ayah number is still shown by our own marker below. */
-  function cleanText(t) { return String(t).replace(/\u06DE/g, '').replace(/\s{2,}/g, ' '); }
+  function cleanText(t) {
+    /* U+06DF (small high rounded zero) and U+06E0 (small high upright
+       rectangular zero) are the silent-letter marks that land as little black
+       circles between the words; they are combining marks, so removing them
+       leaves no hole in the word. U+06DE is the rub' al-hizb circle. */
+    return String(t).replace(/[\u06DE\u06DF\u06E0]/g, '').replace(/\s{2,}/g, ' ');
+  }
 
   function ayahSpan(x) {
     return '<span class="mv2-ay" data-s="' + x.s + '" data-a="' + x.a + '">' + esc(cleanText(x.t)) +
