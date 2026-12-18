@@ -335,7 +335,7 @@
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
       applyZoom();
-      preload(p + 1); preload(p - 1); preload(p + 2);
+      setTimeout(warmAround,0);
     }
     /* flow is built the first time he opens it, then kept: switching modes must not
        rebuild 604 blocks while he watches */
@@ -344,6 +344,7 @@
       w.__built = 1; w.innerHTML = flowHTML(); flowBind();
     }
     function setMode() {
+      stopFlowAuto(); cancelPageTurn();
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
       if (v.mode === 'flow') {
@@ -364,59 +365,86 @@
       }
       applyZoom();
       paintMarks();
+      if (v.mode==='page') setTimeout(warmAround,0);
     }
-    /* a page turn that looks like paper: the new plate slides in over the old one,
-       both already decoded, so the turn starts on the frame he swiped */
-    function turn(dir) {
-      if (turning) return false;
-      var p = page() + dir;
-      if (p < 1 || p > TOTAL) return false;
-      var stage = q('mvi-stage');
-      if (!stage || !q('mvi-img')) return false;
-      var cells = [q('mvi-c0'), q('mvi-c1')];
-      var from = cells[curCell], to = cells[1 - curCell];
-      var img = to.querySelector('img');
-      to.setAttribute('data-p', p);
-      img.setAttribute('data-p', p);
-      img.alt = T('صفحة ' + p, 'Page ' + p);
+    /* The moving cells have their dimensions and image pixels prepared off the hot path. */
+    var warm = {}, turnSerial = 0, moving = [];
+    function warmPlate(p) {
+      if (p < 1 || p > TOTAL || st().mode !== 'page') return null;
+      if (warm[p]) return warm[p];
+      var img = new Image(), entry = {img:img,ready:false,ok:false};
+      warm[p] = entry;
+      img.decoding = 'async'; img.setAttribute('data-p',p); img.alt = T('صفحة ' + p, 'Page ' + p);
       fitImg(img,p);
-      turning = true;
-      var go = function () {
-        /* the incoming plate is placed off-screen on the side it comes from and
-           that position is committed before the animation starts, otherwise the
-           browser only ever sees it at rest and the page just appears */
-        to.style.transition = 'none';
-        to.style.transform = dir > 0 ? 'translateX(-100%)' : 'translateX(100%)';
+      entry.promise = getURL(p).then(function (url) {
+        return new Promise(function (resolve) {
+          var settled = false, timeout = setTimeout(function () { leave(false); }, 10000);
+          function leave(ok) { if (settled) return; settled=true; clearTimeout(timeout); resolve(ok); }
+          img.onload = function () {
+            if (img.decode) img.decode().then(function () { leave(true); },function () { leave(img.complete && !!img.naturalWidth); });
+            else leave(!!img.naturalWidth);
+          };
+          img.onerror = function () { leave(false); };
+          img.src = url;
+        });
+      }).then(function (ok) { entry.ready=true; entry.ok=ok; return ok; });
+      return entry;
+    }
+    function warmAround() {
+      if (!q('mvi') || st().mode !== 'page' || turning) return;
+      var p = page();
+      Object.keys(warm).forEach(function (k) { if (Math.abs(+k-p)>1) delete warm[k]; });
+      var entry = warmPlate(p+1); warmPlate(p-1);
+      if (!entry) return;
+      entry.promise.then(function (ok) {
+        if (ok && !turning && page()===p && st().mode==='page') placeWarm(entry,1-curCell);
+      });
+    }
+    function placeWarm(entry,index) {
+      var cell=q(index ? 'mvi-c1' : 'mvi-c0');
+      if (!cell) return;
+      if (entry.img.parentElement===cell) return;
+      var former=cell.querySelector('img');
+      if (former) { entry.img.id=former.id; former.id=''; cell.replaceChild(entry.img,former); }
+      else { entry.img.id=index ? 'mvi-img2' : 'mvi-img'; cell.appendChild(entry.img); }
+    }
+    function cancelPageTurn() {
+      turnSerial++; turning=false; warm={};
+      moving.forEach(function (a) { a.cancel(); }); moving=[];
+      var c0=q('mvi-c0'),c1=q('mvi-c1');
+      if (c0) c0.classList.toggle('on',curCell===0);
+      if (c1) c1.classList.toggle('on',curCell===1);
+    }
+    function turn(dir) {
+      if (turning || st().mode !== 'page') return false;
+      var p=page()+dir, entry=warmPlate(p), old=curCell;
+      var from=q(old ? 'mvi-c1' : 'mvi-c0'), to=q(old ? 'mvi-c0' : 'mvi-c1');
+      if (!entry || !from || !to) return false;
+      var serial=++turnSerial;
+      turning=true;
+      function animate(ok) {
+        if (serial!==turnSerial || !q('mvi') || st().mode!=='page') return;
+        if (!ok) { delete warm[p]; turning=false; toast(T('تعذّر تحميل الصفحة. حاول مرة أخرى.', 'Page did not load. Try again.')); return; }
+        placeWarm(entry,1-old);
         to.classList.add('on');
-        from.style.zIndex = '2'; to.style.zIndex = '1';
-        void to.offsetWidth;
-        to.style.transition = '';
-        to.style.transform = 'translateX(0)';
-        from.style.transform = dir > 0 ? 'translateX(100%)' : 'translateX(-100%)';
-        var finished = false;
-        var done = function () {
-          if (finished) return;
-          finished = true;
-          from.classList.remove('on');
-          from.style.transform = '';
-          from.style.zIndex = '';
-          to.style.transform = '';
-          to.style.zIndex = '';
-          to.classList.add('on');
-          curCell = 1 - curCell;
-          turning = false; paintMarks();
-        };
-        to.addEventListener('transitionend', done, { once: true });
-        setTimeout(done, 420);
-      };
-      /* the turn starts now, not when the file arrives: the neighbouring plates are
-         already fetched, so the plate is there before the animation ends */
-      setPlate(img, p, src(p));
-      go();
-      getURL(p).then(function (u) { if (u.indexOf('blob:') === 0 && u !== img.src) setPlate(img, p, u); });
-      setPage(p);
-      preload(p + dir); preload(p + 2 * dir);
-      paintChromeOnly();
+        var incoming=dir>0 ? '100%' : '-100%', outgoing=dir>0 ? '-100%' : '100%';
+        var finished=false;
+        function done() {
+          if (finished || serial!==turnSerial) return;
+          finished=true; from.classList.remove('on'); curCell=1-old; turning=false;
+          moving.forEach(function (a) { a.cancel(); }); moving=[];
+          to.style.transform=''; from.style.transform='';
+          setPage(p); paintChromeOnly();
+          if (window.requestIdleCallback) requestIdleCallback(warmAround,{timeout:300}); else setTimeout(warmAround,30);
+        }
+        if (to.animate) {
+          var timing={duration:220,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'};
+          moving=[from.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(' + outgoing + ',0,0)'}],timing),
+                  to.animate([{transform:'translate3d(' + incoming + ',0,0)'},{transform:'translate3d(0,0,0)'}],timing)];
+          moving[1].onfinish=done; setTimeout(done,350);
+        } else done();
+      }
+      if (entry.ready) animate(entry.ok); else entry.promise.then(animate);
       return true;
     }
     var PRE = {};
@@ -444,6 +472,7 @@
       var a = q('mvi-img'), b = q('mvi-img2');
       if (a) fitImg(a,+a.getAttribute('data-p'));
       if (b) fitImg(b,+b.getAttribute('data-p'));
+      Object.keys(warm).forEach(function (p) { var im=warm[p].img; if (!im.isConnected) fitImg(im,+p); });
     }
     function zoomTo(z, cx, cy) {
       var stage = q('mvi-stage'), v = st();
@@ -497,8 +526,10 @@
         var b2 = flow.querySelectorAll('.mvi-blk'); for (var j = 0; j < b2.length; j++) { var im2 = b2[j].querySelector('img'); if (im2) putImg(im2, +b2[j].getAttribute('data-p')); }
       }
       stage.onscroll = flowScroll;
+      stage.addEventListener('wheel',function () { if (st().autoRun) autoPause(); },{passive:true});
       applyFlowZoom();
-      setTimeout(function () { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; paint(); }, 30);
+      var start = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+      if (start) stage.scrollTop = start.offsetTop;
     }
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
@@ -517,7 +548,7 @@
     }
     function flowScroll() {
       if (CARD) closeCard();
-      flowSync();
+      if (!autoFlowFrame) flowSync();
     }
     function paintChromeOnly() {
       var p = page(), inf = pageFacts(p);
@@ -957,6 +988,7 @@
 
     /* ---------------- moving around ---------------- */
     function goPage(p, keepCard) {
+      if (st().mode==='page') cancelPageTurn();
       setPage(p);
       if (!keepCard) closeCard();
       var v = st();
@@ -965,7 +997,7 @@
         if (stage && flow) { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; }
       } else {
         var img = visiblePlate();
-        if (img) { img.setAttribute('data-p', page()); fitImg(img,page()); putImg(img, page()); preload(page() + 1); preload(page() - 1); preload(page() + 2); }
+        if (img) { img.setAttribute('data-p', page()); fitImg(img,page()); putImg(img,page()); setTimeout(warmAround,0); }
       }
       paint();
     }
@@ -1043,7 +1075,7 @@
         case 'anext': ayahStep(1); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
         case 'd-auto': closeDrawer(); autoSet(true); break;
-        case 'aset': st().auto = 1; st().autoBar = 1; st().autoRun = 0; save(); autoUI(); setTimeout(autoUI, 300); break;
+        case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
         case 'a-play': autoPlay(); break;
         case 'a-close': autoSet(false); break;
@@ -1088,10 +1120,12 @@
     /* ---------------- touch: swipe, pinch, tap ---------------- */
     function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '';
+      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); pinch = dist(e.touches); return; }
+        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); return; }
+        interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
+        if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
@@ -1108,6 +1142,8 @@
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
+            if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
+            if (st().mode==='flow' && st().autoRun) autoPause();
           }
 
         }
@@ -1119,11 +1155,12 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          if (st().mode === 'page' && axis === 'y' && Math.abs(dy) > 45 && !turning) {
-            turn(dy < 0 ? 1 : -1);
-          } else if (st().mode === 'page' && axis === 'x') save();
+          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
+            turn(dx < 0 ? 1 : -1);
+          }
           return;
         }
+        if (interruptedFlow) return;
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (!h || h.outside) { closeCard(); toggleBars(); return; }
@@ -1199,11 +1236,8 @@
         autoT = null;
         if (!st().auto || !st().autoRun || !q('mvi')) return;
         if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
-        var before = page();
         autoAdvance(1);
-        dbg.ticks++; dbg.page = page(); dbg.at = Date.now();
-        /* the plate must actually move: if the turn did not land, place it */
-        if (page() === before) setTimeout(function () { if (page() === before && st().autoRun) goPage(before + 1); }, 900);
+        dbg.ticks++; dbg.at = Date.now();
         autoArm();
       }, delay);
     }
@@ -1228,20 +1262,45 @@
       i.style.transition = 'width ' + autoPerPage() + 's linear';
       i.style.width = '100%';
     }
-    function autoAdvance(dir) {
-      var d = dir > 0 ? 1 : -1, p = page() + d;
-      if (p < 1 || p > TOTAL) return;
-      if (st().mode === 'page') { if (!turn(d)) goPage(p); }
-      else goPage(p);
-      autoUI();
+    var autoFlowFrame = null;
+    function stopFlowAuto() {
+      if (autoFlowFrame==null) return;
+      cancelAnimationFrame(autoFlowFrame); autoFlowFrame=null;
+      if (st().mode==='flow' && q('mvi')) flowSync();
     }
-    function autoPause() { st().autoRun = 0; if (autoT) { clearTimeout(autoT); autoT = null; } save(); autoUI(); autoProg(); }
+    function advanceFlow(p) {
+      ensureFlow(); stopFlowAuto();
+      var stage=flowBox(), flow=q('mvi-flow');
+      var target=flow && flow.querySelector('.mvi-blk[data-p="' + p + '"]');
+      if (!stage || !target) return;
+      var a=stage.scrollTop, b=Math.min(Math.max(0,target.offsetTop),stage.scrollHeight-stage.clientHeight);
+      var start=null;
+      function frame(now) {
+        if (!stage.isConnected || st().mode!=='flow') { autoFlowFrame=null; return; }
+        if (start===null) start=now;
+        var t=Math.min(1,(now-start)/240), eased=1-Math.pow(1-t,3);
+        stage.scrollTop=a+(b-a)*eased;
+        if (t<1) autoFlowFrame=requestAnimationFrame(frame);
+        else {
+          autoFlowFrame=null; setPage(p); paintChromeOnly();
+          if (window.__MIH_AUTO) window.__MIH_AUTO.page=page();
+        }
+      }
+      autoFlowFrame=requestAnimationFrame(frame);
+    }
+    function autoAdvance(dir) {
+      var d=dir>0 ? 1 : -1, p=page()+d;
+      if (p<1 || p>TOTAL) return;
+      if (st().mode==='page') turn(d); else advanceFlow(p);
+    }
+    function autoPause() { st().autoRun=0; if (autoT) { clearTimeout(autoT); autoT=null; } stopFlowAuto(); save(); autoUI(); autoProg(); }
     function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
       v.auto = !!on;
-      v.autoRun = on ? 1 : 0;
+      v.autoRun = 0;
+      stopFlowAuto();
       v.autoBar = on ? 1 : 0;
       if (!on && autoT) { clearTimeout(autoT); autoT = null; }
       save();
@@ -1261,7 +1320,9 @@
       if (!root) { mounted = 0; return; }
       if (root.__mvi) return;
       root.__mvi = 1; mounted = 1;
+      cancelPageTurn(); curCell=0;
       buildStage();
+      if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
       if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
@@ -1277,7 +1338,8 @@
       else if (e.key === 'ArrowRight') goPage(page() - 1);
     });
     setInterval(function () {
-      if (q('mvi')) { if (!mounted) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoGeo) { clearInterval(autoGeo); autoGeo = null; } }
+      var root=q('mvi');
+      if (root) { if (!root.__mvi) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoGeo) { clearInterval(autoGeo); autoGeo = null; } }
     }, 350);
     MIH.mushafImgGo = function (p) { goPage(p); };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */

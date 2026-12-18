@@ -984,3 +984,4 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-ayah-band{position:absolute;z-index:22;pointer-events:none;background:rgba(219,158,39,.23);border-radius:2px}
 #mvi .mvi-bookmark-band{position:absolute;pointer-events:none;background:rgba(219,158,39,.14);border-radius:2px}
 #mvi .mvi-ayah-band{background:rgba(219,158,39,.19)}
+#mvi[data-mode="page"] .mvi-cell{transition:none}
