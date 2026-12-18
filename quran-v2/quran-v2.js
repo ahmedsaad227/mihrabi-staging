@@ -630,6 +630,19 @@
     R.lock = Date.now() + (instant || reduced() ? 160 : 700);
     if (instant || reduced()) st.scrollLeft = target;
     else st.scrollTo({ left: target, behavior: 'smooth' });
+    /* the arithmetic target can land a page or more off when the sheets change
+       width under us; align to the page's real box after the move settles, so the
+       sheet on screen is always the page the header prints */
+    var alignTo = function () {
+      if (R.page !== p || !document.getElementById('mv2')) return;
+      var pg = (R.el.pages || [])[p - 1];
+      if (!pg || !pg.firstChild) return;
+      var sr = st.getBoundingClientRect(), pr = pg.getBoundingClientRect();
+      var d = pr.left - sr.left;
+      if (Math.abs(d) > 3) st.scrollLeft = st.scrollLeft + d;
+    };
+    setTimeout(alignTo, instant || reduced() ? 0 : 520);
+    setTimeout(alignTo, 950);
     paintChrome();
     scheduleRemember();
   }
@@ -638,7 +651,20 @@
     var st = R.el.stage, w = pageWidth();
     if (!w) return R.page;
     var p = Math.round(-st.scrollLeft / w) + 1;
-    return Math.max(1, Math.min(604, p));
+    p = Math.max(1, Math.min(604, p));
+    /* arithmetic alone drifts: the sheets carry margins, so the page nearest the
+       frame's edge is the truth. Check the neighbours of the estimate only. */
+    var pgs = R.el.pages;
+    if (!pgs || !pgs.length) return p;
+    try {
+      var sr = st.getBoundingClientRect(), best = p, bd = 1e9;
+      for (var i = Math.max(1, p - 3); i <= Math.min(604, p + 3); i++) {
+        var r = pgs[i - 1].getBoundingClientRect();
+        var d = Math.abs(r.left - sr.left);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    } catch (e) { return p; }
   }
 
   /* ---- 3b. flow mode ---- */
