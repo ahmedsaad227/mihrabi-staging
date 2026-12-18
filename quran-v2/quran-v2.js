@@ -480,6 +480,10 @@
     R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz) +
       ' · ' + T('صفحة ', 'Page ') + arNum(p) + T(' من ', ' of ') + arNum(d.total);
     R.el.pos.textContent = arNum(p) + ' / ' + arNum(d.total);
+    try {
+      var qfx = document.getElementById('mv2-qfs');
+      if (qfx) qfx.textContent = R.mode === 'page' ? T('ملء الصفحة', 'Fill page') : arNum(S.fs);
+    } catch (e) { }
     var mp = document.getElementById('mv2-mpage'), mf = document.getElementById('mv2-mflow');
     if (mp) mp.setAttribute('aria-pressed', R.mode === 'page' ? 'true' : 'false');
     if (mf) mf.setAttribute('aria-pressed', R.mode === 'flow' ? 'true' : 'false');
@@ -691,7 +695,7 @@
       R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     }
     return '' +
-      '<div id="mv2" data-mode="' + R.mode + '" data-route="' + esc(param) + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px;--mv2-uscale:' + ([1, 1, 1.07, 1.15, 1.24][S.fs] || 1) + '">' +
+      '<div id="mv2" data-mode="' + R.mode + '" data-route="' + esc(param) + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px;--mv2-uscale:1">' +
         '<div class="mv2-bar">' +
           '<button class="mv2-ico" data-mv2="back" aria-label="' + esc(T('رجوع', 'Back')) + '">\u2039</button>' +
           '<div class="mv2-title"><span class="mv2-sura" id="mv2-sura"></span><span class="mv2-sub" id="mv2-sub"></span></div>' +
@@ -719,7 +723,7 @@
         '<div class="mv2-quick">' +
           '<span class="mv2-qlab">' + esc(T('حجم الخط', 'Font')) + '</span>' +
           '<button class="mv2-qb" data-mv2="fs-down" aria-label="-">\u2212</button>' +
-          '<span class="mv2-qv" id="mv2-qfs">' + arNum(S.fs) + '</span>' +
+          '<span class="mv2-qv" id="mv2-qfs">' + (R.mode === 'page' ? esc(T('ملء الصفحة', 'Fill page')) : arNum(S.fs)) + '</span>' +
           '<button class="mv2-qb" data-mv2="fs-up" aria-label="+">+</button>' +
           '<span class="mv2-qsep"></span>' +
           '<span class="mv2-qlab">' + esc(T('المدة', 'Duration')) + '</span>' +
@@ -1154,7 +1158,7 @@
       var lab = document.getElementById('mv2-fslab');
       if (lab) lab.textContent = arNum(S.fs) + ' / ' + arNum(5);
       var qf = document.getElementById('mv2-qfs');
-      if (qf) qf.textContent = R.mode === 'page' ? arNum(Math.round(([1, 1, 1, 1.3, 1.6][S.fs] || 1) * 100)) + '٪' : arNum(S.fs);
+      if (qf) qf.textContent = R.mode === 'page' ? T('ملء الصفحة', 'Fill page') : arNum(S.fs);
       return;
     }
     if (what === 'page-go') {
@@ -1239,9 +1243,9 @@
   function applyLevelZoom() {
     try {
       /* the fit is the 100% baseline; levels 4 and 5 scale the page itself */
-      var f = [1, 1, 1, 1.3, 1.6][S.fs] || 1;
+      /* page mode is the fitted page, always: no font zoom here */
       var rt = document.getElementById('mv2');
-      if (rt) rt.style.setProperty('--mv2-uscale', String(f));
+      if (rt) rt.style.setProperty('--mv2-uscale', '1');
     } catch (e) { }
   }
 
@@ -1252,7 +1256,7 @@
        the control always does something he can see; level 1 is the fit itself */
     try {
       var rt = document.getElementById('mv2') || R.el.root;
-      rt.style.setProperty('--mv2-uscale', String([1, 1, 1.07, 1.15, 1.24][fs] || 1));
+      rt.style.setProperty('--mv2-uscale', '1');
     } catch (e) { }
     if (R.mode === 'page') {
       var p = R.page;
@@ -1470,11 +1474,11 @@
   };
 })();
 
-/* ---- temporary diagnostic: counts the touch pointers the reader receives ----
-   He tries a pinch; the number tells us whether the gesture reaches the page at
-   all (count stays 0) or arrives and the maths is wrong (count climbs). */
+/* ---- pinch by pointer events, with an on-screen readout ----
+   ptr/touch/2f count what reaches the page; sc is the scale this handler
+   computes from two pointers, so one pinch tells us which half is broken. */
 (function () {
-  var ptr = 0, tch = 0, two = 0, badge = null;
+  var ptr = 0, tch = 0, two = 0, sc = 1, badge = null, pts = {}, d0 = 0, s0 = 1;
   function paint() {
     if (!document.getElementById('mv2')) { if (badge) { badge.remove(); badge = null; } return; }
     if (!badge || !document.body.contains(badge)) {
@@ -1484,9 +1488,39 @@
         'font:700 11px/1.35 monospace;padding:5px 7px;border-radius:6px;opacity:.85;pointer-events:none';
       document.body.appendChild(badge);
     }
-    badge.textContent = 'ptr ' + ptr + ' · touch ' + tch + ' · 2f ' + two;
+    badge.textContent = 'ptr ' + ptr + ' · touch ' + tch + ' · 2f ' + two + ' · sc ' + sc.toFixed(2);
   }
-  window.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { ptr++; paint(); } }, true);
+  function apply(v) {
+    sc = Math.max(1, Math.min(2.4, v));
+    try { document.documentElement.style.setProperty('--mv2-pz', String(sc)); } catch (e) { }
+    paint();
+  }
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;
+    ptr++;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pts);
+    if (ids.length === 2) {
+      d0 = Math.hypot(pts[ids[0]].x - pts[ids[1]].x, pts[ids[0]].y - pts[ids[1]].y) || 1;
+      s0 = sc;
+    }
+    paint();
+  }, true);
+  window.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pts);
+    if (ids.length !== 2 || !d0) return;
+    var d = Math.hypot(pts[ids[0]].x - pts[ids[1]].x, pts[ids[0]].y - pts[ids[1]].y) || 1;
+    apply(s0 * d / d0);
+    try { e.preventDefault(); } catch (x) { }
+  }, { capture: true, passive: false });
+  function end(e) {
+    delete pts[e.pointerId];
+    if (Object.keys(pts).length < 2) d0 = 0;
+  }
+  window.addEventListener('pointerup', end, true);
+  window.addEventListener('pointercancel', end, true);
   window.addEventListener('touchstart', function (e) { tch++; if (e.touches && e.touches.length === 2) two++; paint(); }, true);
   setInterval(paint, 900);
 })();

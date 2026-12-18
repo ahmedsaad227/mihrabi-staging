@@ -659,3 +659,12 @@ html:root:root:root:root:root #mv2 .mv2-surah {
   box-shadow: none !important;
 }
 html:root:root:root:root:root #mv2 .mv2-surah small { color: #555555 !important; }
+
+/* pinch scales the page (independent of the font control, which is the fit in
+   page mode); 1 is the fitted page */
+/* pinch scales the page; the value lives on <html> so a page re-render cannot
+   wipe it */
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-sheet {
+  transform: scale(var(--mv2-pz, 1)) !important;
+  transform-origin: top center !important;
+}
