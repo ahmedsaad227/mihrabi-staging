@@ -337,7 +337,66 @@
     }
   }
 
+
+  /* printed page, laid out by the container instead of by line-height: the type
+     is chosen from the width only, and the vertical fill comes from distributing
+     the lines in a column that is exactly the sheet's inner height. One pass. */
+  function pageFillFlex(box) {
+    if (R.mode !== 'page') return false;
+    var lns = box.querySelectorAll('.mv2-ln');
+    if (!lns.length) return false;
+    var sheet = box.parentElement;
+    var sr = sheet.getBoundingClientRect();
+    var cs = getComputedStyle(sheet);
+    /* the box already has the sheet's usable height; use exactly that, so the
+       column cannot be taller than the paper */
+    var innerH = Math.floor(box.clientHeight - 8) || Math.floor(sr.bottom - (parseFloat(cs.paddingBottom) || 0)
+      - (sr.top + (parseFloat(cs.paddingTop) || 0)));
+    if (innerH < 60) return false;
+    var pin = lns[0].parentNode || box;
+    pin.style.setProperty('display', 'flex', 'important');
+    pin.style.setProperty('flex-direction', 'column', 'important');
+    pin.style.setProperty('justify-content', 'space-between', 'important');
+    pin.style.setProperty('height', innerH + 'px', 'important');
+    box.style.setProperty('display', 'block', 'important');
+    box.style.setProperty('height', innerH + 'px', 'important');
+    box.style.setProperty('padding-top', '0px', 'important');
+    box.style.setProperty('padding-bottom', '0px', 'important');
+    box.style.setProperty('overflow-y', 'hidden', 'important');
+    box.style.setProperty('line-height', '1.45', 'important');
+    var maxW = box.clientWidth - 1;
+    var size = 34, guard = 0;
+    box.style.fontSize = size + 'px';
+    while (guard++ < 120) {
+      var over = false;
+      for (var i = 0; i < lns.length; i++) {
+        if (lns[i].scrollWidth > maxW - 4) { over = true; break; }
+      }
+      var total = 0;
+      for (var j = 0; j < lns.length; j++) total += lns[j].getBoundingClientRect().height;
+      if (!over && total <= innerH) break;
+      size -= 0.25;
+      if (size < 8) break;
+      box.style.fontSize = size + 'px';
+    }
+    /* equal quiet above and below: the ink sits 1px from the top and ~11px from
+       the bottom, so the column gets that difference as top padding */
+    var pad = 0, g = 0;
+    while (g++ < 24) {
+      var rr = pin.getBoundingClientRect();
+      var firstL = lns[0].getBoundingClientRect().top - rr.top;
+      var lastB = rr.bottom - lns[lns.length - 1].getBoundingClientRect().bottom;
+      if (Math.abs(lastB - firstL) <= 2 || pad > 40) break;
+      pad += 1;
+      pin.style.setProperty('padding-top', pad + 'px', 'important');
+      pin.style.setProperty('box-sizing', 'border-box', 'important');
+    }
+    FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
+    return true;
+  }
+
   function fitPage(box) {
+    if (pageFillFlex(box)) return;
     var base = FS_PX[S.fs] || 25, i, mid, h, best;
     var floor = 9, cap = Math.round(base * 2.6);
     /* the same page at the same sheet height always fits the same way, so a
