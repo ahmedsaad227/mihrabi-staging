@@ -671,7 +671,9 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-sheet {
 
 /* line clearance: the marks need air above and below; the fit leaves the last
    5% of the sheet as margin rather than filling to the pixel */
-html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { line-height: 1.85 !important; }
+/* no !important: the fit sets the leading inline when a short page has room to
+   spread its lines */
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { line-height: 1.85; }
 
 /* the printed page: fifteen fixed lines, justified to the sheet edges */
 html:root:root:root:root:root #mv2 .mv2-ln {

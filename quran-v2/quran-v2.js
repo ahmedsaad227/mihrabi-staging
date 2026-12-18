@@ -343,7 +343,8 @@
     /* the same page at the same sheet height always fits the same way, so a
        re-render (the app redraws its shell) reuses the answer instead of
        measuring the page again; a resize changes the key and refits */
-    var fkey = (box.getAttribute('data-p') || '0') + ':' + Math.round(box.clientWidth) + 'x' + Math.round(box.clientHeight) + ':' + base;
+    var fkey = (box.getAttribute('data-p') || '0') + ':' + Math.round(box.clientWidth) + 'x' + Math.round(box.clientHeight) + ':' + base
+      + ':p' + (R.mode === 'page' ? 1 : 0);
     var fc = FIT[fkey];
     if (fc) { box.style.fontSize = fc.fs + 'px'; box.style.paddingTop = fc.pad + 'px'; box.style.overflowY = fc.ov; return; }
     box.style.paddingTop = '0px';
@@ -407,6 +408,37 @@
           box.style.fontSize = frac + 'px';
         }
         h = contentH(box);
+      }
+    } catch (e) { }
+    /* a short printed page must still fill the sheet: grow the type up to 1.4x
+       the fifteen-line size, then put the rest of the height into leading */
+    try {
+      var plns = box.querySelectorAll('.mv2-ln');
+      if (R.mode === 'page' && plns.length && plns.length < 15) {
+        var fsz = parseFloat(getComputedStyle(box).fontSize) || 16;
+        var maxF = Math.min(fsz * 1.4, fsz * (15 / plns.length) * 0.95);
+        var grow = 0;
+        while (fsz < maxF - 0.1 && grow++ < 200) {
+          var nf = Math.min(maxF, fsz + 0.25);
+          box.style.fontSize = nf + 'px';
+          var overW = false;
+          for (var wi = 0; wi < plns.length; wi++) {
+            if (plns[wi].scrollWidth > plns[wi].clientWidth + 1) { overW = true; break; }
+          }
+          if (overW) { box.style.fontSize = fsz + 'px'; break; }
+          fsz = nf;
+        }
+        var want = Math.floor((box.clientHeight - 2) / plns.length);
+        var cur = parseFloat(getComputedStyle(box).lineHeight) || 0;
+        if (want > cur) {
+          box.style.lineHeight = want + 'px';
+          var g3 = 0;
+          while (g3++ < 80 && contentH(box) > box.clientHeight - 1 && want > cur) {
+            want -= 1;
+            box.style.lineHeight = want + 'px';
+          }
+          if (contentH(box) > box.clientHeight - 1) box.style.lineHeight = cur + 'px';
+        }
       }
     } catch (e) { }
     /* page mode must never scroll: if a sliver of overflow is left, the type
