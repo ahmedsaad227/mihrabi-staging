@@ -3644,6 +3644,7 @@ html[data-mp-layout="v"] .mp-view .mp-bar,html[data-mp-layout="v"] .mp-view .mp-
 html[data-mp-layout="v"] .mp-view .mp-banner:not(.mp-banner-flow){display:none!important}
 </style>
 
+<style id="mih-tile-motion">
 /* home tile motion: entrance already existed (tileIn, 28ms stagger). Added here:
    a slow 2px idle float on the tiles in view only, a quicker press-down with a
    calm settle, and the label travelling with its tile because both sit inside
@@ -3658,6 +3659,7 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
   html:root:root .hg-box .tile:active,html:root:root .hg-box .tile:active .tile-disc{transform:none!important}
 }
 
+</style>
 <script>
 /* only the tiles actually on screen float, and only while the home is the screen */
 (function(){
