@@ -1138,7 +1138,7 @@
       var lab = document.getElementById('mv2-fslab');
       if (lab) lab.textContent = arNum(S.fs) + ' / ' + arNum(5);
       var qf = document.getElementById('mv2-qfs');
-      if (qf) qf.textContent = arNum(S.fs);
+      if (qf) qf.textContent = R.mode === 'page' ? arNum(Math.round(([1, 1, 1, 1.3, 1.6][S.fs] || 1) * 100)) + '٪' : arNum(S.fs);
       return;
     }
     if (what === 'page-go') {
@@ -1222,12 +1222,10 @@
      in the app's stylesheet can flatten it */
   function applyLevelZoom() {
     try {
-      var f = [1, 1, 1.07, 1.15, 1.24][S.fs] || 1;
-      var pb = (R.el && R.el.pbox) || [];
-      for (var i = 0; i < pb.length; i++) {
-        if (!pb[i]) continue;
-        pb[i].style.zoom = '';
-      }
+      /* the fit is the 100% baseline; levels 4 and 5 scale the page itself */
+      var f = [1, 1, 1, 1.3, 1.6][S.fs] || 1;
+      var rt = document.getElementById('mv2');
+      if (rt) rt.style.setProperty('--mv2-uscale', String(f));
     } catch (e) { }
   }
 
