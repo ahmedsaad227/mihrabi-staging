@@ -315,7 +315,9 @@
        itself (the same effect as pinching). Scroll mode keeps the plain size. */
 
     var lvlF = R.mode === 'page' ? ([1, 1, 1.07, 1.15, 1.24][S.fs] || 1) : 1;
-    var avail = Math.round((box.clientHeight - 4) * lvlF);
+    /* clearance over the last pixel: the block ends 5% short of the sheet so the
+       lines keep air between them instead of touching */
+    var avail = Math.round((box.clientHeight - 4) * lvlF * 0.95);
     if (!avail || avail < 20) return;
     box.style.fontSize = base + 'px';
     var lo = floor, hi = cap;

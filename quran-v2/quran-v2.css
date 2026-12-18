@@ -668,3 +668,7 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-sheet {
   transform: scale(var(--mv2-pz, 1)) !important;
   transform-origin: top center !important;
 }
+
+/* line clearance: the marks need air above and below; the fit leaves the last
+   5% of the sheet as margin rather than filling to the pixel */
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { line-height: 1.85 !important; }
