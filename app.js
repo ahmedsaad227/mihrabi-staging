@@ -23641,7 +23641,7 @@ window.MP_NOFIT = 1;
     var rows = ITEMS.map(function (it, i) {
       return '<li class="gd-row"><span class="gd-ico">' + svg(it[0]) + '</span>' +
         '<span class="gd-tx"><b>' + it[1] + '</b><span>' + it[2] + '</span></span>' +
-        '<span class="gd-n">' + (i + 1) + '</span></li>';
+        '<span class="gd-n">' + ('١٢٣٤٥٦٧٨٩'[i] || (i + 1)) + '</span></li>';
     }).join('');
     return '<div class="gd-bar"><button class="gd-x" type="button" aria-label="إغلاق">×</button>' +
       '<span class="gd-ttl">جولة سريعة</span><span class="gd-sub">ست خطوات تبدأ بها</span></div>' +
@@ -23677,9 +23677,9 @@ window.MP_NOFIT = 1;
       '#guide-page .gd-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E6DCC4;border-radius:12px;padding:7px 10px}' +
       '#guide-page .gd-ico{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#F4EDDC;color:#0F2A45}' +
       '#guide-page .gd-ico svg{width:19px;height:19px}' +
-      '#guide-page .gd-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}' +
+      '#guide-page .gd-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;word-break:break-word}' +
       '#guide-page .gd-tx b{font-size:13.5px;color:#0F2A45}' +
-      '#guide-page .gd-tx span{font-size:11.5px;line-height:1.45;color:#4B5A66}' +
+      '#guide-page .gd-tx span{font-size:11.5px;line-height:1.45;color:#4B5A66;white-space:normal;overflow-wrap:anywhere}' +
       '#guide-page .gd-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#0F2A45;color:#FBF7EC;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}' +
       '#guide-page .gd-done{margin:8px 2px 0;width:calc(100% - 4px);border:0;border-radius:12px;padding:11px;background:#0F2A45;color:#FBF7EC;font:800 14px/1 inherit}' +
       '.more-guide-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid rgba(0,0,0,.07)}';
