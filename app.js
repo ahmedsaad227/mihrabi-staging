@@ -23714,3 +23714,233 @@ window.MP_NOFIT = 1;
     document.head.appendChild(st);
   } catch (e) { }
 })();
+
+/* ---- continuous recitation player ----
+   Plays ayah by ayah from the app's existing per-ayah stream (cdn.islamic.network,
+   Alafasy 128kbps, with everyayah as the fallback host), keeps the queue running
+   across ayah boundaries, and lives outside the router so leaving the mushaf
+   does not stop it. Nothing autoplays: it starts only from a tap. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var Q = window.MIH_QURAN || {};
+  var A = new Audio(), B = new Audio();
+  A.preload = 'auto'; B.preload = 'auto';
+  var cur = A, nxt = B, active = false, idx = 0, list = [], label = '', busy = false;
+  var P = { playing: false, surah: 0, ayah: 0, total: 0, pos: 0, dur: 0, reciter: 'ar.alafasy' };
+
+  function surahCount(n) { try { return Q.s[n - 1][4]; } catch (e) { return 0; } }
+  function globalOf(s, a) {
+    var g = 0;
+    for (var i = 1; i < s; i++) g += surahCount(i);
+    return g + a;
+  }
+  function ayahOfGlobal(g) {
+    var left = g, s = 1;
+    while (left > surahCount(s)) { left -= surahCount(s); s++; }
+    return { s: s, a: left };
+  }
+  function urlOf(g) { return 'https://cdn.islamic.network/quran/audio/128/' + P.reciter + '/' + g + '.mp3'; }
+  function fallbackOf(g) {
+    var x = ayahOfGlobal(g);
+    var pad = function (v, n) { v = String(v); while (v.length < n) v = '0' + v; return v; };
+    return 'https://everyayah.com/data/Alafasy_128kbps/' + pad(x.s, 3) + pad(x.a, 3) + '.mp3';
+  }
+  function surahName(n) { try { return Q.s[n - 1][0]; } catch (e) { return ''; } }
+
+  /* the mini player: one bar, reachable from every screen */
+  var bar = null;
+  function ui() {
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'mih-player';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;align-items:center;gap:10px;' +
+        'padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));background:#0F2A45;color:#FBF7EC;' +
+        'border-top:2px solid #B08D4F;box-shadow:0 -6px 18px -10px rgba(0,0,0,.5)';
+      bar.innerHTML =
+        '<button type="button" data-p="toggle" style="width:38px;height:38px;border-radius:50%;border:0;background:#FBF7EC;color:#0F2A45;font-size:15px;font-weight:800">▶</button>' +
+        '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
+          '<span data-p="t" style="font:700 13px/1.2 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>' +
+          '<span data-p="s" style="font:600 11px/1.2 inherit;color:#D8C79C"></span>' +
+        '</div>' +
+        '<button type="button" data-p="next" style="width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#FBF7EC;font-size:13px">⏭</button>' +
+        '<button type="button" data-p="x" style="width:30px;height:30px;border-radius:10px;border:0;background:transparent;color:#D8C79C;font-size:16px">×</button>';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-p]'); if (!b) return;
+        var k = b.getAttribute('data-p');
+        if (k === 'toggle') { P.playing ? pause() : resume(); }
+        else if (k === 'next') { step(1); }
+        else if (k === 'x') { stop(); }
+      });
+    }
+    bar.style.display = active ? 'flex' : 'none';
+    if (!active) return;
+    var x = ayahOfGlobal(list[idx]);
+    bar.querySelector('[data-p="t"]').textContent = 'سورة ' + surahName(x.s) + ' · ' + x.a;
+    bar.querySelector('[data-p="s"]').textContent = (idx + 1) + ' / ' + list.length + (P.playing ? '' : ' · متوقف');
+    bar.querySelector('[data-p="toggle"]').textContent = P.playing ? '❚❚' : '▶';
+    document.documentElement.style.setProperty('--mih-player-h', bar.offsetHeight + 'px');
+  }
+  function media(x) {
+    try {
+      if (!('mediaSession' in navigator)) return;
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: 'سورة ' + surahName(x.s) + ' · آية ' + x.a,
+        artist: 'محرابي',
+        album: 'القرآن الكريم'
+      });
+      navigator.mediaSession.setActionHandler('play', resume);
+      navigator.mediaSession.setActionHandler('pause', pause);
+      navigator.mediaSession.setActionHandler('nexttrack', function () { step(1); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { step(-1); });
+    } catch (e) { }
+  }
+  function load(i, autoplay) {
+    if (i < 0 || i >= list.length) { stop(); return; }
+    idx = i;
+    var g = list[i];
+    cur.src = urlOf(g);
+    cur.load();
+    var x = ayahOfGlobal(g);
+    P.surah = x.s; P.ayah = x.a;
+    media(x);
+    ui();
+    if (autoplay) play();
+    var n = i + 1;
+    if (n < list.length) { nxt.src = urlOf(list[n]); nxt.load(); }
+    else { try { nxt.removeAttribute('src'); } catch (e) { } }
+  }
+  function play() {
+    busy = true;
+    var pr = cur.play();
+    if (pr && pr.catch) pr.catch(function () { busy = false; P.playing = false; ui(); });
+    setTimeout(function () { busy = false; }, 1200);
+  }
+  function pause() { try { cur.pause(); } catch (e) { } P.playing = false; ui(); }
+  function resume() { if (!active) return; play(); }
+  function step(d) {
+    if (!active) return;
+    var i = idx + d;
+    if (i < 0 || i >= list.length) { stop(); return; }
+    var t = cur; cur = nxt; nxt = t;
+    idx = i;
+    var g = list[i], x = ayahOfGlobal(g);
+    P.surah = x.s; P.ayah = x.a;
+    media(x);
+    if (!cur.src || cur.src.indexOf('/' + g + '.mp3') < 0) { cur.src = urlOf(g); }
+    play();
+    var nn = i + 1;
+    if (nn < list.length) { nxt.src = urlOf(list[nn]); nxt.load(); }
+    ui();
+  }
+  function stop() {
+    try { cur.pause(); } catch (e) { }
+    active = false; P.playing = false; idx = 0; list = []; P.pos = 0; P.dur = 0;
+    try { cur.removeAttribute('src'); nxt.removeAttribute('src'); } catch (e) { }
+    ui();
+  }
+  function startQueue(gs, name) {
+    list = gs.slice(); if (!list.length) return;
+    active = true; label = name || '';
+    load(0, true);
+    ui();
+  }
+  function playSurah(n, fromAyah) {
+    var c = surahCount(n), out = [], a0 = fromAyah || 1;
+    for (var a = a0; a <= c; a++) out.push(globalOf(n, a));
+    startQueue(out, 'سورة ' + surahName(n));
+  }
+  function pageFirst(p) {
+    try {
+      var arr = (window.MIH_PAGES && (window.MIH_PAGES.p || window.MIH_PAGES.pages)) || null;
+      var f = arr && arr[p - 1];
+      if (f && f.length >= 2) return { s: f[0], a: f[1] };
+      if (window.MIH_PAGES && window.MIH_PAGES[p]) { var g = window.MIH_PAGES[p][0]; return { s: g[0], a: g[1] }; }
+    } catch (e) { }
+    return null;
+  }
+  function playPage(p) {
+    /* the page's first ayah to the end of the surah it starts in */
+    var f = pageFirst(p);
+    if (!f) return;
+    var s = f.s, a = f.a;
+    if (!s) return;
+    var c = surahCount(s), out = [];
+    for (var i = a; i <= c; i++) out.push(globalOf(s, i));
+    startQueue(out, 'سورة ' + surahName(s));
+  }
+  function playJuz(j) {
+    if (!window.MIH_PAGES) return;
+    var out = [], seen = {};
+    for (var p = 1; p <= 604; p++) {
+      if (MIH.juzOfPage && MIH.juzOfPage(p) !== j) continue;
+      var f = pageFirst(p); if (!f) continue;
+      var s = f.s, a = f.a;
+      if (!s) continue;
+      var g = globalOf(s, a);
+      if (!seen[g]) { seen[g] = 1; out.push(g); }
+    }
+    if (!out.length) return;
+    var last = out[out.length - 1], x = ayahOfGlobal(last);
+    var c = surahCount(x.s);
+    for (var i = x.a + 1; i <= c; i++) out.push(globalOf(x.s, i));
+    startQueue(out, 'الجزء ' + j);
+  }
+
+  cur.addEventListener('ended', function () { step(1); });
+  cur.addEventListener('play', function () { P.playing = true; ui(); });
+  cur.addEventListener('pause', function () { P.playing = false; ui(); });
+  cur.addEventListener('timeupdate', function () { P.pos = cur.currentTime || 0; P.dur = cur.duration || 0; });
+  cur.addEventListener('error', function () {
+    /* the CDN can refuse a file: try the same ayah on the fallback host once */
+    try {
+      if (cur.src && cur.src.indexOf('everyayah') < 0 && list[idx]) {
+        cur.src = fallbackOf(list[idx]);
+        play();
+      } else { step(1); }
+    } catch (e) { step(1); }
+  });
+
+  window.MIH_PLAYER = {
+    playSurah: playSurah, playPage: playPage, playJuz: playJuz,
+    pause: pause, resume: resume, next: function () { step(1); }, stop: stop,
+    state: function () { return { active: active, playing: P.playing, idx: idx, total: list.length, surah: P.surah, ayah: P.ayah, pos: P.pos, dur: P.dur }; }
+  };
+})();
+
+/* the reader menu gets one entry that starts the continuous recitation from the
+   page he is on; it is the only new control in the reader */
+(function () {
+  'use strict';
+  function add() {
+    var m = document.getElementById('mv2-menu');
+    if (!m || m.hidden) return;
+    if (m.querySelector('.mv2-listen')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mv2-ab mv2-listen';
+    b.style.cssText = 'margin:10px 12px 4px;width:calc(100% - 24px);border-radius:12px;padding:11px;font:700 13px/1 inherit';
+    b.textContent = 'استمع من هنا';
+    b.addEventListener('click', function () {
+      try {
+        var st = document.getElementById('mv2-stage');
+        var p = 1;
+        if (st) {
+          var pg = st.querySelectorAll('.mv2-pg');
+          if (pg.length) {
+            var b0 = st.getBoundingClientRect(), mid = b0.left + b0.width / 2, best = null, bd = 1e9;
+            for (var i = 0; i < pg.length; i++) { var r = pg[i].getBoundingClientRect(); var d = Math.abs((r.left + r.width / 2) - mid); if (d < bd) { bd = d; best = pg[i]; } }
+            if (best) p = parseInt(best.getAttribute('data-p'), 10) || 1;
+          }
+        }
+        if (window.MIH_PLAYER) window.MIH_PLAYER.playPage(p);
+      } catch (e) { }
+      var x = m.querySelector('.mv2-close, [data-mv2="menu-close"]');
+      if (x) x.click();
+    });
+    var host = m.querySelector('.mv2-menu-inner') || m;
+    host.appendChild(b);
+  }
+  setInterval(add, 800);
+})();

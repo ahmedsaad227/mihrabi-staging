@@ -1512,26 +1512,17 @@
   };
 })();
 
-/* ---- pinch by pointer events, with an on-screen readout ----
-   ptr/touch/2f count what reaches the page; sc is the scale this handler
-   computes from two pointers, so one pinch tells us which half is broken. */
+/* ---- pinch by pointer events ----
+   Nothing is drawn on screen. The counters and the scale live on window.__MIH_DBG
+   so they can be read from the page when a device needs diagnosing. */
 (function () {
-  var ptr = 0, tch = 0, two = 0, sc = 1, badge = null, pts = {}, d0 = 0, s0 = 1;
-  function paint() {
-    if (!document.getElementById('mv2')) { if (badge) { badge.remove(); badge = null; } return; }
-    if (!badge || !document.body.contains(badge)) {
-      badge = document.createElement('div');
-      badge.id = 'mv2-dbg';
-      badge.style.cssText = 'position:fixed;left:8px;bottom:74px;z-index:99;background:#000;color:#0f0;' +
-        'font:700 11px/1.35 monospace;padding:5px 7px;border-radius:6px;opacity:.85;pointer-events:none';
-      document.body.appendChild(badge);
-    }
-    badge.textContent = 'ptr ' + ptr + ' · touch ' + tch + ' · 2f ' + two + ' · sc ' + sc.toFixed(2);
-  }
+  var ptr = 0, tch = 0, two = 0, sc = 1, pts = {}, d0 = 0, s0 = 1;
+  window.__MIH_DBG = { ptr: 0, touch: 0, two: 0, sc: 1 };
+  function sync() { window.__MIH_DBG.ptr = ptr; window.__MIH_DBG.touch = tch; window.__MIH_DBG.two = two; window.__MIH_DBG.sc = Math.round(sc * 100) / 100; }
   function apply(v) {
     sc = Math.max(1, Math.min(2.4, v));
     try { document.documentElement.style.setProperty('--mv2-pz', String(sc)); } catch (e) { }
-    paint();
+    sync();
   }
   window.addEventListener('pointerdown', function (e) {
     if (e.pointerType !== 'touch') return;
@@ -1542,7 +1533,7 @@
       d0 = Math.hypot(pts[ids[0]].x - pts[ids[1]].x, pts[ids[0]].y - pts[ids[1]].y) || 1;
       s0 = sc;
     }
-    paint();
+    sync();
   }, true);
   window.addEventListener('pointermove', function (e) {
     if (!pts[e.pointerId]) return;
@@ -1553,16 +1544,11 @@
     apply(s0 * d / d0);
     try { e.preventDefault(); } catch (x) { }
   }, { capture: true, passive: false });
-  function end(e) {
-    delete pts[e.pointerId];
-    if (Object.keys(pts).length < 2) d0 = 0;
-  }
+  function end(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) d0 = 0; }
   window.addEventListener('pointerup', end, true);
   window.addEventListener('pointercancel', end, true);
-  /* a second path by touch events, which the browser keeps sending while it
-     scrolls: distance is recomputed on every move, and touch-action is cleared
-     on the sheet the moment two fingers are down so nothing cancels the stream */
-  var t0d = 0, t0s = 1, savedTA = null;
+
+  var t0d = 0, t0s = 1;
   function setTA(v) {
     try {
       var els = [document.getElementById('mv2-stage')].concat([].slice.call(document.querySelectorAll('#mv2 .mv2-sheet')));
@@ -1578,7 +1564,7 @@
       t0s = sc;
       setTA('none');
     }
-    paint();
+    sync();
   }, { capture: true, passive: true });
   window.addEventListener('touchmove', function (e) {
     if (!e.touches || e.touches.length !== 2 || !t0d) return;
@@ -1588,11 +1574,7 @@
     try { e.preventDefault(); } catch (x) { }
   }, { capture: true, passive: false });
   window.addEventListener('touchend', function (e) {
-    if (e.touches && e.touches.length < 2) {
-      t0d = 0;
-      setTA('');
-    }
+    if (e.touches && e.touches.length < 2) { t0d = 0; setTA(''); }
   }, { capture: true, passive: true });
   window.addEventListener('touchcancel', function () { t0d = 0; setTA(''); }, { capture: true, passive: true });
-  setInterval(paint, 900);
 })();
