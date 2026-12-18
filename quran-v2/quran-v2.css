@@ -736,9 +736,12 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { overflow-y: hi
    tight, so stacked marks crowd the next letter at reading sizes. Amiri Quran
    is drawn for Uthmani text with full anchors and separates them cleanly, and
    the app already ships it. The reader's text uses it; Hafs stays as fallback. */
+/* tested: with Amiri Quran first the reader renders detached marks and broken
+   joins at these sizes in this engine, worse than Hafs. The mushaf text stays on
+   Uthmanic Hafs, which renders joined letters with their marks in the app. */
 html:root:root:root:root:root #mv2 .mv2-ptext,
 html:root:root:root:root:root #mv2 .mv2-ln,
 html:root:root:root:root:root #mv2 .mv2-run,
 html:root:root:root:root:root #mv2 .mv2-ay {
-  font-family: 'Mihrabi Quran', 'Amiri Quran', 'Uthmanic Hafs', serif !important;
+  font-family: 'Uthmanic Hafs', 'Mihrabi Quran', 'Amiri Quran', serif !important;
 }
