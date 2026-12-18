@@ -3881,9 +3881,37 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="more-tabs">' + tabs + '</div>' +
       body +
       '<div class="footer-note">' + esc(t('footer')) + '</div>' +
-      '<div class="made-by" style="text-align:center;font-size:11.5px;letter-spacing:1.6px;opacity:.75;margin:2px 0 18px">BY: AHMED SAAD</div>' +
+      '<div class="made-by" style="text-align:center;font-size:11.5px;letter-spacing:1.6px;opacity:.75;margin:2px 0 6px">BY: AHMED SAAD</div>' +
+      buildStamp() +
       '</div>';
   };
+
+  /* The stamp exists so a report from his phone tells us which build actually ran there:
+     the build id the page was served with, the file the code came from, and the route.
+     It is one small line under the credit, and it copies itself on tap for sending. */
+  function buildStamp() {
+    var b = '';
+    try { b = (document.querySelector('meta[name="mih-build"]') || {}).content || ''; } catch (e) { }
+    if (!b) b = '—';
+    var js = '';
+    try {
+      var sc = document.querySelector('script[src*="app.js"]');
+      js = sc ? sc.getAttribute('src') : 'app.js';
+    } catch (e) { }
+    var route = (location.hash || '#/home').replace(/^#\/?/, '#/');
+    var id = 'mih-stamp-line';
+    setTimeout(function () {
+      var el = document.getElementById(id);
+      if (!el || el.__b) return;
+      el.__b = 1;
+      el.addEventListener('click', function () {
+        var t = 'MIHRABI ' + b + ' · ' + js + ' · ' + route + ' · ' + navigator.userAgent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { if (MIH.toast) MIH.toast('نُسخت بيانات النسخة'); }).catch(function () { });
+      });
+    }, 0);
+    return '<div id="' + id + '" style="text-align:center;font-size:11px;opacity:.55;margin:0 0 18px;direction:ltr;cursor:pointer" title="نسخة التطبيق">' +
+      '<span class="num">' + MIH.esc(b) + '</span> · ' + MIH.esc(route) + '</div>';
+  }
 
   /* ---------- qibla ---------- */
   MIH.qiblaBearing = function (lat, lon) {
@@ -15937,11 +15965,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   var t = function (k) { return MIH.t(k); };
   window.addEventListener('error', function (e) {
     try {
-      var d = document.getElementById('jserr') || document.createElement('pre');
-      d.id = 'jserr';
-      d.style.cssText = 'position:fixed;inset:auto 0 0 0;max-height:40vh;overflow:auto;background:#fff;color:#b00;font:12px monospace;padding:10px;z-index:9999;white-space:pre-wrap';
-      d.textContent = 'JS ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '');
-      document.body.appendChild(d);
+      if (MIH.errorNote) MIH.errorNote(e.message || 'error', ((e.filename || '').split('/').pop() || '') + ':' + (e.lineno || ''));
     } catch (_) {}
   });
   var app = document.getElementById('app');
@@ -16075,6 +16099,39 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '<button class="btn btn-block" data-action="hard-reload" style="margin-top:10px">تحديث النسخة وإعادة التحميل</button>' +
       '<p class="row-sub" style="margin-top:8px">إن تكرر الأمر بعد التحديث، فالنسخة المنشورة نفسها ناقصة، وسيُصلح ذلك في نشر جديد.</p></div></div>';
   }
+
+  /* An error anywhere - ours or a third-party script's - must not take the screen
+     away from him. This shows a small badge he can tap to copy, and it never
+     re-renders a route. Errors from another origin arrive with no file and no line
+     ("Script error."); that is the browser withholding them, not our code. */
+  MIH.errorNote = function (msg, where) {
+    try {
+      var id = 'mih-err-note';
+      var d = document.getElementById(id);
+      if (!d) {
+        d = document.createElement('div');
+        d.id = id;
+        d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:2147483000;max-width:70vw;' +
+          'background:#7F1D1D;color:#fff;font:11px/1.45 monospace;padding:6px 9px;border-radius:9px;' +
+          'box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.94;cursor:pointer';
+        d.title = 'اضغط لنسخ التفاصيل';
+        d.addEventListener('click', function () {
+          var t = (d.getAttribute('data-full') || d.textContent || '');
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () { });
+          if (d.parentNode) d.parentNode.removeChild(d);
+        });
+        (document.body || document.documentElement).appendChild(d);
+      }
+      var line = String(msg || '') + (where ? ' @ ' + where : '');
+      var prev = d.getAttribute('data-full') || '';
+      if (prev.indexOf(line) > -1) return;
+      var full = prev ? prev + '\n' + line : line;
+      d.setAttribute('data-full', full);
+      d.textContent = full.length > 90 ? full.slice(0, 88) + '…' : full;
+      clearTimeout(d.__t);
+      d.__t = setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 15000);
+    } catch (e) { }
+  };
   MIH.hardReload = function () {
     try {
       if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
@@ -22077,7 +22134,7 @@ window.mihTapOk = function (btn, on) {
     } catch (e) { }
   }
   window.addEventListener('error', function (ev) {
-    if (ev && ev.message) bar('ERR ' + ev.message + ' @ ' + String(ev.filename || '').split('/').pop() + ':' + (ev.lineno || 0));
+    if (ev && ev.message && MIH.errorNote) MIH.errorNote(ev.message, String(ev.filename || '').split('/').pop() + ':' + (ev.lineno || 0));
   });
   window.addEventListener('unhandledrejection', function (ev) {
     var r = (ev && ev.reason) || {};
