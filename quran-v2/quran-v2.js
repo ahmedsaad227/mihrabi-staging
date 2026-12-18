@@ -388,6 +388,28 @@
       if (!ok(best)) { best = Math.floor((best - 0.25) * 4) / 4; box.style.fontSize = best + 'px'; }
     }
     var size = best, pad = 0;
+    /* the frame margin is the real test: grow the type while every line still
+       keeps at least 12px of clear ink on both sides of the sheet */
+    try {
+      var grown = 0;
+      while (grown++ < 40) {
+        var trial = size + 0.25;
+        box.style.fontSize = trial + 'px';
+        var pg = box.parentElement.getBoundingClientRect();
+        var minL = 1e9, maxR = -1e9, tot = 0;
+        for (var q1 = 0; q1 < lns.length; q1++) {
+          var qr = lns[q1].getBoundingClientRect();
+          if (!qr.width) continue;
+          if (qr.left < minL) minL = qr.left;
+          if (qr.right > maxR) maxR = qr.right;
+          tot += qr.height;
+        }
+        var mL = minL - pg.left, mR = pg.right - maxR;
+        if (Math.min(mL, mR) < 12 || tot > innerH) { box.style.fontSize = size + 'px'; break; }
+        size = trial;
+      }
+    } catch (e) { box.style.fontSize = size + 'px'; }
+
     FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
     return true;
   }
