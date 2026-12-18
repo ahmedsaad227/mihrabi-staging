@@ -24198,3 +24198,20 @@ window.MP_NOFIT = 1;
   }
   setInterval(addRow, 900);
 })();
+
+/* his «شوية»: one modest step down for the strip icons and the home tiles */
+(function () {
+  'use strict';
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      '.topbar .icon-btn{width:34px !important;height:34px !important;min-width:34px !important;padding:0 !important}' +
+      '.topbar .icon-btn svg{width:18px !important;height:18px !important}' +
+      '.topbar .brand img.brand-mark{width:32px !important;height:32px !important}' +
+      '.topbar .acc-chip{height:34px !important}' +
+      '.quick-btn.tile{width:88px !important;height:90px !important}' +
+      '.quick-btn.tile .tile-disc svg{transform:scale(.92);transform-origin:center}' +
+      '.quick-btn.tile span:not(.tile-disc){font-size:11px !important}';
+    document.head.appendChild(st);
+  } catch (e) { }
+})();
