@@ -577,3 +577,49 @@ html:root:root:root:root:root #mv2 .mv2-sheet {
   max-width: 640px !important;
 }
 html:root:root:root:root:root #mv2 .mv2-ptext { padding-top: 0 !important; }
+
+/* page mode: the font level scales the fitted page (level 1 = the fit), and a
+   scaled page can be panned inside the sheet instead of turning */
+
+html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { overflow-y: auto !important; }
+
+/* page mode: the level also zooms the text block, which is what actually changes
+   the rendered size on Android (transform alone can be flattened by the sheet) */
+
+
+/* ---- the three-dot sheet: readable fields, lighter dim, scrollable ---- */
+html:root:root:root:root:root #mv2 .mv2-sheetmenu {
+  background: #FFFFFF !important;
+  max-height: 76vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html:root:root:root:root:root #mv2 .mv2-sheetmenu input,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu select {
+  color: #111111 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #BDBDBD !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+html:root:root:root:root:root #mv2 .mv2-sheetmenu input::placeholder {
+  color: #5F5F5F !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+}
+html:root:root:root:root:root #mv2 .mv2-sheetmenu label,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu .mv2-lbl,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu b,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu .mv2-row > span {
+  color: #111111 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+html:root:root:root:root:root #mv2 .mv2-sheetmenu .mv2-note,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu .mv2-fine,
+html:root:root:root:root:root #mv2 .mv2-sheetmenu small {
+  color: #4A4A4A !important;
+  opacity: 1 !important;
+}
+html:root:root:root:root:root #mv2 .mv2-veil { background: rgba(0, 0, 0, .18) !important; }

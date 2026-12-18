@@ -307,7 +307,12 @@
     if (fc) { box.style.fontSize = fc.fs + 'px'; box.style.paddingTop = fc.pad + 'px'; box.style.overflowY = fc.ov; return; }
     box.style.paddingTop = '0px';
     box.style.overflowY = 'hidden';
-    var avail = box.clientHeight - 4;
+    /* in page mode the level multiplies the fitted page: level 1 is the fit, and
+       each step up enlarges the type past the sheet so the page pans inside
+       itself (the same effect as pinching). Scroll mode keeps the plain size. */
+
+    var lvlF = R.mode === 'page' ? ([1, 1, 1.07, 1.15, 1.24][S.fs] || 1) : 1;
+    var avail = Math.round((box.clientHeight - 4) * lvlF);
     if (!avail || avail < 20) return;
     box.style.fontSize = base + 'px';
     var lo = floor, hi = cap;
@@ -674,7 +679,7 @@
       R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     }
     return '' +
-      '<div id="mv2" data-mode="' + R.mode + '" data-route="' + esc(param) + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px">' +
+      '<div id="mv2" data-mode="' + R.mode + '" data-route="' + esc(param) + '" style="--mv2-fs:' + (FS_PX[S.fs] || 25) + 'px;--mv2-uscale:' + ([1, 1, 1.07, 1.15, 1.24][S.fs] || 1) + '">' +
         '<div class="mv2-bar">' +
           '<button class="mv2-ico" data-mv2="back" aria-label="' + esc(T('رجوع', 'Back')) + '">\u2039</button>' +
           '<div class="mv2-title"><span class="mv2-sura" id="mv2-sura"></span><span class="mv2-sub" id="mv2-sub"></span></div>' +
@@ -823,6 +828,7 @@
           goToPage(R.page, true);
           paintChrome();
           mk('filled');
+          applyLevelZoom();
           setTimeout(refitVisible, 250);
           setTimeout(refitVisible, 800);
           /* the first measurement can run on the fallback font, which is wider;
@@ -1205,13 +1211,33 @@
     scheduleRemember();
   }
 
+  /* the level is the page zoom in page mode: inline on the text block so nothing
+     in the app's stylesheet can flatten it */
+  function applyLevelZoom() {
+    try {
+      var f = [1, 1, 1.07, 1.15, 1.24][S.fs] || 1;
+      var pb = (R.el && R.el.pbox) || [];
+      for (var i = 0; i < pb.length; i++) {
+        if (!pb[i]) continue;
+        pb[i].style.zoom = '';
+      }
+    } catch (e) { }
+  }
+
   function setFontSize(fs) {
     S.fs = fs; saveS();
     R.el.root.style.setProperty('--mv2-fs', (FS_PX[fs] || 25) + 'px');
+    /* page mode: the fit is the 100% baseline and the level scales the page, so
+       the control always does something he can see; level 1 is the fit itself */
+    try {
+      var rt = document.getElementById('mv2') || R.el.root;
+      rt.style.setProperty('--mv2-uscale', String([1, 1, 1.07, 1.15, 1.24][fs] || 1));
+    } catch (e) { }
     if (R.mode === 'page') {
       var p = R.page;
       R.rendered = {};
       renderPageWindow(p);
+      applyLevelZoom();
     } else {
       var t = topAyah();
       deriveSpeed();
