@@ -270,7 +270,7 @@
         '<button class="af-g" id="mvi-afg" data-mvi="aset" aria-label="' + esc(T('إعدادات التصفح التلقائي', 'Auto-browse settings')) + '">\u2699</button>' +
         '<button class="af-p" id="mvi-atog" data-mvi="atog" aria-label="' + esc(T('إيقاف مؤقت', 'Pause')) + '">\u23F8</button>' +
         '</div>' +
-        '<div class="mvi-veil" id="mvi-veil" hidden></div>' +
+        '<div class="mvi-veil" id="mvi-veil" data-mvi="veil" hidden></div>' +
         '<aside class="mvi-dw" id="mvi-dw" hidden></aside>' +
         '<div class="mvi-card" id="mvi-card" hidden></div>' +
         '<div class="mvi-toast" id="mvi-toast" hidden></div>' +
@@ -631,21 +631,15 @@
     }
 
     /* ---------------- which ayah did he touch ---------------- */
-    function resolveAyah(p, ix, iy) {
-      var rows = pageAyahs(p), best = null, bd = 1e9, word = null;
+    function resolveRosette(p, ix, iy) {
+      var rows=pageAyahs(p), hit=null, best=1;
+      /* Use only the number's interior, never the ayah bands as input targets. */
       for (var i=0;i<rows.length;i++) {
-        var r = rows[i];
-        if (r.x != null) {
-          var dx=r.x-ix, dy=r.y-iy, d=dx*dx+dy*dy;
-          if (d<bd) { best=r; bd=d; }
-        }
-        for (var k=0;k<r.bands.length;k++) {
-          var b=r.bands[k];
-          if (ix>=b[0] && ix<b[0]+b[2] && iy>=b[1] && iy<b[1]+b[3]) { word=r; break; }
-        }
+        var r=rows[i]; if (r.x==null) continue;
+        var dx=(r.x-ix)/14, dy=(r.y-iy)/17, d=dx*dx+dy*dy;
+        if (d<best) { best=d; hit=r; }
       }
-      if (best && bd<=Math.pow(natSize(p).w*.019,2)) return {r:best,near:true};
-      return word ? {r:word,near:false} : null;
+      return hit ? {r:hit,near:true} : null;
     }
     function hitTest(cx, cy) {
       var v = st(), p = page();
@@ -658,7 +652,7 @@
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
             var ir = plateRect(im, pp, true);
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
-            return wrap(pp, resolveAyah(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
+            return wrap(pp, resolveRosette(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
         }
         return null;
@@ -667,7 +661,7 @@
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
-      return wrap(p, resolveAyah(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
+      return wrap(p, resolveRosette(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
 
@@ -1163,7 +1157,8 @@
         if (interruptedFlow) return;
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
-        if (!h || h.outside) { closeCard(); toggleBars(); return; }
+        if (h && h.outside) { closeCard(); return; }
+        if (!h) return;
         if (!(CARD && CARD.s === h.s && CARD.a === h.a)) {
           if (!isFav(h.s, h.a)) toggleFav(h.s, h.a);
           if (h.near) { S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }

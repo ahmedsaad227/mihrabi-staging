@@ -985,3 +985,6 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-bookmark-band{position:absolute;pointer-events:none;background:rgba(219,158,39,.14);border-radius:2px}
 #mvi .mvi-ayah-band{background:rgba(219,158,39,.19)}
 #mvi[data-mode="page"] .mvi-cell{transition:none}
+/* A compact drawer overlays the page without changing the reading area. */
+#mvi .mvi-dw{width:min(70vw,300px);max-width:calc(100% - 72px);box-sizing:border-box;overscroll-behavior:contain}
+#mvi .mvi-veil{background:rgba(6,14,24,.18)}
