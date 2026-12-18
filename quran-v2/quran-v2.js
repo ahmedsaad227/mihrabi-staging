@@ -279,7 +279,8 @@
      of those moves the sheet, so the page on screen is measured again rather
      than keeping a fit that was computed for a different height. */
   function refitVisible() {
-    if (R.mode !== 'page' || !R.el.stage) return;
+    if (!R || !R.el || !R.el.stage) return;
+    if (R.mode !== 'page') return;
     setPageWidth();
     var pb = R.el.pbox || [];
     var lo = Math.max(1, R.page - 2), hi = Math.min(604, R.page + 2);
@@ -858,6 +859,7 @@
       if (window.ResizeObserver && !R.ro) {
         R.ro = new ResizeObserver(function () {
           if (R.mode !== 'page' || !R.el.stage) return;
+          if (!R || !R.el || !R.el.stage) return;
           var w = R.el.stage.clientWidth, h = R.el.stage.clientHeight;
           if (w === R.lastW && h === R.lastH) return;
           R.lastW = w; R.lastH = h;
