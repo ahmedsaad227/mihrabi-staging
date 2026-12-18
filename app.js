@@ -23545,15 +23545,18 @@ window.MP_NOFIT = 1;
     chip.setAttribute('title', l.title);
     chip.setAttribute('data-signed', user ? 'in' : 'out');
     chip.innerHTML = user
-      ? '<span class="acc-dot">' + (l.txt[0] || 'ح') + '</span><span class="acc-nm">' + l.txt + '</span>'
+      ? (user.photoURL
+          ? '<img class="acc-av" src="' + user.photoURL + '" alt="">' + (l.txt ? '<span class="acc-nm">' + l.txt + '</span>' : '')
+          : '<span class="acc-dot">' + (l.txt[0] || 'ح') + '</span><span class="acc-nm">' + l.txt + '</span>')
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.4-3.6 4.1-5.2 7.2-5.2s5.8 1.6 7.2 5.2"/></svg><span class="acc-nm">دخول</span>';
   }
   function tick() { readUser(); paint(); }
   try {
     var st = document.createElement('style');
-    st.textContent = '.topbar .acc-chip{display:inline-flex;align-items:center;gap:6px;padding:0 10px;min-width:38px;height:38px;border-radius:19px}' +
-      '.topbar .acc-chip .acc-nm{font-size:12.5px;font-weight:700;line-height:1}' +
-      '.topbar .acc-chip .acc-dot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.08);font-size:12px;font-weight:700;line-height:1}';
+    st.textContent = '.topbar .acc-chip{display:inline-flex !important;align-items:center;justify-content:center;gap:4px;padding:0 8px !important;min-width:34px;width:auto !important;height:38px;border-radius:19px;flex:0 0 auto}' +
+      '.topbar .acc-chip .acc-nm{font-size:11px;font-weight:700;line-height:1}' +
+      '.topbar .acc-chip .acc-dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.08);font-size:12px;font-weight:700;line-height:1}' +
+      '.topbar .acc-chip .acc-av{width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;background:#E6E6E6}';
     document.head.appendChild(st);
   } catch (e) { }
   setInterval(tick, 700);
