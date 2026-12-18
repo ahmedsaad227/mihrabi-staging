@@ -1,6 +1,12 @@
 /* MIHRABI image mushaf (behind the switch).
    Pages come from the public mirror of the Madinah 1441H plates.
-   The text engine stays untouched and remains the default reader. */
+   The text engine stays untouched and remains the default reader.
+
+   Everything here is self-contained: the top bar, the drawer, the ayah card,
+   the player strip, the vertical flow, the zoom and the page download queue.
+   Nothing is drawn from memory: the ayah text is the app's Tanzil text, the
+   translation is a public-domain one already in the app, and tafsir/word
+   meanings are shown as "not available" because no licensed text exists. */
 (function () {
   'use strict';
   /* app.js may not have created MIH.views yet when this file runs, so wait for it
@@ -13,77 +19,869 @@
     }
     start(MIH);
   }
+
   function start(MIH) {
-  var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
-  var TOTAL = 604;
-  var pre = {};
-  function pad(n) { return ('000' + n).slice(-3); }
-  function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
-  function preload(n) { if (n < 1 || n > TOTAL || pre[n]) return; var im = new Image(); im.decoding = 'async'; im.src = src(n); pre[n] = im; }
-  function cur() { var p = parseInt((MIH.state && MIH.state.mushafImgPage) || 1, 10); return p >= 1 && p <= TOTAL ? p : 1; }
-  function set(p) { p = Math.max(1, Math.min(TOTAL, p)); MIH.state.mushafImgPage = p; }
+    var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
+    var MEM = {}, MEMQ = [];
+    var AY = null, AYASK = false, G2S = null;
+    var S = MIH.state || (MIH.state = {});
+    var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
-  MIH.views.mushafImg = function () {
-    var p = cur();
-    return '<div id="mvi" class="mvi">' +
-      '<div class="mvi-top"><button class="mvi-ico" data-mvi="menu" aria-label="القائمة">⋮</button>' +
-      '<div class="mvi-ttl"><b id="mvi-sura">المصحف</b><span id="mvi-sub">صفحة ' + p + ' من ' + TOTAL + '</span></div>' +
-      '<button class="mvi-ico" data-mvi="back" aria-label="رجوع">‹</button></div>' +
-      '<div class="mvi-stage" id="mvi-stage"><img id="mvi-img" src="' + src(p) + '" alt="صفحة ' + p + '"></div>' +
-      '<div class="mvi-bot"><button class="mvi-ar" data-mvi="prev" aria-label="السابق">›</button>' +
-      '<span class="mvi-pos" id="mvi-pos">' + p + ' / ' + TOTAL + '</span>' +
-      '<button class="mvi-ar" data-mvi="next" aria-label="التالي">‹</button></div>' +
-      '</div>';
-  };
-
-  var mounted = 0;
-  function mount() {
-    var root = document.getElementById('mvi');
-    if (!root) { mounted = 0; return; }
-    if (root.__mvi) return;
-    root.__mvi = 1; mounted = 1;
-    var img = root.querySelector('#mvi-img'), pos = root.querySelector('#mvi-pos'), sub = root.querySelector('#mvi-sub');
-    function paint() {
-      var p = cur();
-      if (img.getAttribute('src') !== src(p)) img.src = src(p);
-      img.alt = 'صفحة ' + p;
-      if (pos) pos.textContent = p + ' / ' + TOTAL;
-      if (sub) sub.textContent = 'صفحة ' + p + ' من ' + TOTAL;
-      preload(p + 1); preload(p - 1); preload(p + 2);
-      try { if (MIH.state) { MIH.state.mushafPage = p; if (MIH.save) MIH.save(); } } catch (e) { }
+    function pad(n) { return ('000' + n).slice(-3); }
+    function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
+    function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+    function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
+    function save() { try { MIH.save(); } catch (e) { } }
+    function st() {
+      if (!S.mvi || typeof S.mvi !== 'object') S.mvi = {};
+      var v = S.mvi;
+      if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
+      if (!v.mode) v.mode = 'page';
+      if (!v.zoom) v.zoom = 1;
+      if (!v.tint) v.tint = 'navy';
+      if (typeof v.marks !== 'boolean') v.marks = true;
+      if (!v.tr) v.tr = 'yusufali';
+      return v;
     }
-    function go(d) { set(cur() + d); paint(); }
-    root.addEventListener('click', function (e) {
+    function page() { var p = parseInt(st().page, 10) || 1; return p >= 1 && p <= TOTAL ? p : 1; }
+    function setPage(p) { p = Math.max(1, Math.min(TOTAL, p)); st().page = p; S.mushafImgPage = p; save(); }
+
+    /* ---------------- page facts, from the app's own tables ---------------- */
+    function pageInfo(p) {
+      var P = window.MIH_PAGES, r = P && P.p && P.p[p - 1];
+      var s = r ? r[0] : 1, a = r ? r[1] : 1;
+      var j = (MIH.juzOfPage ? MIH.juzOfPage(p) : (r && r[2])) || 1;
+      return { s: s, a: a, j: j };
+    }
+    function surahName(s) { try { return MIH.surahName(s); } catch (e) { return String(s); } }
+    function juzName(j) { return T('الجزء ' + ar(j), 'Juz ' + j); }
+    /* the surahs a page carries, in reading order */
+    function pageSurahs(p) {
+      var a = pageInfo(p).s, b = p < TOTAL ? pageInfo(p + 1).s : a;
+      var out = [];
+      for (var s = a; s <= b; s++) out.push(s);
+      return out;
+    }
+    function firstPageOfSurah(s) {
+      if (MIH.pageForAyah) { var p = MIH.pageForAyah(s, 1); if (p) return p; }
+      return 1;
+    }
+
+    /* ---------------- ayat.json: where each rosette sits on the plate --------- */
+    function loadAyat(cb) {
+      if (AY) { cb(AY); return; }
+      if (AYASK) { setTimeout(function () { loadAyat(cb); }, 120); return; }
+      AYASK = true;
+      fetch(BASE + 'ayat.json').then(function (r) { return r.json(); }).then(function (j) {
+        AY = (j && j.pages) || {};
+        cb(AY);
+      }).catch(function () { AY = {}; cb(AY); });
+    }
+    function g2s(g) {
+      if (!G2S) {
+        G2S = [];
+        var q = window.MIH_QURAN;
+        if (q && q.a) for (var i = 0; i < q.a.length; i++) G2S[i + 1] = { s: q.a[i][1], a: q.a[i][2] };
+      }
+      return G2S[g] || null;
+    }
+    function pageAyahs(p) {
+      var rows = AY && AY[p];
+      if (!rows || !rows.length) return [];
+      return rows.map(function (r) { var x = g2s(r.aya); return { g: r.aya, s: x ? x.s : 0, a: x ? x.a : 0, x: r.x, y: r.y }; })
+        .filter(function (r) { return r.s; });
+    }
+
+    /* ---------------- the images: cache first, then the network -------------- */
+    function keep(p, u) {
+      MEM[p] = u; MEMQ.push(p);
+      while (MEMQ.length > 30) { var old = MEMQ.shift(); if (old !== p && MEM[old] && MEM[old].indexOf('blob:') === 0) { try { URL.revokeObjectURL(MEM[old]); } catch (e) { } delete MEM[old]; } }
+    }
+    function getURL(p) {
+      if (MEM[p]) return Promise.resolve(MEM[p]);
+      return caches.open(IMG_CACHE).then(function (c) { return c.match(src(p)); }).then(function (res) {
+        if (!res) return src(p);
+        return res.blob().then(function (b) { var u = URL.createObjectURL(b); keep(p, u); return u; });
+      }).catch(function () { return src(p); });
+    }
+    function putImg(el, p) {
+      getURL(p).then(function (u) { if (el && el.getAttribute('data-p') === String(p)) el.src = u; });
+    }
+
+    /* ---------------- the download queue (same shape as the audio one) ------- */
+    function dl() {
+      var v = st();
+      if (!v.dl || typeof v.dl !== 'object') v.dl = { state: 'idle', got: 0, total: 0, done: {} };
+      if (!v.dl.done) v.dl.done = {};
+      return v.dl;
+    }
+    var dlRunning = false;
+    function dlList(what, n) {
+      var out = [], p;
+      if (what === 'all') { for (p = 1; p <= TOTAL; p++) out.push(p); }
+      else if (what === 'juz') { for (p = 1; p <= TOTAL; p++) if ((MIH.juzOfPage ? MIH.juzOfPage(p) : pageInfo(p).j) === n) out.push(p); }
+      else if (what === 'surah') {
+        var s0 = firstPageOfSurah(n), s1 = n < 114 ? firstPageOfSurah(n + 1) - 1 : TOTAL;
+        for (p = s0; p <= s1; p++) out.push(p);
+      } else if (what === 'page') { out.push(n); }
+      return out;
+    }
+    function dlRun(what, n) {
+      var list = dlList(what, n), d = dl();
+      if (!list.length || dlRunning) return;
+      dlRunning = true;
+      d.state = 'running'; d.total = list.length; d.got = 0; d.what = what; d.n = n; d.err = '';
+      save(); paint();
+      (function next(i) {
+        if (i >= list.length || d.state !== 'running') {
+          d.state = d.state === 'running' ? 'done' : d.state; save(); paint(); dlRunning = false; return;
+        }
+        var p = list[i];
+        caches.open(IMG_CACHE).then(function (c) {
+          return c.match(src(p)).then(function (hit) {
+            if (hit) return hit;
+            return fetch(src(p)).then(function (r) {
+              if (!r.ok) throw new Error('http ' + r.status);
+              return c.put(src(p), r.clone());
+            });
+          });
+        }).then(function () {
+          d.done[p] = 1; d.got = i + 1; save(); paint(); next(i + 1);
+        }).catch(function (e) {
+          d.state = 'failed'; d.err = String((e && e.message) || e); save(); paint(); dlRunning = false;
+        });
+      })(0);
+    }
+    function dlStop() { var d = dl(); if (d.state === 'running') { d.state = 'stopped'; save(); paint(); } }
+    function dlSummary() {
+      var d = dl(), got = Object.keys(d.done || {}).length;
+      if (d.state === 'running') return ar(d.got) + ' / ' + ar(d.total);
+      if (d.state === 'failed') return T('تعذّر', 'Failed');
+      if (d.state === 'stopped') return T('متوقف', 'Stopped');
+      return got ? ar(got) + ' / ' + ar(TOTAL) : T('غير منزّل', 'Not saved');
+    }
+
+    /* ---------------- the shell ---------------- */
+    function bookmarkedOnPage(p) {
+      var bm = S.bookmarks || [], inf = pageInfo(p), b = p < TOTAL ? pageInfo(p + 1) : null;
+      var hi = b ? b.a : 1e9;
+      return bm.some(function (b2) { return b2.s === inf.s && b2.a >= inf.a && (b ? (b2.s < b.s || b2.a < hi) : true); }) ||
+        bm.some(function (b2) { return b2.s === inf.s && b2.a === inf.a; });
+    }
+
+    MIH.views.mushafImg = function () {
+      var v = st();
+      return '<div id="mvi" class="mvi" data-mode="' + esc(v.mode) + '" data-tint="' + esc(v.tint) + '">' +
+        '<div class="mvi-top">' +
+        '<button class="mvi-ico" data-mvi="menu" aria-label="' + esc(T('قائمة المصحف', 'Mushaf menu')) + '">\u2630</button>' +
+        '<div class="mvi-ttl"><b id="mvi-sura"></b><span id="mvi-sub"></span></div>' +
+        '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
+        '<button class="mvi-ico" data-mvi="prev" aria-label="' + esc(T('السابق', 'Previous')) + '">\u203A</button>' +
+        '<button class="mvi-ico" data-mvi="next" aria-label="' + esc(T('التالي', 'Next')) + '">\u2039</button>' +
+        '</div>' +
+        '<div class="mvi-stage" id="mvi-stage"></div>' +
+        '<div class="mvi-bars" id="mvi-bars">' +
+        '<div class="mvi-nav" id="mvi-nav">' +
+        '<button class="mvi-seg" data-mvi="seg" data-seg="surah"><span></span></button>' +
+        '<button class="mvi-seg on" data-mvi="seg" data-seg="page"><span></span></button>' +
+        '<button class="mvi-seg" data-mvi="seg" data-seg="juz"><span></span></button>' +
+        '<div class="mvi-step"><button data-mvi="stepb" aria-label="' + esc(T('خطوة للخلف', 'Step back')) + '">\u203A</button>' +
+        '<button data-mvi="stepf" aria-label="' + esc(T('خطوة للأمام', 'Step forward')) + '">\u2039</button></div>' +
+        '</div>' +
+        '<div class="mvi-play" id="mvi-play">' +
+        '<button class="mvi-rec" data-mvi="reciter"><span id="mvi-recname"></span></button>' +
+        '<button class="mvi-pb2" data-mvi="aprev" aria-label="' + esc(T('الآية السابقة', 'Previous ayah')) + '">\u23EE</button>' +
+        '<button class="mvi-pb" data-mvi="aplay" id="mvi-aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
+        '<button class="mvi-pb2" data-mvi="anext" aria-label="' + esc(T('الآية التالية', 'Next ayah')) + '">\u23ED</button>' +
+        '<span class="mvi-pg" id="mvi-pg"></span>' +
+        '<button class="mvi-pb2" data-mvi="pset" aria-label="' + esc(T('إعدادات الاستماع', 'Listening settings')) + '">\u2699</button>' +
+        '</div></div>' +
+        '<div class="mvi-veil" id="mvi-veil" hidden></div>' +
+        '<aside class="mvi-dw" id="mvi-dw" hidden></aside>' +
+        '<div class="mvi-card" id="mvi-card" hidden></div>' +
+        '<div class="mvi-toast" id="mvi-toast" hidden></div>' +
+        '</div>';
+    };
+
+    /* ---------------- chrome ---------------- */
+    function q(id) { return document.getElementById(id); }
+    function toast(msg) {
+      var t = q('mvi-toast'); if (!t) return;
+      t.textContent = msg; t.hidden = false; t.classList.add('on');
+      clearTimeout(t.__t); t.__t = setTimeout(function () { t.classList.remove('on'); t.hidden = true; }, 1900);
+    }
+    function paint() {
+      var root = q('mvi'); if (!root) return;
+      var p = page(), inf = pageInfo(p), v = st();
+      root.setAttribute('data-mode', v.mode);
+      root.setAttribute('data-tint', v.tint);
+      var su = q('mvi-sura'), sub = q('mvi-sub');
+      if (su) su.textContent = surahName(inf.s);
+      if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
+      var bm = q('mvi-bm');
+      if (bm) { var on = bookmarkedOnPage(p); bm.textContent = on ? '\u2605' : '\u2606'; bm.classList.toggle('on', on); }
+      var seg = root.querySelectorAll('[data-mvi="seg"]');
+      for (var i = 0; i < seg.length; i++) {
+        var k = seg[i].getAttribute('data-seg'), sp = seg[i].querySelector('span');
+        if (!sp) continue;
+        if (k === 'surah') sp.textContent = surahName(inf.s);
+        else if (k === 'page') sp.textContent = ar(p);
+        else sp.textContent = ar(inf.j);
+      }
+      var pg = q('mvi-pg');
+      if (pg) pg.textContent = ar(p) + ' / ' + ar(TOTAL);
+      var rn = q('mvi-recname');
+      if (rn) rn.textContent = recName();
+      var ap = q('mvi-aplay');
+      if (ap) { var pl = MIH.ayahPlaying && MIH.ayahPlaying(); ap.textContent = (pl && !pl.paused) ? '\u23F8' : '\u25B6'; }
+      if (v.mode === 'flow') flowSync();
+      paintMarks();
+      if (root.__dw) drawDrawer();
+    }
+    function recName() {
+      var id = (S && S.ayahReciter) || 'ar.alafasy', list = MIH.ayahReciters || [];
+      for (var i = 0; i < list.length; i++) if (list[i][0] === id) return (MIH.isAr && !MIH.isAr()) ? (list[i][3] || list[i][2]) : list[i][2];
+      return T('مشاري العفاسي', 'al-Afasy');
+    }
+
+    /* ---------------- the stage: page mode ---------------- */
+    function renderStage() {
+      var stage = q('mvi-stage'); if (!stage) return;
+      var v = st(), p = page();
+      if (v.mode === 'flow') { stage.innerHTML = flowHTML(); flowBind(); return; }
+      stage.classList.remove('is-flow');
+      stage.innerHTML = '<div class="mvi-fit" id="mvi-fit"><img id="mvi-img" data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '">' +
+        '<div class="mvi-mk" id="mvi-mk"></div></div>';
+      var img = q('mvi-img');
+      putImg(img, p);
+      applyZoom();
+      preload(p + 1); preload(p - 1); preload(p + 2);
+    }
+    var PRE = {};
+    function preload(n) {
+      if (n < 1 || n > TOTAL || PRE[n]) return;
+      PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
+    }
+    function applyZoom() {
+      var stage = q('mvi-stage'), img = q('mvi-img'), v = st();
+      if (!stage || !img) return;
+      var z = v.zoom || 1, w = stage.clientWidth - 16;
+      if (z <= 1.001) { img.style.width = ''; img.style.height = ''; stage.classList.remove('is-zoom'); return; }
+      stage.classList.add('is-zoom');
+      img.style.width = Math.round(w * z) + 'px';
+      img.style.height = 'auto';
+    }
+    function zoomTo(z, cx, cy) {
+      var stage = q('mvi-stage'), v = st();
+      if (!stage) return;
+      var z0 = v.zoom || 1;
+      z = Math.max(1, Math.min(3, z));
+      if (v.mode === 'flow') {
+        /* keep the page he is reading where it is: anchor on its block, not on the
+           scroll fraction, so the text under his eyes does not move */
+        var flow = q('mvi-flow');
+        if (!flow) return;
+        var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+        var off = blk ? (stage.scrollTop - blk.offsetTop) : 0;
+        v.zoom = z; save();
+        applyFlowZoom();
+        if (blk) stage.scrollTop = blk.offsetTop + off * (z / z0);
+        paintMarks();
+        return;
+      }
+      var img = q('mvi-img');
+      if (!img) return;
+      var r = stage.getBoundingClientRect();
+      var px = (cx == null ? r.left + r.width / 2 : cx) - r.left;
+      var py = (cy == null ? r.top + r.height / 2 : cy) - r.top;
+      var ix = (stage.scrollLeft + px) / z0, iy = (stage.scrollTop + py) / z0;
+      v.zoom = z; save();
+      applyZoom();
+      if (z > 1.001) {
+        stage.scrollLeft = Math.max(0, ix * z - px);
+        stage.scrollTop = Math.max(0, iy * z - py);
+      } else { stage.scrollLeft = 0; stage.scrollTop = 0; }
+      paintMarks();
+    }
+
+    /* ---------------- the stage: vertical flow ---------------- */
+    function flowHTML() {
+      var out = '';
+      for (var p = 1; p <= TOTAL; p++) {
+        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+          '<div class="mvi-med"><span>' + ar(p) + '</span></div></div>';
+      }
+      return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
+    }
+    var FIO = null;
+    function flowBind() {
+      var stage = q('mvi-stage'), flow = q('mvi-flow');
+      if (!stage || !flow) return;
+      stage.classList.add('is-flow');
+      if (FIO) { try { FIO.disconnect(); } catch (e) { } }
+      if (window.IntersectionObserver) {
+        FIO = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { var p = +e.target.getAttribute('data-p'); if (!e.target.__got) { e.target.__got = 1; var im = e.target.querySelector('img'); if (im) putImg(im, p); } } });
+        }, { root: stage, rootMargin: '900px 0px' });
+        var b = flow.querySelectorAll('.mvi-blk'); for (var i = 0; i < b.length; i++) FIO.observe(b[i]);
+      } else {
+        var b2 = flow.querySelectorAll('.mvi-blk'); for (var j = 0; j < b2.length; j++) { var im2 = b2[j].querySelector('img'); if (im2) putImg(im2, +b2[j].getAttribute('data-p')); }
+      }
+      stage.onscroll = flowScroll;
+      applyFlowZoom();
+      setTimeout(function () { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; paint(); }, 30);
+    }
+    function applyFlowZoom() {
+      var flow = q('mvi-flow'), stage = q('mvi-stage'), v = st();
+      if (!flow || !stage) return;
+      flow.style.width = Math.round((stage.clientWidth - 8) * (v.zoom || 1)) + 'px';
+    }
+    function flowSync() {
+      var flow = q('mvi-flow'), stage = q('mvi-stage');
+      if (!flow || !stage) return;
+      var y = stage.scrollTop + 40, blk = flow.querySelectorAll('.mvi-blk');
+      var best = null;
+      for (var i = 0; i < blk.length; i++) { if (blk[i].offsetTop <= y) best = blk[i]; else break; }
+      if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly(); } }
+      /* load a couple of pages either side of the visible one */
+      for (var k = -1; k <= 1; k++) { var el = flow.querySelector('.mvi-blk[data-p="' + (page() + k) + '"]'); if (el && !el.__got) { el.__got = 1; var im = el.querySelector('img'); if (im) putImg(im, page() + k); } }
+    }
+    function flowScroll() {
+      flowSync();
+      if (st().auto) autoScrollStep();
+    }
+    function paintChromeOnly() {
+      var p = page(), inf = pageInfo(p);
+      var su = q('mvi-sura'), sub = q('mvi-sub');
+      if (su) su.textContent = surahName(inf.s);
+      if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
+      var seg = document.querySelectorAll('#mvi [data-mvi="seg"]');
+      for (var i = 0; i < seg.length; i++) {
+        var k = seg[i].getAttribute('data-seg'), sp = seg[i].querySelector('span');
+        if (!sp) continue;
+        if (k === 'surah') sp.textContent = surahName(inf.s);
+        else if (k === 'page') sp.textContent = ar(p);
+        else sp.textContent = ar(inf.j);
+      }
+      var pg = q('mvi-pg'); if (pg) pg.textContent = ar(p) + ' / ' + ar(TOTAL);
+      paintMarks();
+    }
+
+    /* ---------------- bookmarks drawn on the plate ---------------- */
+    function natSize(p) { return p === 1 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    function marksOn(p) {
+      var v = st(); if (!v.marks) return [];
+      var bm = S.bookmarks || [], out = [];
+      var rows = pageAyahs(p);
+      rows.forEach(function (r) {
+        if (bm.some(function (b) { return b.s === r.s && b.a === r.a; })) out.push(r);
+      });
+      return out;
+    }
+    function paintMarks() {
+      var root = q('mvi'); if (!root) return;
+      var v = st();
+      if (v.mode === 'flow') {
+        var stage = q('mvi-stage'), blk = root.querySelectorAll('.mvi-blk');
+        var top = stage ? stage.getBoundingClientRect().top : 0, h = stage ? stage.clientHeight : 800;
+        for (var i = 0; i < blk.length; i++) {
+          var r = blk[i].getBoundingClientRect();
+          if (r.bottom < top - 200 || r.top > top + h + 200) continue;
+          var layer = blk[i].querySelector('.mvi-mk');
+          if (layer) dots(layer, +blk[i].getAttribute('data-p'));
+        }
+        return;
+      }
+      var layer2 = q('mvi-mk'), stage2 = q('mvi-stage'), img = q('mvi-img');
+      if (!layer2 || !stage2 || !img) return;
+      var ir = img.getBoundingClientRect(), sr = stage2.getBoundingClientRect();
+      if (!ir.width) return;
+      layer2.style.left = (ir.left - sr.left) + 'px';
+      layer2.style.top = (ir.top - sr.top) + 'px';
+      layer2.style.width = ir.width + 'px';
+      layer2.style.height = ir.height + 'px';
+      dots(layer2, page());
+    }
+    function dots(layer, p) {
+      var list = marksOn(p), n = natSize(p);
+      var html = '';
+      list.forEach(function (r) {
+        html += '<i style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
+      });
+      if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
+    }
+
+    /* ---------------- which ayah did he touch ---------------- */
+    function nearestAyah(p, ix, iy) {
+      var rows = pageAyahs(p); if (!rows.length) return null;
+      var best = null, bd = 1e9;
+      rows.forEach(function (r) {
+        var d = Math.sqrt((r.x - ix) * (r.x - ix) + (r.y - iy) * (r.y - iy));
+        if (d < bd) { bd = d; best = r; }
+      });
+      if (!best) return null;
+      var n = natSize(p);
+      /* the nearest rosette is always the ayah he touched; only a hit close to the
+         rosette itself counts as "the ayah head", which sets the reading position */
+      return { r: best, d: bd, near: bd <= n.w * 0.028 };
+    }
+    function hitTest(cx, cy) {
+      var v = st(), p = page();
+      if (v.mode === 'flow') {
+        var stage = q('mvi-stage'), flow = q('mvi-flow'); if (!stage || !flow) return null;
+        var blk = flow.querySelectorAll('.mvi-blk');
+        for (var i = 0; i < blk.length; i++) {
+          var r = blk[i].getBoundingClientRect();
+          if (cy >= r.top && cy <= r.bottom) {
+            var im = blk[i].querySelector('img'); var ir = im ? im.getBoundingClientRect() : r;
+            var pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
+            if (cx < ir.left || cx > ir.right) return null;
+            return wrap(pp, nearestAyah(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
+          }
+        }
+        return null;
+      }
+      var img = q('mvi-img'); if (!img) return null;
+      var ir2 = img.getBoundingClientRect();
+      if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
+      var n2 = natSize(p);
+      return wrap(p, nearestAyah(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
+    }
+    function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
+
+    /* ---------------- the ayah card ---------------- */
+    var CARD = null;
+    function trText(s, a, which) {
+      var i = (MIH.surahStart ? MIH.surahStart(s) : 0) + a - 1;
+      if (which === 'pickthall') { try { var row = MIH.ayahOf(s, a); return row ? (row[3] || '') : ''; } catch (e) { return ''; } }
+      var arr = MIH.trArray ? MIH.trArray('yusufali') : null;
+      return arr ? (arr[i] || '') : '';
+    }
+    function ensureTr(cb) {
+      if (MIH.trArray && MIH.trArray('yusufali')) { cb(); return; }
+      var f = MIH.trFile ? MIH.trFile('yusufali') : 'data/tr-yusufali.js';
+      MIH.loadScript(f, function () { cb(); });
+    }
+    function openCard(s, a) {
+      CARD = { s: s, a: a };
+      var box = q('mvi-card'); if (!box) return;
+      box.hidden = false; box.classList.add('on');
+      paintCard();
+    }
+    function closeCard() {
+      CARD = null; var box = q('mvi-card'); if (box) { box.hidden = true; box.classList.remove('on'); }
+    }
+    function isFav(s, a) { return (S.bookmarks || []).some(function (b) { return b.s === s && b.a === a; }); }
+    function paintCard() {
+      var box = q('mvi-card'); if (!box || !CARD) return;
+      var s = CARD.s, a = CARD.a;
+      var txt = ''; try { var row = MIH.ayahOf(s, a); txt = row ? row[0] : ''; } catch (e) { }
+      var tr = trText(s, a, st().tr), fav = isFav(s, a);
+      box.innerHTML =
+        '<div class="mvi-ch"><b>' + esc(surahName(s)) + ' \u00B7 ' + esc(T('الآية ', 'Ayah ')) + esc(ar(a)) + '</b>' +
+        '<button class="mvi-cx" data-mvi="cardx" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-ct">' + esc(txt) + '</div>' +
+        '<div class="mvi-ctr" id="mvi-ctr"' + (tr ? '' : ' hidden') + '>' + esc(tr) + '</div>' +
+        '<div class="mvi-crow">' +
+        '<button data-mvi="c-trans"' + (tr ? ' class="on"' : '') + '>' + esc(T('الترجمة', 'Translation')) + '</button>' +
+        '<button data-mvi="c-listen">' + esc(T('الاستماع للآيات', 'Listen')) + '</button>' +
+        '<button data-mvi="c-fav"' + (fav ? ' class="on"' : '') + '>' + esc(fav ? T('إزالة من المفضلة', 'Remove') : T('أضف للمفضلة', 'Favourite')) + '</button>' +
+        '<button data-mvi="c-share">' + esc(T('نشر', 'Share')) + '</button>' +
+        '</div>' +
+        '<div class="mvi-clast"><button data-mvi="c-last">' + esc(T('حفظ موضع القراءة', 'Save as reading position')) + '</button></div>' +
+        '<div class="mvi-csrc">' + esc(T('الترجمة: عبد الله يوسف علي (١٩٥٣) - ملك عام', 'Translation: Abdullah Yusuf Ali (d. 1953), public domain')) + '</div>';
+      if (!tr) ensureTr(function () { paintCard(); });
+    }
+    function toggleFav(s, a) {
+      var bm = S.bookmarks || (S.bookmarks = []);
+      var i = -1;
+      for (var k = 0; k < bm.length; k++) if (bm[k].s === s && bm[k].a === a) { i = k; break; }
+      if (i >= 0) { bm.splice(i, 1); toast(T('أُزيلت العلامة', 'Bookmark removed')); }
+      else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('أُضيفت إلى المفضلة', 'Added to favourites')); }
+      save(); paint(); paintCard();
+    }
+    function setLastRead(s, a) {
+      S.lastRead = { s: s, a: a, at: Date.now() };
+      save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint();
+    }
+    function shareAyah(s, a) {
+      var txt = ''; try { var row = MIH.ayahOf(s, a); txt = row ? row[0] : ''; } catch (e) { }
+      var tr = trText(s, a, st().tr);
+      var body = txt + '\n' + (tr ? tr + '\n' : '') + '\uFD3E' + surahName(s) + ' \u00B7 ' + T('الآية ', 'Ayah ') + a + '\uFD3F';
+      if (navigator.share) { navigator.share({ text: body }).catch(function () { }); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body).then(function () { toast(T('نُسخت الآية', 'Ayah copied')); }).catch(function () { toast(T('تعذّر النسخ', 'Could not copy')); });
+      } else { toast(T('تعذّر النسخ', 'Could not copy')); }
+    }
+
+    /* ---------------- the drawer ---------------- */
+    function dw() { var d = q('mvi-dw'); return d; }
+    function openDrawer() { var d = dw(), v = q('mvi-veil'); if (!d) return; d.hidden = false; d.classList.add('on'); if (v) v.hidden = false; q('mvi').__dw = 1; drawDrawer(); }
+    function closeDrawer() { var d = dw(), v = q('mvi-veil'); if (d) { d.hidden = true; d.classList.remove('on'); } if (v) v.hidden = true; if (q('mvi')) q('mvi').__dw = 0; }
+    function drawDrawer() {
+      var d = dw(); if (!d) return;
+      var v = st(), p = page(), inf = pageInfo(p);
+      var bmN = (S.bookmarks || []).length;
+      var autoOn = !!v.auto;
+      d.innerHTML =
+        '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
+        '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-mode">' +
+        '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
+        '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
+        '</div>' +
+        '<div class="mvi-dsec">' +
+        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
+        '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
+        '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
+        '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
+        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
+        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
+        '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
+        '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
+        '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
+        '<button data-mvi="d-night"><span>' + esc(T('الوضع الليلي', 'Night mode')) + '</span><i>' + esc(nightOn() ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
+        '<button data-mvi="d-tint"><span>' + esc(T('لون مصحفك', 'Page surround')) + '</span><i>' + esc(tintName(v.tint)) + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
+        '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
+        '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
+        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
+        '</div>';
+    }
+    function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+    function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
+    function setNight(on) {
+      S.theme = on ? 'dark' : 'light';
+      try { if (MIH.applyChrome) MIH.applyChrome(); else document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light'); } catch (e) { }
+      save(); drawDrawer();
+    }
+    function setTint(t) { st().tint = t; save(); paint(); }
+
+    /* ---------------- sheets inside the reader ---------------- */
+    function sheet2(title, html, cls) {
+      var old = q('mvi-sheet'); if (old) old.remove();
+      var w = document.createElement('div');
+      w.id = 'mvi-sheet'; w.className = 'mvi-sheet' + (cls ? ' ' + cls : '');
+      w.innerHTML = '<div class="mvi-sh"><b>' + esc(title) + '</b><button class="mvi-cx" data-mvi="shclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-sb">' + html + '</div>';
+      var root = q('mvi'); (root || document.body).appendChild(w);
+      requestAnimationFrame(function () { w.classList.add('on'); });
+      return w;
+    }
+    function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
+
+    function sheetIndex() {
+      var html = '<div class="mvi-list">';
+      for (var s = 1; s <= 114; s++) {
+        var p = firstPageOfSurah(s);
+        html += '<button data-mvi="go" data-p="' + p + '"><span>' + esc(surahName(s)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
+      }
+      sheet2(T('الفهرس', 'Index'), html + '</div>');
+    }
+    function sheetJuz() {
+      var html = '<div class="mvi-list">';
+      for (var j = 1; j <= 30; j++) {
+        var p = 1;
+        for (var q2 = 1; q2 <= TOTAL; q2++) { if (((MIH.juzOfPage ? MIH.juzOfPage(q2) : pageInfo(q2).j)) === j) { p = q2; break; } }
+        html += '<button data-mvi="go" data-p="' + p + '"><span>' + esc(juzName(j)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
+      }
+      sheet2(T('الأجزاء', 'Juz'), html + '</div>');
+    }
+    function sheetPage() {
+      sheet2(T('اذهب إلى صفحة', 'Go to page'),
+        '<div class="mvi-go"><input id="mvi-pin" type="number" min="1" max="604" inputmode="numeric" placeholder="1 - 604" value="' + page() + '">' +
+        '<button data-mvi="goin">' + esc(T('انتقال', 'Go')) + '</button></div>' +
+        '<div class="mvi-hint">' + esc(T('من ١ إلى ٦٠٤', 'From 1 to 604')) + '</div>');
+    }
+    function sheetMarks() {
+      var bm = (S.bookmarks || []).slice().sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+      if (!bm.length) { sheet2(T('العلامات المرجعية', 'Bookmarks'), '<div class="mvi-hint">' + esc(T('لا علامات بعد. المس آية على الصفحة ثم «أضف للمفضلة».', 'No bookmarks yet. Tap an ayah then Favourite.')) + '</div>'); return; }
+      var html = '<div class="mvi-list">';
+      bm.forEach(function (b) {
+        var p = MIH.pageForAyah ? MIH.pageForAyah(b.s, b.a) : 1;
+        html += '<button data-mvi="gobm" data-p="' + p + '" data-s="' + b.s + '" data-a="' + b.a + '"><span>' + esc(surahName(b.s)) + ' \u00B7 ' + esc(ar(b.a)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
+      });
+      sheet2(T('العلامات المرجعية', 'Bookmarks'), html + '</div>');
+    }
+    function sheetTrans() {
+      var cur = st().tr;
+      sheet2(T('الترجمة', 'Translation'),
+        '<div class="mvi-list">' +
+        '<button data-mvi="trset" data-t="yusufali" class="' + (cur === 'yusufali' ? 'on' : '') + '"><span>عبد الله يوسف علي</span><i>Abdullah Yusuf Ali (d. 1953)</i></button>' +
+        '<button data-mvi="trset" data-t="pickthall" class="' + (cur === 'pickthall' ? 'on' : '') + '"><span>محمد مارماديوك بكثال</span><i>Marmaduke Pickthall (d. 1936)</i></button>' +
+        '</div><div class="mvi-hint">' + esc(T('الترجمتان ملك عام، ونُشرتا قبل انقضاء مدة الحماية.', 'Both translations are public domain.')) + '</div>');
+    }
+    function sheetAudio() {
+      var list = MIH.ayahReciters || [], cur = S.ayahReciter || 'ar.alafasy', html = '<div class="mvi-list">';
+      list.forEach(function (r) {
+        html += '<button data-mvi="recset" data-r="' + esc(r[0]) + '" class="' + (r[0] === cur ? 'on' : '') + '"><span>' + esc(r[2]) + '</span><i>' + esc(r[3] || '') + '</i></button>';
+      });
+      sheet2(T('الصوتيات', 'Audio'), html + '</div>');
+    }
+    function sheetTint() {
+      var cur = st().tint, html = '<div class="mvi-tints">';
+      [['navy', T('كحلي', 'Navy')], ['white', T('أبيض', 'White')], ['grey', T('رمادي', 'Grey')], ['sand', T('بيج', 'Beige')]].forEach(function (t) {
+        html += '<button data-mvi="tintset" data-t="' + t[0] + '" class="' + (cur === t[0] ? 'on' : '') + '"><i class="sw-' + t[0] + '"></i><span>' + esc(t[1]) + '</span></button>';
+      });
+      sheet2(T('لون مصحفك', 'Page surround'), html + '</div><div class="mvi-hint">' +
+        esc(T('هذا لون الخلفية حول الصفحة المطبوعة، والصفحة نفسها تبقى كما طُبعت.', 'This is the surround behind the printed page; the plate itself stays as printed.')) + '</div>');
+    }
+    function sheetHifz() {
+      var inf = pageInfo(page()), rows = pageAyahs(page());
+      var first = rows.length ? rows[0] : { s: inf.s, a: inf.a };
+      sheet2(T('التحفيظ', 'Memorisation'),
+        '<div class="mvi-list">' +
+        '<button data-mvi="hifz-play" data-s="' + first.s + '" data-a="' + first.a + '"><span>' + esc(T('سماع الصفحة آية آية', 'Listen to this page')) + '</span><i>\u25B6</i></button>' +
+        '</div><div class="mvi-hint">' +
+        esc(T('يبدأ المشغل من أول آية في الصفحة. في المشغل تضبط التكرار (×٢، ×٣ … أو ∞) لتسمع الآية أكثر من مرة للحفظ.', 'The player starts at the first ayah of the page; set the repeat there to hear it more than once.')) + '</div>');
+    }
+    function sheetDl() {
+      var d = dl(), inf = pageInfo(page()), p = page();
+      var body = '<div class="mvi-list">' +
+        '<button data-mvi="dl" data-w="page" data-n="' + p + '"><span>' + esc(T('هذه الصفحة', 'This page')) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>' +
+        '<button data-mvi="dl" data-w="juz" data-n="' + inf.j + '"><span>' + esc(T('هذا الجزء', 'This juz')) + '</span><i>' + esc(juzName(inf.j)) + '</i></button>' +
+        '<button data-mvi="dl" data-w="surah" data-n="' + inf.s + '"><span>' + esc(T('هذه السورة', 'This surah')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
+        '<button data-mvi="dl" data-w="all" data-n="0"><span>' + esc(T('المصحف كله', 'The whole mushaf')) + '</span><i>' + esc(T('٦٠٤ صفحة', '604 pages')) + '</i></button>' +
+        (d.state === 'running' ? '<button data-mvi="dlstop"><span>' + esc(T('إيقاف التنزيل', 'Stop')) + '</span><i>' + esc(ar(d.got) + ' / ' + ar(d.total)) + '</i></button>' : '') +
+        '</div>' +
+        '<div class="mvi-hint">' + esc(T('المحفوظ: ', 'Saved: ') + dlSummary() + '. ' +
+          T('الصور تُخزن على جهازك، فتقرأ بدون إنترنت.', 'Pages are kept on your device and read without a connection.')) + '</div>';
+      sheet2(T('تنزيل الصفحات', 'Download pages'), body);
+    }
+    function sheetAuto() {
+      var v = st(), on = !!v.auto;
+      sheet2(T('التصفح التلقائي', 'Auto-browse'),
+        '<div class="mvi-list">' +
+        '<button data-mvi="autotog"><span>' + esc(on ? T('إيقاف', 'Stop') : T('ابدأ', 'Start')) + '</span><i>' + (on ? '\u23F8' : '\u25B6') + '</i></button>' +
+        '</div><div class="mvi-hint">' + esc(T('ينتقل بالصفحات وحدها في الوضع الرأسي. المس الشاشة لإيقافه.', 'Scrolls the vertical view on its own. Tap the screen to stop.')) + '</div>');
+    }
+    function sheetNa(what) {
+      sheet2(what, '<div class="mvi-hint">' +
+        esc(T('لا يوجد نص مرخّص لهذا في التطبيق، فلا نكتبه من الذاكرة. حين يوجد مصدر مرخّص سيظهر هنا.',
+          'The app has no licensed text for this, so none is written from memory. It will appear here when a licensed source exists.')) + '</div>');
+    }
+
+    /* ---------------- moving around ---------------- */
+    function goPage(p, keepCard) {
+      setPage(p);
+      if (!keepCard) closeCard();
+      var v = st();
+      if (v.mode === 'flow') {
+        var stage = q('mvi-stage'), flow = q('mvi-flow');
+        if (stage && flow) { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; }
+      } else {
+        var img = q('mvi-img');
+        if (img) { img.setAttribute('data-p', page()); putImg(img, page()); preload(page() + 1); preload(page() - 1); preload(page() + 2); }
+      }
+      paint();
+    }
+    function stepBy(k) {
+      var p = page(), inf = pageInfo(p);
+      if (k === 'surah') {
+        var s = inf.s;
+        if (p > firstPageOfSurah(s)) return goPage(firstPageOfSurah(s));
+        return goPage(firstPageOfSurah(Math.max(1, s - 1)));
+      }
+      if (k === 'juz') {
+        var j = inf.j, q2;
+        var firstOfJ = function (jj) { for (q2 = 1; q2 <= TOTAL; q2++) if (((MIH.juzOfPage ? MIH.juzOfPage(q2) : pageInfo(q2).j)) === jj) return q2; return 1; };
+        if (p > firstOfJ(j)) return goPage(firstOfJ(j));
+        return goPage(firstOfJ(Math.max(1, j - 1)));
+      }
+      goPage(p - 1);
+    }
+    function firstAyahOfPage() {
+      var rows = pageAyahs(page());
+      if (rows.length) return rows[0];
+      var inf = pageInfo(page());
+      return { s: inf.s, a: inf.a };
+    }
+    function playPage() {
+      var f = firstAyahOfPage();
+      if (MIH.playAyah) MIH.playAyah(f.s, f.a);
+    }
+    function ayahStep(d) {
+      var pl = MIH.ayahPlaying && MIH.ayahPlaying();
+      if (!pl) { playPage(); return; }
+      var a = pl.a + d, s = pl.s, total = 0;
+      try { total = window.MIH_QURAN.s[s - 1][4]; } catch (e) { }
+      if (a < 1) { s = Math.max(1, s - 1); a = 1; try { total = window.MIH_QURAN.s[s - 1][4]; a = total; } catch (e) { } }
+      if (total && a > total) { if (s < 114) { s = s + 1; a = 1; } else { a = total; } }
+      if (MIH.playAyah) MIH.playAyah(s, a);
+    }
+    function toggleBars() { var r = q('mvi'); if (r) r.classList.toggle('no-bars'); }
+
+    /* ---------------- clicks ---------------- */
+    function onClick(e) {
       var b = e.target.closest ? e.target.closest('[data-mvi]') : null;
       if (!b) return;
-      var what = b.getAttribute('data-mvi');
-      if (what === 'next') go(1);
-      else if (what === 'prev') go(-1);
-      else if (what === 'back') { location.hash = '#/more'; }
-      else if (what === 'menu') { location.hash = '#/mushaf'; }
-    });
-    /* a horizontal swipe is the natural page turn on a phone */
-    var x0 = null, y0 = null;
-    var stage = root.querySelector('#mvi-stage');
-    stage.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
-      if (x0 == null) return;
-      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
-    }, { passive: true });
-    /* keyboard, for the desktop check */
+      var w = b.getAttribute('data-mvi');
+      var inf = pageInfo(page());
+      switch (w) {
+        case 'menu': openDrawer(); break;
+        case 'dwclose': closeDrawer(); break;
+        case 'veil': closeDrawer(); break;
+        case 'prev': goPage(page() - 1); break;
+        case 'next': goPage(page() + 1); break;
+        case 'bm': toggleFav(inf.s, inf.a); break;
+        case 'seg':
+          var k = b.getAttribute('data-seg');
+          var all = document.querySelectorAll('#mvi [data-mvi="seg"]');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+          if (k === 'surah') sheetIndex(); else if (k === 'juz') sheetJuz(); else sheetPage();
+          break;
+        case 'stepb': case 'stepf':
+          var on = document.querySelector('#mvi [data-mvi="seg"].on');
+          var kk = on ? on.getAttribute('data-seg') : 'page';
+          if (kk === 'page') goPage(page() + (w === 'stepf' ? 1 : -1));
+          else stepBy(kk);
+          break;
+        case 'mode':
+          st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
+          save(); closeCard(); renderStage(); paint(); drawDrawer(); break;
+        case 'reciter': sheetAudio(); break;
+        case 'pset': sheetAudio(); break;
+        case 'aplay':
+          var pl = MIH.ayahPlaying && MIH.ayahPlaying();
+          if (pl) { MIH.pauseAyah(); setTimeout(paint, 60); } else playPage();
+          break;
+        case 'aprev': ayahStep(-1); break;
+        case 'anext': ayahStep(1); break;
+        case 'd-now': closeDrawer(); goPage(page()); break;
+        case 'd-auto': sheetAuto(); break;
+        case 'd-index': sheetIndex(); break;
+        case 'd-search': closeDrawer(); location.hash = '#/search'; break;
+        case 'd-hifz': sheetHifz(); break;
+        case 'd-tafsir': sheetNa(T('التفسير', 'Tafsir')); break;
+        case 'd-maani': sheetNa(T('المعاني', 'Word meanings')); break;
+        case 'd-audio': sheetAudio(); break;
+        case 'd-trans': sheetTrans(); break;
+        case 'd-night': setNight(!nightOn()); break;
+        case 'd-tint': sheetTint(); break;
+        case 'd-marks': sheetMarks(); break;
+        case 'd-markcolor': st().marks = !st().marks; save(); paint(); drawDrawer(); break;
+        case 'd-dl': sheetDl(); break;
+        case 'shclose': closeSheet2(); break;
+        case 'go': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); break;
+        case 'gobm': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); openCard(+b.getAttribute('data-s'), +b.getAttribute('data-a')); break;
+        case 'trset': st().tr = b.getAttribute('data-t'); save(); drawDrawer(); paintCard(); closeSheet2(); break;
+        case 'recset': S.ayahReciter = b.getAttribute('data-r'); save(); paint(); drawDrawer(); closeSheet2(); break;
+        case 'tintset': setTint(b.getAttribute('data-t')); closeSheet2(); break;
+        case 'hifz-play': MIH.playAyah && MIH.playAyah(+b.getAttribute('data-s'), +b.getAttribute('data-a')); closeSheet2(); closeDrawer(); break;
+        case 'dl': dlRun(b.getAttribute('data-w'), +b.getAttribute('data-n')); closeSheet2(); sheetDl(); break;
+        case 'dlstop': dlStop(); closeSheet2(); sheetDl(); break;
+        case 'autotog': autoSet(!st().auto); closeSheet2(); break;
+        case 'goin':
+          var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
+          if (v2 >= 1 && v2 <= TOTAL) { goPage(v2); closeSheet2(); }
+          break;
+        case 'cardx': closeCard(); break;
+        case 'c-listen': if (CARD) { var c = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c.s, c.a); } break;
+        case 'c-fav': if (CARD) toggleFav(CARD.s, CARD.a); break;
+        case 'c-share': if (CARD) shareAyah(CARD.s, CARD.a); break;
+        case 'c-last': if (CARD) { setLastRead(CARD.s, CARD.a); closeCard(); } break;
+        case 'c-trans':
+          var tr = q('mvi-ctr');
+          if (tr) { tr.hidden = !tr.hidden; b.classList.toggle('on', !tr.hidden); }
+          break;
+      }
+    }
+
+    /* ---------------- touch: swipe, pinch, tap ---------------- */
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    function bindTouch(stage) {
+      var x0 = null, y0 = null, moved = false, pinch = 0;
+      stage.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) { pinch = dist(e.touches); return; }
+        var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false;
+        if (st().auto) autoSet(false);
+      }, { passive: true });
+      stage.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2 && pinch) {
+          var d = dist(e.touches), r = d / pinch;
+          if (Math.abs(r - 1) > 0.02) {
+            if (e.cancelable) e.preventDefault();
+            zoomTo((st().zoom || 1) * r, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+            pinch = d;
+          }
+          return;
+        }
+        if (x0 != null) { var t2 = e.touches[0]; if (Math.abs(t2.clientX - x0) > 10 || Math.abs(t2.clientY - y0) > 10) moved = true; }
+      }, { passive: false });
+      stage.addEventListener('touchend', function (e) {
+        if (e.touches.length) return;
+        pinch = 0;
+        if (x0 == null) return;
+        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        x0 = null;
+        if (moved) {
+          if (st().mode === 'page' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) goPage(page() + (dx < 0 ? 1 : -1));
+          return;
+        }
+        var h = hitTest(t.clientX, t.clientY);
+        if (!h || h.outside) { toggleBars(); return; }
+        if (h.near) { setLastRead(h.s, h.a); return; }
+        openCard(h.s, h.a);
+      }, { passive: true });
+    }
+
+    /* ---------------- auto-browse ---------------- */
+    var autoRAF = null;
+    function autoScrollStep() { /* the loop below drives it */ }
+    function autoTick() {
+      var stage = q('mvi-stage'), v = st();
+      if (!v.auto || !stage || v.mode !== 'flow') { autoRAF = null; return; }
+      stage.scrollTop = stage.scrollTop + 0.8;
+      autoRAF = requestAnimationFrame(autoTick);
+    }
+    function autoSet(on) {
+      var v = st();
+      if (on && v.mode !== 'flow') { v.mode = 'flow'; save(); closeCard(); renderStage(); }
+      v.auto = !!on; save();
+      if (on && !autoRAF) autoRAF = requestAnimationFrame(autoTick);
+      if (!on && autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; }
+      paint(); drawDrawer();
+    }
+
+    /* ---------------- mount ---------------- */
+    var mounted = 0;
+    function mount() {
+      var root = q('mvi');
+      if (!root) { mounted = 0; return; }
+      if (root.__mvi) return;
+      root.__mvi = 1; mounted = 1;
+      renderStage();
+      var stage = q('mvi-stage');
+      root.addEventListener('click', onClick);
+      if (stage) bindTouch(stage);
+      paint();
+      loadAyat(function () { paintMarks(); });
+    }
     document.addEventListener('keydown', function (e) {
-      if (!document.getElementById('mvi')) return;
-      if (e.key === 'ArrowLeft') go(1);
-      if (e.key === 'ArrowRight') go(-1);
+      if (!q('mvi')) return;
+      if (e.key === 'ArrowLeft') goPage(page() + 1);
+      else if (e.key === 'ArrowRight') goPage(page() - 1);
     });
-    paint();
-  }
-  /* the app re-renders views under us; watch for the node instead of guessing when */
-  setInterval(function () { if (document.getElementById('mvi')) { if (!mounted) mount(); } else if (mounted) { mounted = 0; } }, 400);
-  MIH.mushafImgGo = function (p) { set(p); mount(); var i = document.getElementById('mvi-img'); if (i) i.src = src(cur()); var q = document.getElementById('mvi-pos'); if (q) q.textContent = cur() + ' / ' + TOTAL; };
-    /* if the route was opened before this file registered, render it again now */
+    setInterval(function () {
+      if (q('mvi')) { if (!mounted) mount(); } else if (mounted) { mounted = 0; if (autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; } }
+    }, 350);
+    MIH.mushafImgGo = function (p) { goPage(p); };
+    /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
+    MIH.__mvi = {
+      ay: function () { return AY ? Object.keys(AY).length : 0; },
+      page: function () { return page(); },
+      state: function () { return st(); },
+      hit: function (x, y) { return hitTest(x, y); },
+      zoom: function (z, x, y) { zoomTo(z, x, y); return st().zoom; }
+    };
     try {
       if (location.hash.indexOf('#/mushaf-img') === 0 && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 60);
     } catch (e0) { }
