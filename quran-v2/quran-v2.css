@@ -672,3 +672,18 @@ html:root:root:root:root:root #mv2[data-mode="page"] .mv2-sheet {
 /* line clearance: the marks need air above and below; the fit leaves the last
    5% of the sheet as margin rather than filling to the pixel */
 html:root:root:root:root:root #mv2[data-mode="page"] .mv2-ptext { line-height: 1.85 !important; }
+
+/* the printed page: fifteen fixed lines, justified to the sheet edges */
+html:root:root:root:root:root #mv2 .mv2-ln {
+  display: block !important;
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-word !important;
+  white-space: normal !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #000 !important;
+}
+
+/* each printed line is one rendered line, never re-wrapped */
+html:root:root:root:root:root #mv2 .mv2-ln { white-space: nowrap !important; }

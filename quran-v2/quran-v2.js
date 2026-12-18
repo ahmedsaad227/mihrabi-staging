@@ -193,6 +193,23 @@
 
   /* ---- 3a. page mode ---- */
   function pageInner(p) {
+    /* the printed page: 604 Madinah pages, 15 fixed lines each, so the page is
+       the page as printed and the fit only has to size 15 lines to the sheet */
+    try {
+      var L = window.MIH_LINES && window.MIH_LINES[p - 1];
+      if (L && L.length === 15) {
+        /* empty lines are the print's own breathing room (a short surah starts
+           low on the page); they are dropped so the fit sizes the real lines */
+        var lo = '', used = 0;
+        for (var li = 0; li < 15; li++) {
+          var tx = (L[li] || '').trim();
+          if (!tx) continue;
+          lo += '<div class="mv2-ln">' + esc(cleanText(tx)) + '</div>';
+          used++;
+        }
+        if (used) return lo;
+      }
+    } catch (e) { }
     var d = data(), rg = pageRange(p), list = ayahList(rg[0], rg[1]);
     var out = '', lastS = 0;
     for (var i = 0; i < list.length; i++) {
@@ -239,6 +256,26 @@
     return pg.querySelector('.mv2-ptext');
   }
 
+  /* a printed line must stay on one rendered line: shrink the type until every
+     one of the fifteen lines fits the sheet's width */
+  function fitPrintedWidth(box) {
+    try {
+      var lns = box.querySelectorAll('.mv2-ln');
+      if (!lns.length) return;
+      var fs = parseFloat(getComputedStyle(box).fontSize) || 16, guard = 0;
+      while (guard++ < 60) {
+        var over = false;
+        for (var i = 0; i < lns.length; i++) {
+          if (lns[i].scrollWidth > lns[i].clientWidth + 1) { over = true; break; }
+        }
+        if (!over) break;
+        fs = fs - 0.5;
+        if (fs < 9) break;
+        box.style.fontSize = fs + 'px';
+      }
+    } catch (e) { }
+  }
+
   function renderPageWindow(p, onlyP) {
     var lo = Math.max(1, p - 2), hi = Math.min(604, p + 2), i, box;
     var pb = R.el.pbox || [];
@@ -260,6 +297,7 @@
       R.rendered[i] = 1;
       if (onlyP && i !== p) continue;   /* neighbours are fitted right after the first paint */
       fitPage(box);
+      fitPrintedWidth(box);
       if (!window.__mv2fill) { window.__mv2fill = Math.round(performance.now()); mk('fill'); }
     }
   }
@@ -353,6 +391,24 @@
       FIT[fkey] = { fs: best, pad: 0, ov: 'auto' };
       return;
     }
+    /* printed pages: a line that would wrap must not wrap, so the type comes
+       down until all fifteen lines fit the width as well as the height */
+    try {
+      var lns = box.querySelectorAll('.mv2-ln');
+      if (lns.length) {
+        var guard = 0;
+        while (guard++ < 90) {
+          var over = false;
+          for (var ii = 0; ii < lns.length; ii++) {
+            if (lns[ii].scrollWidth > lns[ii].clientWidth + 1) { over = true; break; }
+          }
+          if (!over) break;
+          frac = Math.max(9, frac - 0.5);
+          box.style.fontSize = frac + 'px';
+        }
+        h = contentH(box);
+      }
+    } catch (e) { }
     /* no top padding: the text starts at the top of the sheet, and the fit has
        already grown the type to use the height, so nothing floats in the middle */
     var pad = 0;
@@ -1193,6 +1249,7 @@
       return;
     }
     if (what === 'fs-up' || what === 'fs-down') {
+      if (R.mode === 'page') return;   /* page mode is the fitted page, one size */
       var nf = Math.max(1, Math.min(5, S.fs + (what === 'fs-up' ? 1 : -1)));
       if (nf !== S.fs) setFontSize(nf);
       var lab = document.getElementById('mv2-fslab');
@@ -1522,6 +1579,8 @@
   window.__MIH_DBG = { ptr: 0, touch: 0, two: 0, sc: 1 };
   function sync() { window.__MIH_DBG.ptr = ptr; window.__MIH_DBG.touch = tch; window.__MIH_DBG.two = two; window.__MIH_DBG.sc = Math.round(sc * 100) / 100; }
   function apply(v) {
+    /* page mode has one size: the fitted printed page. No zoom there. */
+    try { if (document.getElementById('mv2') && document.getElementById('mv2').getAttribute('data-mode') === 'page') return; } catch (e) { }
     sc = Math.max(1, Math.min(2.4, v));
     try { document.documentElement.style.setProperty('--mv2-pz', String(sc)); } catch (e) { }
     sync();
