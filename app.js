@@ -3882,6 +3882,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="more-tabs">' + tabs + '</div>' +
       body +
       '<div class="footer-note">' + esc(t('footer')) + '</div>' +
+      '<div class="made-by" style="text-align:center;font-size:11.5px;letter-spacing:1.6px;opacity:.75;margin:2px 0 18px">BY: AHMED SAAD</div>' +
       '</div>';
   };
 

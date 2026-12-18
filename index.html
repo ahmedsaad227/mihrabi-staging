@@ -2972,11 +2972,11 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="eeb177c8">
+<script src="data/rub.js"></script><meta name="mih-build" content="0451c462">
 <link rel="stylesheet" href="quran-v2/quran-v2.css">
 </head>
 <body>
-<div id="boot-shell" style="position:fixed;inset:0;z-index:300;background:#FBF0DC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;color:#244B69;text-align:center;padding:24px"><div style="font-size:18px;font-weight:700">محرابي</div><div id="boot-msg" style="font-size:11.5px;letter-spacing:.6px;color:#8A9A90">BY: AHMED SAAD</div></div>
+<!-- splash removed: the app opens straight to home -->
 <script>(function(){var s=Date.now();function m(t){var e=document.getElementById('boot-msg');if(e)e.textContent=t}
 window.addEventListener('error',function(ev){if(document.getElementById('boot-shell'))m('تعذر التشغيل: '+(ev&&ev.message||'error')+' — أعد تحميل الصفحة')});
 setTimeout(function(){var sh=document.getElementById('boot-shell');if(!sh)return;m('التحميل بطيء، انتظر قليلا · Slow connection, please wait');
@@ -3027,9 +3027,9 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=eeb177c8" defer></script>
+<script src="app.js?v=0451c462" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=eeb177c8" defer></script>
+<script src="quran-v2/quran-v2.js?v=0451c462" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3678,6 +3678,14 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
+<style id="mih-home-tiles-size">
+/* a modest step down in the home tiles: the discs and their art shrink, the
+   labels stay at a size that reads on a small screen */
+html:root:root .hg-box .tile .tile-disc{width:66px!important;height:66px!important;border-radius:20px!important}
+html:root:root .hg-box .tile .tile-disc svg{width:24px!important;height:24px!important}
+html:root:root .hg-box .tile{font-size:11.5px!important;gap:7px!important}
+html:root:root .hg-box{row-gap:12px!important}
+</style>
 </body>
 
 

@@ -365,23 +365,29 @@
     box.style.setProperty('overflow-y', 'hidden', 'important');
     box.style.setProperty('line-height', '1.45', 'important');
     var maxW = box.clientWidth - 1;
-    var size = 34, guard = 0;
-    box.style.fontSize = size + 'px';
-    while (guard++ < 120) {
-      var over = false;
+    /* the size is found by halving, not by stepping: a quarter-pixel walk over
+       thirty sizes was the slow part of coming back from the vertical view */
+    function ok(sz) {
+      box.style.fontSize = sz + 'px';
       for (var i = 0; i < lns.length; i++) {
-        if (lns[i].scrollWidth > maxW - 4) { over = true; break; }
+        if (lns[i].scrollWidth > maxW - 4) return false;
       }
       var total = 0;
       for (var j = 0; j < lns.length; j++) total += lns[j].getBoundingClientRect().height;
-      if (!over && total <= innerH) break;
-      size -= 0.25;
-      if (size < 8) break;
-      box.style.fontSize = size + 'px';
+      return total <= innerH;
     }
-    /* equal quiet above and below: the ink sits 1px from the top and ~11px from
-       the bottom, so the column gets that difference as top padding */
-    var pad = 0;
+    var lo = 8, hi = 34, best = 8;
+    if (ok(hi)) { best = hi; }
+    else {
+      for (var it = 0; it < 7; it++) {
+        var mid = (lo + hi) / 2;
+        if (ok(mid)) { best = mid; lo = mid; } else { hi = mid; }
+      }
+      best = Math.floor(best * 4) / 4;
+      box.style.fontSize = best + 'px';
+      if (!ok(best)) { best = Math.floor((best - 0.25) * 4) / 4; box.style.fontSize = best + 'px'; }
+    }
+    var size = best, pad = 0;
     FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
     return true;
   }
@@ -597,40 +603,77 @@
        built a range that ran out early and left a screen of white after it */
     if (R.page) R.juz = Math.max(1, Math.min(30, juzOfPage(R.page)));
     var d = data(), rg = juzRange(R.juz), list = ayahList(rg[0], rg[1]);
-    var out = '', lastS = 0, open = false, lastP = 0;
-    for (var i = 0; i < list.length; i++) {
-      var x = list[i];
-      /* a quiet rule between one page and the next, carrying that page's number:
-         it sits between blocks, so it never eats into the text height */
-      var xp = pageOf(x.s, x.a);
-      if (lastP && xp !== lastP) {
-        if (open) { out += '</p>'; }
-        out += '<div class="mv2-pgdiv" data-p="' + xp + '"><span>' + arNum(xp) + '</span></div>';
-        if (open) { out += '<p class="mv2-run">'; }
-      }
-      lastP = xp;
-      if (x.s !== lastS) {
-        if (open) { out += '</p>'; open = false; }
-        out += surahHead(x.s, x.a === 1 && x.s !== 1 && x.s !== 9);
-        out += '<p class="mv2-run">';
-        open = true;
-        lastS = x.s;
-      }
-      out += ayahSpan(x);
+    /* switching modes must feel instant, so the page he is on is built and put
+       on screen first and the rest of the juz follows in the background */
+    var cur = R.page || pageOf(rg[0].s, rg[0].a);
+    var pages = {}, order = [];
+    for (var k = 0; k < list.length; k++) {
+      var pk = pageOf(list[k].s, list[k].a);
+      if (!pages[pk]) { pages[pk] = []; order.push(pk); }
+      pages[pk].push(list[k]);
     }
-    if (open) out += '</p>';
+    function block(arr, prevPage) {
+      var out = '', lastS = 0, open = false, lastP = prevPage || 0;
+      for (var i2 = 0; i2 < arr.length; i2++) {
+        var x = arr[i2];
+        var xp = pageOf(x.s, x.a);
+        if (lastP && xp !== lastP) {
+          if (open) out += '</p>';
+          out += '<div class="mv2-pgdiv" data-p="' + xp + '"><span>' + arNum(xp) + '</span></div>';
+          if (open) out += '<p class="mv2-run">';
+        }
+        lastP = xp;
+        if (x.s !== lastS) {
+          if (open) out += '</p>';
+          out += surahHead(x.s, x.a === 1 && x.s !== 1 && x.s !== 9);
+          out += '<p class="mv2-run">';
+          open = true;
+          lastS = x.s;
+        }
+        out += ayahSpan(x);
+      }
+      if (open) out += '</p>';
+      return out;
+    }
     R.el.stage.className = 'mv2-stage mv2-y';
     R.el.track.className = 'mv2-track';
-    R.el.track.innerHTML =
-      '<div class="mv2-juzmark">' + esc(T('الجزء', 'Juz')) + ' ' + arNum(R.juz) + '</div>' + out;
+    var firstHtml = block(pages[cur] || list.slice(0, 40), 0);
+    R.el.track.innerHTML = '<div class="mv2-juzmark">' + esc(T('الجزء', 'Juz')) + ' ' + arNum(R.juz) + '</div>' + firstHtml;
     R.flowJuz = R.juz;
-    R.el.stage.scrollTop = 0;
-    /* the first ayah must clear the header, never sit under it */
     try {
       var barH = (document.querySelector('#mv2 .mv2-bar') || {}).offsetHeight || 0;
       R.el.track.style.paddingTop = (barH ? barH + 10 : 16) + 'px';
     } catch (e) { }
+    /* restore where he was reading, before the rest of the juz arrives */
+    try {
+      if (R.flowScroll && Math.abs(R.flowScroll.page - cur) < 2) R.el.stage.scrollTop = R.flowScroll.top || 0;
+      else R.el.stage.scrollTop = 0;
+    } catch (e) { }
     paintChrome();
+    /* the remaining pages of the juz, appended in idle time */
+    var rest = order.filter(function (p) { return p !== cur; });
+    rest.sort(function (a, b) { return Math.abs(a - cur) - Math.abs(b - cur); });
+    var idx = 0, before = true;
+    (function more() {
+      if (idx >= rest.length) return;
+      var pnum = rest[idx++];
+      var html = block(pages[pnum], 0);
+      try {
+        if (pnum < cur) R.el.track.insertAdjacentHTML('afterbegin', html);
+        else R.el.track.insertAdjacentHTML('beforeend', html);
+      } catch (e) { }
+      setTimeout(more, 0);
+    })();
+    /* remember where he is in the vertical view so a mode switch comes back to it */
+    try {
+      if (!R.flowScrollBound) {
+        R.flowScrollBound = true;
+        R.el.stage.addEventListener('scroll', function () {
+          if (R.mode !== 'flow') return;
+          R.flowScroll = { page: R.page || 1, top: R.el.stage.scrollTop };
+        }, { passive: true });
+      }
+    } catch (e) { }
   }
 
   /* continuous reading: the next juz is appended when he nears the end, so the
