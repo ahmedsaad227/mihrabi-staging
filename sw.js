@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-bec830057';
+const CACHE = 'mihrabi-v239-b1770f1b0';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -84,7 +84,9 @@ self.addEventListener('fetch', e => {
       const hit = await c.match('./index.html');
       /* ask the server every time (a 304 costs no download) but never wait more than 2.5 s: a new deploy shows on the FIRST open
          when the network answers, and a slow network still opens the kept copy at once */
-      const check = () => fetch(new Request('./index.html', { cache: 'no-cache' })).then(async res => {
+      /* GitHub Pages serves the page with a ten minute cache, so a plain revalidation can
+         hand back the previous deploy: ask a URL the CDN has never seen, then keep the answer */
+      const check = () => fetch(new Request('./index.html?sw=' + Date.now(), { cache: 'no-store' })).then(async res => {
         if (!res || !res.ok) return null;
         const old = hit && hit.headers.get('etag'), cur = res.headers.get('etag');
         if (hit && old && cur && old === cur) return null;

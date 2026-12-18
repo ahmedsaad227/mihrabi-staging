@@ -213,6 +213,7 @@
         '<button class="a-p" data-mvi="a-play" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
         '<button class="a-x" data-mvi="a-close" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button>' +
         '</div>' +
+        '<div class="mvi-aprog" id="mvi-aprog" hidden><i></i></div>' +
         '<div class="mvi-af" id="mvi-af" hidden>' +
         '<button class="af-g" id="mvi-afg" data-mvi="aset" aria-label="' + esc(T('إعدادات التصفح التلقائي', 'Auto-browse settings')) + '">\u2699</button>' +
         '<button class="af-p" id="mvi-atog" data-mvi="atog" aria-label="' + esc(T('إيقاف مؤقت', 'Pause')) + '">\u23F8</button>' +
@@ -328,11 +329,15 @@
       img.alt = T('صفحة ' + p, 'Page ' + p);
       turning = true;
       var go = function () {
-        from.classList.remove('on');
+        /* the incoming plate is placed off-screen on the side it comes from and
+           that position is committed before the animation starts, otherwise the
+           browser only ever sees it at rest and the page just appears */
+        to.style.transition = 'none';
         to.style.transform = dir > 0 ? 'translateX(-100%)' : 'translateX(100%)';
-        /* start the incoming plate off-screen on the side it comes from */
         to.classList.add('on');
+        from.style.zIndex = '2'; to.style.zIndex = '1';
         void to.offsetWidth;
+        to.style.transition = '';
         to.style.transform = 'translateX(0)';
         from.style.transform = dir > 0 ? 'translateX(100%)' : 'translateX(-100%)';
         var finished = false;
@@ -341,7 +346,9 @@
           finished = true;
           from.classList.remove('on');
           from.style.transform = '';
+          from.style.zIndex = '';
           to.style.transform = '';
+          to.style.zIndex = '';
           to.classList.add('on');
           curCell = 1 - curCell;
           turning = false;
@@ -1080,14 +1087,43 @@
     }
     function autoArm() {
       if (autoT) { clearTimeout(autoT); autoT = null; }
-      if (!st().auto || !st().autoRun) return;
+      if (!st().auto || !st().autoRun) { autoProg(); return; }
+      var delay = autoPerPage() * 1000;
+      var dbg = window.__MIH_AUTO = window.__MIH_AUTO || { ticks: 0 };
+      dbg.delay = delay; dbg.armedAt = Date.now(); dbg.ticks = dbg.ticks || 0;
+      autoProg();
       autoT = setTimeout(function () {
         autoT = null;
         if (!st().auto || !st().autoRun || !q('mvi')) return;
         if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
+        var before = page();
         autoAdvance(1);
+        dbg.ticks++; dbg.page = page(); dbg.at = Date.now();
+        /* the plate must actually move: if the turn did not land, place it */
+        if (page() === before) setTimeout(function () { if (page() === before && st().autoRun) goPage(before + 1); }, 900);
         autoArm();
-      }, autoPerPage() * 1000);
+      }, delay);
+    }
+    /* a thin line under the plate that fills over the interval, so a running
+       auto turn is visibly running instead of silently waiting */
+    function autoProg() {
+      var el = q('mvi-aprog'), i = el ? el.querySelector('i') : null;
+      if (!el || !i) return;
+      var v = st();
+      if (!v.auto || !v.autoRun) { el.hidden = true; i.style.width = '0%'; return; }
+      var img = q('mvi-img'), root = q('mvi');
+      if (img && root && v.mode === 'page') {
+        var r = img.getBoundingClientRect(), rr = root.getBoundingClientRect();
+        el.style.left = Math.round(r.left - rr.left) + 'px';
+        el.style.width = Math.round(r.width) + 'px';
+        el.style.top = Math.round(r.bottom - rr.top - 3) + 'px';
+        el.style.bottom = 'auto';
+      } else { el.style.left = '0'; el.style.width = '100%'; el.style.top = ''; el.style.bottom = '0'; }
+      el.hidden = false;
+      i.style.transition = 'none'; i.style.width = '0%';
+      void i.offsetWidth;
+      i.style.transition = 'width ' + autoPerPage() + 's linear';
+      i.style.width = '100%';
     }
     function autoAdvance(dir) {
       var d = dir > 0 ? 1 : -1, p = page() + d;
@@ -1096,7 +1132,7 @@
       else goPage(p);
       autoUI();
     }
-    function autoPause() { st().autoRun = 0; if (autoT) { clearTimeout(autoT); autoT = null; } save(); autoUI(); }
+    function autoPause() { st().autoRun = 0; if (autoT) { clearTimeout(autoT); autoT = null; } save(); autoUI(); autoProg(); }
     function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
@@ -1128,6 +1164,7 @@
       if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
+      if (st().auto && st().autoRun) autoArm();
       loadAyat(function () { paintMarks(); });
     }
     document.addEventListener('keydown', function (e) {

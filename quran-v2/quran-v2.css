@@ -963,3 +963,7 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-ric{width:19px;height:19px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;margin-inline-end:9px}
 #mvi .mvi-ric svg{width:19px;height:19px;fill:none;stroke:#8A6A2F;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #mvi .mvi-new{background:#C0392B;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-inline-start:6px}
+/* the auto turn's progress line: proof it is running, not a decoration */
+#mvi .mvi-aprog{position:absolute;height:3px;border-radius:2px;background:rgba(162,128,79,.18);z-index:25;overflow:hidden;pointer-events:none}
+#mvi .mvi-aprog[hidden]{display:none}
+#mvi .mvi-aprog i{display:block;height:100%;width:0;background:#A2804F;border-radius:2px}
