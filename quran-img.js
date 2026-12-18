@@ -39,7 +39,9 @@
       if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
       if (!v.mode) v.mode = 'page';
       if (!v.zoom) v.zoom = 1;
-      if (!v.tint) v.tint = 'navy';
+      var tintSaved = null;
+      try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
+      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'navy';
       if (typeof v.marks !== 'boolean') v.marks = true;
       if (!v.tr) v.tr = 'yusufali';
       return v;
@@ -290,6 +292,7 @@
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
       root.setAttribute('data-tint', v.tint);
+      applyTint(root, v.tint);
       var su = q('mvi-sura'), sub = q('mvi-sub');
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
@@ -774,6 +777,7 @@
       menu.id = 'mvi-menu2'; menu.className = 'mvi-menu2';
       menu.innerHTML =
         row('tafsir', 'i-book', T('التفسير', 'Tafsir'), '') +
+        row('maani', 'i-book', T('المعاني', 'Word meanings'), '') +
         row('trans', 'i-globe', T('الترجمة', 'Translation'), '') +
         row('listen', 'i-play', T('الاستماع للآيات', 'Listen'), '') +
         row('fav', 'i-star', fav ? T('إزالة من المفضلة', 'Remove from favourites') : T('أضف للمفضلة', 'Add to favourites'), fav ? 'on' : '') +
@@ -899,7 +903,20 @@
       try { if (MIH.applyChrome) MIH.applyChrome(); else document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light'); } catch (e) { }
       save(); drawDrawer();
     }
-    function setTint(t) { st().tint = t; save(); paint(); }
+    /* The plate is a printed image and is never recoloured; the colour he picks
+       tints the surround and the chrome around it, and is kept in his settings. */
+    var TINT_BG = { navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
+    var TINT_CHROME = { navy: '#122234', white: '#F4F2EC', grey: '#DFDFDB', sand: '#EBDFC6' };
+    var TINT_INK = { navy: '#F4E9CC', white: '#1B2430', grey: '#1F2A33', sand: '#3A2C18' };
+    function applyTint(root, t) {
+      if (!root) return;
+      t = TINT_BG[t] ? t : 'navy';
+      root.style.setProperty('background', TINT_BG[t], 'important');
+      root.style.setProperty('--mv-ink', TINT_INK[t]);
+      var parts = root.querySelectorAll('.mvi-top,.mvi-bars,.mvi-dw');
+      for (var i = 0; i < parts.length; i++) parts[i].style.setProperty('background', TINT_CHROME[t], 'important');
+    }
+    function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
 
     /* ---------------- sheets inside the reader ---------------- */
     function sheet2(title, html, cls) {
@@ -1028,6 +1045,41 @@
         node.querySelector('#mvi-tafsir-text').textContent = T('تعذّر تحميل التفسير. اتصل بالإنترنت ثم أعد المحاولة.', 'Tafsir did not load. Connect to the internet and try again.');
       });
     }
+    /* ---- licensed word meanings (QuranEnc, al-Siraj 1.0.0) ---- */
+    var MAANI = null, maaniLoading = null;
+    var MAANI_CREDIT2 = T('معنى الآية — من المختصر في تفسير القرآن الكريم، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0',
+      'Ayah meaning - from al-Mukhtasar fi Tafsir al-Quran al-Karim, via QuranEnc.com, version 1.0.0');
+    var MAANI_CREDIT = T('معاني الكلمات — من كتاب السراج في بيان غريب القرآن، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0', 'Word meanings - from al-Siraj fi Bayan Gharib al-Quran, via QuranEnc.com, version 1.0.0');
+    function loadMaani() {
+      if (MAANI) return Promise.resolve(MAANI);
+      if (maaniLoading) return maaniLoading;
+      maaniLoading = fetch('data/word-meanings-v1.json').then(function (r) { return r.json(); })
+        .then(function (j) { MAANI = j; return j; })
+        .catch(function () { maaniLoading = null; return null; });
+      return maaniLoading;
+    }
+    function sheetMaani(s, a) {
+      if (!s || !a) { sheetNa(T('المعاني', 'Word meanings')); return; }
+      var w = sheet2(T('المعاني', 'Word meanings'), '<div class="mvi-hint">' + esc(T('جار التحميل…', 'Loading...')) + '</div>');
+      loadMaani().then(function (j) {
+        var box = w && w.querySelector ? w.querySelector('.mvi-sb') : null;
+        if (!box) return;
+        var node = j && j.ayat ? j.ayat[s + ':' + a] : null;
+        var body;
+        if (!j) body = '<div class="mvi-hint">' + esc(T('معاني الكلمات مش متاحة دلوقتي.', 'Word meanings are not available right now.')) + '</div>';
+        else if (node && node.w && node.w.length) {
+          body = '<h4 class="mvi-mnh">' + esc(T('معاني الكلمات', 'Word meanings')) + '</h4><div class="mvi-maani">' +
+            node.w.map(function (e) { return '<div class="mvi-mn"><b>' + esc(e.q || '') + '</b><span>' + esc(e.m || '') + '</span></div>'; }).join('') + '</div>';
+        } else if (node && node.t) {
+          body = '<h4 class="mvi-mnh">' + esc(T('معنى الآية', 'Meaning of the ayah')) + '</h4>' +
+            '<div class="mvi-maani"><div class="mvi-mt">' + esc(node.t) + '</div></div>';
+        } else {
+          body = '<div class="mvi-hint">' + esc(T('المصدر مفيش عنده ملاحظة للآية دي.', 'The source has no note for this ayah.')) + '</div>';
+        }
+        box.innerHTML = body + '<div class="mvi-hint mvi-maani-cr">' + esc(MAANI_CREDIT) + '<br>' + esc(MAANI_CREDIT2) + '</div>';
+      });
+    }
+
     function sheetNa(what) {
       sheet2(what, '<div class="mvi-hint">' +
         esc(T('لا يوجد نص مرخّص لهذا في التطبيق، فلا نكتبه من الذاكرة. حين يوجد مصدر مرخّص سيظهر هنا.',
@@ -1135,7 +1187,7 @@
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
-        case 'd-maani': sheetNa(T('المعاني', 'Word meanings')); break;
+        case 'd-maani': closeDrawer(); if (CARD) { var cD = CARD; sheetMaani(cD.s, cD.a); } else sheetMaani(); break;
         case 'd-audio': sheetAudio(); break;
         case 'd-trans': sheetTrans(); break;
         case 'd-night': setNight(!nightOn()); break;
@@ -1157,6 +1209,7 @@
           var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
           if (v2 >= 1 && v2 <= TOTAL) { goPage(v2); closeSheet2(); }
           break;
+        case 'm-maani': if (CARD) { var cM = CARD; closeCard(); sheetMaani(cM.s, cM.a); } break;
         case 'm-tafsir': if (CARD) sheetTafsir(CARD.s, CARD.a); break;
         case 'm-trans': if (CARD) { var c0 = CARD; ensureTr(function () { var tr = trText(c0.s, c0.a, st().tr); MIH.sheet(T('الترجمة', 'Translation'), '<div class="mvi-trq">' + esc(ayahTextOf(c0.s, c0.a)) + '</div><div class="mvi-tren" dir="ltr">' + esc(tr || T('لا توجد ترجمة محمّلة.', 'No translation loaded.')) + '</div><div class="mvi-hint">' + esc(T('الترجمة: عبد الله يوسف علي (ت ١٩٥٣) — ملك عام', 'Abdullah Yusuf Ali (d. 1953) - public domain')) + '</div>'); }); } break;
         case 'm-listen': if (CARD) { var c1 = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c1.s, c1.a); } break;
@@ -1274,22 +1327,44 @@
       if (Math.abs(got - top) > 1) bar.style.top = Math.round(top - (got - top)) + 'px';
       if (af) { af.style.bottom = 'auto'; af.style.top = Math.round(r.bottom - 24 - 46) + 'px'; }
     }
-    function autoArm() {
+    /* The schedule is a wall clock, not a chain of timers: a tick that the WebView
+       throttles, skips or suspends cannot stretch or stop the interval, and coming
+       back from the background turns once for the time that passed. */
+    var autoNextAt = 0, autoTick = null;
+    function autoStopTimer() {
+      if (autoTick) { clearInterval(autoTick); autoTick = null; }
       if (autoT) { clearTimeout(autoT); autoT = null; }
+    }
+    function keepAwake(on) {
+      try { if (window.MihrabiNative && typeof window.MihrabiNative.setKeepAwake === 'function') window.MihrabiNative.setKeepAwake(!!on); } catch (e) { }
+    }
+    function autoArm() {
+      autoStopTimer();
       if (!st().auto || !st().autoRun) { autoProg(); return; }
       var delay = autoPerPage() * 1000;
       var dbg = window.__MIH_AUTO = window.__MIH_AUTO || { ticks: 0 };
       dbg.delay = delay; dbg.armedAt = Date.now(); dbg.ticks = dbg.ticks || 0;
+      autoNextAt = Date.now() + delay;
       autoProg();
-      autoT = setTimeout(function () {
-        autoT = null;
-        if (!st().auto || !st().autoRun || !q('mvi')) return;
-        if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
-        autoAdvance(1);
-        dbg.ticks++; dbg.at = Date.now();
-        autoArm();
-      }, delay);
+      autoTick = setInterval(autoCheck, 1000);
     }
+    function autoCheck() {
+      if (!st().auto || !st().autoRun || !q('mvi')) { autoStopTimer(); return; }
+      var now = Date.now();
+      if (now < autoNextAt) return;
+      if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
+      /* one page per wake-up, then the next interval starts now: a long sleep in the
+         background must not fire a burst of turns */
+      autoNextAt = now + autoPerPage() * 1000;
+      var dbg = window.__MIH_AUTO = window.__MIH_AUTO || { ticks: 0 };
+      dbg.ticks++; dbg.at = now;
+      autoAdvance(1);
+      autoProg();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (st().autoRun) { autoCheck(); autoProg(); }
+    });
     /* a thin line under the plate that fills over the interval, so a running
        auto turn is visibly running instead of silently waiting */
     function autoProg() {
@@ -1342,13 +1417,15 @@
       if (p<1 || p>TOTAL) return;
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
-    function autoPause() { st().autoRun=0; if (autoT) { clearTimeout(autoT); autoT=null; } stopFlowAuto(); save(); autoUI(); autoProg(); }
-    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); autoArm(); autoUI(); }
+    function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
+    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
       v.auto = !!on;
-      v.autoRun = 0;
+      v.autoRun = on ? 1 : 0;
+      keepAwake(!!on);
+      autoStopTimer();
       stopFlowAuto();
       v.autoBar = on ? 1 : 0;
       if (!on && autoT) { clearTimeout(autoT); autoT = null; }

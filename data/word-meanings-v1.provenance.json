@@ -1,0 +1,99 @@
+{
+ "dataset": "/downloads/quran-word-meanings.json",
+ "dataset_sha256": "a5890ad3c81bbf72d212f76bf3fc8830788a9ea841dff08a759ece09a6665c59",
+ "dataset_bytes": 830082,
+ "work": {
+  "name_ar": "السراج في بيان غريب القرآن",
+  "name_as_published": "اللغة العربية - معاني الكلمات",
+  "author": "not named by the distributor; QuranEnc describes it as «من كتاب السراج في بيان غريب القرآن»",
+  "distributor": "QuranEnc.com (موسوعة القرآن الكريم)",
+  "key": "arabic_seraj",
+  "version": "1.0.0",
+  "released": "2017-02-15",
+  "page_ar": "https://quranenc.com/ar/browse/arabic_seraj",
+  "page_en": "https://quranenc.com/en/browse/arabic_seraj",
+  "api": "https://quranenc.com/api/v1/translation/sura/arabic_seraj/{sura}",
+  "download": "https://quranenc.com/downloads/sqlite/arabic_seraj.sqlite",
+  "download_sha256": "6534073839d6c5989618f9799a0e1e8e0a0752ac6bffe6bdc097ed28d865ee6f",
+  "retrieved": "2026-12-18"
+ },
+ "licence": {
+  "name": "QuranEnc terms and conditions for downloading and re-publishing",
+  "url_en": "https://quranenc.com/en#terms",
+  "url_ar": "https://quranenc.com/ar#terms",
+  "read_on": "2026-12-18",
+  "terms_en": [
+   "No modification, addition, or deletion of the content.",
+   "Clearly referring to the publisher and the source (QuranEnc.com).",
+   "Mentioning the version number when re-publishing the translation.",
+   "Notifying the source (QuranEnc.com) of any note on the translation.",
+   "Updating the translation according to the latest version issued from the source (QuranEnc.com).",
+   "Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran."
+  ],
+  "terms_ar": [
+   "عدم التعديل أو الإضافة أو الحذف على المحتوى.",
+   "الإشارة بوضوح للناشر وللمصدر (QuranEnc.com).",
+   "ذكر رقم الإصدار عند إعادة نشر الترجمة.",
+   "إفادة المصدر (QuranEnc.com) بأي ملاحظة على الترجمة.",
+   "تطوير الترجمات وفق النسخ الجديدة الصادرة من المصدر (QuranEnc.com).",
+   "عدم تضمين إعلانات لا تليق بترجمات معاني القرآن الكريم عند العرض."
+  ],
+  "redistribution_in_bundled_app": "permitted, unchanged, with the publisher and QuranEnc.com credited and the version stated",
+  "modification": "not permitted",
+  "commercial": "no commercial restriction is stated",
+  "attribution_line_ar": "معاني الكلمات — من كتاب السراج في بيان غريب القرآن، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0",
+  "attribution_line_en": "Word meanings from al-Siraj fi Bayan Gharib al-Qur'an, via QuranEnc.com, version 1.0.0"
+ },
+ "coverage": {
+  "entries": 6109,
+  "ayat_with_entries": 3648,
+  "ayat_total": 6236,
+  "ayat_without_entries": 2588,
+  "note": "The work annotates the difficult words, not every word. 3,648 of 6,236 ayat (58.5%) have at least one entry; 2,588 ayat show nothing."
+ },
+ "binding": {
+  "text_used": "Tanzil Uthmani (the text the app already uses), one word list per ayah split on spaces",
+  "index": "i = 0-based position of the first word of the quoted phrase in that word list",
+  "stats": {
+   "exact": 5533,
+   "fuzzy": 277,
+   "none": 62,
+   "fuzzy-phrase": 237
+  },
+  "method": "normalise both sides (dagger alef to alef, drop Quranic marks, harakat and tatweel, unify alef/hamza, ya and alef maqsura, ta marbuta to ha, letters only), then look for the quoted phrase as a contiguous word sequence; single words fall back to a 0.85 similarity match, phrases to 0.90 over the window",
+  "unbound": "62 entries carry i = null because the quoted word is spelled differently (وَبَاؤُوْا) or the quote is elided in the source (وَقَطَعْنَا دَابِرَ ...). Their text and meaning are kept as published."
+ },
+ "checks": [
+  "6,109 entries parsed from 6,236 rows; 2,588 rows are empty in the source and carry no entry.",
+  "Every entry has the form «word: meaning» with a single colon; no entry was altered, reordered or rewritten.",
+  "5,533 entries bind exactly to the Uthmani word list, 277 bind on a 0.85 single-word match, 237 on a 0.90 phrase match, 62 do not bind. Sampled fuzzy bindings were checked by eye (1:2 العالمين, 2:7 غشاوة, 2:25 متشابها, 2:55 الصاعقة, 2:62 والصابئين, 2:65 خاسئين, 2:72 فاداراتم) and each lands on the right word.",
+  "Spot checks: 1:1 بسم الله at word 0; 2:255 القيوم at word 6 (الله لا إله إلا هو الحي القيوم)."
+ ],
+ "alternatives_examined": [
+  {
+   "name": "Quranic Arabic Corpus (Kais Dukes)",
+   "licence": "GNU GPL, with terms that allow verbatim copies only: «CHANGING IT IS NOT ALLOWED», source must be indicated and linked",
+   "verdict": "Not usable for this feature: it is morphology and English glosses, not Arabic meanings, and the GPL plus the no-change clause is a real constraint for a bundled app."
+  },
+  {
+   "name": "QUL word-by-word translations",
+   "licence": "QUL says commercial use is allowed but each resource's licence must be checked; no Arabic word-by-word translation exists in the library (language filter ar returns nothing), and the word-by-word glosses that do exist have no stated rights (Salati's public licence page records them as «no rights statement, terms unclear»).",
+   "verdict": "Cannot document a licence, and none of them is Arabic."
+  },
+  {
+   "name": "الميسر في غريب القرآن (QUL resource 519)",
+   "licence": "licence field: not yet confirmed",
+   "verdict": "Same genre as السراج and equally good text, but no documented licence. Kept as the fallback if QuranEnc's السراج is ever withdrawn."
+  },
+  {
+   "name": "King Fahd Complex publications (الميسر في غريب القرآن)",
+   "licence": "no open reuse terms published; its site states all rights reserved for its releases",
+   "verdict": "Print/book only. Nothing to bundle."
+  },
+  {
+   "name": "QuranWBW",
+   "licence": "application code is MIT; the word-level data has no stated licence, the site says to get in touch",
+   "verdict": "No documented licence for the data."
+  }
+ ]
+}

@@ -994,3 +994,11 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-dw{display:block;align-content:flex-start;padding-top:6px}
 #mvi .mvi-dw .mvi-dh{position:sticky;top:0;z-index:2;background:#122234;padding:6px 2px 8px}
 #mvi .mvi-cx{min-width:34px;height:34px}
+/* licensed word meanings, printed the way a mushaf prints them in the margin */
+#mvi .mvi-maani{display:flex;flex-direction:column;gap:8px}
+#mvi .mvi-mn{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed var(--mv-line);padding-bottom:6px}
+#mvi .mvi-mn b{flex:0 0 auto;color:var(--mv-gold);font-size:15px}
+#mvi .mvi-mn span{flex:1;font-size:14px;line-height:1.7}
+#mvi .mvi-maani-cr{font-size:11px;opacity:.8;margin-top:10px}
+#mvi .mvi-mnh{margin:2px 0 8px;font-size:13px;color:var(--mv-gold);font-weight:700}
+#mvi .mvi-mt{font-size:15px;line-height:1.9}
