@@ -19019,7 +19019,17 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
+      var scope = new URL('./', location.href).href;
+      var original = new URL('sw.js', scope).href;
+      var sw = navigator.serviceWorker;
+      sw.getRegistration(scope).then(function (prior) {
+        var old = prior && (prior.active || prior.waiting || prior.installing);
+        if (prior && prior.scope === scope && old && old.scriptURL === original) {
+          return prior.update().then(function () { return null; });
+        }
+        return sw.register('sw-recovered.js', { scope: scope, updateViaCache: 'none' });
+      }).then(function (reg) {
+        if (!reg) return;
         MIH.writePlan();
         /* look for a new build now and again, and say so when one is waiting */
         try { reg.update(); } catch (e) { }

@@ -972,3 +972,5 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
    takes the height the bar was using. The top bar and the auto-turn bar stay. */
 #mvi .mvi-bars{display:none !important}
 #mvi .mvi-stage{padding:0}
+#mvi .mvi-plate-fail{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;min-width:160px;max-width:85%;padding:14px;text-align:center;line-height:1.5;color:#332818;background:#fff8eb;border:1px solid #b89b6a;border-radius:12px}
+#mvi .mvi-plate-fail button{padding:6px;color:#332818;background:#f5e7cb;border:1px solid #b89b6a;border-radius:8px}

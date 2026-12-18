@@ -112,24 +112,42 @@
         return res.blob().then(function (b) { var u = URL.createObjectURL(b); keep(p, u); return u; });
       }).catch(function () { return src(p); });
     }
-    function plateNote(txt) {
-      try { if (MIH.errorNote) MIH.errorNote(txt); } catch (e) { }
+    function showPlateFailure(el, p) {
+      var host = el.parentElement;
+      if (!host) return;
+      var note = host.querySelector('.mvi-plate-fail');
+      if (note) return;
+      note = document.createElement('div');
+      note.className = 'mvi-plate-fail';
+      note.setAttribute('role', 'status');
+      note.textContent = T('تعذّر تحميل الصفحة', 'Page did not load');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = T('إعادة المحاولة', 'Try again');
+      btn.onclick = function () { setPlate(el, p, src(p) + '?retry=' + Date.now()); };
+      note.appendChild(btn);
+      host.appendChild(note);
     }
-    var plateRetry = 0;
-    function plateFailed(el, p) {
-      if (!el) return;
-      if (plateRetry < 1) { plateRetry++; el.src = src(p) + '?r=' + Date.now(); return; }
-      plateNote(T('تعذّر تحميل الصفحة · أعد المحاولة بتحديث الصفحة', 'Page did not load - reload to try again'));
-    }
-    function watchPlate(el, p) {
-      if (!el) return;
-      el.onerror = function () { plateFailed(el, p); };
-      setTimeout(function () {
-        if (el.getAttribute('data-p') == p && el.complete && !el.naturalWidth) plateFailed(el, p);
-      }, 7000);
+    function setPlate(el, p, url) {
+      if (!el || el.getAttribute('data-p') !== String(p)) return;
+      var key = el.__plateKey = (el.__plateKey || 0) + 1, tries = 0;
+      var note = el.parentElement && el.parentElement.querySelector('.mvi-plate-fail');
+      if (note) note.remove();
+      function valid() { return el.__plateKey === key && el.getAttribute('data-p') === String(p); }
+      var timer;
+      function failed() {
+        clearTimeout(timer);
+        if (!valid() || !el.isConnected || el.naturalWidth) return;
+        if (tries++ === 0) { el.src = src(p) + '?retry=' + Date.now(); timer = setTimeout(failed, 10000); }
+        else showPlateFailure(el, p);
+      }
+      el.onerror = failed;
+      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); };
+      timer = setTimeout(failed, 10000);
+      el.src = url;
     }
     function putImg(el, p) {
-      getURL(p).then(function (u) { if (el && el.getAttribute('data-p') === String(p)) { el.src = u; watchPlate(el, p); } });
+      getURL(p).then(function (u) { setPlate(el, p, u); });
     }
 
     /* ---------------- the download queue (same shape as the audio one) ------- */
@@ -374,9 +392,9 @@
       };
       /* the turn starts now, not when the file arrives: the neighbouring plates are
          already fetched, so the plate is there before the animation ends */
-      img.src = src(p);
+      setPlate(img, p, src(p));
       go();
-      getURL(p).then(function (u) { if (u !== img.src && u.indexOf('blob:') === 0) img.src = u; });
+      getURL(p).then(function (u) { if (u.indexOf('blob:') === 0 && u !== img.src) setPlate(img, p, u); });
       setPage(p);
       preload(p + dir); preload(p + 2 * dir);
       paintChromeOnly();
@@ -1014,6 +1032,7 @@
     function bindTouch(stage) {
       var x0 = null, y0 = null, moved = false, pinch = 0;
       stage.addEventListener('touchstart', function (e) {
+        if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
         if (e.touches.length === 2) { pinch = dist(e.touches); return; }
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false;
       }, { passive: true });

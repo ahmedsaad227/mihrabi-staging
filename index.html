@@ -2974,23 +2974,21 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="67f223fb">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=67f223fb">
-<script>/* self-heal: a stale cached bundle must never outlive a deploy */
+<script src="data/rub.js"></script><meta name="mih-build" content="ff8d67f7">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=ff8d67f7">
+<script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
-if(sessionStorage.getItem('mih-heal')==='1')return;
+if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
 var meta=document.querySelector('meta[name="mih-build"]');if(!meta)return;
-var running=meta.content;
-fetch('index.html?hb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+var scope=new URL('./',location.href).href;
+fetch('index.html?hb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/mih-build" content="([a-z0-9]+)/.exec(t);
-if(!m||m[1]===running)return;
+if(!m||m[1]===meta.content)return;
 sessionStorage.setItem('mih-heal','1');
 var done=function(){location.reload()};
-if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
-navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))})
-.then(function(){return caches.keys()}).then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))})
-.then(done).catch(done);
-}else done();
+var sw=navigator.serviceWorker;
+if(!sw)return done();
+sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():null;}).then(done,done);
 }).catch(function(){});
 }catch(e){}})();
 </script>
@@ -3047,9 +3045,9 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=67f223fb" defer></script>
+<script src="app.js?v=ff8d67f7" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=67f223fb" defer></script>
+<script src="quran-v2/quran-v2.js?v=ff8d67f7" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3698,10 +3696,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=67f223fb"></script>
+<script src="quran-img.js?v=ff8d67f7"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=67f223fb"></script>
+<script src="tajweed-check.js?v=ff8d67f7"></script>
 </body>
 
 
