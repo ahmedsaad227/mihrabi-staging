@@ -21756,7 +21756,9 @@ window.mihTapOk = function (btn, on) {
     setTimeout(function () {
       var h = window.location.hash || '';
       if (h && h !== '#/home' && h !== '#/') return;
-      show();
+      /* first open goes straight to home: the tips are no longer pushed at him.
+         The sheet is kept and reachable from المزيد via window.MIH_TIPS. */
+      window.MIH_TIPS = show;
     }, 1600);
   });
 })();
@@ -23501,3 +23503,112 @@ window.MP_NOFIT = 1;
   }, 120);
 })();
 
+
+/* ---- home account entry (signed-out / signed-in chip in the top strip) ----
+   Added for Ahmed: a small quiet entry at the top of home, next to search and
+   the theme toggle, that opens the existing #/account flow. It does not touch
+   authentication, sessions or anyone's data: it only reads the current user. */
+(function () {
+  'use strict';
+  var user = null, tried = false;
+  function readUser() {
+    try {
+      var F = window.MIHFB;
+      if (!F || !F.onAuthStateChanged) return;
+      if (tried) return; tried = true;
+      F.onAuthStateChanged(function (u) { user = u || null; paint(); });
+    } catch (e) { }
+  }
+  function label() {
+    if (!user) return { txt: 'دخول', title: 'تسجيل الدخول' };
+    var n = (user.displayName || user.email || '').trim();
+    var short = n ? n.split('@')[0].split(' ')[0] : 'حسابي';
+    return { txt: short.slice(0, 12), title: n || 'حسابي' };
+  }
+  function paint() {
+    var bar = document.querySelector('.topbar');
+    if (!bar) return;
+    var chip = bar.querySelector('.acc-chip');
+    if (!chip) {
+      chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'icon-btn acc-chip';
+      chip.setAttribute('data-action', 'none');
+      chip.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        location.hash = '#/account';
+      });
+      bar.appendChild(chip);
+    }
+    var l = label();
+    chip.setAttribute('aria-label', l.title);
+    chip.setAttribute('title', l.title);
+    chip.setAttribute('data-signed', user ? 'in' : 'out');
+    chip.innerHTML = user
+      ? '<span class="acc-dot">' + (l.txt[0] || 'ح') + '</span><span class="acc-nm">' + l.txt + '</span>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.4-3.6 4.1-5.2 7.2-5.2s5.8 1.6 7.2 5.2"/></svg><span class="acc-nm">دخول</span>';
+  }
+  function tick() { readUser(); paint(); }
+  try {
+    var st = document.createElement('style');
+    st.textContent = '.topbar .acc-chip{display:inline-flex;align-items:center;gap:6px;padding:0 10px;min-width:38px;height:38px;border-radius:19px}' +
+      '.topbar .acc-chip .acc-nm{font-size:12.5px;font-weight:700;line-height:1}' +
+      '.topbar .acc-chip .acc-dot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.08);font-size:12px;font-weight:700;line-height:1}';
+    document.head.appendChild(st);
+  } catch (e) { }
+  setInterval(tick, 700);
+  window.addEventListener('hashchange', tick);
+  window.addEventListener('load', tick);
+  tick();
+})();
+
+/* ---- first open: ask for notifications properly (a real tap, in Arabic) ----
+   Chrome refuses a permission prompt that was not raised from a tap, so the line
+   explains why and the button raises the system prompt. A refusal is remembered
+   and offered again from settings, never as a popup on every open. */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.notifAsk';
+  function seen() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function mark(v) { try { localStorage.setItem(KEY, v); } catch (e) { } }
+  function supported() { return typeof Notification !== 'undefined'; }
+  function state() { try { return Notification.permission; } catch (e) { return 'denied'; } }
+  function hide() { var b = document.getElementById('notif-bar'); if (b) b.remove(); }
+  function show() {
+    if (!supported() || state() !== 'default' || seen()) return;
+    if (document.getElementById('notif-bar')) return;
+    var h = location.hash || '#/home';
+    if (h !== '#/home' && h !== '#/' && h !== '') return;
+    var bar = document.createElement('div');
+    bar.id = 'notif-bar';
+    bar.innerHTML = '<div class="nb-txt"><b>خلّي الأذان يوصلك</b><span>تنبيهات الأذان والتذكيرات توصل لك حتى لو التطبيق مقفول.</span></div>' +
+      '<button type="button" class="nb-go">فعّل التنبيهات</button>' +
+      '<button type="button" class="nb-later" aria-label="لاحقاً">×</button>';
+    var main = document.querySelector('.view') || document.body;
+    main.insertBefore(bar, main.firstChild);
+    bar.querySelector('.nb-go').addEventListener('click', function () {
+      try {
+        Notification.requestPermission().then(function (p) {
+          mark(p === 'granted' ? 'granted' : 'declined');
+          hide();
+          if (p === 'granted' && window.MIH && MIH.toast) MIH.toast('تم تفعيل التنبيهات');
+        });
+      } catch (e) { mark('declined'); hide(); }
+    });
+    bar.querySelector('.nb-later').addEventListener('click', function () { mark('later'); hide(); });
+  }
+  try {
+    var st = document.createElement('style');
+    st.textContent = '#notif-bar{display:flex;align-items:center;gap:10px;margin:10px 12px;padding:12px 12px;border-radius:14px;' +
+      'background:#fff;border:1px solid #E3D6B8;color:#1D2B24}' +
+      '#notif-bar .nb-txt{flex:1;display:flex;flex-direction:column;gap:3px}' +
+      '#notif-bar .nb-txt b{font-size:13.5px}' +
+      '#notif-bar .nb-txt span{font-size:12px;color:#4A4A4A;line-height:1.5}' +
+      '#notif-bar .nb-go{border:0;border-radius:10px;padding:9px 12px;font:700 12.5px/1 inherit;background:#0F3D2E;color:#FBF7EC}' +
+      '#notif-bar .nb-later{border:0;background:transparent;font-size:18px;line-height:1;color:#666;padding:4px 6px}';
+    document.head.appendChild(st);
+  } catch (e) { }
+  window.addEventListener('load', function () { setTimeout(show, 1200); });
+  window.addEventListener('hashchange', function () { setTimeout(show, 300); });
+  window.MIH_NOTIF_SHOW = show;
+})();
