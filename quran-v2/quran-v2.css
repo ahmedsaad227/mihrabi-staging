@@ -778,14 +778,23 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-ico.on{color:#E8C888;border-color:#E8C888}
 #mvi.no-bars .mvi-top{display:none}
 
-/* stage */
-#mvi .mvi-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;position:relative;overflow:hidden;touch-action:manipulation}
-#mvi .mvi-stage.is-zoom{overflow:auto;display:block;touch-action:pan-x pan-y}
-#mvi .mvi-stage.is-flow{display:block;overflow-y:auto;overflow-x:hidden;padding:0;touch-action:pan-y}
-#mvi .mvi-fit{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:0}
-#mvi .mvi-fit img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:3px}
-#mvi .mvi-stage.is-zoom .mvi-fit{display:block;width:auto;height:auto;max-width:none;max-height:none}
-#mvi .mvi-stage.is-zoom .mvi-fit img{max-width:none;max-height:none}
+/* stage: page mode and vertical mode live side by side in the same box, so a
+   mode switch is a visibility change, never a rebuild */
+#mvi .mvi-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;padding:6px;touch-action:manipulation}
+#mvi .mvi-fit{position:relative;width:100%;height:100%;overflow:hidden}
+#mvi .mvi-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0;
+  opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .16s linear;will-change:transform}
+#mvi .mvi-cell.on{opacity:1;z-index:1;pointer-events:auto}
+#mvi .mvi-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:3px}
+#mvi .mvi-stage.is-zoom{overflow:auto;touch-action:pan-x pan-y}
+#mvi .mvi-stage.is-zoom .mvi-fit{width:auto;height:auto;max-width:none;max-height:none;overflow:visible}
+#mvi .mvi-stage.is-zoom .mvi-cell{position:static;display:block;opacity:1;transition:none}
+#mvi .mvi-stage.is-zoom .mvi-cell:not(.on){display:none}
+#mvi .mvi-stage.is-zoom .mvi-cell img{max-width:none;max-height:none}
+#mvi .mvi-flowwrap{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:inherit}
+#mvi[data-mode="page"] .mvi-flowwrap{display:none}
+#mvi[data-mode="flow"] .mvi-fit{display:none}
+#mvi[data-mode="flow"] .mvi-stage{padding:0}
 #mvi .mvi-mk{position:absolute;pointer-events:none;z-index:2}
 #mvi .mvi-mk i{position:absolute;width:13px;height:13px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #B8862F;background:rgba(215,180,122,.22);box-sizing:border-box}
 #mvi[data-mode="flow"] .mvi-blk{position:relative;margin:0 auto;padding:6px 0 0}

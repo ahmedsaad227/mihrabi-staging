@@ -246,17 +246,97 @@
     }
 
     /* ---------------- the stage: page mode ---------------- */
-    function renderStage() {
-      var stage = q('mvi-stage'); if (!stage) return;
-      var v = st(), p = page();
-      if (v.mode === 'flow') { stage.innerHTML = flowHTML(); flowBind(); return; }
-      stage.classList.remove('is-flow');
-      stage.innerHTML = '<div class="mvi-fit" id="mvi-fit"><img id="mvi-img" data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '">' +
-        '<div class="mvi-mk" id="mvi-mk"></div></div>';
-      var img = q('mvi-img');
-      putImg(img, p);
+    var curCell = 0, turning = false;
+    function flowBox() { return q('mvi-flowwrap'); }
+    function buildStage() {
+      var stage = q('mvi-stage'); if (!stage || stage.__built) return;
+      stage.__built = 1;
+      var p = page();
+      stage.innerHTML =
+        '<div class="mvi-fit" id="mvi-fit">' +
+        '<div class="mvi-cell on" id="mvi-c0"><img id="mvi-img" data-p="' + p + '" alt=""></div>' +
+        '<div class="mvi-cell" id="mvi-c1"><img id="mvi-img2" alt=""></div>' +
+        '<div class="mvi-mk" id="mvi-mk"></div>' +
+        '</div>' +
+        '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
+      putImg(q('mvi-img'), p);
       applyZoom();
       preload(p + 1); preload(p - 1); preload(p + 2);
+    }
+    /* flow is built the first time he opens it, then kept: switching modes must not
+       rebuild 604 blocks while he watches */
+    function ensureFlow() {
+      var w = flowBox(); if (!w || w.__built) return;
+      w.__built = 1; w.innerHTML = flowHTML(); flowBind();
+    }
+    function setMode() {
+      var v = st(), root = q('mvi');
+      if (root) root.setAttribute('data-mode', v.mode);
+      if (v.mode === 'flow') {
+        ensureFlow();
+        var f = flowBox();
+        if (f) { var el = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) f.scrollTop = el.offsetTop; }
+      } else {
+        /* come back to the page he was on, in the front layer, with the turn state reset */
+        var cells = [q('mvi-c0'), q('mvi-c1')];
+        curCell = 0; turning = false;
+        if (cells[0] && cells[1]) {
+          cells[1].classList.remove('on'); cells[1].style.transform = '';
+          var i1 = cells[1].querySelector('img'); if (i1) { i1.removeAttribute('src'); i1.removeAttribute('data-p'); }
+          cells[0].classList.add('on'); cells[0].style.transform = '';
+          var i0 = cells[0].querySelector('img');
+          if (i0) { i0.setAttribute('data-p', page()); putImg(i0, page()); }
+        }
+      }
+      applyZoom();
+      paintMarks();
+    }
+    /* a page turn that looks like paper: the new plate slides in over the old one,
+       both already decoded, so the turn starts on the frame he swiped */
+    function turn(dir) {
+      if (turning) return false;
+      var p = page() + dir;
+      if (p < 1 || p > TOTAL) return false;
+      var stage = q('mvi-stage');
+      if (!stage || !q('mvi-img')) return false;
+      var cells = [q('mvi-c0'), q('mvi-c1')];
+      var from = cells[curCell], to = cells[1 - curCell];
+      var img = to.querySelector('img');
+      to.setAttribute('data-p', p);
+      img.setAttribute('data-p', p);
+      img.alt = T('صفحة ' + p, 'Page ' + p);
+      turning = true;
+      var go = function () {
+        from.classList.remove('on');
+        to.style.transform = dir > 0 ? 'translateX(-100%)' : 'translateX(100%)';
+        /* start the incoming plate off-screen on the side it comes from */
+        to.classList.add('on');
+        void to.offsetWidth;
+        to.style.transform = 'translateX(0)';
+        from.style.transform = dir > 0 ? 'translateX(100%)' : 'translateX(-100%)';
+        var finished = false;
+        var done = function () {
+          if (finished) return;
+          finished = true;
+          from.classList.remove('on');
+          from.style.transform = '';
+          to.style.transform = '';
+          to.classList.add('on');
+          curCell = 1 - curCell;
+          turning = false;
+        };
+        to.addEventListener('transitionend', done, { once: true });
+        setTimeout(done, 420);
+      };
+      /* the turn starts now, not when the file arrives: the neighbouring plates are
+         already fetched, so the plate is there before the animation ends */
+      img.src = src(p);
+      go();
+      getURL(p).then(function (u) { if (u !== img.src && u.indexOf('blob:') === 0) img.src = u; });
+      setPage(p);
+      preload(p + dir); preload(p + 2 * dir);
+      paintChromeOnly();
+      return true;
     }
     var PRE = {};
     function preload(n) {
@@ -280,13 +360,13 @@
       if (v.mode === 'flow') {
         /* keep the page he is reading where it is: anchor on its block, not on the
            scroll fraction, so the text under his eyes does not move */
-        var flow = q('mvi-flow');
-        if (!flow) return;
+        var flow = q('mvi-flow'), box = flowBox();
+        if (!flow || !box) return;
         var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
-        var off = blk ? (stage.scrollTop - blk.offsetTop) : 0;
+        var off = blk ? (box.scrollTop - blk.offsetTop) : 0;
         v.zoom = z; save();
         applyFlowZoom();
-        if (blk) stage.scrollTop = blk.offsetTop + off * (z / z0);
+        if (blk) box.scrollTop = blk.offsetTop + off * (z / z0);
         paintMarks();
         return;
       }
@@ -316,7 +396,7 @@
     }
     var FIO = null;
     function flowBind() {
-      var stage = q('mvi-stage'), flow = q('mvi-flow');
+      var stage = flowBox(), flow = q('mvi-flow');
       if (!stage || !flow) return;
       stage.classList.add('is-flow');
       if (FIO) { try { FIO.disconnect(); } catch (e) { } }
@@ -333,12 +413,12 @@
       setTimeout(function () { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; paint(); }, 30);
     }
     function applyFlowZoom() {
-      var flow = q('mvi-flow'), stage = q('mvi-stage'), v = st();
+      var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
       flow.style.width = Math.round((stage.clientWidth - 8) * (v.zoom || 1)) + 'px';
     }
     function flowSync() {
-      var flow = q('mvi-flow'), stage = q('mvi-stage');
+      var flow = q('mvi-flow'), stage = flowBox();
       if (!flow || !stage) return;
       var y = stage.scrollTop + 40, blk = flow.querySelectorAll('.mvi-blk');
       var best = null;
@@ -383,13 +463,13 @@
       var root = q('mvi'); if (!root) return;
       var v = st();
       if (v.mode === 'flow') {
-        var stage = q('mvi-stage'), blk = root.querySelectorAll('.mvi-blk');
+        var stage = flowBox(), blk = root.querySelectorAll('.mvi-blk');
         var top = stage ? stage.getBoundingClientRect().top : 0, h = stage ? stage.clientHeight : 800;
         for (var i = 0; i < blk.length; i++) {
           var r = blk[i].getBoundingClientRect();
           if (r.bottom < top - 200 || r.top > top + h + 200) continue;
           var layer = blk[i].querySelector('.mvi-mk');
-          if (layer) dots(layer, +blk[i].getAttribute('data-p'));
+          if (layer) dots(layer, +blk[i].getAttribute('data-p'), blk[i].querySelector('img'));
         }
         return;
       }
@@ -401,10 +481,11 @@
       layer2.style.top = (ir.top - sr.top) + 'px';
       layer2.style.width = ir.width + 'px';
       layer2.style.height = ir.height + 'px';
-      dots(layer2, page());
+      dots(layer2, page(), img);
     }
-    function dots(layer, p) {
-      var list = marksOn(p), n = natSize(p);
+    function dots(layer, p, img) {
+      /* the plate's own size wins: the manifest's sizes are not exact for every page */
+      var list = marksOn(p), n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
       var html = '';
       list.forEach(function (r) {
         html += '<i style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
@@ -429,7 +510,7 @@
     function hitTest(cx, cy) {
       var v = st(), p = page();
       if (v.mode === 'flow') {
-        var stage = q('mvi-stage'), flow = q('mvi-flow'); if (!stage || !flow) return null;
+        var stage = flowBox(), flow = q('mvi-flow'); if (!stage || !flow) return null;
         var blk = flow.querySelectorAll('.mvi-blk');
         for (var i = 0; i < blk.length; i++) {
           var r = blk[i].getBoundingClientRect();
@@ -675,11 +756,13 @@
       if (!keepCard) closeCard();
       var v = st();
       if (v.mode === 'flow') {
-        var stage = q('mvi-stage'), flow = q('mvi-flow');
+        var stage = flowBox(), flow = q('mvi-flow');
         if (stage && flow) { var el = flow.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) stage.scrollTop = el.offsetTop; }
       } else {
         var img = q('mvi-img');
         if (img) { img.setAttribute('data-p', page()); putImg(img, page()); preload(page() + 1); preload(page() - 1); preload(page() + 2); }
+        var c1 = q('mvi-img2');
+        if (c1) { c1.removeAttribute('src'); c1.removeAttribute('data-p'); }
       }
       paint();
     }
@@ -729,8 +812,8 @@
         case 'menu': openDrawer(); break;
         case 'dwclose': closeDrawer(); break;
         case 'veil': closeDrawer(); break;
-        case 'prev': goPage(page() - 1); break;
-        case 'next': goPage(page() + 1); break;
+        case 'prev': if (!turn(-1)) goPage(page() - 1); break;
+        case 'next': if (!turn(1)) goPage(page() + 1); break;
         case 'bm': toggleFav(inf.s, inf.a); break;
         case 'seg':
           var k = b.getAttribute('data-seg');
@@ -746,7 +829,7 @@
           break;
         case 'mode':
           st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
-          save(); closeCard(); renderStage(); paint(); drawDrawer(); break;
+          save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'reciter': sheetAudio(); break;
         case 'pset': sheetAudio(); break;
         case 'aplay':
@@ -823,7 +906,10 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          if (st().mode === 'page' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) goPage(page() + (dx < 0 ? 1 : -1));
+          if (st().mode === 'page' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            var d2 = dx < 0 ? 1 : -1;
+            if (!turn(d2)) goPage(page() + d2);
+          }
           return;
         }
         var h = hitTest(t.clientX, t.clientY);
@@ -837,14 +923,14 @@
     var autoRAF = null;
     function autoScrollStep() { /* the loop below drives it */ }
     function autoTick() {
-      var stage = q('mvi-stage'), v = st();
+      var stage = flowBox(), v = st();
       if (!v.auto || !stage || v.mode !== 'flow') { autoRAF = null; return; }
       stage.scrollTop = stage.scrollTop + 0.8;
       autoRAF = requestAnimationFrame(autoTick);
     }
     function autoSet(on) {
       var v = st();
-      if (on && v.mode !== 'flow') { v.mode = 'flow'; save(); closeCard(); renderStage(); }
+      if (on && v.mode !== 'flow') { v.mode = 'flow'; save(); closeCard(); setMode(); }
       v.auto = !!on; save();
       if (on && !autoRAF) autoRAF = requestAnimationFrame(autoTick);
       if (!on && autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; }
@@ -858,7 +944,7 @@
       if (!root) { mounted = 0; return; }
       if (root.__mvi) return;
       root.__mvi = 1; mounted = 1;
-      renderStage();
+      buildStage();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
       if (stage) bindTouch(stage);
