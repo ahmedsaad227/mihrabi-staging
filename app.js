@@ -736,7 +736,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       azkarCats: 'أقسام الأذكار', azkarSearch: 'ابحث في الأذكار', allAzkar: 'كل الأذكار',
       saved: 'تم الحفظ', abStart: 'تشغيل التصفح التلقائي', abPause: 'إيقاف مؤقت', abSpeed: 'السرعة', abSlower: 'أبطأ', abFaster: 'أسرع', abHint: 'تصفح تلقائي · يمشي بالصفحة لتحت', abRunning: 'يتصفح…', abAyah: 'آية', abOf: 'من', abPageWord: 'صفحة', abNextIn: 'التالية بعد', abSec: 'ث', abEnd: 'انتهى التصفح التلقائي', abStopped: 'تم إيقاف التصفح التلقائي', abJuzIn: 'الجزء في', abMinUnit: 'دقيقة', abPaused: 'متوقف — اضغط استمرار', abResume: 'استمرار', abTapHint: 'اضغط على الشاشة للإيقاف', abLeftMin: 'باقي', abBookmarked: 'حفظت الآية في العلامات', abBookmarkOff: 'أزيلت العلامة', mpNumberHint: 'اضغط رقم الآية لحفظها في العلامات', abNoView: 'التصفح التلقائي يعمل داخل المصحف والقراءة فقط', trkTitle: 'صلاتي', trkSub: 'سجل صلواتك وأيامك', trkToday: 'اليوم', trkWeek: 'آخر ٧ أيام', trkStreak: 'أيام متتالية بخمس صلوات', trk30: 'الالتزام (٣٠ يوما)', trkWird: 'ورد المحاسبة', trkOnTime: 'في وقته', trkLate: 'متأخر', trkMissed: 'فايت', trkUnlogged: 'غير مسجل', trkHow: 'أنت اللي بتسجل في وقته أو متأخر — التطبيق مش بيعرف امتى صليت. واللي بتعلمه فايت بيتحسب في القضاء.', qadaOwed: 'فايت في سجلك', qadaMade: 'قضيت', qadaLeft: 'الباقي عليك', qadaAuto: 'الأرقام دي من سجل الصلاة: كل صلاة علمتها فايت بتتضاف لوحدها، وكل مرة تضغط + في قضيت بتنقص. التطبيق مش بيفترض إن صلاة فايتة من غير ما تسجلها.', trkLocal: 'محفوظ على جهازك فقط', qadaTitle: 'قضاء الصلوات', qadaSub: 'سجل ما عليك وأنقصه كلما قضيت', qadaTotal: 'الإجمالي', qadaNote: 'هذا عداد تقديري لمساعدتك على المتابعة، وليس فتوى. أحكام القضاء تختلف بحسب الحال، فاسأل عالما تثق به.', qadaLocal: 'محفوظ على جهازك فقط', zakTitle: 'حاسبة الزكاة', zakSub: '٢٫٥٪ إذا بلغ المال النصاب وحال عليه الحول', zakCash: 'النقد والأرصدة', zakGold: 'الذهب (جرام)', zakSilver: 'الفضة (جرام)', zakGoods: 'عروض التجارة', zakDebts: 'الديون المستحقة عليك', zakPrices: 'أسعار اليوم (تدخل يدويا)', zakGoldPrice: 'سعر جرام الذهب', zakSilverPrice: 'سعر جرام الفضة', zakNet: 'صافي المال', zakNisab: 'النصاب', zakDue: 'الزكاة التقديرية', zakBelow: 'لم يبلغ النصاب — لا زكاة الآن.', zakNeedPrice: 'أدخل سعر الذهب أو الفضة لحساب النصاب.', zakNote: 'نتيجة تقديرية للاسترشاد فقط وليست فتوى. الزكاة لها شروط وأحكام (الحول، الديون، الأصول) — راجع عالما أو جهة إفتاء معتمدة قبل الإخراج.', zakNisabNote: 'النصاب: ٨٥ جراما من الذهب أو ٥٩٥ جراما من الفضة، والأخذ بأقلهما أنفع للفقراء.', bkTitle: 'نسخ احتياطي', bkSub: 'بياناتك محلية على جهازك فقط', bkExport: 'تصدير بياناتي (ملف JSON)', bkImport: 'استيراد نسخة', bkWhat: 'الملف يحتوي إعداداتك وقراءتك وأذكارك ووردك وسجل صلواتك — احفظه في مكان آمن.', bkLocal: 'لا يرسل شيء إلى أي خادم؛ الملف ينشأ ويقرأ على جهازك.', bkExported: 'تم إنشاء الملف', bkFailed: 'تعذر إتمام العملية', bkBadFile: 'ملف غير صالح', bkConfirm: 'سيتم استبدال بياناتك الحالية بالنسخة المستوردة. متابعة؟', bkRestored: 'تم الاستيراد — جار إعادة التحميل', mxSearch: 'بحث شامل', mxSearchSub: 'القرآن والأذكار والأحاديث والأسماء والصفحات', mxSearchPh: 'اكتب كلمة أو مرجعا مثل ٢:٢٥٥', mxSearchHint: 'اكتب كلمة، اسم سورة، أو رقم مثل 2:255', mxNoResults: 'لا نتائج', mxSurahs: 'السور', mxAyahs: 'الآيات', mxAzkar: 'الأذكار', mxHadith: 'الأحاديث', mxHadithNo: 'حديث رقم', mxNames: 'أسماء الله', mxPages: 'صفحات', mxShare: 'مشاركة آية', mxShareSub: 'بطاقة تنشأ على جهازك وتحفظ أو تشارك', mxSurah: 'السورة', mxAyahWord: 'الآية', mxGo: 'اذهب', mxRefHint: 'رقم السورة ثم رقم الآية', mxIncludeTr: 'إضافة الترجمة', mxSave: 'حفظ الصورة', mxCardNote: 'الصورة ترسم على جهازك من نص المصحف المعتمد؛ لا يرسل شيء إلى أي خادم.', mxDaily: 'آية اليوم', mxAsImage: 'مشاركة كصورة', mxInReader: 'في المصحف', mxTextSource: 'النص العثماني: مشروع تنزيل (tanzil.net)', mxEvents: 'المناسبات القادمة', mxEventsSub: 'التواريخ الهجرية القادمة بحسب تقويم أم القرى', mxEventsNote: 'التواريخ محسوبة بتقويم أم القرى الموجود في جهازك؛ قد تختلف يوما عن الرؤية المحلية، فاعتمد إعلان الجهة الرسمية في بلدك.', mxToday: 'اليوم', mxBadRef: 'آية غير موجودة', mpClose: 'إغلاق', mpCopy: 'نسخ الآية', mpShareCard: 'مشاركة كصورة', mpBookmark: 'علامة', mpBookmarkOn: 'إزالة العلامة', mpNoteLabel: 'ملاحظتي', mpNotePh: 'اكتب ملاحظتك على هذه الآية', mpNoteSave: 'حفظ الملاحظة', mpNoteDel: 'حذف الملاحظة', mpNoteSaved: 'تم حفظ الملاحظة', mpCopied: 'تم نسخ الآية', mpCopyFail: 'تعذر النسخ', mpNotesTitle: 'ملاحظاتي', mpNotesSub: 'ملاحظات كتبتها على الآيات — محفوظة على جهازك فقط', mpNotesEmpty: 'لا ملاحظات بعد. اضغط أي آية في صفحة المصحف لتكتب ملاحظة.', mpImgBar: 'صفحة المصحف المطبوعة — دوسة تخفي القوايم، وضغطة مطولة تحدد الآية', mpModeImage: 'صفحة المصحف', mpNoteRow: 'ملاحظة', mpTapHint: 'دوسة تخفي القوايم وترجعها · ضغطة مطولة تحدد الآية اللي وقفت عندها', mpPickTitle: 'أي آية وقفت عندها؟', mpPickSub: 'هتتحفظ كآخر قراءة وتتضاف في العلامات المرجعية، وتلاقيها في الرئيسية «كمل قراءة».', mpPickSaved: 'حفظ آخر قراءة واتضافت في العلامات', mpLast: 'حفظ كآخر قراءة', mpTafsir: 'التفسير', mpTrans: 'الترجمة', mpAudio: 'الاستماع للآية', mpNA: 'غير متوفر', mpNaTafsir: 'لا يوجد مصدر تفسير مرخص ومتحقق منه داخل التطبيق، لذلك لا نكتب تفسيرا من الذاكرة.', mpNaTrans: 'لا توجد ترجمة مرخصة ومتحقق منها داخل التطبيق لهذا النص.', mpNaAudio: 'لا يوجد صوت لكل آية على حدة؛ الصوت في التطبيق للسورة كاملة.', ayahListen: 'استماع للآية', ayahStop: 'إيقاف', ayahPlayAll: 'استماع آية بآية', ayahAudioDone: 'انتهت السورة', ayahAudioFail: 'تعذر تشغيل الصوت — تأكد من الاتصال بالإنترنت', ayahAudioNote: 'صوت كل آية: مشاري راشد العفاسي — من AlQuran Cloud، ويحتاج إنترنت', ayahNow: 'يشغل', lrSaved: 'حفظ آخر قراءة', lrTitle: 'متابعة القراءة', lrContinue: 'كمل من آخر قراءة', mpModeText: 'نص', mpOffline: 'الصفحة غير محفوظة على جهازك — عرضنا النص بدلا منها', suraWord: 'سورة', juzWord: 'الجزء', hizbWord: 'الحزب', pageWord: 'صفحة', prevPage: 'السابقة', nextPage: 'التالية',
       openInReader: 'افتح في القارئ', back: 'رجوع', mushafPages: 'المصحف (٦٠٤ صفحات)', mushafPagesSub: 'صفحات المصحف المدني كاملة',
-      moreSub: 'كل الخصايص مرتبة في أقسام — اللي على الرئيسية موجود هنا كمان.', secPrayer: 'الصلاة', secQuran: 'القرآن', secDhikr: 'الأذكار والذكر', secAudio: 'الصوتيات', secTools: 'أدوات', onHome: 'موجود على الرئيسية كمان', updateReady: 'فيه تحديث جديد للتطبيق', updateNow: 'حدث الآن', play: 'تشغيل', delete: 'حذف', adhanSoundDefault: 'الصوت العام', adhanSound: 'صوت الأذان', adhanSoundFor: 'صوت الأذان لـ', myAdhanTitle: 'مؤذنك من جهازك', myAdhanNote: 'اختار ملف صوتي من جهازك يبقى أذان. الملف بيتحفظ على جهازك بس — مفيش رفع ولا حساب، ومفيش حد تاني بيشوفه.', myAdhanChoose: 'اختار ملف صوتي', myAdhanName: 'اسم المؤذن (اختياري)', myAdhanAdd: 'أضف', myAdhanEmpty: 'لسه مفيش ملفات من عندك.', myAdhanLocal: 'على جهازك فقط', myAdhanKb: 'كيلوبايت', myAdhanUse: 'خليه للأذان', myAdhanInUse: 'شغال دلوقتي', myAdhanSaved: 'تمت إضافة ملفك', myAdhanDeleted: 'تم حذف الملف', myAdhanConfirm: 'اضغط تاني للتأكيد', myAdhanFail: 'تعذر حفظ الملف', myAdhanPick: 'اختار ملف الأول', myAdhanUsed: 'بقى أذان الصلاة', myAdhanMissing: 'الملف مش موجود على الجهاز', myAdhanUntitled: 'مؤذن', adhanInApp: 'داخل التطبيق، بدون إنترنت', versionLbl: 'الإصدار', madeBy: 'تم الإنشاء بواسطة أحمد سعد سالم', adhanPer: 'أذان كل صلاة', adhanPerNote: 'لكل صلاة على حدة: أذان بصوت، أو تنبيه صامت فقط، أو بلا شيء. يعمل والتطبيق مفتوح أو مثبت؛ النسخة الأصلية (APK) تحتاج تحديثا لتقرأ هذا الإعداد.', adhanModeOn: 'أذان', adhanModeSilent: 'صامت', adhanModeOff: 'إيقاف', mpNote: 'فواصل الصفحات من بيانات تنزيل (tanzil.net) عبر Mushaf-Learning/quran-text (MIT). النص العثماني من تنزيل (CC BY 3.0). الخط: KFGQPC Uthmanic Hafs. تقسيم الأسطر داخل الصفحة من عندنا، وليس مطابقا لأسطر مصحف المدينة.', remindMe: 'تذكير يومي', everyLbl: 'تذكير متكرر', everyOff: 'إيقاف', everyNote: 'يذكرك بذكر من القائمة كل مدة تختارها، بالتبادل بين الأذكار. يعمل والتطبيق مفتوح (أو مثبت)؛ الإشعار خارج التطبيق يحتاج إذن الإشعارات، والتنبيه في الخلفية يحتاج نسخة APK.', everyUnit: 'د', lrShort: 'كمل قراءة', zikrShort: 'الذكر الآلي', zikrHomeTitle: 'الذكر الآلي', zikrHomeOn: 'شغال كل', zikrHomeOff: 'متوقف', zikrHomeNote: 'بيطبق على كل قوائم الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ الإشعار بره التطبيق محتاج إذن، والتنبيه والتطبيق مقفول محتاج نسخة APK.', zikrHomeNoLists: 'ضيف قائمة أذكار الأول عشان التذكير يشتغل.', zikrEverySet: 'تم ضبط التذكير', zikrNow: 'ذكر الآن', remindNote: 'ينبهك مرة واحدة في اليوم في هذا الوقت — يعمل والتطبيق مفتوح، ويحتاج إذن الإشعارات.',
+      moreSub: 'كل الخصايص مرتبة في أقسام — اللي على الرئيسية موجود هنا كمان.', secPrayer: 'الصلاة', secQuran: 'القرآن', secDhikr: 'الأذكار والذكر', secAudio: 'الصوتيات', secTools: 'أدوات', onHome: 'موجود على الرئيسية كمان', updateReady: 'فيه تحديث جديد للتطبيق', updateNow: 'حدث الآن', play: 'تشغيل', delete: 'حذف', adhanSoundDefault: 'الصوت العام', adhanSound: 'صوت الأذان', adhanSoundFor: 'صوت الأذان لـ', myAdhanTitle: 'مؤذنك من جهازك', myAdhanNote: 'اختار ملف صوتي من جهازك يبقى أذان. الملف بيتحفظ على جهازك بس — مفيش رفع ولا حساب، ومفيش حد تاني بيشوفه.', myAdhanChoose: 'اختار ملف صوتي', myAdhanName: 'اسم المؤذن (اختياري)', myAdhanAdd: 'أضف', myAdhanEmpty: 'لسه مفيش ملفات من عندك.', myAdhanLocal: 'على جهازك فقط', myAdhanKb: 'كيلوبايت', myAdhanUse: 'خليه للأذان', myAdhanInUse: 'شغال دلوقتي', myAdhanSaved: 'تمت إضافة ملفك', myAdhanDeleted: 'تم حذف الملف', myAdhanConfirm: 'اضغط تاني للتأكيد', myAdhanFail: 'تعذر حفظ الملف', myAdhanPick: 'اختار ملف الأول', myAdhanUsed: 'بقى أذان الصلاة', myAdhanMissing: 'الملف مش موجود على الجهاز', myAdhanUntitled: 'مؤذن', adhanInApp: 'داخل التطبيق، بدون إنترنت', versionLbl: 'الإصدار', madeBy: 'BY: AHMED SAAD', adhanPer: 'أذان كل صلاة', adhanPerNote: 'لكل صلاة على حدة: أذان بصوت، أو تنبيه صامت فقط، أو بلا شيء. يعمل والتطبيق مفتوح أو مثبت؛ النسخة الأصلية (APK) تحتاج تحديثا لتقرأ هذا الإعداد.', adhanModeOn: 'أذان', adhanModeSilent: 'صامت', adhanModeOff: 'إيقاف', mpNote: 'فواصل الصفحات من بيانات تنزيل (tanzil.net) عبر Mushaf-Learning/quran-text (MIT). النص العثماني من تنزيل (CC BY 3.0). الخط: KFGQPC Uthmanic Hafs. تقسيم الأسطر داخل الصفحة من عندنا، وليس مطابقا لأسطر مصحف المدينة.', remindMe: 'تذكير يومي', everyLbl: 'تذكير متكرر', everyOff: 'إيقاف', everyNote: 'يذكرك بذكر من القائمة كل مدة تختارها، بالتبادل بين الأذكار. يعمل والتطبيق مفتوح (أو مثبت)؛ الإشعار خارج التطبيق يحتاج إذن الإشعارات، والتنبيه في الخلفية يحتاج نسخة APK.', everyUnit: 'د', lrShort: 'كمل قراءة', zikrShort: 'الذكر الآلي', zikrHomeTitle: 'الذكر الآلي', zikrHomeOn: 'شغال كل', zikrHomeOff: 'متوقف', zikrHomeNote: 'بيطبق على كل قوائم الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ الإشعار بره التطبيق محتاج إذن، والتنبيه والتطبيق مقفول محتاج نسخة APK.', zikrHomeNoLists: 'ضيف قائمة أذكار الأول عشان التذكير يشتغل.', zikrEverySet: 'تم ضبط التذكير', zikrNow: 'ذكر الآن', remindNote: 'ينبهك مرة واحدة في اليوم في هذا الوقت — يعمل والتطبيق مفتوح، ويحتاج إذن الإشعارات.',
       enableNotif: 'تشغيل الإشعارات', remindSaved: 'التذكير محفوظ الساعة', listReminderBody: 'موعد قائمتك من الأذكار', noNotifSupport: 'جهازك لا يدعم الإشعارات',
       myLists: 'قوائمي', myListsSub: 'قوائم أذكار خاصة بك، من نص حصن المسلم', newList: 'قائمة جديدة',
       noLists: 'لا توجد قوائم بعد. اضغط «قائمة جديدة» ثم أضف الأذكار التي تريدها.', listItems: 'ذكر',
@@ -1089,7 +1089,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the build the device is actually running, shown on About and Credits so a stale
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
-  MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'بواسطة أحمد سعد سالم' };
+  MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'BY: AHMED SAAD' };
   MIH.VERSION = 'v240';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
@@ -4728,7 +4728,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     ];
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('about')) + '</h1>' +
-      '<p class="sub">' + esc(t('aboutSub')) + '</p><p class="sub">' + (MIH.isAr() ? 'بواسطة أحمد سعد سالم' : 'Made by Ahmed Saad Salem') + '</p></div><span class="badge badge-green num" id="app-version">' + esc(MIH.VERSION || '') + '</span></div>' +
+      '<p class="sub">' + esc(t('aboutSub')) + '</p><p class="sub">' + (MIH.isAr() ? 'BY: AHMED SAAD' : 'Made by Ahmed Saad Salem') + '</p></div><span class="badge badge-green num" id="app-version">' + esc(MIH.VERSION || '') + '</span></div>' +
       '<div class="section-head"><h2 class="h2">' + esc(t('works')) + '</h2><span class="badge badge-green num">' + works.length + '</span></div>' +
       '<div class="card" style="padding:6px 16px">' +
         works.map(function (w) {
@@ -6533,7 +6533,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (acc.msg) h += '<p class="sub" role="status" style="margin:10px 2px;color:var(--text,#244B69)">' + esc(acc.msg) + '</p>';
     if (acc.err) h += '<p role="alert" style="margin:10px 2px;color:#8a1c1c;font-weight:700">' + esc(acc.err) + '</p>';
     h += '<div class="footer-note">بياناتك بتتخزن في حسابك على Firebase (جوجل) ومحدش غيرك يقدر يقراها. لو مفيش حساب، كل حاجة بتفضل على جهازك بس. النسخة الاحتياطية بملف شغالة في كل الأحوال.</div></div>';
-    h += '<div class="acc-by"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="9" y="9" width="30" height="30" rx="2"/><rect x="9" y="9" width="30" height="30" rx="2" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="8.5"/></g><path d="M24 17.5v13M17.5 24h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg><span>بواسطة أحمد سعد سالم</span></div>';
+    h += '<div class="acc-by"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="9" y="9" width="30" height="30" rx="2"/><rect x="9" y="9" width="30" height="30" rx="2" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="8.5"/></g><path d="M24 17.5v13M17.5 24h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg><span>BY: AHMED SAAD</span></div>';
     return h;
   };
 
@@ -23943,4 +23943,76 @@ window.MP_NOFIT = 1;
     host.appendChild(b);
   }
   setInterval(add, 800);
+})();
+
+/* ---- offline downloads that survive leaving the screen ----
+   The files go into the app's own audio cache. Progress is written to storage as
+   it goes, so leaving the screen keeps the download running (it is the same page)
+   and coming back after a reload resumes it from the last completed ayah. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var CACHE = 'mihrabi-audio', running = {}, listeners = [];
+  function st() {
+    if (!MIH.state.downloads || typeof MIH.state.downloads !== 'object') MIH.state.downloads = {};
+    return MIH.state.downloads;
+  }
+  function save() { try { MIH.save(); } catch (e) { } }
+  function emit() { listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
+  function ayahCount(n) { try { return window.MIH_QURAN.s[n - 1][4]; } catch (e) { return 0; } }
+  function url(n, a) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + (function (s, ay) { var g = 0; for (var i = 1; i < s; i++) g += ayahCount(i); return g + ay; })(n, a) + '.mp3'; }
+  function key(n, a) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + n + '-' + a; }
+
+  function downloadSurah(n) {
+    var d = st();
+    d[n] = { state: 'running', got: 0, total: ayahCount(n), bytes: 0, at: Date.now() };
+    save(); emit();
+    run(n);
+  }
+  function run(n) {
+    if (running[n]) return;
+    var rec = st()[n]; if (!rec || rec.state !== 'running') return;
+    running[n] = true;
+    (async function () {
+      try {
+        var cache = await caches.open(CACHE);
+        for (var a = (rec.got || 0) + 1; a <= rec.total; a++) {
+          var u = url(n, a);
+          var hit = await cache.match(u);
+          if (!hit) {
+            var res = await fetch(u, { mode: 'no-cors' });
+            if (res.type !== 'opaque' && !res.ok) throw new Error('http ' + res.status);
+            await cache.put(u, res.clone());
+            rec.bytes = (rec.bytes || 0) + (+res.headers.get('content-length') || 0);
+          }
+          rec.got = a; save(); emit();
+          if (st()[n] && st()[n].state !== 'running') break;
+        }
+        rec.state = 'done'; rec.doneAt = Date.now(); save(); emit();
+      } catch (e) {
+        rec.state = 'failed'; rec.err = String(e && e.message || e); save(); emit();
+      } finally { running[n] = false; }
+    })();
+  }
+  function resumeAll() {
+    var d = st();
+    Object.keys(d).forEach(function (k) { if (d[k] && d[k].state === 'running') run(+k); });
+  }
+  function remove(n) {
+    var d = st();
+    (async function () {
+      try {
+        var cache = await caches.open(CACHE);
+        for (var a = 1; a <= ayahCount(n); a++) { try { await cache.delete(url(n, a)); } catch (e) { } }
+      } catch (e) { }
+      delete d[n]; save(); emit();
+    })();
+  }
+  window.MIH_DL = {
+    start: downloadSurah, remove: remove, resume: resumeAll,
+    onChange: function (f) { listeners.push(f); },
+    list: function () { return st(); }
+  };
+  window.addEventListener('load', function () { setTimeout(resumeAll, 1500); });
+  setTimeout(resumeAll, 2000);
 })();
