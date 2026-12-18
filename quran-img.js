@@ -450,7 +450,6 @@
     }
     function flowScroll() {
       flowSync();
-      if (st().auto) autoScrollStep();
     }
     function paintChromeOnly() {
       var p = page(), inf = pageFacts(p);
@@ -1137,7 +1136,7 @@
       else if (e.key === 'ArrowRight') goPage(page() - 1);
     });
     setInterval(function () {
-      if (q('mvi')) { if (!mounted) mount(); } else if (mounted) { mounted = 0; if (autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; } }
+      if (q('mvi')) { if (!mounted) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoGeo) { clearInterval(autoGeo); autoGeo = null; } }
     }, 350);
     MIH.mushafImgGo = function (p) { goPage(p); };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
