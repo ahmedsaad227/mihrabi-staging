@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-b5136105b';
+const CACHE = 'mihrabi-v239-b02088fec';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -93,7 +93,7 @@ self.addEventListener('fetch', e => {
       }).catch(() => null);
       if (hit) {
         const pending = check();
-        const first = await Promise.race([pending, new Promise(r => setTimeout(() => r('late'), 6000))]);
+        const first = await Promise.race([pending, new Promise(r => setTimeout(() => r('late'), 2500))]);
         if (first && first !== 'late') return first;
         if (first === 'late') e.waitUntil(pending);
         return hit;

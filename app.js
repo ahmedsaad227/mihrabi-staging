@@ -16066,6 +16066,23 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
 
   var currentRoute = 'home';
 
+  /* a screen this build cannot open says so, with the one action that fixes it.
+     It must never quietly show a different screen: that reads as the app going backwards. */
+  function staleCard(what) {
+    return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + what + '</h1>' +
+      '<p class="sub">هذه الشاشة غير موجودة في النسخة التي تعمل الآن على جهازك.</p></div></div>' +
+      '<div class="card"><p>النسخة المحفوظة على جهازك أقدم من النسخة المنشورة، فالشاشة لم تُحمّل. اضغط الزر: يمسح النسخة المحفوظة ويعيد التحميل من الشبكة.</p>' +
+      '<button class="btn btn-block" data-action="hard-reload" style="margin-top:10px">تحديث النسخة وإعادة التحميل</button>' +
+      '<p class="row-sub" style="margin-top:8px">إن تكرر الأمر بعد التحديث، فالنسخة المنشورة نفسها ناقصة، وسيُصلح ذلك في نشر جديد.</p></div></div>';
+  }
+  MIH.hardReload = function () {
+    try {
+      if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+    } catch (e) { }
+    try { if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (/^mihrabi-v/.test(k)) caches.delete(k); }); }); } catch (e) { }
+    setTimeout(function () { location.reload(); }, 250);
+  };
+
   function render() {
     MIH.applyChrome();
     if (MIH.mushafZoomApply) MIH.mushafZoomApply();
@@ -16169,12 +16186,12 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
     else if (parts[0] === 'khatma') { view = 'khatma'; html = MIH.views.khatma(); }
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
-    else if (parts[0] === 'mushaf-img') { view = 'mushafImg'; html = (MIH.views.mushafImg ? MIH.views.mushafImg() : '<div class="view"><p>المصحف المصور غير محمّل</p></div>'); }
+    else if (parts[0] === 'mushaf-img') { view = 'mushafImg'; html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
     else if (parts[0] === 'assistant') { view = 'assistant'; html = (MIH.views.assistant ? MIH.views.assistant() : '<div class="view"><div class="section-head"><div><h1 class="h1">المساعد</h1></div></div><div id="openmind-assistant" style="min-height:560px"></div></div>'); }
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
     else if (parts[0] === 'ruqyah') { view = 'ruqyah'; html = parts[1] ? MIH.views.ruqyahSub(parts[1]) : MIH.views.ruqyah(); }
-    else if (parts[0] === 'tajweed-check') { view = 'tajweedCheck'; html = (MIH.views.tajweedCheck ? MIH.views.tajweedCheck(parts.slice(1)) : '<div class="view"><p>تصحيح التجويد</p></div>'); }
+    else if (parts[0] === 'tajweed-check') { view = 'tajweedCheck'; html = (MIH.views.tajweedCheck ? MIH.views.tajweedCheck(parts.slice(1)) : staleCard('تصحيح التجويد')); }
     else if (parts[0] === 'tajweed') { view = 'tajweed'; html = MIH.views.tajweed(parts.slice(1)); }
     else if (parts[0] === 'hadith') { view = 'hadith'; html = MIH.views.hadith(); }
     else if (parts[0] === 'dhikr-auto') { view = 'dhikrAuto'; html = MIH.views.dhikrAuto(); }
@@ -16806,6 +16823,7 @@ MIH.render = render;
     var el = e.target.closest('[data-action]');
     if (!el) return;
     var a = el.getAttribute('data-action');
+    if (a === 'hard-reload') { MIH.hardReload(); return; }
     if (a === 'nav') { window.location.hash = el.getAttribute('data-to'); return; }
     if (a === 'prayer-tab') { MIH.state._prayerTab = el.getAttribute('data-tab'); render(); return; }
     if (a === 'times-reset') { MIH.state.method = 'Egypt'; MIH.state.madhab = 'shafi'; MIH.state.highLat = 'angle'; MIH.state.tune = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }; saveAndRender(); return; }
