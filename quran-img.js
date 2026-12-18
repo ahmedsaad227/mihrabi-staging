@@ -112,8 +112,24 @@
         return res.blob().then(function (b) { var u = URL.createObjectURL(b); keep(p, u); return u; });
       }).catch(function () { return src(p); });
     }
+    function plateNote(txt) {
+      try { if (MIH.errorNote) MIH.errorNote(txt); } catch (e) { }
+    }
+    var plateRetry = 0;
+    function plateFailed(el, p) {
+      if (!el) return;
+      if (plateRetry < 1) { plateRetry++; el.src = src(p) + '?r=' + Date.now(); return; }
+      plateNote(T('تعذّر تحميل الصفحة · أعد المحاولة بتحديث الصفحة', 'Page did not load - reload to try again'));
+    }
+    function watchPlate(el, p) {
+      if (!el) return;
+      el.onerror = function () { plateFailed(el, p); };
+      setTimeout(function () {
+        if (el.getAttribute('data-p') == p && el.complete && !el.naturalWidth) plateFailed(el, p);
+      }, 7000);
+    }
     function putImg(el, p) {
-      getURL(p).then(function (u) { if (el && el.getAttribute('data-p') === String(p)) el.src = u; });
+      getURL(p).then(function (u) { if (el && el.getAttribute('data-p') === String(p)) { el.src = u; watchPlate(el, p); } });
     }
 
     /* ---------------- the download queue (same shape as the audio one) ------- */

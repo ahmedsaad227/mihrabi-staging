@@ -1,5 +1,5 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-b2d37d638';
+const CACHE = 'mihrabi-v239-b67f223fb';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -112,6 +112,16 @@ self.addEventListener('fetch', e => {
       try { const res = await fetch(e.request); if (res && res.ok) c.put(e.request, res.clone()); return res; }
       catch (x) { return new Response('', { status: 504, statusText: 'offline' }); }
     }));
+    return;
+  }
+  /* code and data: ask the network first and keep the answer. A cached copy is only
+     used when there is no network, so a deploy (or a bad cached response) can never
+     leave a phone running an old or broken script. */
+  if (u.origin === self.location.origin && /\.(js|css|json|webmanifest)$/.test(u.pathname)) {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => { }); }
+      return res;
+    }).catch(() => caches.match(e.request).then(hit => hit || new Response('', { status: 504, statusText: 'offline' }))));
     return;
   }
   e.respondWith(
