@@ -763,7 +763,7 @@ html:root:root:root:root:root #mv2 .mv2-ptext{padding-bottom:6px!important}
    The reader that shows the printed Madinah plate. Chrome is the app's navy and
    gold; the plate itself is never recoloured. Sizes are in px so the same numbers
    hold on his phone at 360 wide. */
-html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-index:9000!important}
+html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-index:9000!important;padding:0!important;max-width:none!important}
 #mvi{position:fixed;inset:0;display:flex;flex-direction:column;background:#0E1B2A;--mv-ink:#F4E9CC;--mv-gold:#D7B47A;--mv-line:rgba(215,180,122,.32);color:var(--mv-ink)}
 #mvi[data-tint="white"]{background:#FFFFFF}
 #mvi[data-tint="grey"]{background:#E9E9E6}
