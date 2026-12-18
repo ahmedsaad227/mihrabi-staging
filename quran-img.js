@@ -204,6 +204,19 @@
         '<span class="mvi-pg" id="mvi-pg"></span>' +
         '<button class="mvi-pb2" data-mvi="pset" aria-label="' + esc(T('إعدادات الاستماع', 'Listening settings')) + '">\u2699</button>' +
         '</div></div>' +
+        '<div class="mvi-auto" id="mvi-auto" hidden>' +
+        '<button class="a-b" data-mvi="a-prev" aria-label="' + esc(T('الصفحة السابقة', 'Previous page')) + '">\u23EE</button>' +
+        '<button class="a-c" data-mvi="a-minus" aria-label="' + esc(T('أقل', 'Fewer')) + '">\u2212</button>' +
+        '<span class="a-lbl" id="mvi-albl"></span>' +
+        '<button class="a-c" data-mvi="a-plus" aria-label="' + esc(T('أكثر', 'More')) + '">+</button>' +
+        '<button class="a-b" data-mvi="a-next" aria-label="' + esc(T('الصفحة التالية', 'Next page')) + '">\u23ED</button>' +
+        '<button class="a-p" data-mvi="a-play" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
+        '<button class="a-x" data-mvi="a-close" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button>' +
+        '</div>' +
+        '<div class="mvi-af" id="mvi-af" hidden>' +
+        '<button class="af-g" id="mvi-afg" data-mvi="aset" aria-label="' + esc(T('إعدادات التصفح التلقائي', 'Auto-browse settings')) + '">\u2699</button>' +
+        '<button class="af-p" id="mvi-atog" data-mvi="atog" aria-label="' + esc(T('إيقاف مؤقت', 'Pause')) + '">\u23F8</button>' +
+        '</div>' +
         '<div class="mvi-veil" id="mvi-veil" hidden></div>' +
         '<aside class="mvi-dw" id="mvi-dw" hidden></aside>' +
         '<div class="mvi-card" id="mvi-card" hidden></div>' +
@@ -219,6 +232,7 @@
       clearTimeout(t.__t); t.__t = setTimeout(function () { t.classList.remove('on'); t.hidden = true; }, 1900);
     }
     function paint() {
+      if (q('mvi')) setTimeout(autoUI, 0);
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
@@ -658,6 +672,34 @@
       return '<button class="mvi-mrow' + (cls ? ' ' + cls : '') + '" data-mvi="m-' + k + '">' +
         '<svg class="mvi-mico" aria-hidden="true"><use href="#' + icon + '"/></svg><span>' + esc(label) + '</span></button>';
     }
+
+    /* one small line-icon per drawer row, matching the reference capture */
+    var RIC = {
+      now: '<path d="M4 4.5h7a2 2 0 0 1 2 2V20a2 2 0 0 0-2-1.6H4z"/><path d="M20 4.5h-4a2 2 0 0 0-2 2V20a2 2 0 0 1 2-1.6h4z"/>',
+      auto: '<circle cx="12" cy="12" r="8.2"/><path d="M12 8v7.5M8.6 12.2 12 15.6l3.4-3.4"/>',
+      index: '<path d="M5 3.6h10.5L19 7.1V20a.9.9 0 0 1-.9.9H5a.9.9 0 0 1-.9-.9V4.5A.9.9 0 0 1 5 3.6z"/><path d="M8 9h7M8 12.4h7M8 15.8h4.5"/>',
+      search: '<circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20.5 20.5"/>',
+      hifz: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.4 4.2v4.4h-4.4"/><path d="M12 8.2v4l3 1.8"/>',
+      tafsir: '<path d="M4 5.2h5.4a2.6 2.6 0 0 1 2.6 2.6V19a2 2 0 0 0-2-1.6H4z"/><path d="M20 5.2h-5.4a2.6 2.6 0 0 0-2.6 2.6V19a2 2 0 0 1 2-1.6h6z"/>',
+      maani: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
+      audio: '<path d="M4.2 14.5v-2.3a7.8 7.8 0 0 1 15.6 0v2.3"/><path d="M4.2 14.2h2.4v5.2H5.4a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M19.8 14.2h-2.4v5.2h1.2a1.2 1.2 0 0 0 1.2-1.2z"/>',
+      trans: '<rect x="3.6" y="4.4" width="16.8" height="15.2" rx="2.2"/><path d="M7.4 9.6h5.2M10 8.2v1.4c0 2-1.2 3.6-2.8 4.4M8 12.4c.8 1.2 2 2 3.4 2.4"/><path d="M14.4 16.4l2.2-5 2.2 5M15.3 14.7h2.6"/>',
+      night: '<path d="M20 14.4A8.2 8.2 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4z"/>',
+      tint: '<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.4 0 1.9-.9 1.9-1.8 0-1.6 1-2.2 2.2-2.2h1.5A2.8 2.8 0 0 0 20.4 13c0-5.2-3.8-9.4-8.4-9.4z"/><circle cx="8.6" cy="9.4" r="1"/><circle cx="12" cy="7.6" r="1"/><circle cx="7.6" cy="13.4" r="1"/>',
+      marks: '<path d="M7 4.4h10v15.2l-5-3.4-5 3.4z"/>',
+      markcolor: '<path d="M7 4.4h10v15.2l-5-3.4-5 3.4z"/><circle cx="12" cy="10" r="1.7"/>',
+      dl: '<path d="M12 4v10.4M7.8 10.6 12 14.8l4.2-4.2"/><path d="M5 18.4h14"/>'
+    };
+    function dressRows(d) {
+      try {
+        d.querySelectorAll('[data-mvi^="d-"]').forEach(function (bt) {
+          var k = bt.getAttribute('data-mvi').slice(2), g = RIC[k];
+          if (g && !bt.querySelector('.mvi-ric')) bt.insertAdjacentHTML('afterbegin', '<em class="mvi-ric"><svg viewBox="0 0 24 24">' + g + '</svg></em>');
+        });
+        var hz = d.querySelector('[data-mvi="d-hifz"]');
+        if (hz && !hz.querySelector('.mvi-new')) hz.insertAdjacentHTML('beforeend', '<span class="mvi-new">' + esc(T('جديد', 'New')) + '</span>');
+      } catch (e) { }
+    }
     /* ---------------- the drawer ---------------- */
     function dw() { var d = q('mvi-dw'); return d; }
     function openDrawer() { var d = dw(), v = q('mvi-veil'); if (!d) return; d.hidden = false; d.classList.add('on'); if (v) v.hidden = false; q('mvi').__dw = 1; drawDrawer(); }
@@ -698,6 +740,7 @@
         '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
         '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
         '</div>';
+      dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
@@ -901,7 +944,15 @@
         case 'aprev': ayahStep(-1); break;
         case 'anext': ayahStep(1); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
-        case 'd-auto': sheetAuto(); break;
+        case 'd-auto': closeDrawer(); autoSet(true); break;
+        case 'aset': st().auto = 1; st().autoBar = 1; st().autoRun = 0; save(); autoUI(); setTimeout(autoUI, 300); break;
+        case 'atog': autoToggleRun(); break;
+        case 'a-play': autoPlay(); break;
+        case 'a-close': autoSet(false); break;
+        case 'a-prev': autoAdvance(-1); break;
+        case 'a-next': autoAdvance(1); break;
+        case 'a-minus': autoMin(-1); break;
+        case 'a-plus': autoMin(1); break;
         case 'd-index': sheetIndex(); break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-hifz': sheetHifz(); break;
@@ -943,7 +994,6 @@
       stage.addEventListener('touchstart', function (e) {
         if (e.touches.length === 2) { pinch = dist(e.touches); return; }
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false;
-        if (st().auto) autoSet(false);
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
         if (e.touches.length === 2 && pinch) {
@@ -970,6 +1020,7 @@
           }
           return;
         }
+        if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (!h || h.outside) { closeCard(); toggleBars(); return; }
         if (h.near) { closeCard(); setLastRead(h.s, h.a); return; }
@@ -977,22 +1028,92 @@
       }, { passive: true });
     }
 
-    /* ---------------- auto-browse ---------------- */
-    var autoRAF = null;
-    function autoScrollStep() { /* the loop below drives it */ }
-    function autoTick() {
-      var stage = flowBox(), v = st();
-      if (!v.auto || !stage || v.mode !== 'flow') { autoRAF = null; return; }
-      stage.scrollTop = stage.scrollTop + 0.8;
-      autoRAF = requestAnimationFrame(autoTick);
+    /* ---------------- auto page turn ----------------
+       minutes per juz / 20 pages is the pace; the turn itself is the same paper
+       turn as a swipe, so nothing new can hitch. */
+    var autoT = null;
+    function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
+    function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
+    function autoUI() {
+      var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
+      var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
+      if (bar) bar.hidden = !(on && barOn);
+      if (af) af.hidden = !(on && !barOn);
+      if (tg) tg.hidden = !run;
+      if (lb) lb.textContent = ar(autoMinPer()) + ' ' + T('دقيقة للجزء', 'min / juz');
+      /* page mode: the bar lives inside the plate's lower edge, just above the
+         page medallion, so it never sits in the empty strip below the paper */
+      autoPlace();
+      if ((bar && !bar.hidden) || (af && !af.hidden)) autoGeoLoop();
     }
+    /* the plate's own rect decides where the bar sits: flush under the paper so
+       the page number and the ayat stay clear, inside the plate only when there
+       is no room below. Re-measured while visible, because a plate that is still
+       loading changes the box under it. */
+    var autoGeo = null;
+    function autoGeoLoop() {
+      if (autoGeo) return;
+      autoGeo = setInterval(function () {
+        var bar = q('mvi-auto'), af = q('mvi-af');
+        if (!q('mvi') || (!bar || bar.hidden) && (!af || af.hidden)) { clearInterval(autoGeo); autoGeo = null; return; }
+        autoPlace();
+      }, 400);
+    }
+    function autoPlace() {
+      var v = st(), bar = q('mvi-auto'), af = q('mvi-af'), img = q('mvi-img');
+      if (!bar || !img) return;
+      if (v.mode !== 'page') {
+        bar.style.top = ''; bar.style.bottom = '';
+        if (af) { af.style.top = ''; af.style.bottom = ''; }
+        return;
+      }
+      var r = img.getBoundingClientRect();
+      if (!r.height) return;
+      var h = bar.offsetHeight || 44;
+      var bars = q('mvi-bars'), bt = bars ? bars.getBoundingClientRect().top : 1e9;
+      var top = (bt - r.bottom >= h + 6) ? r.bottom + 2 : r.bottom - h - 4;
+      bar.style.bottom = 'auto';
+      bar.style.top = Math.round(top) + 'px';
+      /* measure what actually landed and take out any residual offset once */
+      var root = q('mvi'), got = bar.getBoundingClientRect().top - (root ? root.getBoundingClientRect().top : 0);
+      if (Math.abs(got - top) > 1) bar.style.top = Math.round(top - (got - top)) + 'px';
+      if (af) { af.style.bottom = 'auto'; af.style.top = Math.round(r.bottom - 24 - 46) + 'px'; }
+    }
+    function autoArm() {
+      if (autoT) { clearTimeout(autoT); autoT = null; }
+      if (!st().auto || !st().autoRun) return;
+      autoT = setTimeout(function () {
+        autoT = null;
+        if (!st().auto || !st().autoRun || !q('mvi')) return;
+        if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
+        autoAdvance(1);
+        autoArm();
+      }, autoPerPage() * 1000);
+    }
+    function autoAdvance(dir) {
+      var d = dir > 0 ? 1 : -1, p = page() + d;
+      if (p < 1 || p > TOTAL) return;
+      if (st().mode === 'page') { if (!turn(d)) goPage(p); }
+      else goPage(p);
+      autoUI();
+    }
+    function autoPause() { st().autoRun = 0; if (autoT) { clearTimeout(autoT); autoT = null; } save(); autoUI(); }
+    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); autoArm(); autoUI(); }
+    function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
-      if (on && v.mode !== 'flow') { v.mode = 'flow'; save(); closeCard(); setMode(); }
-      v.auto = !!on; save();
-      if (on && !autoRAF) autoRAF = requestAnimationFrame(autoTick);
-      if (!on && autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; }
-      paint(); drawDrawer();
+      v.auto = !!on;
+      v.autoRun = on ? 1 : 0;
+      v.autoBar = on ? 1 : 0;
+      if (!on && autoT) { clearTimeout(autoT); autoT = null; }
+      save();
+      if (on) { closeCard(); autoArm(); } else { closeCard(); }
+      paint(); drawDrawer(); autoUI(); setTimeout(autoUI, 300);
+    }
+    function autoMin(d) {
+      var v = st(); v.autoMin = Math.min(50, Math.max(10, autoMinPer() + d)); save();
+      if (v.autoRun) autoArm();
+      autoUI();
     }
 
     /* ---------------- mount ---------------- */
@@ -1005,6 +1126,7 @@
       buildStage();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
+      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
       loadAyat(function () { paintMarks(); });
