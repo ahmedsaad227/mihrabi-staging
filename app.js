@@ -16171,7 +16171,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
     else if (parts[0] === 'khatma') { view = 'khatma'; html = MIH.views.khatma(); }
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
-    else if (parts[0] === 'assistant') { view = 'assistant'; html = MIH.views.assistant(); }
+    else if (parts[0] === 'assistant') { view = 'assistant'; html = (MIH.views.assistant ? MIH.views.assistant() : '<div class="view"><div class="section-head"><div><h1 class="h1">المساعد</h1></div></div><div id="openmind-assistant" style="min-height:560px"></div></div>'); }
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
     else if (parts[0] === 'ruqyah') { view = 'ruqyah'; html = parts[1] ? MIH.views.ruqyahSub(parts[1]) : MIH.views.ruqyah(); }
@@ -24386,15 +24386,20 @@ window.MP_NOFIT = 1;
    and the mount is guarded so a missing OPENMINDAssistant cannot break the app. */
 (function () {
   'use strict';
-  var MIH = window.MIH; if (!MIH || !MIH.views) return;
+  var MIH = window.MIH; window.__ASSIST_MOD = 1; if (!MIH) { window.__ASSIST_MOD = 'no-mih'; return; }
   var SRC = 'https://openmind-ai-v2-staging.onrender.com/assistant/embed.js';
   var loading = null, mounted = false;
 
-  MIH.views.assistant = function () {
+  function register() {
+    if (!MIH.views) { setTimeout(register, 40); return; }
+    if (MIH.views.assistant) return;
+    MIH.views.assistant = function () {
     return '<div class="view"><div class="section-head"><div><h1 class="h1">المساعد</h1>' +
       '<p class="sub">مساعد محرابي — اسأل عن التطبيق أو عن محتواه.</p></div></div>' +
       '<div id="openmind-assistant" style="min-height:560px"></div></div>';
-  };
+    };
+  }
+  register();
 
   MIH.assistantMount = function () {
     var host = document.getElementById('openmind-assistant');
