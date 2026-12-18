@@ -55,6 +55,13 @@
       return { s: s, a: a, j: j };
     }
     function surahName(s) { try { return MIH.surahName(s); } catch (e) { return String(s); } }
+    /* the page's own first ayah decides the surah, the same source the ayah menu
+       uses: the header can never drift from the plate he is looking at */
+    function pageFacts(p) {
+      var inf = pageInfo(p), rows = pageAyahs(p);
+      if (rows.length && rows[0].s) inf = { s: rows[0].s, a: rows[0].a, j: inf.j };
+      return inf;
+    }
     function juzName(j) { return T('الجزء ' + ar(j), 'Juz ' + j); }
     /* the surahs a page carries, in reading order */
     function pageSurahs(p) {
@@ -213,7 +220,7 @@
     }
     function paint() {
       var root = q('mvi'); if (!root) return;
-      var p = page(), inf = pageInfo(p), v = st();
+      var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
       root.setAttribute('data-tint', v.tint);
       var su = q('mvi-sura'), sub = q('mvi-sub');
@@ -420,7 +427,7 @@
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
       if (!flow || !stage) return;
-      var y = stage.scrollTop + 40, blk = flow.querySelectorAll('.mvi-blk');
+      var y = stage.scrollTop + Math.round(stage.clientHeight * 0.4), blk = flow.querySelectorAll('.mvi-blk');
       var best = null;
       for (var i = 0; i < blk.length; i++) { if (blk[i].offsetTop <= y) best = blk[i]; else break; }
       if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly(); } }
@@ -432,7 +439,7 @@
       if (st().auto) autoScrollStep();
     }
     function paintChromeOnly() {
-      var p = page(), inf = pageInfo(p);
+      var p = page(), inf = pageFacts(p);
       var su = q('mvi-sura'), sub = q('mvi-sub');
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
@@ -531,7 +538,10 @@
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near } : null; }
 
-    /* ---------------- the ayah card ---------------- */
+    /* ---------------- the ayah menu ----------------
+       Tapping an ayah tints it where it sits and opens a small panel under the
+       finger: five rows, icon and label, thin rules between them. It is not a
+       sheet and not a full-width card, and it never leaves the screen. */
     var CARD = null;
     function trText(s, a, which) {
       var i = (MIH.surahStart ? MIH.surahStart(s) : 0) + a - 1;
@@ -544,58 +554,110 @@
       var f = MIH.trFile ? MIH.trFile('yusufali') : 'data/tr-yusufali.js';
       MIH.loadScript(f, function () { cb(); });
     }
-    function openCard(s, a) {
-      CARD = { s: s, a: a };
-      var box = q('mvi-card'); if (!box) return;
-      box.hidden = false; box.classList.add('on');
-      paintCard();
-    }
-    function closeCard() {
-      CARD = null; var box = q('mvi-card'); if (box) { box.hidden = true; box.classList.remove('on'); }
-    }
+    function ayahTextOf(s, a) { try { var r = MIH.ayahOf(s, a); return r ? r[0] : ''; } catch (e) { return ''; } }
     function isFav(s, a) { return (S.bookmarks || []).some(function (b) { return b.s === s && b.a === a; }); }
-    function paintCard() {
-      var box = q('mvi-card'); if (!box || !CARD) return;
-      var s = CARD.s, a = CARD.a;
-      var txt = ''; try { var row = MIH.ayahOf(s, a); txt = row ? row[0] : ''; } catch (e) { }
-      var tr = trText(s, a, st().tr), fav = isFav(s, a);
-      box.innerHTML =
-        '<div class="mvi-ch"><b>' + esc(surahName(s)) + ' \u00B7 ' + esc(T('الآية ', 'Ayah ')) + esc(ar(a)) + '</b>' +
-        '<button class="mvi-cx" data-mvi="cardx" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
-        '<div class="mvi-ct">' + esc(txt) + '</div>' +
-        '<div class="mvi-ctr" id="mvi-ctr"' + (tr ? '' : ' hidden') + '>' + esc(tr) + '</div>' +
-        '<div class="mvi-crow">' +
-        '<button data-mvi="c-trans"' + (tr ? ' class="on"' : '') + '>' + esc(T('الترجمة', 'Translation')) + '</button>' +
-        '<button data-mvi="c-listen">' + esc(T('الاستماع للآيات', 'Listen')) + '</button>' +
-        '<button data-mvi="c-fav"' + (fav ? ' class="on"' : '') + '>' + esc(fav ? T('إزالة من المفضلة', 'Remove') : T('أضف للمفضلة', 'Favourite')) + '</button>' +
-        '<button data-mvi="c-share">' + esc(T('نشر', 'Share')) + '</button>' +
-        '</div>' +
-        '<div class="mvi-clast"><button data-mvi="c-last">' + esc(T('حفظ موضع القراءة', 'Save as reading position')) + '</button></div>' +
-        '<div class="mvi-csrc">' + esc(T('الترجمة: عبد الله يوسف علي (١٩٥٣) - ملك عام', 'Translation: Abdullah Yusuf Ali (d. 1953), public domain')) + '</div>';
-      if (!tr) ensureTr(function () { paintCard(); });
-    }
     function toggleFav(s, a) {
-      var bm = S.bookmarks || (S.bookmarks = []);
-      var i = -1;
+      var bm = S.bookmarks || (S.bookmarks = []), i = -1;
       for (var k = 0; k < bm.length; k++) if (bm[k].s === s && bm[k].a === a) { i = k; break; }
       if (i >= 0) { bm.splice(i, 1); toast(T('أُزيلت العلامة', 'Bookmark removed')); }
       else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('أُضيفت إلى المفضلة', 'Added to favourites')); }
-      save(); paint(); paintCard();
+      save(); paint(); if (CARD) paintMenu();
     }
-    function setLastRead(s, a) {
-      S.lastRead = { s: s, a: a, at: Date.now() };
-      save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint();
-    }
+    function setLastRead(s, a) { S.lastRead = { s: s, a: a, at: Date.now() }; save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint(); }
     function shareAyah(s, a) {
       var txt = ''; try { var row = MIH.ayahOf(s, a); txt = row ? row[0] : ''; } catch (e) { }
       var tr = trText(s, a, st().tr);
       var body = txt + '\n' + (tr ? tr + '\n' : '') + '\uFD3E' + surahName(s) + ' \u00B7 ' + T('الآية ', 'Ayah ') + a + '\uFD3F';
       if (navigator.share) { navigator.share({ text: body }).catch(function () { }); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(body).then(function () { toast(T('نُسخت الآية', 'Ayah copied')); }).catch(function () { toast(T('تعذّر النسخ', 'Could not copy')); });
-      } else { toast(T('تعذّر النسخ', 'Could not copy')); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(function () { toast(T('نُسخت الآية', 'Ayah copied')); }).catch(function () { toast(T('تعذّر النسخ', 'Could not copy')); });
+      else toast(T('تعذّر النسخ', 'Could not copy'));
     }
+    /* the ayah's own band on the plate: from the rosette above it to its rosette */
+    function ayahBand(p, s, a, img) {
+      var rows = pageAyahs(p); if (!rows.length) return null;
+      var n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
+      var idx = -1;
+      for (var i = 0; i < rows.length; i++) if (rows[i].s === s && rows[i].a === a) { idx = i; break; }
+      if (idx < 0) return null;
+      var r = rows[idx], prev = idx > 0 ? rows[idx - 1] : null;
+      var y0 = prev ? prev.y : Math.max(0, r.y - (n.h * 0.075));
+      var y1 = r.y;
+      var x0 = n.w * 0.06, x1 = n.w * 0.94;
+      return { x: x0 / n.w * 100, y: y0 / n.h * 100, w: (x1 - x0) / n.w * 100, h: Math.max(1.2, (y1 - y0) / n.h * 100) };
+    }
+    function openCard(s, a, anchor) {
+      if (CARD && CARD.s === s && CARD.a === a) { closeCard(); return; }
+      CARD = { s: s, a: a };
+      paintMenu(anchor);
+    }
+    function closeCard() {
+      CARD = null;
+      var m = q('mvi-menu2'); if (m) m.remove();
+      var hl = q('mvi-hl'); if (hl) hl.remove();
+      var hl2 = document.querySelectorAll('#mvi .mvi-hl-in'); for (var i = 0; i < hl2.length; i++) hl2[i].remove();
+    }
+    function paintMenu(anchor) {
+      if (!CARD) return;
+      var root = q('mvi'); if (!root) return;
+      var s = CARD.s, a = CARD.a, fav = isFav(s, a);
+      var old = q('mvi-menu2'); if (old) old.remove();
+      var hlOld = q('mvi-hl'); if (hlOld) hlOld.remove();
 
+      /* the tint, in place */
+      var v = st(), band = null, host = null;
+      if (v.mode === 'flow') {
+        var blk = q('mvi-flowwrap') && q('mvi-flowwrap').querySelector('.mvi-blk[data-p="' + page() + '"]');
+        if (blk) {
+          var pl = blk.querySelector('.mvi-pl');
+          band = ayahBand(page(), s, a, pl.querySelector('img'));
+          if (band && pl) {
+            var d = document.createElement('div');
+            d.className = 'mvi-hl-in';
+            d.style.cssText = 'position:absolute;left:' + band.x + '%;top:' + band.y + '%;width:' + band.w + '%;height:' + band.h + '%;background:rgba(215,180,122,.26);border-radius:4px;pointer-events:none;z-index:1';
+            pl.appendChild(d); host = d;
+          }
+        }
+      } else {
+        var img = q('mvi-img'), mk = q('mvi-mk');
+        if (img && mk) {
+          band = ayahBand(page(), s, a, img);
+          var ir = img.getBoundingClientRect(), sr = q('mvi-stage').getBoundingClientRect();
+          if (band) {
+            var e = document.createElement('div');
+            e.id = 'mvi-hl';
+            e.style.cssText = 'position:absolute;left:' + (ir.left - sr.left + ir.width * band.x / 100) + 'px;top:' + (ir.top - sr.top + ir.height * band.y / 100) +
+              'px;width:' + (ir.width * band.w / 100) + 'px;height:' + (ir.height * band.h / 100) + 'px;background:rgba(215,180,122,.26);border-radius:4px;pointer-events:none;z-index:3';
+            q('mvi-stage').appendChild(e); host = e;
+          }
+        }
+      }
+
+      var menu = document.createElement('div');
+      menu.id = 'mvi-menu2'; menu.className = 'mvi-menu2';
+      menu.innerHTML =
+        row('tafsir', 'i-book', T('التفسير', 'Tafsir'), '') +
+        row('trans', 'i-globe', T('الترجمة', 'Translation'), '') +
+        row('listen', 'i-play', T('الاستماع للآيات', 'Listen'), '') +
+        row('fav', 'i-star', fav ? T('إزالة من المفضلة', 'Remove from favourites') : T('أضف للمفضلة', 'Add to favourites'), fav ? 'on' : '') +
+        row('share', 'i-share', T('نشر', 'Share'), '');
+      root.appendChild(menu);
+
+      /* place it under the finger, inside the screen, above it when there is no room below */
+      var ar0 = root.getBoundingClientRect();
+      var mr = menu.getBoundingClientRect();
+      var ax = anchor ? anchor.x : ar0.left + ar0.width / 2;
+      var ay = anchor ? anchor.y : ar0.top + ar0.height / 2;
+      var left = Math.min(Math.max(8, ax - ar0.left - mr.width / 2), ar0.width - mr.width - 8);
+      var below = ay - ar0.top + 10;
+      var top = below;
+      if (below + mr.height > ar0.height - 8) top = Math.max(8, (ay - ar0.top) - mr.height - 10);
+      menu.style.left = Math.round(left) + 'px';
+      menu.style.top = Math.round(top) + 'px';
+    }
+    function row(k, icon, label, cls) {
+      return '<button class="mvi-mrow' + (cls ? ' ' + cls : '') + '" data-mvi="m-' + k + '">' +
+        '<svg class="mvi-mico" aria-hidden="true"><use href="#' + icon + '"/></svg><span>' + esc(label) + '</span></button>';
+    }
     /* ---------------- the drawer ---------------- */
     function dw() { var d = q('mvi-dw'); return d; }
     function openDrawer() { var d = dw(), v = q('mvi-veil'); if (!d) return; d.hidden = false; d.classList.add('on'); if (v) v.hidden = false; q('mvi').__dw = 1; drawDrawer(); }
@@ -866,15 +928,11 @@
           var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
           if (v2 >= 1 && v2 <= TOTAL) { goPage(v2); closeSheet2(); }
           break;
-        case 'cardx': closeCard(); break;
-        case 'c-listen': if (CARD) { var c = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c.s, c.a); } break;
-        case 'c-fav': if (CARD) toggleFav(CARD.s, CARD.a); break;
-        case 'c-share': if (CARD) shareAyah(CARD.s, CARD.a); break;
-        case 'c-last': if (CARD) { setLastRead(CARD.s, CARD.a); closeCard(); } break;
-        case 'c-trans':
-          var tr = q('mvi-ctr');
-          if (tr) { tr.hidden = !tr.hidden; b.classList.toggle('on', !tr.hidden); }
-          break;
+        case 'm-tafsir': sheetNa(T('التفسير', 'Tafsir')); break;
+        case 'm-trans': if (CARD) { var c0 = CARD; ensureTr(function () { var tr = trText(c0.s, c0.a, st().tr); MIH.sheet(T('الترجمة', 'Translation'), '<div class="mvi-trq">' + esc(ayahTextOf(c0.s, c0.a)) + '</div><div class="mvi-tren" dir="ltr">' + esc(tr || T('لا توجد ترجمة محمّلة.', 'No translation loaded.')) + '</div><div class="mvi-hint">' + esc(T('الترجمة: عبد الله يوسف علي (ت ١٩٥٣) — ملك عام', 'Abdullah Yusuf Ali (d. 1953) - public domain')) + '</div>'); }); } break;
+        case 'm-listen': if (CARD) { var c1 = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c1.s, c1.a); } break;
+        case 'm-fav': if (CARD) toggleFav(CARD.s, CARD.a); break;
+        case 'm-share': if (CARD) shareAyah(CARD.s, CARD.a); break;
       }
     }
 
@@ -913,9 +971,9 @@
           return;
         }
         var h = hitTest(t.clientX, t.clientY);
-        if (!h || h.outside) { toggleBars(); return; }
-        if (h.near) { setLastRead(h.s, h.a); return; }
-        openCard(h.s, h.a);
+        if (!h || h.outside) { closeCard(); toggleBars(); return; }
+        if (h.near) { closeCard(); setLastRead(h.s, h.a); return; }
+        openCard(h.s, h.a, { x: t.clientX, y: t.clientY });
       }, { passive: true });
     }
 
