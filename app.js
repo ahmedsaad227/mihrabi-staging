@@ -8066,6 +8066,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }).join('');
     var m = d.matn[0];
     return shell(head('موسوعة التجويد', 'رواية حفص عن عاصم من طريق الشاطبية · الأحكام من المتون المذكورة مع كل باب') + banner() +
+      '<button class="card row" data-action="nav" data-to="#/tajweed-check" style="display:flex;justify-content:space-between;width:100%;text-align:inherit;margin:0 0 12px;border:1px solid #B08D4F"><span><b>تصحيح التجويد</b><br><small>اختر آية، اسمعها من الشيخ، سجّل تلاوتك وقارن</small></span><span>‹</span></button>' +
       '<div class="card"><div class="h2">اسأل المعلم</div><p class="row-sub">بحث داخل الأحكام المخزنة في التطبيق فقط، بلا ذكاء اصطناعي ولا إنترنت. إن لم يجد جوابا يقول ذلك.</p>' +
       '<div style="display:flex;gap:8px"><input id="tj-q" class="input" type="search" style="flex:1" placeholder="مثال: ما حكم حرف الباء بعد النون الساكنة" value="' + esc(lastQ) + '" aria-label="سؤال في التجويد"><button class="btn" data-action="tj-ask">اسأل</button></div>' +
       '<div id="tj-ans" style="margin-top:10px">' + answerHtml(lastQ) + '</div></div>' +
@@ -16173,6 +16174,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
     else if (parts[0] === 'ruqyah') { view = 'ruqyah'; html = parts[1] ? MIH.views.ruqyahSub(parts[1]) : MIH.views.ruqyah(); }
+    else if (parts[0] === 'tajweed-check') { view = 'tajweedCheck'; html = (MIH.views.tajweedCheck ? MIH.views.tajweedCheck(parts.slice(1)) : '<div class="view"><p>تصحيح التجويد</p></div>'); }
     else if (parts[0] === 'tajweed') { view = 'tajweed'; html = MIH.views.tajweed(parts.slice(1)); }
     else if (parts[0] === 'hadith') { view = 'hadith'; html = MIH.views.hadith(); }
     else if (parts[0] === 'dhikr-auto') { view = 'dhikrAuto'; html = MIH.views.dhikrAuto(); }
