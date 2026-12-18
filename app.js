@@ -24435,3 +24435,5 @@ window.MP_NOFIT = 1;
     if (String(location.hash).indexOf('#/assistant') === 0) setTimeout(MIH.assistantMount, 300);
   });
 })();
+
+/* home tiles: disc 55px, art 25px, tighter gaps (2026-12-18) */
