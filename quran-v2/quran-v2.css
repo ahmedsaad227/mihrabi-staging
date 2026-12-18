@@ -863,7 +863,7 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-clast button{width:100%;min-height:34px;border-radius:9px;border:1px dashed rgba(215,180,122,.42);background:transparent;color:#E8C888;font:inherit;font-size:12.5px}
 
 /* ---- tajweed check screen -------------------------------------------------- */
-#tjc{padding-bottom:8px}
+#tjc{padding-bottom:120px}
 #tjc .tjc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 12px}
 #tjc .tjc-head b{font-size:19px}
 #tjc .tjc-back{width:36px;height:36px;border-radius:11px;border:1px solid var(--line,#E5DED2);background:var(--card,#fff);font-size:20px;line-height:1;color:inherit}
