@@ -1519,7 +1519,7 @@
     if (what === 'page-go') {
       var inp = document.getElementById('mv2-pageinp');
       var p = parseInt(inp && inp.value, 10);
-      if (p >= 1 && p <= 604) { closeMenu(); if (R.mode === 'page') goToPage(p); else { R.juz = juzOfPage(p); buildFlow(); anchorTo(pageRange(p)[0].s, pageRange(p)[0].a); } }
+      if (p >= 1 && p <= 604) { closeMenu(); if (R.mode === 'page') goToPage(p, true); else { R.juz = juzOfPage(p); buildFlow(); anchorTo(pageRange(p)[0].s, pageRange(p)[0].a); } }
       return;
     }
     if (what === 'e-stop' || what === 'e-next') {
