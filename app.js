@@ -6534,7 +6534,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* ---- view ---- */
   MIH.views.account = function () {
     var h = '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">حسابي</h1>' +
-      '<p class="sub">اختياري. التطبيق يشتغل كله من غير حساب ومن غير نت.</p></div></div>';
+      '<p class="sub">الحساب اختياري تمامًا. القراءة وكل حاجة في التطبيق شغالة من غير حساب ومن غير نت.</p></div></div>';
     if (acc.user) {
       var last = +ls('mihrabi.sync.last') || 0;
       h += '<div class="card"><p style="margin:0"><b>مسجل بـ:</b> <span dir="ltr">' + esc(acc.user.email || '') + '</span></p>' +
@@ -6552,11 +6552,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       h += '<div class="card"><div style="display:flex;gap:8px;margin-bottom:10px">' +
         '<button class="btn btn-sm' + (acc.mode === 'in' ? '' : ' btn-ghost') + '" data-acc="mode-in">دخول</button>' +
         '<button class="btn btn-sm' + (acc.mode === 'up' ? '' : ' btn-ghost') + '" data-acc="mode-up">حساب جديد</button></div>' +
-        '<input id="acc-email" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="width:100%;margin-bottom:8px">' +
+        '<input id="acc-email" type="email" dir="ltr" autocomplete="email" value="' + esc(acc.email || '') + '" placeholder="الإيميل" style="width:100%;margin-bottom:8px">' +
         '<input id="acc-pass" type="password" dir="ltr" autocomplete="' + (acc.mode === 'up' ? 'new-password' : 'current-password') + '" placeholder="كلمة السر" style="width:100%;margin-bottom:10px">' +
         '<button class="btn" style="width:100%" data-acc="' + (acc.mode === 'up' ? 'signup' : 'signin') + '"' + (acc.busy ? ' disabled' : '') + '>' + (acc.mode === 'up' ? 'إنشاء الحساب' : 'دخول') + '</button>' +
         (acc.mode === 'in' ? '<button class="btn btn-ghost" style="width:100%;margin-top:8px" data-acc="reset">نسيت كلمة السر؟</button>' : '') +
-        (isApk() ? '<p class="sub" style="margin:12px 0 0">الدخول بجوجل مش متاح جوه التطبيق دلوقتي (جوجل بتمنعه في الـ WebView). استخدم الإيميل، أو افتح الموقع في المتصفح.</p>'
+        (isApk() ? '<p class="sub" style="margin:12px 0 0">الحساب اختياري، والقراءة مش محتاجة حساب. الدخول بالإيميل شغال جوه التطبيق. الدخول بجوجل متاح على الموقع.</p>'
           : '<button type="button" class="gbtn" data-acc="google"><svg width="20" height="20" viewBox="10 10 20 20" aria-hidden="true" style="flex:none"><path d="M29.6 20.2273C29.6 19.5182 29.5364 18.8364 29.4182 18.1818H20V22.05H25.3818C25.15 23.3 24.4455 24.3591 23.3864 25.0682V27.5773H26.6182C28.5091 25.8364 29.6 23.2727 29.6 20.2273Z" fill="#4285F4"/><path d="M20 30C22.7 30 24.9636 29.1045 26.6181 27.5773L23.3863 25.0682C22.4909 25.6682 21.3454 26.0227 20 26.0227C17.3954 26.0227 15.1909 24.2636 14.4045 21.9H11.0636V24.4909C12.7091 27.7591 16.0909 30 20 30Z" fill="#559AE2"/><path d="M14.4045 21.9C14.2045 21.3 14.0909 20.6591 14.0909 20C14.0909 19.3409 14.2045 18.7 14.4045 18.1V15.5091H11.0636C10.3864 16.8591 10 18.3864 10 20C10 21.6136 10.3864 23.1409 11.0636 24.4909L14.4045 21.9Z" fill="#FBBC04"/><path d="M20 13.9773C21.4681 13.9773 22.7863 14.4818 23.8227 15.4727L26.6909 12.6045C24.9591 10.9909 22.6954 10 20 10C16.0909 10 12.7091 12.2409 11.0636 15.5091L14.4045 18.1C15.1909 15.7364 17.3954 13.9773 20 13.9773Z" fill="#E94235"/></svg><span>المتابعة باستخدام Google</span></button>') +
         '</div>';
     }
@@ -6568,15 +6568,35 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
-  function run(p) { acc.busy = true; say(''); return p.then(function () { acc.busy = false; again(); }, function (e) { acc.busy = false; say('', errText(e)); }); }
+  function run(p, act, em) {
+    acc.busy = true; say('');
+    return p.then(function () { acc.busy = false; again(); }, function (e) {
+      acc.busy = false;
+      var code = (e && e.code) || '';
+      if (act === 'signup' && /email-already-in-use/.test(code)) {
+        /* the account exists: move him to sign-in with the address still there,
+           instead of leaving him on a red error he cannot use */
+        acc.mode = 'in'; acc.email = em || acc.email || '';
+        say('الإيميل ده عليه حساب بالفعل. اكتب كلمة السر وهتدخل.', '');
+        return;
+      }
+      if (act === 'signin' && /user-not-found/.test(code)) {
+        acc.mode = 'up'; acc.email = em || acc.email || '';
+        say('مفيش حساب بالإيميل ده. اكتب كلمة سر جديدة وأعملك حساب.', '');
+        return;
+      }
+      say('', errText(e));
+    });
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-acc]'); if (!b) return;
     var a = b.getAttribute('data-acc');
-    if (a === 'mode-in' || a === 'mode-up') { acc.mode = a === 'mode-up' ? 'up' : 'in'; acc.msg = acc.err = ''; again(); return; }
+    if (a === 'mode-in' || a === 'mode-up') { acc.email = val('acc-email') || acc.email || ''; acc.mode = a === 'mode-up' ? 'up' : 'in'; acc.msg = acc.err = ''; again(); return; }
     if (a === 'signin' || a === 'signup') {
       var em = val('acc-email'), pw = (document.getElementById('acc-pass') || {}).value || '';
+      acc.email = em;
       if (!em || !pw) { say('', 'اكتب الإيميل وكلمة السر'); return; }
-      run(startAuth().then(function () { return load(); }).then(function () { return a === 'signup' ? window.MIHFB.signUp(em, pw) : window.MIHFB.signIn(em, pw); })); return;
+      run(startAuth().then(function () { return load(); }).then(function () { return a === 'signup' ? window.MIHFB.signUp(em, pw) : window.MIHFB.signIn(em, pw); }), a, em); return;
     }
     if (a === 'google') {
       /* the modular SDK is the path that works inside Android Chrome: it keeps
