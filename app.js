@@ -23612,3 +23612,92 @@ window.MP_NOFIT = 1;
   window.addEventListener('hashchange', function () { setTimeout(show, 300); });
   window.MIH_NOTIF_SHOW = show;
 })();
+
+/* ---- «جولة سريعة» — a real guide page, not the old tips sheet ----
+   Six things a new person actually does, one line each, with a small icon.
+   Opens from المزيد; nothing pops up on first open. */
+(function () {
+  'use strict';
+  var ITEMS = [
+    ['i-quran', 'اقرأ من المصحف', 'افتح المصحف واقلب الصفحة بإصبعك، أفقي أو عمودي.'],
+    ['i-hifz', 'احفظ وسمّع', 'اختر نطاقاً من الآيات وسمّعه على نفسك، والخطأ يظهر لك.'],
+    ['i-adhan', 'اضبط الأذان', 'اختر المؤذن والتنبيهات، والأذان يوصلك حتى لو التطبيق مقفول.'],
+    ['i-azkar', 'أذكارك اليومية', 'اضغط الدايرة تزيد العدد، وعلامة الصح لما تخلص.'],
+    ['i-qibla', 'قبلتك ومواقيتك', 'المواقيت محسوبة لمدينتك، والقبلة تشتغل من غير نت.'],
+    ['i-user', 'حسابك', 'سجّل دخولك لمزامنة تقدّمك، والتطبيق شغال من غير حساب.']
+  ];
+  function svg(name) {
+    var map = {
+      'i-quran': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/>',
+      'i-hifz': '<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>',
+      'i-adhan': '<path d="M4 18v-6a8 8 0 0 1 16 0v6"/><path d="M4 18h16"/><path d="M12 3v2"/>',
+      'i-azkar': '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+      'i-qibla': '<path d="M12 21s7-5.2 7-10a7 7 0 1 0-14 0c0 4.8 7 10 7 10z"/><circle cx="12" cy="11" r="2.4"/>',
+      'i-user': '<circle cx="12" cy="8.6" r="3.6"/><path d="M5 20c1.5-3.6 4.2-5.2 7-5.2s5.5 1.6 7 5.2"/>'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (map[name] || '') + '</svg>';
+  }
+  function html() {
+    var rows = ITEMS.map(function (it, i) {
+      return '<li class="gd-row"><span class="gd-ico">' + svg(it[0]) + '</span>' +
+        '<span class="gd-tx"><b>' + it[1] + '</b><span>' + it[2] + '</span></span>' +
+        '<span class="gd-n">' + (i + 1) + '</span></li>';
+    }).join('');
+    return '<div class="gd-bar"><button class="gd-x" type="button" aria-label="إغلاق">×</button>' +
+      '<span class="gd-ttl">جولة سريعة</span><span class="gd-sub">ست خطوات تبدأ بها</span></div>' +
+      '<div class="gd-body"><ol class="gd-list">' + rows + '</ol>' +
+      '<button class="gd-done" type="button">ابدأ من الرئيسية</button></div>';
+  }
+  function open() {
+    close();
+    var w = document.createElement('div');
+    w.id = 'guide-page';
+    w.innerHTML = html();
+    document.body.appendChild(w);
+    w.querySelector('.gd-x').addEventListener('click', close);
+    w.querySelector('.gd-done').addEventListener('click', function () { close(); location.hash = '#/home'; });
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function close() {
+    var w = document.getElementById('guide-page');
+    if (w) w.remove();
+    document.documentElement.style.overflow = '';
+  }
+  window.MIH_GUIDE = open;
+  try {
+    var st = document.createElement('style');
+    st.textContent =
+      '#guide-page{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#FBF7EC;color:#1D2B24;font-family:inherit}' +
+      '#guide-page .gd-bar{position:relative;flex:0 0 auto;padding:9px 16px 8px;background:#0F2A45;color:#FBF7EC;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:2px solid #B08D4F}' +
+      '#guide-page .gd-ttl{font-size:15.5px;font-weight:800;letter-spacing:.2px}' +
+      '#guide-page .gd-sub{font-size:11.5px;color:#D8C79C}' +
+      '#guide-page .gd-x{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#FBF7EC;font-size:19px;line-height:1}' +
+      '#guide-page .gd-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px))}' +
+      '#guide-page .gd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}' +
+      '#guide-page .gd-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E6DCC4;border-radius:12px;padding:7px 10px}' +
+      '#guide-page .gd-ico{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#F4EDDC;color:#0F2A45}' +
+      '#guide-page .gd-ico svg{width:19px;height:19px}' +
+      '#guide-page .gd-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}' +
+      '#guide-page .gd-tx b{font-size:13.5px;color:#0F2A45}' +
+      '#guide-page .gd-tx span{font-size:11.5px;line-height:1.45;color:#4B5A66}' +
+      '#guide-page .gd-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#0F2A45;color:#FBF7EC;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}' +
+      '#guide-page .gd-done{margin:8px 2px 0;width:calc(100% - 4px);border:0;border-radius:12px;padding:11px;background:#0F2A45;color:#FBF7EC;font:800 14px/1 inherit}' +
+      '.more-guide-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid rgba(0,0,0,.07)}';
+    document.head.appendChild(st);
+  } catch (e) { }
+  /* the المزيد entry: appended to the more list once it is on screen */
+  function addRow() {
+    if ((location.hash || '').indexOf('#/more') !== 0) return;
+    var view = document.querySelector('.view') || document.body;
+    if (view.querySelector('.more-guide-row')) return;
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'more-guide-row';
+    row.innerHTML = '<span style="width:34px;height:34px;border-radius:10px;background:#F4EDDC;color:#0F2A45;display:flex;align-items:center;justify-content:center">' + svg('i-quran') + '</span>' +
+      '<span style="flex:1;text-align:start;font-weight:700">جولة سريعة في محرابي</span><span style="color:#8A7448">›</span>';
+    row.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    view.appendChild(row);
+  }
+  setInterval(addRow, 800);
+  window.addEventListener('hashchange', function () { setTimeout(addRow, 200); });
+})();
