@@ -785,7 +785,7 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0;
   opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .16s linear;will-change:transform}
 #mvi .mvi-cell.on{opacity:1;z-index:1;pointer-events:auto}
-#mvi .mvi-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:3px}
+#mvi .mvi-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:0}
 #mvi .mvi-stage.is-zoom{overflow:auto;touch-action:pan-x pan-y}
 #mvi .mvi-stage.is-zoom .mvi-fit{width:auto;height:auto;max-width:none;max-height:none;overflow:visible}
 #mvi .mvi-stage.is-zoom .mvi-cell{position:static;display:block;opacity:1;transition:none}
@@ -795,6 +795,8 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi[data-mode="page"] .mvi-flowwrap{display:none}
 #mvi[data-mode="flow"] .mvi-fit{display:none}
 #mvi[data-mode="flow"] .mvi-stage{padding:0}
+/* the plate fills the screen width, edge to edge, as he has it now */
+#mvi[data-mode="page"] .mvi-stage{padding:0}
 #mvi .mvi-mk{position:absolute;pointer-events:none;z-index:2}
 #mvi .mvi-mk i{position:absolute;width:13px;height:13px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #B8862F;background:rgba(215,180,122,.22);box-sizing:border-box}
 #mvi[data-mode="flow"] .mvi-blk{position:relative;margin:0 auto;padding:6px 0 0}
@@ -812,7 +814,7 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-step{display:flex;gap:3px;flex:0 0 auto}
 #mvi .mvi-step button{width:30px;height:28px;border-radius:8px;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:var(--mv-ink);font-size:16px;line-height:1;padding:0}
 #mvi .mvi-play{display:flex;align-items:center;gap:6px;padding:5px 8px 7px}
-#mvi .mvi-rec{flex:1 1 auto;min-width:0;height:32px;border-radius:9px;border:1px solid var(--mv-line);background:rgba(255,255,255,.05);color:var(--mv-ink);font:inherit;font-size:12px;padding:0 8px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mvi .mvi-rec{flex:1 1 auto;min-width:0;min-height:32px;border-radius:9px;border:1px solid var(--mv-line);background:rgba(255,255,255,.05);color:var(--mv-ink);font:inherit;font-size:11.5px;line-height:1.2;padding:3px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}
 #mvi .mvi-pb{width:40px;height:34px;border-radius:10px;border:1px solid var(--mv-gold);background:rgba(215,180,122,.14);color:#E8C888;font-size:15px;line-height:1;padding:0}
 #mvi .mvi-pb2{width:32px;height:32px;border-radius:9px;border:1px solid var(--mv-line);background:rgba(255,255,255,.05);color:var(--mv-ink);font-size:13px;line-height:1;padding:0}
 #mvi .mvi-pg{font-size:12px;font-weight:700;min-width:56px;text-align:center;direction:ltr}
