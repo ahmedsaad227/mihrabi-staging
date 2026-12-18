@@ -411,6 +411,26 @@
       }
     } catch (e) { box.style.fontSize = size + 'px'; }
 
+    /* self-check: if the sheet narrowed after this pass (the app re-renders the
+       view under us), the type chosen for the wider frame still overflows. Scale
+       it to the width we actually have and repeat until the widest line fits. */
+    try {
+      for (var att = 0; att < 4; att++) {
+        var widest = 0, mw2 = box.clientWidth - 5;
+        for (var z0 = 0; z0 < lns.length; z0++) {
+          var sw0 = lns[z0].scrollWidth;
+          if (sw0 > widest) widest = sw0;
+        }
+        if (!widest || widest <= mw2 || mw2 < 40) break;
+        var cur0 = parseFloat(box.style.fontSize) || size;
+        var nxt = Math.floor((cur0 * mw2 / widest) * 4) / 4;
+        if (nxt >= cur0) nxt = Math.floor((cur0 - 0.5) * 4) / 4;
+        if (nxt < 8) nxt = 8;
+        box.style.fontSize = nxt + 'px';
+        size = nxt;
+        if (nxt <= 8) break;
+      }
+    } catch (e2) { }
     box.__fw = box.clientWidth;
     FIT[box.__fkey || 'page'] = { fs: size, pad: pad, ov: 'hidden' };
     return true;
@@ -763,8 +783,8 @@
        reader opened on while the deferred build moves the page under it */
     var hdrS = R.mode === 'page' ? pageRange(R.page)[0].s : (R.cur.s || 1);
     R.el.sura.textContent = T('سورة ', 'Surah ') + d.name(hdrS);
-    R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz) +
-      ' · ' + T('صفحة ', 'Page ') + arNum(p) + T(' من ', ' of ') + arNum(d.total);
+    /* one page number only, printed under the sheet; the header carries the juz */
+    R.el.sub.textContent = T('الجزء ', 'Juz ') + arNum(R.mode === 'page' ? juzOfPage(p) : R.juz);
     R.el.pos.textContent = arNum(p) + ' / ' + arNum(d.total);
     try {
       var qfx = document.getElementById('mv2-qfs');
