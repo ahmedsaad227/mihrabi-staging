@@ -25673,3 +25673,12 @@ window.MP_NOFIT = 1;
     playing: function () { return els.filter(function (o) { return o && !o.paused && !o.ended; }).length; }
   };
 })();
+/* his ask: التصفح التلقائي is out of the mushaf menu for good - the small icon owns it,
+   and the minutes live inside that icon's panel, not in the menu */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.id = 'mih-ab-menu-cleanup';
+  st.textContent = '#mvi-dw [data-mvi="d-auto"],#mvi-dw [data-mvi="autotog"],#mvi-af{display:none!important}';
+  document.head.appendChild(st);
+})();
