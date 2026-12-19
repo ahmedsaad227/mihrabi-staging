@@ -3365,14 +3365,33 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the page itself moves, with the next page stacked underneath so the frame is never empty */
   var plateOverlay = null, platePos = 0;
   function pad3(n) { var s = String(n); while (s.length < 3) s = '0' + s; return s; }
+  /* the src of any page image the app is already holding: the visible plate, or the neighbour it
+     warmed into the other cell. A saved page is a blob: URL, so its address cannot be written out. */
+  function plateImgSrc(p) {
+    var imgs = document.querySelectorAll('#mvi-stage img[data-p]'), i, u;
+    for (i = 0; i < imgs.length; i++) {
+      if (imgs[i].getAttribute('data-p') !== String(p)) continue;
+      u = imgs[i].getAttribute('src') || imgs[i].src || '';
+      if (u) return u;
+    }
+    return '';
+  }
+  /* fall back to building the address only when the app is not already holding that page */
+  function plateGuessSrc(p) {
+    var cur = document.getElementById('mvi-img');
+    var s = cur && (cur.getAttribute('src') || cur.src || '');
+    if (s && /\d{3}\.jpg/.test(s)) return s.replace(/(\d{3})\.jpg/, pad3(p) + '.jpg');
+    var base = window.MIH_PAGE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    return base + 'p/' + pad3(p) + '.jpg';
+  }
   function plateStart() {
     var st = plateStage(); if (!st) return;
     var cur = document.getElementById('mvi-img'); if (!cur) return;
     var cell = cur.closest ? (cur.closest('.mvi-cell') || cur.parentNode) : cur.parentNode;
     var src = cur.getAttribute('src') || cur.src || '';
-    if (!/\d{3}\.jpg/.test(src)) return;                 /* not an addressable page: leave the page alone */
+    if (!src) return;
     var n = curPage();
-    var nextSrc = src.replace(/(\d{3})\.jpg/, pad3(n + 1) + '.jpg');
+    var nextSrc = plateImgSrc(n + 1) || (n < (MIH.mushafPageCount ? MIH.mushafPageCount() : 604) ? plateGuessSrc(n + 1) : '');
     /* the plate's own rendered rect, not its cell: the cell is taller and the image is scaled inside
        it, so matching the cell made the page grow the moment play was pressed */
     var r = cur.getBoundingClientRect();
@@ -3387,8 +3406,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var a = document.createElement('img');
     a.src = src; a.alt = ''; a.style.cssText = 'display:block;width:' + pw + 'px;height:' + ph + 'px';
     var b2 = document.createElement('img');
-    b2.src = nextSrc; b2.alt = ''; b2.style.cssText = 'display:block;width:' + pw + 'px;height:' + ph + 'px';
-    stack.appendChild(a); stack.appendChild(b2);
+    b2.src = nextSrc || src; b2.alt = ''; b2.style.cssText = 'display:block;width:' + pw + 'px;height:' + ph + 'px';
+    if (nextSrc) stack.appendChild(a), stack.appendChild(b2); else stack.appendChild(a);
     clip.appendChild(stack);
     /* the page is under body{zoom:1.04}, and a fixed child of body inherits that zoom: the window is
        attached to <html> instead, where the rect measured on the plate is the rect it renders at */
@@ -3419,7 +3438,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function plateScroll(dt) {
     if (!plateOverlay) plateStart();
-    if (!plateOverlay) return;
+    if (!plateOverlay) {
+      /* never look dead: if the page cannot be taken over, say it in the bar instead of doing nothing */
+      var lb0 = document.getElementById('ab-label');
+      if (lb0 && lb0.getAttribute('data-ab-fail') !== '1') {
+        lb0.setAttribute('data-ab-fail', '1');
+        lb0.textContent = MIH.isAr && MIH.isAr() ? 'مش قادر أحرك الصفحة دي' : 'Cannot move this page';
+      }
+      return;
+    }
     if (!plateOverlay.h) {
       var hh = plateOverlay.first.clientHeight || plateOverlay.first.getBoundingClientRect().height || 0;
       if (!hh) return;                                    /* still loading */
@@ -3823,6 +3850,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { MIH.abSetSpeed(e.key === 'ArrowRight' ? 1 : -1); }
     if (e.key === 'Escape') { MIH.abStop(); }
   });
+
+  /* while a run is going the page is not dragged by hand: it travels only at the pace he set */
+  function plateDragBlock(e) {
+    if (!MIH._abOn || MIH._abPaused) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('#mvi-stage')) { if (e.cancelable) e.preventDefault(); }
+  }
+  document.addEventListener('touchmove', plateDragBlock, { passive: false, capture: true });
+  document.addEventListener('wheel', plateDragBlock, { passive: false, capture: true });
 })();
 
 /* home-slim: keep nine tiles on the home, one strip for the next prayer, one row for today's times */
