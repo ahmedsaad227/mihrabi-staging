@@ -1156,6 +1156,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     el.className = 'zikr-banner';
     /* explicit colours: the shared rule once painted pale text on a cream box */
     el.style.background = '#244B69'; el.style.color = '#F8F4EC';
+    el.style.zIndex = '200'; el.style.isolation = 'isolate';
+    el.style.opacity = '1'; el.style.animation = 'none';
+    el.style.boxShadow = '0 10px 30px rgba(0,0,0,.35)';
     el.innerHTML = '<div class="zikr-banner-head"><b>' + MIH.esc(title) + '</b>' +
       '<button class="zikr-banner-x" data-action="zikr-close" aria-label="' + MIH.esc(MIH.t('close') || 'إغلاق') + '">✕</button></div>' +
       '<div class="zikr-banner-text">' + MIH.esc(text) + '</div>' +
@@ -25045,4 +25048,83 @@ window.MP_NOFIT = 1;
     if (!el) return;
     setTimeout(function () { if (!st.open) MIH.rdrBar.open(); }, 60);
   });
+})();
+
+/* ---------- الذكر الآلي: the dhikr of the current waqt, with its own counter ----------
+   Content comes from the app's own Hisn al-Muslim data (window.MIH_AZKAR) with its citation.
+   Nothing is typed here. If there is no dhikr to show, nothing is mounted at all, and the
+   banner never appears on the mushaf page. */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH) return;
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function st() {
+    var s = MIH.state.zikrWaqt;
+    if (!s || s.d !== dayKey()) { s = MIH.state.zikrWaqt = { d: dayKey(), idx: 0, n: 0, done: [] }; MIH.save(); }
+    if (!Array.isArray(s.done)) s.done = [];
+    return s;
+  }
+  /* which set of adhkar belongs to this hour: morning 4-11, evening 12-3 */
+  MIH.zikrWaqtCat = function (d) {
+    var h = (d || new Date()).getHours();
+    var ar = MIH.isAr();
+    if (h >= 4 && h < 12) return { cat: 0, label: ar ? 'أذكار الصباح' : 'Morning adhkar' };
+    return { cat: 0, label: ar ? 'أذكار المساء' : 'Evening adhkar' };
+  };
+  MIH.zikrWaqtNext = function () {
+    var s = st(), w = MIH.zikrWaqtCat(), cat = (MIH.azkar || [])[w.cat];
+    if (!cat || !cat.i || !cat.i.length) return null;
+    for (var i = s.idx; i < cat.i.length; i++) {
+      if (s.done.indexOf(i) === -1) { s.idx = i; return { cat: w.cat, idx: i, item: cat.i[i], label: w.label, catName: cat.n }; }
+    }
+    return { done: true, label: w.label };
+  };
+  MIH.zikrWaqtShow = function () {
+    var w = MIH.zikrWaqtCat();
+    var nx = MIH.zikrWaqtNext();
+    if (!nx) return null;
+    if (nx.done) {
+      return MIH.zikrBanner(w.label, MIH.isAr() ? 'خلصت أذكار النهاردة ✓' : 'You finished today\u2019s adhkar ✓', '');
+    }
+    var s = st(), it = nx.item, src = (MIH.azkarSrc && MIH.azkarSrc[nx.cat + ':' + nx.idx]) || '';
+    var total = parseInt(it.c, 10) || 1;
+    var got = (s.n || 0);
+    var ar = MIH.isAr();
+    var el = MIH.zikrBanner(nx.label + ' · ' + MIH.arNum(nx.idx + 1) + '/' + MIH.arNum(((MIH.azkar || [])[nx.cat] || {}).i.length), it.t, src);
+    if (!el) return null;
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px';
+    bar.innerHTML =
+      '<button data-zw="count" style="font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid rgba(248,244,236,.45);background:rgba(248,244,236,.12);color:#F8F4EC">' +
+      (ar ? 'سبّح ' : 'Count ') + '<b class="num">' + MIH.arNum(Math.min(got, total)) + '/' + MIH.arNum(total) + '</b></button>' +
+      '<button data-zw="next" style="font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid rgba(248,244,236,.45);background:transparent;color:#F8F4EC">' +
+      (ar ? 'تم، اللي بعده' : 'Done, next') + '</button>';
+    el.appendChild(bar);
+    return el;
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-zw]') : null;
+    if (!b) return;
+    var s = st(), nx = MIH.zikrWaqtNext();
+    if (!nx || nx.done) return;
+    var total = parseInt(nx.item.c, 10) || 1;
+    if (b.getAttribute('data-zw') === 'count') {
+      s.n = Math.min(total, (s.n || 0) + 1);
+      if (s.n >= total) { s.done.push(nx.idx); s.idx = nx.idx + 1; s.n = 0; }
+      MIH.save();
+      MIH.zikrWaqtShow();
+    } else {
+      s.done.push(nx.idx); s.idx = nx.idx + 1; s.n = 0;
+      MIH.save();
+      MIH.zikrWaqtShow();
+    }
+  });
+  /* the reminder tick asks for the waqt dhikr instead of a generic short one */
+  var prevTick = MIH.zikrAutoNext;
+  MIH.zikrAutoNext = function () {
+    var nx = MIH.zikrWaqtNext();
+    if (nx && !nx.done) return { t: nx.item.t, c: nx.cat, i: nx.idx };
+    return prevTick ? prevTick.apply(this, arguments) : null;
+  };
 })();
