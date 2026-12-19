@@ -8540,6 +8540,31 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     el.dataset.busy = '1';
     el.classList.add('busy');
     el.textContent = '0%';
+    /* one tap, one line: what the app can tell about its own download path before it starts */
+    (function () {
+      var ND = MIH.dlNative && MIH.dlNative();
+      if (!ND || !ND.dlSelfCheck) return;
+      var row0 = el.closest('.rec-row');
+      var old0 = document.getElementById('dl-self'); if (old0) old0.remove();
+      var line = document.createElement('div');
+      line.id = 'dl-self';
+      line.style.cssText = 'font-size:11.5px;opacity:.92;margin:6px 2px 0;line-height:1.7;direction:ltr;text-align:left';
+      line.textContent = 'checking…';
+      if (row0 && row0.parentNode) row0.parentNode.insertBefore(line, row0.nextSibling);
+      setTimeout(function () {
+        var out = {};
+        try { out = JSON.parse(ND.dlSelfCheck(audioUrl(rid, n)) || '{}'); } catch (x) { }
+        var parts = [];
+        parts.push('service ' + (out.service ? 'ok' : 'FAIL'));
+        parts.push('notif ' + (out.perm ? 'ok' : 'denied'));
+        parts.push('write ' + (out.writable ? 'ok' : 'FAIL'));
+        parts.push('reach ' + (out.http > 0 ? ('HTTP ' + out.http) : 'FAIL'));
+        if (out.httpErr) parts.push('(' + out.httpErr + ')');
+        if (out.dirErr) parts.push('(' + out.dirErr + ')');
+        if (out.free) parts.push('free ' + Math.round(out.free / 1048576) + ' MB');
+        line.textContent = parts.join(' · ');
+      }, 60);
+    })();
     MIH.dlSurah(rid, n, function (pct, got, state, tries) {
       /* a download carried on from where it stopped says so instead of freezing at a number */
       if (tries > 0 || state === 'paused') el.textContent = (MIH.isAr() ? 'بيكمل من حيث وقف · ' : 'Resuming · ') + MIH.arNum(pct) + '%';
@@ -8558,10 +8583,25 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       }
       var sum = document.getElementById('dl-sum'); if (sum) sum.outerHTML = MIH.dlSummary();
       MIH.toast(t('dlSaved'));
-    }).catch(function () {
+    }).catch(function (e) {
       el.dataset.busy = '0';
       el.classList.remove('busy'); el.textContent = '↓';
-      MIH.toast(t('dlFail'));
+      /* the row carries the cause, in words and with the raw string, so a screenshot is enough */
+      var why = dlReason(e);
+      var raw = String((e && e.message) || '');
+      var row1 = el.closest('.rec-row');
+      if (row1) {
+        var sub1 = row1.querySelector('.rec-sub');
+        if (sub1) {
+          var oldw = sub1.querySelector('.dl-why'); if (oldw) oldw.remove();
+          var b1 = document.createElement('b');
+          b1.className = 'dl-why';
+          b1.style.cssText = 'color:#F3C9C9;font-weight:600';
+          b1.textContent = ' · ' + why + (raw ? ' [' + raw + ']' : '');
+          sub1.appendChild(b1);
+        }
+      }
+      MIH.toast(why + (raw ? ' · ' + raw : ''));
     });
   });
 
@@ -10785,6 +10825,18 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
 
   /* one surah, with a real progress figure from the bytes that arrived */
+  /* a failed download says why, in his language, instead of a percentage that stopped */
+  function dlReason(e) {
+    var ar = MIH.isAr();
+    var m = String((e && e.message) || e || '');
+    if (m === 'service') return ar ? 'خدمة التنزيل ما اشتغلتش — اقفل التطبيق وافتحه تاني' : 'The download service did not start - close the app and open it again';
+    if (m === 'storage') return ar ? 'المساحة على الجهاز مش كفاية للسورة دي' : 'There is not enough space on the device for this surah';
+    if (m === 'network') return ar ? 'التنزيل وقف — اتأكد من الاتصال وجرب تاني' : 'The download stopped - check the connection and try again';
+    if (m === 'no-reciter') return ar ? 'القارئ ده مش متاح' : 'That reciter is not available';
+    if (m.indexOf('stopped @') === 0) return ar ? ('التنزيل وقف عند: ' + m.slice(11)) : ('Download stopped at: ' + m.slice(11));
+    return t('dlFail');
+  }
+
   MIH.dlSurah = function (rid, n, onProgress, signal) {
     var url = audioUrl(rid, n);
     if (!url) return Promise.reject(new Error('no-reciter'));
@@ -10794,7 +10846,10 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var ND = MIH.dlNative();
     if (ND) {
       try {
-        if (ND.quranDl(JSON.stringify([{ rid: String(rid), n: n, url: url }]))) {
+        var started = false;
+        try { started = !!ND.quranDl(JSON.stringify([{ rid: String(rid), n: n, url: url }])); } catch (e3) { started = false; }
+        if (!started) return Promise.reject(new Error('service'));
+        if (started) {
           return new Promise(function (resolve, reject) {
             var t0 = Date.now(), lastPct = 0;
             var iv = setInterval(function () {
@@ -10818,7 +10873,10 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
               if (onProgress) onProgress(lastPct, mine ? (st.got || 0) : 0, st.paused ? 'paused' : 'running', 0);
               if (!st.busy && !st.paused && !mine && Date.now() - t0 > 8000) {
                 clearInterval(iv);
-                reject(new Error('dl-stopped'));
+                /* the service records where it stopped and the raw error; carry both out */
+                var _why = 'dl-stopped';
+                try { if (st.stage || st.err) _why = 'stopped @ ' + (st.stage || 'unknown') + ': ' + (st.err || 'no error text'); } catch (e3) { }
+                reject(new Error(_why));
                 return;
               }
               if (Date.now() - t0 > 60 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
