@@ -7137,8 +7137,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (a === 'mp-tafsir') { close(); openTafsir(s, an); return; }
     if (a === 'mp-trans') { close(); openTr(s, an); return; }
     if (a === 'mp-audio') {
-      if (MIH.playAyah) MIH.playAyah(s, an);
+      /* استماع brings up the reader audio bar on this surah */
       close();
+      if (MIH.rdrBar) { MIH.rdrBar.open(s); return; }
+      if (MIH.playAyah) MIH.playAyah(s, an);
       return;
     }
     if (a === 'mp-na') {
@@ -24769,3 +24771,182 @@ window.MP_NOFIT = 1;
 })();
 
 /* home tiles: disc 55px, art 25px, tighter gaps (2026-12-18) */
+
+/* ---------- reader audio bar ----------
+   One bar, reused: it comes up from الصوتيات or from استماع in the ayah menu and stays
+   while he moves through the mushaf. The reciter list is the library's own list, so the
+   reciter he just downloaded from is always selectable here. Playback pauses auto turn
+   and leaves it paused, so the page never moves under the recitation. */
+(function () {
+  'use strict';
+  var MIH = window.MIH;
+  if (!MIH) return;
+  var st = { open: false, rid: null, n: 1, playing: false, speed: 1, rep: 'off', gear: false, au: null, dl: 0 };
+
+  function recs() { return window.MIH_RECITERS || []; }
+  function byId(id) { var l = recs(); for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(id)) return l[i]; return null; }
+  function rname(r) { if (!r) return ''; return MIH.isAr() ? (r.ar || r.en) : (r.en || r.ar); }
+  function sname(n) { try { return MIH.isAr() ? MIH.quran.s[n - 1][0] : (MIH.quran.s[n - 1][2] || MIH.quran.s[n - 1][1]); } catch (e) { return ''; } }
+  function arn(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+  function save() { try { MIH.state.rdrAudio = { rid: st.rid, n: st.n, speed: st.speed, rep: st.rep }; MIH.save(); } catch (e) { } }
+  function load() {
+    var s = (MIH.state && MIH.state.rdrAudio) || {};
+    var first = recs()[0];
+    st.rid = s.rid || (first ? first.id : null);
+    st.n = s.n || 1; st.speed = s.speed || 1; st.rep = s.rep || 'off';
+  }
+  function url() { var r = byId(st.rid); return r ? MIH.reciterUrl(r, st.n) : ''; }
+
+  function style() {
+    if (document.getElementById('rdr-css')) return;
+    var s = document.createElement('style'); s.id = 'rdr-css';
+    s.textContent =
+      '#rdr-bar{position:fixed;left:8px;right:8px;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px));z-index:70;max-width:560px;margin:0 auto;' +
+      'background:#244B69;color:#F8F4EC;border:1px solid rgba(201,162,74,.55);border-radius:16px;padding:8px 10px;box-shadow:0 6px 22px rgba(0,0,0,.22);font-size:13px}' +
+      '#rdr-bar .rdr-t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;opacity:.95;margin-bottom:6px}' +
+      '#rdr-bar .rdr-row{display:flex;align-items:center;justify-content:space-between;gap:6px}' +
+      '#rdr-bar button{font:inherit;background:transparent;border:0;color:inherit;padding:6px 7px;border-radius:10px;cursor:pointer;line-height:1}' +
+      '#rdr-bar button:disabled{opacity:.35}' +
+      '#rdr-bar button.on{background:rgba(201,162,74,.22)}' +
+      '#rdr-bar .rdr-p{background:rgba(248,244,236,.14);min-width:42px;font-size:15px}' +
+      '#rdr-bar .rdr-x{opacity:.85}' +
+      '#rdr-gear{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}' +
+      '#rdr-gear label{display:flex;align-items:center;gap:6px;justify-content:space-between;background:rgba(248,244,236,.08);border-radius:10px;padding:6px 8px}' +
+      '#rdr-gear select{font:inherit;font-size:12px;max-width:112px;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.45);border-radius:8px;padding:3px 4px}' +
+      'body.rdr-on .view{padding-bottom:118px}' +
+      'body.rdr-on #ab-resume{bottom:calc(var(--nav-h,64px) + 118px)}';
+    document.head.appendChild(s);
+  }
+
+  function audio() {
+    if (st.au) return st.au;
+    var a = new Audio(); a.preload = 'none';
+    a.addEventListener('ended', onEnded);
+    a.addEventListener('error', function () {
+      st.playing = false; paint();
+      if (MIH.toast) MIH.toast(MIH.isAr() ? 'الملف الصوتي مش متاح دلوقتي' : 'Audio unavailable');
+    });
+    st.au = a; return a;
+  }
+  function pauseAutoTurn() {
+    try { if (MIH.abRunning && MIH.abRunning() && MIH.abPaused && !MIH.abPaused()) MIH.abPause(); } catch (e) { }
+  }
+  function src() { return url(); }
+  function play() {
+    var u = src(); if (!u) return;
+    var a = audio();
+    if (a.getAttribute('data-k') !== st.rid + ':' + st.n) {
+      a.setAttribute('data-k', st.rid + ':' + st.n);
+      a.src = u;
+    }
+    a.playbackRate = st.speed;
+    pauseAutoTurn();
+    var pr = a.play();
+    if (pr && pr.then) pr.then(function () { st.playing = true; paint(); }, function () { st.playing = false; paint(); });
+    else { st.playing = true; paint(); }
+  }
+  function pause() { var a = audio(); try { a.pause(); } catch (e) { } st.playing = false; paint(); }
+  function onEnded() {
+    if (st.rep === 'surah') { try { audio().currentTime = 0; } catch (e) { } play(); return; }
+    if (st.n < 114) { st.n++; save(); play(); return; }
+    st.playing = false; paint();
+  }
+  function step(d) {
+    st.n = Math.max(1, Math.min(114, st.n + d)); save();
+    if (st.playing) play(); else paint();
+  }
+  function download() {
+    var btn = document.getElementById('rdr-dl');
+    st.dl = 1;
+    MIH.dlSurah(st.rid, st.n, function (pct, got, state, tries) {
+      var el = document.getElementById('rdr-dl'); if (!el) return;
+      el.textContent = (tries > 0 || state === 'paused') ? '⤓ ' + arn(pct) + '%' : '⤓ ' + arn(pct) + '%';
+    }).then(function () {
+      var el = document.getElementById('rdr-dl'); if (el) el.textContent = '✓';
+      if (MIH.toast) MIH.toast(MIH.isAr() ? 'اتنزلت على جهازك' : 'Saved on your device');
+    }, function () {
+      var el = document.getElementById('rdr-dl'); if (el) el.textContent = '⤓';
+      if (MIH.toast) MIH.toast(MIH.isAr() ? 'التنزيل ما كملش' : 'The download did not finish');
+    });
+  }
+
+  function paint() {
+    if (!st.open) return;
+    style();
+    var ar = MIH.isAr();
+    var box = document.getElementById('rdr-bar');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'rdr-bar'; box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', ar ? 'مشغل الصوت' : 'Audio player');
+      document.body.appendChild(box);
+      document.body.classList.add('rdr-on');
+    }
+    var r = byId(st.rid);
+    var h = '<div class="rdr-t"><span>' + MIH.esc(sname(st.n)) + ' · ' + MIH.esc(rname(r)) + '</span>' +
+      '<button class="rdr-x" data-rdr="close" aria-label="' + (ar ? 'إغلاق المشغل' : 'Close the player') + '">✕</button></div>' +
+      '<div class="rdr-row">' +
+      '<button data-rdr="prev"' + (st.n <= 1 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة السابقة' : 'Previous surah') + '">⏮</button>' +
+      '<button class="rdr-p" data-rdr="toggle" aria-label="' + (st.playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')) + '">' + (st.playing ? '❚❚' : '▶') + '</button>' +
+      '<button data-rdr="next"' + (st.n >= 114 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة التالية' : 'Next surah') + '">⏭</button>' +
+      '<button data-rdr="dl" id="rdr-dl" aria-label="' + (ar ? 'نزل السورة' : 'Download this surah') + '">⤓</button>' +
+      '<button data-rdr="gear" class="' + (st.gear ? 'on' : '') + '" aria-label="' + (ar ? 'إعدادات التشغيل' : 'Playback settings') + '">⚙</button>' +
+      '</div>';
+    if (st.gear) {
+      var recOpts = recs().map(function (x) {
+        return '<option value="' + x.id + '"' + (String(x.id) === String(st.rid) ? ' selected' : '') + '>' + MIH.esc(rname(x)) + '</option>';
+      }).join('');
+      var spd = [0.75, 1, 1.25, 1.5, 2].map(function (v) {
+        return '<option value="' + v + '"' + (v === st.speed ? ' selected' : '') + '>' + (v === 1 ? '1×' : v + '×') + '</option>';
+      }).join('');
+      h += '<div id="rdr-gear">' +
+        '<label>' + (ar ? 'القارئ' : 'Reciter') + ' <select id="rdr-rec">' + recOpts + '</select></label>' +
+        '<label>' + (ar ? 'السرعة' : 'Speed') + ' <select id="rdr-spd">' + spd + '</select></label>' +
+        '<label>' + (ar ? 'التكرار' : 'Repeat') + ' <select id="rdr-rep">' +
+        '<option value="off"' + (st.rep === 'off' ? ' selected' : '') + '>' + (ar ? 'بدون' : 'Off') + '</option>' +
+        '<option value="surah"' + (st.rep === 'surah' ? ' selected' : '') + '>' + (ar ? 'السورة' : 'Surah') + '</option>' +
+        '</select></label>' +
+        '<label>' + (ar ? 'السورة' : 'Surah') + ' <select id="rdr-num">' +
+        (function () { var o = ''; for (var i = 1; i <= 114; i++) o += '<option value="' + i + '"' + (i === st.n ? ' selected' : '') + '>' + arn(i) + ' · ' + MIH.esc(sname(i)) + '</option>'; return o; })() +
+        '</select></label></div>';
+    }
+    box.innerHTML = h;
+  }
+
+  MIH.rdrBar = {
+    open: function (n) {
+      load();
+      if (n) st.n = Math.max(1, Math.min(114, parseInt(n, 10) || 1));
+      st.open = true; save(); paint();
+      if (MIH.stopAyah) { try { MIH.stopAyah(); } catch (e) { } }
+      play();
+      return true;
+    },
+    close: function () { if (st.au) { try { st.au.pause(); } catch (e) { } } st.playing = false; st.open = false; var b = document.getElementById('rdr-bar'); if (b) b.remove(); document.body.classList.remove('rdr-on'); },
+    isOpen: function () { return st.open; }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-rdr]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-rdr');
+    if (a === 'close') MIH.rdrBar.close();
+    else if (a === 'toggle') { if (st.playing) pause(); else play(); }
+    else if (a === 'prev') step(-1);
+    else if (a === 'next') step(1);
+    else if (a === 'dl') download();
+    else if (a === 'gear') { st.gear = !st.gear; paint(); }
+  });
+  document.addEventListener('change', function (ev) {
+    var t2 = ev.target; if (!t2 || !t2.id) return;
+    if (t2.id === 'rdr-rec') { st.rid = t2.value; save(); if (st.playing) play(); else paint(); }
+    else if (t2.id === 'rdr-spd') { st.speed = parseFloat(t2.value) || 1; save(); if (st.au) st.au.playbackRate = st.speed; paint(); }
+    else if (t2.id === 'rdr-rep') { st.rep = t2.value; save(); paint(); }
+    else if (t2.id === 'rdr-num') { st.n = parseInt(t2.value, 10) || 1; save(); if (st.playing) play(); else paint(); }
+  });
+  /* الصوتيات from the menu brings the same bar up */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-to^="#/reciters"], [data-to^="#/audio"], [data-to^="#/library"], [data-to^="#/lib"]') : null;
+    if (!el) return;
+    setTimeout(function () { if (!st.open) MIH.rdrBar.open(); }, 60);
+  });
+})();
