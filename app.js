@@ -8389,12 +8389,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       '<audio id="rec-audio" controls preload="none" style="width:100%;margin-top:8px"></audio>' +
       '</div>' +
       '<div class="dl-batch" id="dl-batch">' +
-        '<button class="btn btn-block" data-action="dl-all" data-rid="' + r.id + '">' + esc(t('dlAllBtn')) + '</button>' +
-        '<div class="dl-prog is-hidden" id="dl-prog">' +
-          '<div class="dl-bar"><i id="dl-bar-fill"></i></div>' +
-          '<div class="sub" id="dl-prog-txt"></div>' +
-          '<button class="btn btn-sm btn-ghost" data-action="dl-stop">' + esc(t('dlStop')) + '</button>' +
-        '</div>' +
+        '<button class="btn btn-block" data-action="dl-pick" data-rid="' + r.id + '">' + esc(MIH.isAr() ? 'نزّل جزءًا أو سورًا' : 'Download a juz or surahs') + '</button>' +
+        '<div class="sub" style="margin:6px 2px 0">' + esc(MIH.isAr() ? 'بتشوف الحجم قبل ما تبدأ، واللي ينزل يفضل على الجهاز.' : 'You see the size before it starts, and what you keep stays on the device.') + '</div>' +
       '</div>' +
       (MIH.dlSummary ? MIH.dlSummary() : '') +
       '<div class="card" style="padding:6px 10px 210px" id="rec-surahs">' + rows + '</div>' +
@@ -8528,6 +8524,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* "نزل المصحف كامل": one surah after another with a real progress bar, and a
      stop button that keeps whatever already finished */
   document.addEventListener('click', function (e) {
+    var pk = e.target.closest ? e.target.closest('[data-action="dl-pick"]') : null;
+    if (pk && MIH.recPicker) { MIH.recPicker(pk.getAttribute('data-rid')); return; }
     var el = e.target.closest ? e.target.closest('[data-action="dl-all"]') : null;
     if (!el || el.dataset.busy === '1' || !MIH.dlAll) return;
     var view = document.querySelector('[data-reciter]');
@@ -10877,6 +10875,120 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* the small summary that sits above the surah list */
   /* dl-sum-removed: the owner does not want the on-device storage line
      or its clear button on the reciter page */
+
+  /* ---- what to keep on the device: pick juz, see the real size before it starts ---- */
+  var JUZ_SURAHS = {"1":[1,2],"2":[2],"3":[2,3],"4":[3,4],"5":[4],"6":[4,5],"7":[5,6],"8":[6,7],"9":[7,8],"10":[8,9],"11":[9,10],"12":[10,11,12],"13":[12,13,14],"14":[14,15,16],"15":[16,17,18],"16":[18,19,20],"17":[20,21,22],"18":[22,23,24,25],"19":[25,26,27],"20":[27,28,29],"21":[29,30,31,32,33],"22":[33,34,35,36],"23":[36,37,38,39],"24":[39,40,41],"25":[41,42,43,44,45],"26":[45,46,47,48,49,50,51],"27":[51,52,53,54,55,56,57],"28":[57,58,59,60,61,62,63,64,65,66],"29":[66,67,68,69,70,71,72,73,74,75,76,77],"30":[77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102],"31":[103,104,105,106,107,108,109,110,111,112,113,114]};
+  var SIZE_MEM = {};
+  function sizeKey(rid) { return 'mihrabi.rec.size.' + rid; }
+  function sizeMap(rid) {
+    if (SIZE_MEM[rid]) return SIZE_MEM[rid];
+    var m = {};
+    try { m = JSON.parse(localStorage.getItem(sizeKey(rid)) || '{}') || {}; } catch (e) { m = {}; }
+    SIZE_MEM[rid] = m; return m;
+  }
+  function sizeSave(rid) { try { localStorage.setItem(sizeKey(rid), JSON.stringify(sizeMap(rid))); } catch (e) { } }
+  function sizeOf(rid, n) { return sizeMap(rid)[n] || 0; }
+  function probeSizes(rid, need, onTick) {
+    var m = sizeMap(rid), todo = need.filter(function (n) { return !m[n]; });
+    if (!todo.length) { if (onTick) onTick(0, 0); return Promise.resolve(m); }
+    var done = 0, total = todo.length, chain = Promise.resolve();
+    todo.forEach(function (n) {
+      chain = chain.then(function () {
+        var u = '';
+        try {
+          var L = window.MIH_RECITERS || [];
+          for (var i = 0; i < L.length; i++) if (String(L[i].id) === String(rid)) { u = MIH.reciterUrl(L[i], n); break; }
+        } catch (e) { u = ''; }
+        if (!u) return;
+        return fetch(u, { method: 'HEAD' }).then(function (res) {
+          var c = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+          if (c) m[n] = c;
+        }).catch(function () { }).then(function () {
+          done++;
+          if (done % 6 === 0) sizeSave(rid);
+          if (onTick) onTick(done, total);
+        });
+      });
+    });
+    return chain.then(function () { sizeSave(rid); return m; });
+  }
+  function mb(b) { return (b / 1048576).toFixed(b > 10485760 ? 0 : 1) + ' MB'; }
+  function freeSpace() {
+    if (!navigator.storage || !navigator.storage.estimate) return Promise.resolve(null);
+    return navigator.storage.estimate().then(function (e) {
+      return e && e.quota ? Math.max(0, e.quota - (e.usage || 0)) : null;
+    }).catch(function () { return null; });
+  }
+  MIH.recPicker = function (rid) {
+    var ar = MIH.isAr(), chosen = {};
+    var body = '<div class="sub" id="pk-status"></div><div id="pk-list"></div>' +
+      '<div class="pk-foot"><div class="sub" id="pk-sum"></div>' +
+      '<button class="btn btn-block" id="pk-go" disabled>' + MIH.esc(ar ? 'ابدأ التنزيل' : 'Start download') + '</button></div>';
+    MIH.sheet(ar ? 'نزّل ما تحفظه' : 'Keep on the device', body);
+    function render() {
+      var rows = '';
+      for (var j = 1; j <= 30; j++) {
+        var list = JUZ_SURAHS[j] || [], have = 0, bytes = 0;
+        list.forEach(function (n) { if (sizeOf(rid, n)) bytes += sizeOf(rid, n); if (MIH.dlHas && MIH.dlHas(rid, n)) have++; });
+        rows += '<label class="pk-row"><input type="checkbox" data-j="' + j + '"' + (chosen[j] ? ' checked' : '') + '>' +
+          '<span class="pk-n">' + MIH.esc(ar ? 'الجزء ' + MIH.arNum(j) : 'Juz ' + j) + '</span>' +
+          '<span class="pk-s num">' + (bytes ? mb(bytes) : '\u2014') + (have ? ' \u00b7 ' + MIH.arNum(have) + '/' + MIH.arNum(list.length) : '') + '</span></label>';
+      }
+      var box = document.getElementById('pk-list'); if (box) box.innerHTML = rows;
+      sum();
+    }
+    function chosenSurahs() {
+      var set = {};
+      Object.keys(chosen).forEach(function (j) { if (chosen[j]) (JUZ_SURAHS[j] || []).forEach(function (n) { set[n] = 1; }); });
+      return Object.keys(set).map(Number).filter(function (n) { return !(MIH.dlHas && MIH.dlHas(rid, n)); });
+    }
+    function sum() {
+      var list = chosenSurahs(), bytes = 0, unknown = 0;
+      list.forEach(function (n) { var s = sizeOf(rid, n); if (s) bytes += s; else unknown++; });
+      freeSpace().then(function (free) {
+        var el = document.getElementById('pk-sum'); if (!el) return;
+        el.textContent = (ar ? 'هتنزل ' + MIH.arNum(list.length) + ' سورة \u00b7 ' : list.length + ' surahs \u00b7 ') +
+          (unknown ? (ar ? 'أحجام لسه بتتحسب \u00b7 ' : 'sizes pending \u00b7 ') : mb(bytes) + ' \u00b7 ') +
+          (free != null ? (ar ? 'المتاح على الجهاز ' : 'free on device ') + mb(free) : '');
+        var go = document.getElementById('pk-go');
+        if (go) {
+          var short = free != null && bytes > free;
+          go.disabled = !list.length || short;
+          go.textContent = short ? (ar ? 'المساحة مش كافية' : 'Not enough space') : (ar ? 'ابدأ التنزيل' : 'Start download');
+        }
+      });
+    }
+    var iv = setInterval(render, 900);
+    var all = []; for (var n = 1; n <= 114; n++) all.push(n);
+    probeSizes(rid, all, function (d, tot) {
+      var st = document.getElementById('pk-status');
+      if (st) st.textContent = tot ? (ar ? 'بنجيب الأحجام ' + MIH.arNum(d) + ' / ' + MIH.arNum(tot) : 'Reading sizes ' + d + ' / ' + tot) : '';
+    }).then(function () { var st = document.getElementById('pk-status'); if (st) st.textContent = ''; render(); });
+    var listEl = document.getElementById('pk-list');
+    if (listEl) listEl.addEventListener('change', function (e) {
+      var j = e.target && e.target.getAttribute && e.target.getAttribute('data-j');
+      if (!j) return;
+      chosen[j] = !!e.target.checked; sum();
+    });
+    var goEl = document.getElementById('pk-go');
+    if (goEl) goEl.addEventListener('click', function () {
+      var list = chosenSurahs(), i = 0, ok = 0, bad = 0;
+      goEl.disabled = true;
+      function step() {
+        if (i >= list.length) {
+          clearInterval(iv);
+          MIH.toast(ar ? 'خلصنا ' + MIH.arNum(ok) + ' سورة' : 'Done: ' + ok + (bad ? ', ' + bad + ' failed' : ''));
+          if (MIH.render) MIH.render();
+          return;
+        }
+        var n2 = list[i++];
+        goEl.textContent = (ar ? 'بننزل ' : 'Downloading ') + MIH.arNum(i) + ' / ' + MIH.arNum(list.length);
+        MIH.dlSurah(rid, n2).then(function () { ok++; step(); }, function () { bad++; step(); });
+      }
+      step();
+    });
+  };
+
   MIH.dlSummary = function () { return ''; };
 })();
 
