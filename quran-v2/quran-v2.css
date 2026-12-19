@@ -1032,6 +1032,8 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mv2 .dp-frame{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
 #mv2 .dp-body{
   position:absolute; direction:rtl;
+  left:5.556%; right:7.778%; top:5.758%; bottom:7%;
+  display:flex; flex-direction:column; justify-content:space-between;
   text-align:justify; text-align-last:justify;
   -webkit-text-size-adjust:none; text-size-adjust:none;
   font-family:'Elgharib Quran', serif !important;
@@ -1042,10 +1044,11 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
   text-rendering:auto; font-feature-settings:normal; font-kerning:normal;
   letter-spacing:0; word-spacing:normal;
 }
+#mv2 .dp-body > *:last-child{ margin-bottom:0 !important; }
 #mv2 .dp-body .dp-p{ margin:0 !important; padding:0 !important; text-align:justify; text-align-last:center; }
 #mv2 .dp-band{
   display:flex; align-items:center; gap:8px;
-  height:20px; margin:7px 0 3px; direction:rtl;
+  height:18px; margin:3px 0 2px; direction:rtl;
 }
 #mv2 .dp-band::before, #mv2 .dp-band::after{
   content:''; flex:1 1 auto; height:1px;
@@ -1067,3 +1070,22 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
   color:#241E16 !important;
   margin:1px 0 3px;
 }
+
+/* full-screen reading: the page owns the screen, one tap brings the chrome back */
+html.dp-imm #mv2 .mv2-bar,
+html.dp-imm #mv2 .mv2-foot,
+html.dp-imm #mv2 .mv2-quick,
+html.dp-imm nav#nav,
+html.dp-imm #nav.nav{ display:none !important; }
+html.dp-imm #app.app{ height:var(--dp-h,100vh) !important; padding-bottom:0 !important; }
+html.dp-imm #mv2{ height:var(--dp-h,100vh) !important; }
+html.dp-imm #mv2 #mv2-stage{ height:var(--dp-h,100vh) !important; flex:1 1 auto !important; }
+html.dp-imm #mv2 .mv2-pg{ padding:0 !important; }
+html.dp-imm #mv2 .mv2-track{ height:100% !important; max-height:var(--dp-h,100vh) !important; }
+html.dp-imm #mv2 .mv2-pg{ height:100% !important; max-height:var(--dp-h,100vh) !important; }
+html.dp-imm #mv2 .mv2-sheet.dp-on{ height:calc(100% - 6px) !important; max-height:calc(var(--dp-h,100vh) - 6px) !important; }
+/* the drawn page is sized to the sheet: the app's page zoom would scale it past
+   the screen, so the drawn page is never transformed */
+html.dp-imm #mv2 .mv2-sheet.dp-on{ transform:none !important; }
+#mv2 .mv2-sheet.dp-on{ transform:none !important; }
+html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; }

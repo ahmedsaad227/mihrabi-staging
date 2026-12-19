@@ -198,7 +198,7 @@
      a foot cartouche with the page number, and the page's text set in one
      fixed size for all 604 pages. Surah openings carry their own band and
      basmala. Nothing here changes the data, the bookmarks or the page model. */
-  var DP = { fs: 18.5, lh: 1.35, side: 26, sideR: 34, top: 40, bot: 40, G: '#A9853F', G2: '#C6A860', CREAM: '#FBF6EC', INK: '#241E16' };
+  var DP = { fs: 20.5, lh: 1.35, side: 20, sideR: 28, top: 38, bot: 38, G: '#A9853F', G2: '#C6A860', CREAM: '#FBF6EC', INK: '#241E16' };
 
   function dpFrame(W, H, o) {
     o = o || {};
@@ -254,12 +254,12 @@
     s += '<g transform="translate(' + (W / 2) + ',' + (DP.top - 10.5) + ')"><circle r="4.4" fill="none" stroke="' + G + '" stroke-width="0.7"/><path d="M 0 -4.4 q 2.6 2.6 0 4.4 q -2.6 -1.8 0 -4.4" fill="' + G2 + '"/><circle r="0.9" fill="' + G + '"/></g>';
     /* side marker */
     var my = Math.round(H * 0.4725);
-    s += '<rect x="' + (W - 21) + '" y="' + (my - 42) + '" width="19" height="84" fill="' + CREAM + '"/>';
-    s += '<path d="M ' + (W - 11.5) + ' ' + (my - 42) + ' q 9.5 6 9.5 13 v 58 q 0 7 -9.5 13 q -9.5 -6 -9.5 -13 v -58 q 0 -7 9.5 -13 z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="0.8"/>';
-    s += '<text x="' + (W - 11.5) + '" y="' + (my - 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.juzLbl || '') + '</text>';
-    s += '<text x="' + (W - 11.5) + '" y="' + (my - 1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.juzNum || '') + '</text>';
-    s += '<text x="' + (W - 11.5) + '" y="' + (my + 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.hizbLbl || '') + '</text>';
-    s += '<text x="' + (W - 11.5) + '" y="' + (my + 29) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.hizb || '') + '</text>';
+    s += '<rect x="' + (W - 18) + '" y="' + (my - 42) + '" width="16" height="84" fill="' + CREAM + '"/>';
+    s += '<path d="M ' + (W - 10) + ' ' + (my - 42) + ' q 8 6 8 13 v 58 q 0 7 -8 13 q -8 -6 -8 -13 v -58 q 0 -7 8 -13 z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="0.8"/>';
+    s += '<text x="' + (W - 10) + '" y="' + (my - 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.juzLbl || '') + '</text>';
+    s += '<text x="' + (W - 10) + '" y="' + (my - 1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.juzNum || '') + '</text>';
+    s += '<text x="' + (W - 10) + '" y="' + (my + 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.hizbLbl || '') + '</text>';
+    s += '<text x="' + (W - 10) + '" y="' + (my + 29) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.hizb || '') + '</text>';
     /* foot band */
     s += '<path d="M 21 ' + (H - DP.bot) + ' H ' + (W - 21) + '" stroke="' + G + '" stroke-width="0.8" fill="none"/>';
     s += '<rect x="26" y="' + (H - DP.bot) + '" width="' + (W - 52) + '" height="24" fill="' + CREAM + '"/>';
@@ -303,7 +303,15 @@
     }
     flush();
     if (!out) return '';
-    var sura = d.name(rg[0].s) || '';
+    /* the header names every surah the page opens, as the print does */
+    var names = [rg[0].s], seen = {};
+    seen[rg[0].s] = 1;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].a === 1 && !seen[list[i].s]) { seen[list[i].s] = 1; names.push(list[i].s); }
+    }
+    var suraTxt = '';
+    for (i = 0; i < names.length; i++) suraTxt += (i ? ' \u0648' : '') + d.name(names[i]);
+    var sura = suraTxt || '';
     var juzN = juzOfPage(p);
     var o = {
       sura: T('سورة', 'Surah') + ' ' + sura,
@@ -315,13 +323,69 @@
     return '<div class="dp" data-dp="' + p + '">' + dpFrame(360, 660, o) + '<div class="dp-body">' + out + '</div></div>';
   }
 
+  /* ---- full-screen reading (DRAWN_PAGE_V1) ----
+     The page owns the screen while he is on it: the app bar, the foot bar, the
+     quick strip and the bottom tabs step out of the way, and one tap on the page
+     brings them back. Nothing else about the view changes. */
+  function dpImmersive(on) {
+    try {
+      var h = document.documentElement;
+      /* the shell carries a zoom: a 100vh box is taller than the screen by that
+         factor, so the page height is set in real CSS pixels instead */
+      var z = 1;
+      try { z = parseFloat(getComputedStyle(document.body).zoom) || 1; } catch (e1) { z = 1; }
+      h.style.setProperty('--dp-h', (Math.round(window.innerHeight / z * 100) / 100) + 'px');
+      if (on) h.classList.add('dp-imm'); else h.classList.remove('dp-imm');
+      var pb = R.el.pbox || [], i;
+      for (i = 0; i < pb.length; i++) if (pb[i] && R.rendered && R.rendered[i + 1]) { drawnFit(pb[i]); fitPage(pb[i]); }
+      setTimeout(function () {
+        var pb2 = R.el.pbox || [];
+        for (var j = 0; j < pb2.length; j++) if (pb2[j] && R.rendered && R.rendered[j + 1]) { drawnFit(pb2[j]); fitPage(pb2[j]); }
+      }, 60);
+    } catch (e) { }
+  }
+
+  (function dpInstall() {
+    function interactive(el) {
+      while (el && el !== document.body) {
+        var t = (el.tagName || '').toLowerCase();
+        if (t === 'button' || t === 'a' || t === 'input' || t === 'select' || t === 'textarea') return true;
+        var c = (el.className && el.className.toString) ? el.className.toString() : '';
+        if (/mv2-(menu|sheetmenu|bar|foot|quick|dur|qbtn|fbtn|fsbtn|pgdiv|track)/.test(c)) return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+    document.addEventListener('click', function (e) {
+      var stage = document.getElementById('mv2-stage');
+      if (!stage || !stage.contains(e.target)) return;
+      if (!stage.querySelector('.dp')) return;
+      if (interactive(e.target)) return;
+      dpImmersive(!document.documentElement.classList.contains('dp-imm'));
+    }, true);
+    function arm() {
+      var st = document.getElementById('mv2-stage');
+      if (!st) return false;
+      if (!document.documentElement.classList.contains('dp-imm')) dpImmersive(true);
+      return true;
+    }
+    var mo = new MutationObserver(function () { if (arm()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    if (document.readyState !== 'loading') setTimeout(arm, 0);
+  })();
+
   /* the sheet's real box decides the frame's coordinate space */
   function drawnFit(box) {
     try {
       var dp = box.querySelector('.dp');
       if (!dp) return;
       var sheet = box.closest ? box.closest('.mv2-sheet') : null;
-      if (sheet) sheet.classList.add('dp-on');
+      if (sheet) {
+        sheet.classList.add('dp-on');
+        /* the drawn page is already sized to the sheet: the app's page zoom would
+           scale it past the screen, so it is neutralised for this page only */
+        try { sheet.style.setProperty('transform', 'none', 'important'); } catch (e2) { }
+      }
       var W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
       if (!W || !H) return;
       /* the frame is drawn in a fixed 360x660 design space and stretched to the
@@ -330,10 +394,26 @@
       var kx = W / 360, ky = H / 660;
       var body = dp.querySelector('.dp-body');
       if (body) {
-        body.style.left = (DP.side * kx) + 'px'; body.style.right = (DP.sideR * kx) + 'px';
-        body.style.top = (DP.top * ky) + 'px'; body.style.bottom = (DP.bot * ky) + 'px';
-        body.style.setProperty('--dp-fs', (window.MIH_DP_FS || DP.fs) + 'px');
-        body.style.setProperty('--dp-lh', String(window.MIH_DP_LH || DP.lh));
+        /* the insets live in CSS as percentages of the page, so they follow the
+           sheet at every size instead of a measurement taken mid-layout */
+        var fs = window.MIH_DP_FS || DP.fs, lh = window.MIH_DP_LH || DP.lh;
+        body.style.setProperty('--dp-fs', fs + 'px');
+        body.style.setProperty('--dp-lh', String(lh));
+        /* a short page spreads its own lines over the text height the way the
+           print does - the type size never changes, only the leading */
+        try {
+          var base = fs * lh;
+          body.style.lineHeight = base + 'px';
+          var avail = body.clientHeight, hh = body.scrollHeight;
+          if (hh > 0 && hh < avail - 4) {
+            var lines = Math.max(1, Math.round(hh / base));
+            var extra = (avail - hh) / lines;
+            var newLH = Math.min(base + extra, fs * 1.9);
+            body.style.lineHeight = newLH + 'px';
+            /* spreading must never push a page past the paper */
+            if (body.scrollHeight > avail) body.style.lineHeight = base + 'px';
+          }
+        } catch (e3) { }
       }
     } catch (e) { }
   }
