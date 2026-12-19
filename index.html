@@ -108,6 +108,7 @@
 
   --nav-h: 68px;
   --ease: cubic-bezier(.22, .61, .36, 1);
+  --scrim: rgba(31, 47, 64, .16);
 }
 
 [data-theme="dark"] {
@@ -126,6 +127,7 @@
   --gold-100: #2A2A1C;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -14px rgba(0, 0, 0, .7);
   --shadow-lg: 0 2px 8px rgba(0, 0, 0, .5), 0 30px 60px -30px #000;
+  --scrim: rgba(6, 20, 14, .5);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -534,7 +536,7 @@ table.times tr.today td { background: rgba(184, 145, 47, .08); font-weight: 700;
 /* ---------- bottom sheet ---------- */
 .sheet-back {
   position: fixed; inset: 0; z-index: 80;
-  background: rgba(31, 47, 64, .16);
+  background: var(--scrim, rgba(31, 47, 64, .16));
   display: flex; align-items: flex-end; justify-content: center;
   animation: fade .18s var(--ease);
 }
@@ -1115,7 +1117,7 @@ table.times tr.today td { background: rgba(184, 145, 47, .08); font-weight: 700;
 /* ---------- bottom sheet ---------- */
 .sheet-back {
   position: fixed; inset: 0; z-index: 80;
-  background: rgba(31, 47, 64, .16);
+  background: var(--scrim, rgba(31, 47, 64, .16));
   display: flex; align-items: flex-end; justify-content: center;
   animation: fade .18s var(--ease);
 }
@@ -2346,7 +2348,7 @@ html:root:root,html:root:root[data-theme]{--bg:#F8F4EC;--bg-2:#F8F4EC;--surface:
 --cg-bar1:#F8F4EC;--cg-bar2:#F8F4EC;--cg-on-bar:#1F2F40;--cg-gold-a:#B8C7D4;--cg-gold-b:#B8C7D4;--cg-card:#F8F4EC;--cg-row:#F8F4EC;--cg-ink-gold:#1F2F40;--cg-paper:#F8F4EC;--gk:#B8C7D4;--gk-ink:#1F2F40}
 
 /* dark switch stopgap: same four colours, inverted */
-html:root:root[data-theme="dark"]{--bg:#2D5877;--bg-2:#2D5877;--surface:#2D5877;--surface-2:#2D5877;--ink:#F8F4EC;--ink-2:#F8F4EC;--muted:rgba(245,246,242,.74);--line:rgba(184,199,212,.55);--line-2:rgba(184,199,212,.35);--green-900:#F8F4EC;--green-800:#F8F4EC;--green-700:#F8F4EC;--green-600:#F8F4EC;--gold-600:#B8C7D4;--gold-500:#B8C7D4;--cg-bar1:#2D5877;--cg-bar2:#2D5877;--cg-on-bar:#F8F4EC;--cg-card:#2D5877;--cg-row:#2D5877;--cg-paper:#2D5877;--cg-ink-gold:#F8F4EC}
+html:root:root[data-theme="dark"]{--bg:#2D5877;--bg-2:#2D5877;--surface:#2D5877;--surface-2:#2D5877;--ink:#F8F4EC;--ink-2:#F8F4EC;--muted:rgba(245,246,242,.86);--line:rgba(184,199,212,.55);--line-2:rgba(184,199,212,.35);--green-900:#F8F4EC;--green-800:#F8F4EC;--green-700:#F8F4EC;--green-600:#F8F4EC;--gold-600:#B8C7D4;--gold-500:#B8C7D4;--cg-bar1:#2D5877;--cg-bar2:#2D5877;--cg-on-bar:#F8F4EC;--cg-card:#2D5877;--cg-row:#2D5877;--cg-paper:#2D5877;--cg-ink-gold:#F8F4EC}
 html:root:root html,html:root:root body{font-family:'CairoV','Cairo',system-ui,sans-serif}
 html:root:root body{background:var(--bg);color:var(--ink)}
 html:root:root body *,html:root:root body *::before,html:root:root body *::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -2984,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="09def81e">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=09def81e">
+<script src="data/rub.js"></script><meta name="mih-build" content="bd2527ba">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=bd2527ba">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3055,9 +3057,9 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=09def81e" defer></script>
+<script src="app.js?v=bd2527ba" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=09def81e" defer></script>
+<script src="quran-v2/quran-v2.js?v=bd2527ba" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3167,6 +3169,7 @@ html:root:root[data-theme="dark"] .ab-label{color:#DCE9E1!important}
 /* the reading line stays put and the page slides under it */
 html:root:root .ab-line{position:fixed!important;top:45vh!important;left:0!important;right:0!important;height:0!important;transform:none!important;z-index:6}
 html:root:root:root:root body #ab-bar[data-ab-plate="1"] .ab-label{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.5!important;font-size:11.5px!important}
+html:root:root:root:root body.mp-on.mih-auto-run.mp-zen .ab-bar,html:root:root:root:root body.mp-on.mih-auto-run.mp-idle .ab-bar{display:flex!important}
 html:root:root:root:root body #mvi-stage .ab-line{display:block!important;position:absolute!important;top:0!important;left:4px!important;right:4px!important;height:0!important;transform:none!important;z-index:6}
 /* one layer per page, promoted only while it moves (set from script) */
 html:root:root #mp-sheet,html:root:root #mp-stage{backface-visibility:hidden}
@@ -3708,10 +3711,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=09def81e"></script>
+<script src="quran-img.js?v=bd2527ba"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=09def81e"></script>
+<script src="tajweed-check.js?v=bd2527ba"></script>
 </body>
 
 
@@ -3725,4 +3728,15 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 .pk-n{flex:1}
 .pk-s{font-size:12px;color:var(--muted)}
 .pk-foot{background:var(--surface);padding:10px 2px 4px;border-top:1px solid var(--line)}
+
+/* ---------- dark (navy) companions for the pieces repainted for the light page ---------- */
+html:root:root[data-theme="dark"] .field-hint,html:root:root[data-theme="dark"] .note,html:root:root[data-theme="dark"] .footer-note,html:root:root[data-theme="dark"] .made-by{color:#DCE7F0!important}
+html:root:root[data-theme="dark"] .prayer-name small,html:root:root[data-theme="dark"] .zk-tab{color:#DCE7F0!important}
+html:root:root[data-theme="dark"] .zk-q-k{color:#F4E2BC!important;border-color:rgba(244,226,188,.6)!important}
+html:root:root[data-theme="dark"] .zk-tab.is-on{background:#3A5876!important;color:#F8F4EC!important;border-color:#D7B47A!important}
+html:root:root[data-theme="dark"] .prayer-row.current .prayer-now{background:#D7B47A!important;color:#12241E!important}
+html:root:root[data-theme="dark"] .ab-bar.on .ab-play{background:#D7B47A!important;color:#12241E!important}
+html:root:root[data-theme="dark"] .ab-play{background:#2A3B4E!important;color:#F8F4EC!important;border-color:#D7B47A!important}
+html:root:root[data-theme="dark"] .surah-meta,html:root:root[data-theme="dark"] body .row-sub,html:root:root[data-theme="dark"] body .row-sub span{color:#D5CFBE!important}
+html:root:root[data-theme="dark"] .more-guide-row,html:root:root[data-theme="dark"] .more-guide-row span{color:#E6DFCE!important}
 </style>

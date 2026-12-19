@@ -601,7 +601,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   var DEFAULTS = {
     lang: 'ar',
-    theme: 'light',
+    theme: 'dark',
     city: { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', auto: false },
     method: 'Egypt',
     madhab: 'shafi',
@@ -1440,6 +1440,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       MIH.journeyCard() +
       '<div class="footer-note">' + esc(t('footer')) + '</div>' +
       '<div class="made-by">' + esc(t('madeBy')) + '</div>' +
+      /* the build this page is actually running: a stale copy on the phone can no longer hide */
+      '<div class="made-by" id="mih-build-line" style="opacity:.6;letter-spacing:.6px">build ' + esc((document.querySelector('meta[name="mih-build"]') || {}).content || '?') + '</div>' +
       '</div>';
   };
 
@@ -2444,6 +2446,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<span class="row-sub">' + esc(t('msNoSource')) + '</span></span></div>' +
       row('data-action="ms-audio"', t('msAudio'), t('msAudioSub')) +
       row('data-action="toggle-translation"', t('msTr'), '') +
+      row('data-action="toggle-theme"', t('msNight'), '', '<span class="row-chev">' + (MIH.state.theme === 'dark' ? '✓' : '‹') + '</span>') +
       row('data-action="ms-tajweed"', 'ألوان التجويد', MIH.state.tajweed ? 'مفعلة' : 'غير مفعلة', sw('ms-tj-sw', !!MIH.state.tajweed)) +
       (MIH.state.tajweed ? tjLegend() : '') +
 
@@ -3541,6 +3544,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.abStart = function () {
     var r = route();
     if (!(isReader(r) || isPage(r))) { MIH.toast(t('abNoView')); return; }
+    /* it must never look dead: if the page is not there to read, say so in the bar itself */
+    if (!pageHost()) {
+      var lbx = document.getElementById('ab-label');
+      if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'الصفحة لسه بتحمل — جرب تاني' : 'The page is still loading - try again';
+      return;
+    }
     MIH._abOn = true; MIH._abPaused = false;
     resetPage(false);
     startLoop();
@@ -3548,6 +3557,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     plateChrome(true);
     MIH.abRefreshBar();
     label();
+    /* an immediate, visible change on the same tap: the label counts down and the fill moves */
+    try {
+      var lb1 = document.getElementById('ab-label');
+      if (lb1 && !MIH._abPaused) lb1.textContent = (MIH.isAr && MIH.isAr() ? 'يتصفح… ' : 'Browsing… ') + t('abPageWord') + ' ' + arNum(curPage());
+      paintFill();
+    } catch (e) { }
   };
 
   MIH.abPause = function () {
@@ -4504,7 +4519,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '<div class="field"><span class="field-label">' + esc(t('theme')) + '</span>' +
           '<div class="seg">' +
           '<button data-action="theme" data-v="light" aria-pressed="' + (MIH.state.theme === 'light') + '">' + esc(t('themeLight')) + '</button>' +
-          '</div></div>' +
+          '<button data-action="theme" data-v="dark" aria-pressed="' + (MIH.state.theme === 'dark') + '">' + esc(t('themeDark')) + '</button>' +
+          '<button data-action="theme" data-v="auto" aria-pressed="' + (MIH.state.theme === 'auto') + '">' + esc(t('themeAuto')) + '</button></div></div>' +
         '<div class="field"><span class="field-label">' + esc(t('city')) + '<div class="field-hint">' + esc(MIH.state.city.tz) + '</div></span>' +
           '<input type="search" id="city-search" class="input" autocomplete="off" placeholder="' + esc(MIH.isAr() ? 'ابحث عن مدينة بالعربي أو الإنجليزي' : 'Search a city in Arabic or English') + '" style="width:100%;margin:0 0 6px">' +
           '<select data-action="city">' + cities + '</select></div>' +
@@ -6785,6 +6801,28 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function infoSheet(title, bodyHtml) {
     MIH.sheet(title, bodyHtml);
   }
+  /* he asked for white, on the navy panel, and for nothing softer: applied to the sheet
+     itself so it holds in both themes and for every element inside it */
+  function whiteOnNavy() {
+    var sh = document.getElementById('sheet');
+    if (!sh) return;
+    /* only on the navy theme: on the light theme the sheet is a light sheet with dark ink */
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (!isDark) {
+      sh.style.removeProperty('background'); sh.style.removeProperty('color');
+      var clear = sh.querySelectorAll('*');
+      for (var k = 0; k < clear.length; k++) clear[k].style.removeProperty('color');
+      return;
+    }
+    sh.style.setProperty('background', '#244B69', 'important');
+    sh.style.setProperty('color', '#FFFFFF', 'important');
+    var nodes = sh.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.tagName === 'SVG' || el.closest('svg')) continue;
+      el.style.setProperty('color', '#FFFFFF', 'important');
+    }
+  }
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
@@ -6794,7 +6832,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
       box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
-        
+        (whiteOnNavy(), '') +
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
     });
@@ -6824,7 +6862,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       var r = ok ? trText(code, s, a) : null;
       var fnTxt = r && r.fn ? '<div class="sub mp-fn">' + esc(r.fn) + '</div>' : '';
-      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) + 
+      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) + (whiteOnNavy(), '') + 
         (r ? '<div class="mp-tr-text" dir="' + (code === 'fr' || code.indexOf('a') >= 0 ? 'ltr' : 'ltr') + '">' + esc(r.t) + '</div>' + fnTxt
            : '<p class="sub">' + esc(ar ? 'تعذر تحميل الترجمة، تحقق من الاتصال.' : 'Could not load the translation. Check your connection.') + '</p>') +
         '<p class="sub" style="margin-top:10px">' + esc(credit) + '</p>';
@@ -10792,9 +10830,20 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
               var mine = (String(st.rid) === String(rid) && parseInt(st.n, 10) === parseInt(n, 10));
               if (mine) lastPct = Math.max(1, Math.min(99, parseInt(st.pct, 10) || 0));
               if (onProgress) onProgress(lastPct, mine ? (st.got || 0) : 0, st.paused ? 'paused' : 'running', 0);
-              if (!st.busy && !st.paused && !mine && Date.now() - t0 > 8000) {
+              /* Leaving the app or the page can stop the poller without stopping the service, and the
+                 service can be killed while the queue survives. Either way this does not give up: it
+                 kicks the service once more with the same job (Range resume picks up from the .part),
+                 and only reports a stop if that second attempt also finds nothing running. */
+              if (!st.busy && !st.paused && !st.err && Date.now() - t0 > 8000) {
+                if (!window.__dlKick) window.__dlKick = {};
+                var kk = String(rid) + ':' + String(n);
+                if (!window.__dlKick[kk]) {
+                  window.__dlKick[kk] = 1;
+                  try { ND.quranDl(JSON.stringify([{ rid: String(rid), n: n, url: url }])); } catch (e4) { }
+                  t0 = Date.now();
+                  return;
+                }
                 clearInterval(iv);
-                /* the service records where it stopped and the raw error; carry both out */
                 var _why = 'dl-stopped';
                 try { if (st.stage || st.err) _why = 'stopped @ ' + (st.stage || 'unknown') + ': ' + (st.err || 'no error text'); } catch (e3) { }
                 reject(new Error(_why));
@@ -16307,18 +16356,32 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   } catch (e) {}
 
   function applyTheme() {
-    /* one theme: he asked for a clear background and clear text everywhere, so the dark theme is gone.
-       A saved 'dark' or 'auto' from an older build is overwritten here, not honoured. */
-    MIH.state.theme = 'light';
-    document.documentElement.setAttribute('data-theme', 'light');
+    var th = MIH.state.theme;
+    var dark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#F8F4EC');
+    if (meta) meta.setAttribute('content', dark ? '#2D5877' : '#F8F4EC');
   }
   function applyLang() {
     document.documentElement.lang = MIH.lang();
     document.documentElement.dir = MIH.isRTL() ? 'rtl' : 'ltr';
   }
-  MIH.applyChrome = function () { applyTheme(); applyLang(); };
+  MIH.applyChrome = function () {
+    applyTheme(); applyLang();
+    /* the build this page is really running, under the maker line: a stale copy can no longer hide */
+    try {
+      var mbs = document.querySelectorAll('.made-by, .footer-note');
+      var mb = mbs.length ? mbs[mbs.length - 1] : null;
+      if (mb && !document.getElementById('mih-build-line')) {
+        var bd = document.createElement('div');
+        bd.id = 'mih-build-line';
+        bd.className = 'made-by';
+        bd.style.cssText = 'opacity:.6;letter-spacing:.6px;margin-top:2px';
+        bd.textContent = 'build ' + ((document.querySelector('meta[name="mih-build"]') || {}).content || '?');
+        mb.parentNode.insertBefore(bd, mb.nextSibling);
+      }
+    } catch (e) { }
+  };
 
   var NAV = [
     ['#/home', 'i-home', 'home'],
@@ -16386,6 +16449,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '</button>' +
       '<div class="topbar-spacer"></div>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
+      '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
 
       '</div>';
   }
@@ -17215,7 +17279,10 @@ MIH.render = render;
     }
     if (a === 'lang') { MIH.closeSheet(); MIH.state.lang = el.getAttribute('data-v'); MIH.state._prayerTab = MIH.state._prayerTab; saveAndRender(); return; }
     if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); saveAndRender(); return; }
-    if (a === 'toggle-theme') { MIH.state.theme = 'light'; saveAndRender(); return; }
+    if (a === 'toggle-theme') {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      MIH.state.theme = isDark ? 'light' : 'dark'; saveAndRender(); return;
+    }
     if (a === 'toggle-translation') { MIH.state.showTranslation = !MIH.state.showTranslation; saveAndRender(); return; }
     if (a === 'font') {
       MIH.state.fontStep = Math.max(-3, Math.min(6, (MIH.state.fontStep || 0) + parseInt(el.getAttribute('data-v'), 10)));
@@ -19300,12 +19367,6 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
 
   window.addEventListener('hashchange', function () { MIH._azHash = null; if (MIH.npLeave) MIH.npLeave(); render(); });
   applyTheme();
-  /* the plate surround is light now: navy was the old default, so an install that never chose a tint gets the light one */
-  try {
-    var _tint = localStorage.getItem('mihrabi.mvi.tint');
-    if (!_tint || _tint === 'navy') localStorage.setItem('mihrabi.mvi.tint', 'sand');
-    if (MIH.state.mvi && (!MIH.state.mvi.tint || MIH.state.mvi.tint === 'navy')) MIH.state.mvi.tint = 'sand';
-  } catch (e0) { }
   applyLang();
   if (!window.location.hash) window.location.hash = '#/home';
   /* every launch starts on Home, not wherever the last visit ended (a shared #/share link and automated tests are left alone) */
@@ -24156,7 +24217,7 @@ window.MP_NOFIT = 1;
       '#guide-page .gd-tx span{font-size:11.5px;line-height:1.45;color:#4B5A66;white-space:normal;overflow-wrap:anywhere}' +
       '#guide-page .gd-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#0F2A45;color:#FBF7EC;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}' +
       '#guide-page .gd-done{margin:8px 2px 0;width:calc(100% - 4px);border:0;border-radius:12px;padding:11px;background:#0F2A45;color:#FBF7EC;font:800 14px/1 inherit}' +
-      '.more-guide-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid rgba(0,0,0,.07)}';
+      '.more-guide-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line);background:transparent;border-left:0;border-right:0;border-bottom:0;color:var(--ink);width:100%;text-align:start;font:inherit}';
     document.head.appendChild(st);
   } catch (e) { }
   /* the المزيد entry: appended to the more list once it is on screen */
@@ -24181,8 +24242,8 @@ window.MP_NOFIT = 1;
   try {
     var st = document.createElement('style');
     st.textContent =
-      '.more-guide-row{color:#1F2F40 !important}' +
-      '.more-guide-row span{color:#1F2F40 !important}' +
+      '.more-guide-row{color:var(--ink) !important}' +
+      '.more-guide-row span{color:var(--ink) !important}' +
       '.surah-meta{color:#46596B !important}' +
       'html body .row-sub,html body .row-sub span{color:#46596B !important}';
     document.head.appendChild(st);
