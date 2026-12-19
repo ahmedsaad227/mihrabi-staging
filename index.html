@@ -1330,7 +1330,7 @@ html[dir="ltr"] .ab-fill { transform-origin: left center; }
 .ab-x { min-width: 46px; text-align: center; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
   direction: ltr; }
 .ab-bar.on { border-color: var(--green-600); }
-.ab-bar.on .ab-play { background: var(--gold-600); }
+.ab-bar.on .ab-play { background: var(--gold-500); color: var(--ink); }
 /* the visible continue button after a tap paused the run */
 .ab-resume { position: fixed; z-index: 65; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--nav-h) + 74px + env(safe-area-inset-bottom)); display: none;
@@ -2984,8 +2984,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f7079ab1">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f7079ab1">
+<script src="data/rub.js"></script><meta name="mih-build" content="09def81e">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=09def81e">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3055,9 +3055,9 @@ bt.onclick=function(){bt.textContent='...';var d=function(){location.reload()};v
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f7079ab1" defer></script>
+<script src="app.js?v=09def81e" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=f7079ab1" defer></script>
+<script src="quran-v2/quran-v2.js?v=09def81e" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3166,6 +3166,7 @@ html:root:root[data-theme="dark"] .ab-label{color:#DCE9E1!important}
 <style id="ab-perf">
 /* the reading line stays put and the page slides under it */
 html:root:root .ab-line{position:fixed!important;top:45vh!important;left:0!important;right:0!important;height:0!important;transform:none!important;z-index:6}
+html:root:root:root:root body #ab-bar[data-ab-plate="1"] .ab-label{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.5!important;font-size:11.5px!important}
 html:root:root:root:root body #mvi-stage .ab-line{display:block!important;position:absolute!important;top:0!important;left:4px!important;right:4px!important;height:0!important;transform:none!important;z-index:6}
 /* one layer per page, promoted only while it moves (set from script) */
 html:root:root #mp-sheet,html:root:root #mp-stage{backface-visibility:hidden}
@@ -3707,10 +3708,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f7079ab1"></script>
+<script src="quran-img.js?v=09def81e"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f7079ab1"></script>
+<script src="tajweed-check.js?v=09def81e"></script>
 </body>
 
 

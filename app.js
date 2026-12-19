@@ -3264,12 +3264,35 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       d.innerHTML = MIH.abBar();
       bar = d.firstChild;
       if (bar) { bar.setAttribute('data-ab-plate', '1'); document.body.appendChild(bar); }
+    } else if (bar.getAttribute('data-ab-plate') !== '1' && !bar.closest('.mp-view')) {
+      /* a rebuilt bar loses the marker; on the plate it is still ours */
+      bar.setAttribute('data-ab-plate', '1');
+    }
+    /* the bar's own hint sentence is too long for this bar: one short line while it is off */
+    if (!on && bar) {
+      var lb0 = document.getElementById('ab-label');
+      if (lb0) lb0.textContent = MIH.isAr && MIH.isAr() ? 'تصفح تلقائي' : 'Auto-browse';
     }
     if (on) { ensureLine(); }
     else {
       var ln = document.getElementById('ab-line');
       if (ln && ln.parentNode) ln.parentNode.removeChild(ln);
     }
+  }
+
+  /* ---------- the reading line (mushaf page) ---------- */
+  function ensureLine() {
+    var host = pageHost();
+    if (!host) return null;
+    var line = document.getElementById('ab-line');
+    if (!line) {
+      line = document.createElement('div');
+      line.id = 'ab-line';
+      line.className = 'ab-line';
+      line.setAttribute('aria-hidden', 'true');
+    }
+    if (line.parentNode !== host) host.appendChild(line);
+    return line;
   }
 
   function sweep(frac) {
@@ -3508,8 +3531,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
-    stopLoop(); clearHighlight(); screenLock(false); plateChrome(false);
+    stopLoop(); clearHighlight(); screenLock(false);
     MIH.abRefreshBar();
+    plateChrome(false);
     MIH.toast(t('abEnd'));
   }
 
@@ -3547,8 +3571,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
-    plateChrome(false);
     MIH.abRefreshBar();
+    plateChrome(false);
     if (!silent) MIH.toast(t('abStopped'));
   };
 
