@@ -21835,7 +21835,11 @@ document.addEventListener('click', function (e) {
     }
   }, true);
 
-  function play_(rid, n) { play(rid, n); }
+  function play_(rid, n) {
+    var pl = document.getElementById('rec-player');
+    if (pl) pl.classList.remove('is-hidden');
+    play(rid, n);
+  }
 
   /* the row replaces the native audio box: keep its markup out of the page */
   MIH.qpRow = function (rid) {
@@ -21863,7 +21867,7 @@ document.addEventListener('click', function (e) {
     var row = holder.firstChild;
     var player = document.getElementById('rec-player');
     if (player) {
-      player.classList.remove('is-hidden');
+      /* it stays hidden until a surah is chosen, so the page never opens on an empty bar */
       var now = document.getElementById('rec-now');
       if (now) now.style.display = 'none';
       player.appendChild(row);
