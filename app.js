@@ -4965,7 +4965,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<p class="footer-note" id="mih-geometry-credit"><a href="https://github.com/quran-ws/quran-svg" rel="noopener" target="_blank">' + esc(MIH.isAr() ? 'حدود الآيات: quran-ws/quran-svg، ترخيص CC BY 4.0. طوبقت مع الصفحات المؤطّرة.' : 'Ayah geometry: quran-ws/quran-svg (CC BY 4.0), aligned to the framed pages.') + '</a></p>' +
       '<p class="footer-note" id="mih-tafsir-credit" lang="ar" dir="rtl">' + esc("التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1") + '</p>' +
       '<p class="footer-note" id="mih-maani-credit" lang="ar" dir="rtl">' + esc("معاني الكلمات — من كتاب السراج في بيان غريب القرآن، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0") + '</p>' +
-      '<p class="footer-note" id="mih-maani-credit2" lang="ar" dir="rtl">' + esc("معنى الآية — من المختصر في تفسير القرآن الكريم، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0") + '</p>' +
+      '<p class="footer-note" id="mih-maani-credit2" lang="ar" dir="rtl">' + esc("المختصر في تفسير القرآن الكريم — مركز تفسير للدراسات القرآنية، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0") + '</p>' +
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +

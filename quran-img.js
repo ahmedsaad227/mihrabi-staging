@@ -475,6 +475,17 @@
       img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
       img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
     }
+    /* drag the enlarged plate with two fingers: only plateX/plateY change */
+    function panBy(dx, dy) {
+      var stage = q('mvi-stage'), v = st();
+      if (!stage || v.mode !== 'page') return;
+      var box = pageSize(stage, page(), viewScale());
+      if (!box.x && !box.y) return;
+      if (box.x) v.plateX = clamp((v.plateX || 0) - dx / box.x, -1, 1);
+      if (box.y) v.plateY = clamp((v.plateY || 0) - dy / box.y, -1, 1);
+      fitImg(q('mvi-img'), page());
+      fitImg(q('mvi-img2'), page());
+    }
     function applyZoom() {
       var a = q('mvi-img'), b = q('mvi-img2');
       if (a) fitImg(a,+a.getAttribute('data-p'));
@@ -1047,15 +1058,21 @@
     }
     /* ---- licensed word meanings (QuranEnc, al-Siraj 1.0.0) ---- */
     var MAANI = null, maaniLoading = null;
-    var MAANI_CREDIT2 = T('معنى الآية — من المختصر في تفسير القرآن الكريم، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0',
-      'Ayah meaning - from al-Mukhtasar fi Tafsir al-Quran al-Karim, via QuranEnc.com, version 1.0.0');
+    var MAANI_CREDIT2 = T('المختصر في تفسير القرآن الكريم — مركز تفسير للدراسات القرآنية، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0',
+      'Al-Mukhtasar fi Tafsir al-Quran al-Karim - Tafsir Center for Quranic Studies, via QuranEnc.com, version 1.0.0');
     var MAANI_CREDIT = T('معاني الكلمات — من كتاب السراج في بيان غريب القرآن، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0', 'Word meanings - from al-Siraj fi Bayan Gharib al-Quran, via QuranEnc.com, version 1.0.0');
     function loadMaani() {
       if (MAANI) return Promise.resolve(MAANI);
       if (maaniLoading) return maaniLoading;
-      maaniLoading = fetch('data/word-meanings-v1.json').then(function (r) { return r.json(); })
-        .then(function (j) { MAANI = j; return j; })
-        .catch(function () { maaniLoading = null; return null; });
+      maaniLoading = Promise.all([
+        fetch('data/word-meanings-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+        fetch('data/mokhtasar-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (both) {
+        var seraj = both[0], mokh = both[1];
+        if (!seraj && !mokh) { maaniLoading = null; return null; }
+        MAANI = { seraj: seraj && seraj.ayahs, mokh: mokh && mokh.ayat };
+        return MAANI;
+      }).catch(function () { maaniLoading = null; return null; });
       return maaniLoading;
     }
     function sheetMaani(s, a) {
@@ -1064,15 +1081,20 @@
       loadMaani().then(function (j) {
         var box = w && w.querySelector ? w.querySelector('.mvi-sb') : null;
         if (!box) return;
-        var node = j && j.ayat ? j.ayat[s + ':' + a] : null;
+        /* Both editions ship whole and untouched; which one is shown is decided here,
+           at read time: the word-level source first, its own ayah meaning only when
+           that source has no entry for this ayah. Nothing is merged or trimmed. */
+        var wordNode = j && j.seraj ? j.seraj[s + ':' + a] : null;
+        var words = wordNode ? (Array.isArray(wordNode) ? wordNode : (wordNode.w || null)) : null;
+        var ayahText = j && j.mokh ? j.mokh[s + ':' + a] : null;
         var body;
         if (!j) body = '<div class="mvi-hint">' + esc(T('معاني الكلمات مش متاحة دلوقتي.', 'Word meanings are not available right now.')) + '</div>';
-        else if (node && node.w && node.w.length) {
+        else if (words && words.length) {
           body = '<h4 class="mvi-mnh">' + esc(T('معاني الكلمات', 'Word meanings')) + '</h4><div class="mvi-maani">' +
-            node.w.map(function (e) { return '<div class="mvi-mn"><b>' + esc(e.q || '') + '</b><span>' + esc(e.m || '') + '</span></div>'; }).join('') + '</div>';
-        } else if (node && node.t) {
+            words.map(function (e) { return '<div class="mvi-mn"><b>' + esc(e.q || '') + '</b><span>' + esc(e.m || '') + '</span></div>'; }).join('') + '</div>';
+        } else if (ayahText) {
           body = '<h4 class="mvi-mnh">' + esc(T('معنى الآية', 'Meaning of the ayah')) + '</h4>' +
-            '<div class="mvi-maani"><div class="mvi-mt">' + esc(node.t) + '</div></div>';
+            '<div class="mvi-maani"><div class="mvi-mt">' + esc(ayahText) + '</div></div>';
         } else {
           body = '<div class="mvi-hint">' + esc(T('المصدر مفيش عنده ملاحظة للآية دي.', 'The source has no note for this ayah.')) + '</div>';
         }
@@ -1221,10 +1243,10 @@
     /* ---------------- touch: swipe, pinch, tap ---------------- */
     function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false;
+      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); return; }
+        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
@@ -1232,11 +1254,17 @@
       stage.addEventListener('touchmove', function (e) {
         if (e.touches.length === 2 && pinch) {
           var d = dist(e.touches), r = d / pinch;
+          var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
           if (Math.abs(r - 1) > 0.02) {
             if (e.cancelable) e.preventDefault();
-            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, mx, my);
             pinch = d;
+          } else if (pinchMid && viewScale() > (pageSize(stage,page(),0).min || 1) + 0.02) {
+            /* two fingers also drag the enlarged page: transform only, no relayout */
+            if (e.cancelable) e.preventDefault();
+            panBy(mx - pinchMid.x, my - pinchMid.y);
           }
+          pinchMid = { x: mx, y: my };
           return;
         }
         if (x0 != null && e.touches.length === 1) {
@@ -1251,7 +1279,7 @@
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (e.touches.length) return;
-        if (pinch) { pinch = 0; x0 = null; save(); return; }
+        if (pinch) { pinch = 0; pinchMid = null; x0 = null; save(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
@@ -1262,6 +1290,17 @@
           return;
         }
         if (interruptedFlow) return;
+        /* double tap anywhere on the page: back to the whole framed page from any zoom */
+        var nowT = Date.now();
+        if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+          if (nowT - (stage.__lastTap || 0) < 320) {
+            stage.__lastTap = 0;
+            var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
+            applyZoom(); paintMarks();
+            return;
+          }
+          stage.__lastTap = nowT;
+        }
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
