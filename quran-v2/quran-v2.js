@@ -202,6 +202,9 @@
 
   function dpFrame(W, H, o) {
     o = o || {};
+    var SL = window.MIH_DP_SLIM ? 1 : 0;
+    var R1 = SL ? 3 : 4.5, R2 = SL ? 5 : 7.5, R3 = SL ? 9 : 21, R4 = SL ? 11 : 24;
+    var VIN = SL ? 6.5 : 14, VSTART = SL ? 22 : 46, CORN = SL ? 26 : 38, MKR = SL ? 11 : 18;
     var G = DP.G, G2 = DP.G2, CREAM = DP.CREAM, s = '', i, x, y;
     s += '<svg class="dp-frame" xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
          '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
@@ -209,10 +212,10 @@
          '<stop offset="0" stop-color="' + G2 + '"/><stop offset=".5" stop-color="' + G + '"/>' +
          '<stop offset="1" stop-color="' + G2 + '"/></linearGradient></defs>';
     s += '<g fill="none" stroke="url(#dpg)">' +
-         '<rect x="4.5" y="4.5" width="' + (W - 9) + '" height="' + (H - 9) + '" stroke-width="1.4"/>' +
-         '<rect x="7.5" y="7.5" width="' + (W - 15) + '" height="' + (H - 15) + '" stroke-width="0.6"/>' +
-         '<rect x="21" y="21" width="' + (W - 42) + '" height="' + (H - 42) + '" stroke-width="0.9"/>' +
-         '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" stroke-width="0.5"/></g>';
+         '<rect x="' + R1 + '" y="' + R1 + '" width="' + (W - 2 * R1) + '" height="' + (H - 2 * R1) + '" stroke-width="1.4"/>' +
+         '<rect x="' + R2 + '" y="' + R2 + '" width="' + (W - 2 * R2) + '" height="' + (H - 2 * R2) + '" stroke-width="0.6"/>' +
+         '<rect x="' + R3 + '" y="' + R3 + '" width="' + (W - 2 * R3) + '" height="' + (H - 2 * R3) + '" stroke-width="0.9"/>' +
+         '<rect x="' + R4 + '" y="' + R4 + '" width="' + (W - 2 * R4) + '" height="' + (H - 2 * R4) + '" stroke-width="0.5"/></g>';
     function vineH(x0, x1, yy, flip) {
       var u = 26, d = 'M ' + x0 + ' ' + yy;
       for (x = x0; x < x1; x += u) d += ' q ' + (u / 2) + ' ' + (flip ? -6 : 6) + ' ' + u + ' 0';
@@ -226,17 +229,18 @@
     function lens(cx, cy, r, rot) {
       return '<g transform="translate(' + cx + ',' + cy + ') rotate(' + rot + ')"><path d="M ' + (-r) + ' 0 q ' + r + ' ' + (-r * 0.72) + ' ' + (2 * r) + ' 0 q ' + (-r) + ' ' + (r * 0.72) + ' ' + (-2 * r) + ' 0 z" fill="none" stroke="' + G + '" stroke-width="0.55"/><circle r="0.8" fill="' + G + '"/></g>';
     }
-    s += vineV(46, H - 46, 14, true) + vineV(46, H - 46, W - 14, false) + vineH(46, W - 46, 14, false) + vineH(46, W - 46, H - 14, true);
-    for (y = 58; y < H - 58; y += 26) s += lens(14, y, 5, 90) + lens(W - 14, y, 5, 90);
-    for (x = 58; x < W - 58; x += 26) s += lens(x, 14, 5, 0) + lens(x, H - 14, 5, 0);
+    s += vineV(VSTART, H - VSTART, VIN, true) + vineV(VSTART, H - VSTART, W - VIN, false) + vineH(VSTART, W - VSTART, VIN, false) + vineH(VSTART, W - VSTART, H - VIN, true);
+    for (y = VSTART + 12; y < H - VSTART - 12; y += 26) s += lens(VIN, y, SL ? 3.6 : 5, 90) + lens(W - VIN, y, SL ? 3.6 : 5, 90);
+    for (x = VSTART + 12; x < W - VSTART - 12; x += 26) s += lens(x, VIN, SL ? 3.6 : 5, 0) + lens(x, H - VIN, SL ? 3.6 : 5, 0);
     [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) {
       var cx = c[0], cy = c[1], sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1;
+      var C = CORN, c1 = Math.round(C * 0.24), c2 = Math.round(C * 0.34), c3 = Math.round(C * 0.45), c4 = Math.round(C * 0.63), cr = (C / 38 * 2.1).toFixed(2);
       s += '<g transform="translate(' + cx + ',' + cy + ') scale(' + sx + ',' + sy + ')">' +
-        '<path d="M 9 38 L 9 9 L 38 9" fill="none" stroke="' + G + '" stroke-width="1.1"/>' +
-        '<path d="M 13 33 L 13 13 L 33 13" fill="none" stroke="' + G2 + '" stroke-width="0.6"/>' +
-        '<path d="M 17 24 q 7 -7 7 -7 q 0 0 7 7" fill="none" stroke="' + G2 + '" stroke-width="0.55"/>' +
-        '<circle cx="24" cy="24" r="2.1" fill="none" stroke="' + G + '" stroke-width="0.7"/>' +
-        '<circle cx="24" cy="24" r="0.7" fill="' + G + '"/></g>';
+        '<path d="M ' + c1 + ' ' + C + ' L ' + c1 + ' ' + c1 + ' L ' + C + ' ' + c1 + '" fill="none" stroke="' + G + '" stroke-width="1.1"/>' +
+        '<path d="M ' + c2 + ' ' + (C - 5) + ' L ' + c2 + ' ' + c2 + ' L ' + (C - 5) + ' ' + c2 + '" fill="none" stroke="' + G2 + '" stroke-width="0.6"/>' +
+        '<path d="M ' + c3 + ' ' + c4 + ' q ' + (C * 0.18) + ' ' + (-C * 0.18) + ' ' + (C * 0.18) + ' ' + (-C * 0.18) + ' q 0 0 ' + (C * 0.18) + ' ' + (C * 0.18) + '" fill="none" stroke="' + G2 + '" stroke-width="0.55"/>' +
+        '<circle cx="' + c4 + '" cy="' + c4 + '" r="' + cr + '" fill="none" stroke="' + G + '" stroke-width="0.7"/>' +
+        '<circle cx="' + c4 + '" cy="' + c4 + '" r="0.7" fill="' + G + '"/></g>';
     });
     /* header band */
     s += '<path d="M 21 ' + (DP.top - 2) + ' H ' + (W - 21) + '" stroke="' + G + '" stroke-width="0.8" fill="none"/>';
@@ -254,7 +258,7 @@
     s += '<g transform="translate(' + (W / 2) + ',' + (DP.top - 10.5) + ')"><circle r="4.4" fill="none" stroke="' + G + '" stroke-width="0.7"/><path d="M 0 -4.4 q 2.6 2.6 0 4.4 q -2.6 -1.8 0 -4.4" fill="' + G2 + '"/><circle r="0.9" fill="' + G + '"/></g>';
     /* side marker */
     var my = Math.round(H * 0.4725);
-    s += '<rect x="' + (W - 18) + '" y="' + (my - 42) + '" width="16" height="84" fill="' + CREAM + '"/>';
+    s += '<rect x="' + (W - MKR) + '" y="' + (my - 42) + '" width="' + (MKR - 2) + '" height="84" fill="' + CREAM + '"/>';
     s += '<path d="M ' + (W - 10) + ' ' + (my - 42) + ' q 8 6 8 13 v 58 q 0 7 -8 13 q -8 -6 -8 -13 v -58 q 0 -7 8 -13 z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="0.8"/>';
     s += '<text x="' + (W - 10) + '" y="' + (my - 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.juzLbl || '') + '</text>';
     s += '<text x="' + (W - 10) + '" y="' + (my - 1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.juzNum || '') + '</text>';
@@ -277,6 +281,43 @@
     return '<div class="dp-band"><span class="dp-bn">' + esc(T('سورة', 'Surah')) + ' ' + esc(d.name(sn)) + '</span></div>';
   }
 
+  /* the print carries an opening page with a large illuminated head: a pointed
+     arch, vine, and the surah's name in a cartouche. Drawn in the page's gold,
+     nothing else on the page changes. */
+  function dpHead(name) {
+    var G = DP.G, G2 = DP.G2, CREAM = DP.CREAM, W = 320, H = 116, s = '';
+    s += '<svg class="dp-head-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    /* the arch: a pointed ogee from the base to the apex */
+    s += '<path d="M 6 ' + (H - 6) + ' V 42 Q 6 14 60 12 Q 118 10 160 2 Q 202 10 260 12 Q 314 14 314 42 V ' + (H - 6) + '" fill="none" stroke="' + G + '" stroke-width="1.6"/>';
+    s += '<path d="M 12 ' + (H - 6) + ' V 44 Q 12 20 62 18 Q 120 16 160 9 Q 200 16 258 18 Q 308 20 308 44 V ' + (H - 6) + '" fill="none" stroke="' + G2 + '" stroke-width="0.7"/>';
+    /* vine inside the arch shoulders */
+    function curl(cx, cy, dir) {
+      return '<g transform="translate(' + cx + ',' + cy + ') scale(' + dir + ',1)">' +
+        '<path d="M 0 0 q 14 -10 26 -2 q 10 7 0 14 q -8 6 -14 0" fill="none" stroke="' + G2 + '" stroke-width="0.9"/>' +
+        '<path d="M 26 -2 q 10 -6 18 -2" fill="none" stroke="' + G2 + '" stroke-width="0.7"/>' +
+        '<circle cx="44" cy="-4" r="1.6" fill="' + G2 + '"/></g>';
+    }
+    s += curl(30, 66, 1) + curl(290, 66, -1);
+    s += curl(30, 96, 1) + curl(290, 96, -1);
+    /* the name in a cartouche under the apex */
+    s += '<path d="M 74 44 L 84 34 H 236 L 246 44 L 236 54 H 84 Z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="1"/>';
+    s += '<text x="160" y="50" text-anchor="middle" font-family="Cairo,sans-serif" font-size="13" fill="#6B5326">' + esc(name) + '</text>';
+    /* base rules */
+    s += '<path d="M 24 ' + (H - 6) + ' H ' + (W - 24) + '" stroke="' + G + '" stroke-width="0.9"/>';
+    s += '</svg>';
+    return '<div class="dp-head">' + s + '</div>';
+  }
+
+  function dpTail() {
+    var G = DP.G, G2 = DP.G2, W = 320, H = 54, s = '';
+    s += '<svg class="dp-head-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    s += '<path d="M 6 6 V 20 Q 6 40 60 42 Q 118 44 160 50 Q 202 44 260 42 Q 314 40 314 20 V 6" fill="none" stroke="' + G + '" stroke-width="1.4"/>';
+    s += '<path d="M 12 6 V 20 Q 12 36 62 38 Q 120 40 160 46 Q 200 40 258 38 Q 308 36 308 20 V 6" fill="none" stroke="' + G2 + '" stroke-width="0.6"/>';
+    s += '<g transform="translate(160,28)"><circle r="4" fill="none" stroke="' + G + '" stroke-width="0.7"/><path d="M 0 -4 q 2.4 2.4 0 4 q -2.4 -1.6 0 -4" fill="' + G2 + '"/></g>';
+    s += '</svg>';
+    return '<div class="dp-tail">' + s + '</div>';
+  }
+
   function drawnInner(p) {
     var d = data(), rg = pageRange(p), list = ayahList(rg[0], rg[1]);
     if (!list || !list.length) return '';
@@ -289,13 +330,16 @@
       if (t) out += '<div class="dp-p">' + esc(t) + '</div>';
       buf = '';
     }
+    var opening = (list[0].a === 1), headHTML = '';
     for (i = 0; i < list.length; i++) {
       x = list[i];
       if (x.s !== curS) {
         flush();
         curS = x.s;
         if (x.a === 1) {
-          out += dpBand(x.s);
+          /* a page that opens a surah is carried by its illuminated head; the
+             head, the basmala and the lines stay one group, never spread apart */
+          if (i === 0) headHTML = dpHead(d.name(x.s)); else out += dpBand(x.s);
           if (x.s !== 1 && x.s !== 9) out += '<div class="dp-basmala">' + BASMALA + '</div>';
         }
       }
@@ -303,6 +347,7 @@
     }
     flush();
     if (!out) return '';
+    if (opening) out = headHTML + '<div class="dp-group">' + out + '</div>' + dpTail();
     /* the header names every surah the page opens, as the print does */
     var names = [rg[0].s], seen = {};
     seen[rg[0].s] = 1;
@@ -320,7 +365,7 @@
       hizbLbl: T('الحزب', 'Hizb'), hizb: arNum(Math.ceil(p * 60 / 604)),
       page: arNum(p)
     };
-    return '<div class="dp" data-dp="' + p + '">' + dpFrame(360, 660, o) + '<div class="dp-body">' + out + '</div></div>';
+    return '<div class="dp' + (opening ? ' dp-open' : '') + (window.MIH_DP_SLIM ? ' dp-slim' : '') + '" data-dp="' + p + '">' + dpFrame(360, 660, o) + '<div class="dp-body">' + out + '</div></div>';
   }
 
   /* ---- full-screen reading (DRAWN_PAGE_V1) ----
@@ -334,6 +379,9 @@
          factor, so the page height is set in real CSS pixels instead */
       var z = 1;
       try { z = parseFloat(getComputedStyle(document.body).zoom) || 1; } catch (e1) { z = 1; }
+      /* the page carries its own type size, so the shell's zoom is not needed
+         while reading and would cost the page its height */
+      if (window.MIH_DP_SLIM) { try { document.body.style.setProperty('zoom', '1', 'important'); } catch (e2) { } }
       h.style.setProperty('--dp-h', (Math.round(window.innerHeight / z * 100) / 100) + 'px');
       if (on) h.classList.add('dp-imm'); else h.classList.remove('dp-imm');
       var pb = R.el.pbox || [], i;
@@ -405,7 +453,7 @@
           var base = fs * lh;
           body.style.lineHeight = base + 'px';
           var avail = body.clientHeight, hh = body.scrollHeight;
-          if (hh > 0 && hh < avail - 4) {
+          if (hh > 0 && hh < avail - 4 && !dp.classList.contains('dp-open')) {
             var lines = Math.max(1, Math.round(hh / base));
             var extra = (avail - hh) / lines;
             var newLH = Math.min(base + extra, fs * 1.9);

@@ -1089,3 +1089,12 @@ html.dp-imm #mv2 .mv2-sheet.dp-on{ height:calc(100% - 6px) !important; max-heigh
 html.dp-imm #mv2 .mv2-sheet.dp-on{ transform:none !important; }
 #mv2 .mv2-sheet.dp-on{ transform:none !important; }
 html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; }
+/* an opening page keeps its head, basmala and lines together at the top */
+#mv2 .dp.dp-open .dp-body{ justify-content:space-between !important; }
+#mv2 .dp-group{ display:block; }
+#mv2 .dp-tail{ margin-top:6px; }
+#mv2 .dp-tail .dp-head-svg{ display:block; width:100%; height:auto; }
+#mv2 .dp-head{ margin:0 0 4px; }
+#mv2 .dp-head-svg{ display:block; width:100%; height:auto; }
+/* slim frame variant: print proportions, the text column ~92% of the page */
+#mv2 .dp.dp-slim .dp-body{ left:3.9% !important; right:4.4% !important; top:4.5% !important; bottom:4.5% !important; }
