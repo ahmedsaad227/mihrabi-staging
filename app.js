@@ -10582,6 +10582,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var e = audio();
     try { e.pause(); e.removeAttribute('src'); e.load(); } catch (err) { }
     cur = null; paused = false; opt.done = 0;
+    /* nothing he has not started should sit in the phone's player: clear the session with the sound */
+    try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e2) { }
     paint();
   }
   function toggle() {
@@ -24542,8 +24544,10 @@ window.MP_NOFIT = 1;
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: 'سورة ' + surahName(x.s) + ' · آية ' + x.a,
         artist: 'محرابي',
-        album: 'القرآن الكريم'
+        album: 'القرآن الكريم',
+        artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
       });
+      navigator.mediaSession.playbackState = 'playing';
       navigator.mediaSession.setActionHandler('play', resume);
       navigator.mediaSession.setActionHandler('pause', pause);
       navigator.mediaSession.setActionHandler('nexttrack', function () { step(1); });
