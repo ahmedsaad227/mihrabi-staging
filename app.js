@@ -16847,7 +16847,14 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'wird') { view = 'wird'; html = MIH.views.wird(); }
     else if (parts[0] === 'khatma') { view = 'khatma'; html = MIH.views.khatma(); }
     else if (parts[0] === 'stories') { view = 'stories'; html = MIH.views.stories(parts.slice(1)); }
-    else if (parts[0] === 'mushaf-img') { view = 'mushafImg'; html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
+    else if (parts[0] === 'mushaf-img') {
+      /* his ask: the mushaf opens as text, the same page the app already draws, with a simple frame */
+      view = 'mushafImg';
+      var _pg = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
+      if (MIH.views.mushafV2 && MIH.quranV2On !== false) {
+        try { html = MIH.views.mushafV2(String(_pg)); } catch (eMV) { html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
+      } else { html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
+    }
     else if (parts[0] === 'assistant') { view = 'assistant'; html = (MIH.views.assistant ? MIH.views.assistant() : '<div class="view"><div class="section-head"><div><h1 class="h1">المساعد</h1></div></div><div id="openmind-assistant" style="min-height:560px"></div></div>'); }
     else if (parts[0] === 'names') { view = 'names'; html = MIH.views.names(); }
     else if (parts[0] === 'dua') { view = 'dua'; html = MIH.views.dua(); }
@@ -25682,3 +25689,80 @@ window.MP_NOFIT = 1;
   st.textContent = '#mvi-dw [data-mvi="d-auto"],#mvi-dw [data-mvi="autotog"],#mvi-af{display:none!important}';
   document.head.appendChild(st);
 })();
+/* he picked panel 3: the page owns the screen. No header bar, no tab bar, the field is the page's own
+   paper instead of navy, the frame complete at full width, and three small controls drawn on the paper.
+   One tap hides them, the next brings them back; if he never taps they stay. quran-img.js untouched. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var PAPER = '#F7F1E4';
+  function here() { return (window.location.hash || '').indexOf('#/mushaf-img') === 0; }
+  function style() {
+    if (document.getElementById('mih-fit3')) return;
+    var st = document.createElement('style');
+    st.id = 'mih-fit3';
+    st.textContent = [
+      '.mvi-top{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 6px!important;height:auto!important;min-height:0!important}',
+      '.mvi-top .mvi-ttl,.mvi-top .mvi-sub,.mvi-top .mvi-mid,.mvi-top .mvi-title,.mvi-top h1,.mvi-top h2,.mvi-top p{display:none!important}',
+      '.mvi-top .mvi-ico{background:rgba(247,241,228,.94)!important;color:#1D2B24!important;border:1px solid #D9CDB0!important;box-shadow:none!important}',
+      '#mih-ab-fab,#mih-ab-mini,.mvi-top{transition:opacity .16s linear}',
+      'html[data-mih-chrome="off"] .mvi-top,html[data-mih-chrome="off"] #mih-ab-fab,html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  /* the tint code paints the field inline with !important, so the paper has to be set the same way */
+  function paper() {
+    if (!here()) return;
+    style();
+    var root = document.getElementById('mvi');
+    if (root) root.style.setProperty('background', PAPER, 'important');
+    var top = document.querySelector('.mvi-top');
+    if (top) top.style.setProperty('background', 'transparent', 'important');
+    var st2 = document.getElementById('mvi-stage');
+    if (st2) st2.style.setProperty('background', PAPER, 'important');
+  }
+  document.addEventListener('click', function (e) {
+    if (!here()) return;
+    if (MIH._abOn) return;                        /* while it runs, a tap still pauses it, as before */
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.mvi-top') || t.closest('#mih-ab-fab') || t.closest('#mih-ab-mini') ||
+        t.closest('#mih-ab-panel') || t.closest('#mvi-dw') || t.closest('#mvi-card') ||
+        t.closest('#mvi-sheet') || t.closest('#mvi-veil')) return;
+    if (!t.closest('#mvi-stage')) return;
+    var cur = document.documentElement.getAttribute('data-mih-chrome');
+    document.documentElement.setAttribute('data-mih-chrome', cur === 'off' ? 'on' : 'off');
+  }, false);
+  setInterval(paper, 700);
+})();
+/* his ask: the download of a surah starts inside المصحف الصوتي - each surah row carries its own
+   control and its own state, read from the same queue the downloads screen uses */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var AR = { pending: 'في الانتظار', running: 'بيتنزل', done: 'مكتمل', failed: 'فشل' };
+  var GLYPH = { pending: '⏳', running: '⏳', done: '✓', failed: '!' };
+  function paint() {
+    var view = document.querySelector('[data-reciter]');
+    if (!view || !window.MIH_DLQ) return;
+    var rid = view.getAttribute('data-reciter');
+    window.MIH_DLQ.list().then(function (list) {
+      var by = {};
+      list.forEach(function (r) { if (r.kind === 'audio' && String(r.rid) === String(rid)) by[r.n] = r.state; });
+      var els = view.querySelectorAll('.rec-dl');
+      for (var i = 0; i < els.length; i++) {
+        var b = els[i], n = parseInt(b.getAttribute('data-n'), 10), st = by[n];
+        if (!st) { if (b.getAttribute('data-state') !== 'done') { b.textContent = '↓'; b.removeAttribute('data-state'); b.removeAttribute('title'); } continue; }
+        if (b.getAttribute('data-state') === st) continue;
+        b.setAttribute('data-state', st);
+        b.textContent = GLYPH[st] || '↓';
+        b.title = AR[st] || '';
+        b.classList.toggle('on', st === 'done');
+      }
+    }).catch(function () { });
+  }
+  setInterval(paint, 1500);
+  try { if (window.MIH_DLQ) window.MIH_DLQ.onChange(paint); } catch (e) { }
+  window.addEventListener('load', function () { setTimeout(paint, 1200); });
+})();
+
