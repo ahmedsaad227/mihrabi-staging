@@ -1145,6 +1145,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.zikrBanner = function (title, text, meta) {
     var old = document.getElementById('zikr-banner');
     if (old) old.remove();
+    /* he asked for the dhikr out of the pages entirely: nothing of it renders inside the app.
+       The reminder is a device notification now; this stays as a no-op so nothing calls into it. */
+    return null;
     /* nothing to say: mount nothing at all (an empty shell sat over the mushaf) */
     var _t = String(title == null ? '' : title).trim(), _x = String(text == null ? '' : text).trim();
     if (!_t && !_x) return null;
@@ -3221,12 +3224,17 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function isFlow(r) { return r.view === 'mushaf-flow'; }
   function isReader(r) { return (r.view === 'quran' && !!r.a) || isFlow(r); }
-  function isPage(r) { return r.view === 'mushaf'; }
+  /* the plate view is the default mushaf screen now: auto turn has to know it too */
+  function isPage(r) { return r.view === 'mushaf' || r.view === 'mushaf-img'; }
   MIH.abSupported = function () { var r = route(); return isReader(r) || isPage(r); };
 
   function curPage() {
     var st = document.getElementById('mp-stage');
-    return st ? (parseInt(st.getAttribute('data-page'), 10) || 1) : 1;
+    var fromStage = st ? (parseInt(st.getAttribute('data-page'), 10) || 0) : 0;
+    if (fromStage) return fromStage;
+    /* the plate view keeps the page in the route */
+    var m = /#\/mushaf(?:-img)?\/(\d+)/.exec(window.location.hash || '');
+    return m ? (parseInt(m[1], 10) || 1) : 1;
   }
   function pageHost() { return document.getElementById('mp-sheet') || document.getElementById('mp-stage'); }
   function pageArea() { return document.getElementById('mp-body') || pageHost(); }
@@ -6851,6 +6859,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function infoSheet(title, bodyHtml) {
     MIH.sheet(title, bodyHtml);
   }
+  /* he asked for white, on the navy panel, and for nothing softer: applied to the sheet
+     itself so it holds in both themes and for every element inside it */
+  function whiteOnNavy() {
+    var sh = document.getElementById('sheet');
+    if (!sh) return;
+    sh.style.setProperty('background', '#244B69', 'important');
+    sh.style.setProperty('color', '#FFFFFF', 'important');
+    var nodes = sh.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.tagName === 'SVG' || el.closest('svg')) continue;
+      el.style.setProperty('color', '#FFFFFF', 'important');
+    }
+  }
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
@@ -6860,6 +6882,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
       box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
+        (whiteOnNavy(), '') +
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
     });
@@ -6889,7 +6912,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       var r = ok ? trText(code, s, a) : null;
       var fnTxt = r && r.fn ? '<div class="sub mp-fn">' + esc(r.fn) + '</div>' : '';
-      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) +
+      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) + (whiteOnNavy(), '') +
         (r ? '<div class="mp-tr-text" dir="' + (code === 'fr' || code.indexOf('a') >= 0 ? 'ltr' : 'ltr') + '">' + esc(r.t) + '</div>' + fnTxt
            : '<p class="sub">' + esc(ar ? 'تعذر تحميل الترجمة، تحقق من الاتصال.' : 'Could not load the translation. Check your connection.') + '</p>') +
         '<p class="sub" style="margin-top:10px">' + esc(credit) + '</p>';
@@ -10726,8 +10749,48 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   /* one surah, with a real progress figure from the bytes that arrived */
   MIH.dlSurah = function (rid, n, onProgress, signal) {
-    /* through the persistent queue: leaving the screen or reloading does not
-       stop it, and the state is the same IndexedDB record the queue resumes */
+    var url = audioUrl(rid, n);
+    if (!url) return Promise.reject(new Error('no-reciter'));
+    /* Inside the APK the foreground service owns the transfer. It used to be the fallback *after* the
+       WebView queue, so the queue always won and died with the app; that is the bug he kept reporting.
+       Native first, always, when the bridge is there. */
+    var ND = MIH.dlNative();
+    if (ND) {
+      try {
+        if (ND.quranDl(JSON.stringify([{ rid: String(rid), n: n, url: url }]))) {
+          return new Promise(function (resolve, reject) {
+            var t0 = Date.now(), lastPct = 0;
+            var iv = setInterval(function () {
+              var done = false;
+              try { done = !!ND.quranHas(String(rid), n); } catch (e) { }
+              if (done) {
+                clearInterval(iv);
+                var b = 0;
+                try { b = ND.quranBytes ? ND.quranBytes(String(rid), n) : 0; } catch (e) { }
+                store()[key(rid, n)] = { bytes: b || 0, at: new Date().toISOString() };
+                try { MIH.save(); } catch (e) { }
+                if (onProgress) onProgress(100, b || 0);
+                resolve(b || 1);
+                return;
+              }
+              /* the service's own numbers, never a guess */
+              var st = {};
+              try { st = JSON.parse(ND.quranDlState() || '{}'); } catch (e) { }
+              var mine = (String(st.rid) === String(rid) && parseInt(st.n, 10) === parseInt(n, 10));
+              if (mine) lastPct = Math.max(1, Math.min(99, parseInt(st.pct, 10) || 0));
+              if (onProgress) onProgress(lastPct, mine ? (st.got || 0) : 0, st.paused ? 'paused' : 'running', 0);
+              if (!st.busy && !st.paused && !mine && Date.now() - t0 > 8000) {
+                clearInterval(iv);
+                reject(new Error('dl-stopped'));
+                return;
+              }
+              if (Date.now() - t0 > 60 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
+            }, 1200);
+          });
+        }
+      } catch (e) { }
+    }
+    /* browser build: the durable IndexedDB queue with Range resume */
     if (window.MIH_DLQ && window.MIH_DLQ.startAudio) {
       var k = 'a:' + rid + ':' + n;
       return window.MIH_DLQ.startAudio(rid, n).then(function () {
