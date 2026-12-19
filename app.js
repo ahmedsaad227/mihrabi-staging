@@ -18154,7 +18154,9 @@ MIH.render = render;
       if (window.Notification && Notification.permission === 'granted') {
         try { new Notification(t('app') + ' — ' + title, { body: f.t.slice(0, 160), icon: 'icon-192.png', tag: 'zikr-auto' }); } catch (e) { }
       }
-      MIH.zikrBanner(title, f.t, f.chapter + (f.src ? ' · ' + f.src : ''));
+      /* the waqt dhikr brings its own banner with the counter and the done control */
+      var shown = MIH.zikrWaqtShow ? MIH.zikrWaqtShow() : null;
+      if (!shown) MIH.zikrBanner(title, f.t, f.chapter + (f.src ? ' · ' + f.src : ''));
       if (!(MIH.state.zikrAD && MIH.state.zikrAD.mode === 'written')) MIH.speakAr(f.t);
     })();
     // repeating athkar reminders: one zikr from the list every N minutes, cycling
