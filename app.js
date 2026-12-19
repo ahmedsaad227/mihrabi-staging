@@ -3373,23 +3373,41 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!/\d{3}\.jpg/.test(src)) return;                 /* not an addressable page: leave the page alone */
     var n = curPage();
     var nextSrc = src.replace(/(\d{3})\.jpg/, pad3(n + 1) + '.jpg');
-    var r = cell.getBoundingClientRect();
+    /* the plate's own rendered rect, not its cell: the cell is taller and the image is scaled inside
+       it, so matching the cell made the page grow the moment play was pressed */
+    var r = cur.getBoundingClientRect();
+    var pw = Math.round(r.width), ph = Math.round(r.height);
     /* the window sits exactly on the plate, so pressing play moves the page and nothing else */
     var clip = document.createElement('div');
     clip.id = 'mih-ab-scroll';
     clip.setAttribute('data-ab-plate', '1');
-    clip.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;z-index:5;pointer-events:none';
+    clip.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + pw + 'px;height:' + ph + 'px;overflow:hidden;z-index:5;pointer-events:none;opacity:0';
     var stack = document.createElement('div');
     stack.style.cssText = 'position:absolute;left:0;top:0;width:100%;will-change:transform';
     var a = document.createElement('img');
-    a.src = src; a.alt = ''; a.style.cssText = 'display:block;width:100%;height:auto';
+    a.src = src; a.alt = ''; a.style.cssText = 'display:block;width:' + pw + 'px;height:' + ph + 'px';
     var b2 = document.createElement('img');
-    b2.src = nextSrc; b2.alt = ''; b2.style.cssText = 'display:block;width:100%;height:auto';
+    b2.src = nextSrc; b2.alt = ''; b2.style.cssText = 'display:block;width:' + pw + 'px;height:' + ph + 'px';
     stack.appendChild(a); stack.appendChild(b2);
     clip.appendChild(stack);
-    document.body.appendChild(clip);
+    /* the page is under body{zoom:1.04}, and a fixed child of body inherits that zoom: the window is
+       attached to <html> instead, where the rect measured on the plate is the rect it renders at */
+    document.documentElement.appendChild(clip);
     try { cell.style.visibility = 'hidden'; } catch (e) { }
     plateOverlay = { clip: clip, stack: stack, cell: cell, h: 0, first: a };
+    /* the plate can settle by a few px in the frame that starts play (the controls row appears, the
+       hint line goes), so re-measure after that frame and pin the window to where the page now is */
+    var settle = function () {
+      var rr = cur.getBoundingClientRect();
+      var w = Math.round(rr.width), h2 = Math.round(rr.height);
+      if (!w || !h2) return;
+      clip.style.left = Math.round(rr.left) + 'px'; clip.style.top = Math.round(rr.top) + 'px';
+      clip.style.width = w + 'px'; clip.style.height = h2 + 'px';
+      a.style.width = w + 'px'; a.style.height = h2 + 'px';
+      b2.style.width = w + 'px'; b2.style.height = h2 + 'px';
+      clip.style.opacity = '1';
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(settle); }); else settle();
   }
   function plateStop() {
     if (plateOverlay) {
