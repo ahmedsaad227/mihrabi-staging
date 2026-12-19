@@ -5578,14 +5578,30 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (['money', 'gold', 'silver'].indexOf(sub) === -1) sub = 'money';
 
     var tabs = '<div class="zk-tabs">' +
-      [['money', isAr ? 'زكاة المال والذهب' : 'Wealth and gold'], ['animals', isAr ? 'الأنعام' : 'Livestock'], ['crops', isAr ? 'الثمار' : 'Crops']].map(function (x) {
-        return '<button class="zk-tab' + (tab === x[0] ? ' is-on' : '') + '" data-zk="tab" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+      [['money', isAr ? 'المال' : 'Money'], ['gold', isAr ? 'الذهب' : 'Gold'], ['silver', isAr ? 'الفضة' : 'Silver'],
+       ['animals', isAr ? 'الأنعام' : 'Livestock'], ['crops', isAr ? 'الثمار' : 'Crops']].map(function (x) {
+        var on = x[0] === 'money' ? (tab === 'money' && sub !== 'gold' && sub !== 'silver')
+          : (x[0] === 'gold' || x[0] === 'silver') ? (tab === 'money' && sub === x[0])
+          : (tab === x[0]);
+        return '<button class="zk-tab' + (on ? ' is-on' : '') + '" data-zk="tab" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
       }).join('') + '</div>';
 
-    var subTabs = '<div class="zk-tabs zk-tabs-sub" id="zk-sub-' + sub + '">' +
-      [['money', isAr ? 'المال' : 'Money'], ['gold', isAr ? 'الذهب' : 'Gold'], ['silver', isAr ? 'الفضة' : 'Silver']].map(function (x) {
-        return '<button class="zk-tab' + (sub === x[0] ? ' is-on' : '') + '" data-zk="sub" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
-      }).join('') + '</div>';
+    var subTabs = '';
+    /* the nisab and the rate of the section he is in, with the book they come from */
+    var nisabLine = (function () {
+      var which = (tab === 'money') ? (sub === 'gold' ? 'gold' : sub === 'silver' ? 'silver' : 'money') : tab;
+      var ar2 = MIH.isAr();
+      var g = MIH.arNum ? MIH.arNum(85) : '85', sv = MIH.arNum ? MIH.arNum(595) : '595', pc = MIH.arNum ? MIH.arNum(2.5) : '2.5';
+      var txt = which === 'gold' ? (ar2 ? 'النصاب ' + g + ' جرام ذهب · ' + pc + '٪' : 'Nisab ' + g + ' g gold · ' + pc + '%')
+        : which === 'silver' ? (ar2 ? 'النصاب ' + sv + ' جرام فضة · ' + pc + '٪' : 'Nisab ' + sv + ' g silver · ' + pc + '%')
+        : which === 'money' ? (ar2 ? 'النصاب ' + g + ' جرام ذهب أو ' + sv + ' جرام فضة · ' + pc + '٪' : 'Nisab ' + g + ' g gold or ' + sv + ' g silver · ' + pc + '%')
+        : which === 'animals' ? (ar2 ? 'أنصبة الأنعام بحسب العدد' : 'Livestock nisab by count')
+        : (ar2 ? 'النصاب خمسة أوسق' : 'Crops nisab: five wasq');
+      return '<div class="zk-nisab" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--ink,#F8F4EC);opacity:.92">' +
+        '<span style="background:rgba(201,162,74,.18);border:1px solid rgba(201,162,74,.45);border-radius:999px;padding:5px 10px">' + esc(txt) + '</span>' +
+        '<span style="background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px">' + esc(ar2 ? 'المصدر: منهاج الطالبين' : 'Source: Minhaj al-Talibin') + '</span>' +
+        '</div>';
+    })();
 
     var curSel = '<label style="display:block;margin:12px 0 0"><span class="sub">' + esc(isAr ? 'العملة' : 'Currency') + '</span>' +
       '<select id="z-cur" data-action="zakat-sel" data-k="cur" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit">' +
@@ -5693,7 +5709,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       body = cropsBody();
     }
 
-    return '<div class="view">' + head(tx('zakTitle'), tx('zakSub')) + tabs + body + '</div>';
+    return '<div class="view">' + head(tx('zakTitle'), tx('zakSub')) + tabs + nisabLine + body + '</div>';
   };
   function zakatOut(r) {
     /* nothing typed yet: say so plainly instead of showing nisab figures from the start */
@@ -17587,7 +17603,12 @@ MIH.render = render;
     if (!b) return;
     var z = MIH.zakState();
     var what = b.getAttribute('data-zk');
-    if (what === 'tab') { z.tab = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
+    if (what === 'tab') {
+      var v2 = b.getAttribute('data-v');
+      if (v2 === 'gold' || v2 === 'silver') { z.tab = 'money'; z.sub = v2; }
+      else { z.tab = v2; if (v2 === 'money') z.sub = 'money'; }
+      MIH.save(); MIH.render(); return;
+    }
     if (what === 'sub') { z.sub = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'anType') { z.anType = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'crWater') { z.crWater = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
@@ -24837,8 +24858,8 @@ window.MP_NOFIT = 1;
       '#rdr-bar button.on{background:rgba(201,162,74,.22)}' +
       '#rdr-bar .rdr-p{background:rgba(248,244,236,.14);min-width:42px;font-size:15px}' +
       '#rdr-bar .rdr-x{opacity:.85}' +
-      '#rdr-bar .rdr-rs{display:flex;gap:6px;justify-content:center;margin-top:6px}' +
-      '#rdr-bar .rdr-rs button{font-size:11.5px;padding:4px 10px;border:1px solid rgba(201,162,74,.5);border-radius:999px}' +
+      '#rdr-bar .rdr-rs{display:inline-flex;gap:4px;align-items:center}' +
+      '#rdr-bar .rdr-rs button{font-size:10.5px;line-height:1;padding:3px 7px;border:1px solid rgba(201,162,74,.5);border-radius:999px}' +
       '#rdr-gear{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}' +
       '#rdr-gear label{display:flex;align-items:center;gap:6px;justify-content:space-between;background:rgba(248,244,236,.08);border-radius:10px;padding:6px 8px}' +
       '#rdr-gear select{font:inherit;font-size:12px;max-width:112px;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.45);border-radius:8px;padding:3px 4px}' +
@@ -25013,14 +25034,18 @@ window.MP_NOFIT = 1;
       '<button data-rdr="rec" aria-label="' + (ar ? 'القارئ' : 'Reciter') + '">' + IC.who + '</button>' +
       '</div>';
     box.innerHTML = h;
-    /* carry on where it stopped: an offer, not a jump */
+    /* carry on where it stopped: offered inside the title row, so the bar keeps its height
+       and the line names the surah it is offering, so it never disagrees with the page */
     try {
       if (st.startAt) {
-        var rs = document.createElement('div');
-        rs.className = 'rdr-rs';
-        rs.innerHTML = '<button data-rdr="resume" class="on">' + (ar ? 'كمل من ' : 'Carry on from ') + fmtT(st.startAt) + '</button>' +
-          '<button data-rdr="fromstart">' + (ar ? 'من الأول' : 'From the start') + '</button>';
-        box.appendChild(rs);
+        var ttl = box.querySelector('.rdr-t > span');
+        if (ttl) ttl.textContent = (ar ? 'كمل ' + sname(st.n) + ' من ' + fmtT(st.startAt) + '؟' : 'Carry on ' + sname(st.n) + ' from ' + fmtT(st.startAt) + '?');
+        var x2 = box.querySelector('.rdr-x');
+        var wrap2 = document.createElement('span');
+        wrap2.className = 'rdr-rs';
+        wrap2.innerHTML = '<button data-rdr="resume" class="on">' + (ar ? 'كمل' : 'Carry on') + '</button>' +
+          '<button data-rdr="fromstart">' + (ar ? 'من الأول' : 'From start') + '</button>';
+        if (x2 && x2.parentNode) x2.parentNode.insertBefore(wrap2, x2);
       }
     } catch (e) { }
     /* the reciter sheet is its own element on the body: the bar's DOM never changes */
