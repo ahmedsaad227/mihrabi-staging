@@ -3298,6 +3298,83 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return line;
   }
 
+
+  /* ---------- the plate's own control: a small icon, a panel, and the page itself moving ----------
+     He asked for the page to move, not a line over a still page: the plate travels upward at his
+     minutes-per-juz pace and turns to the next page when it reaches the bottom. No bar, no line. */
+  function plateStage() { return document.getElementById('mvi-stage'); }
+  function plateCell() {
+    var st = plateStage();
+    return st ? (st.querySelector('.mvi-cell.on') || st.querySelector('.mvi-cell') || st.querySelector('#mvi-img')) : null;
+  }
+  function plateUi() {
+    if (route().view !== 'mushaf-img') {
+      ['mih-ab-fab', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
+        var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
+      });
+      return;
+    }
+    var st = plateStage();
+    if (!st) return;
+    var running = !!MIH._abOn;
+    var fab = document.getElementById('mih-ab-fab');
+    if (!fab) {
+      fab = document.createElement('button');
+      fab.id = 'mih-ab-fab';
+      fab.className = 'mih-ab-fab';
+      fab.setAttribute('data-ab-plate', '1');
+      document.body.appendChild(fab);
+    }
+    fab.textContent = running ? '❚❚' : '▶';
+    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse'));
+    var mini = document.getElementById('mih-ab-mini');
+    if (!mini) {
+      mini = document.createElement('button');
+      mini.id = 'mih-ab-mini';
+      mini.className = 'mih-ab-mini';
+      mini.setAttribute('data-ab-plate', '1');
+      mini.setAttribute('aria-label', MIH.isAr() ? 'إغلاق' : 'Close');
+      document.body.appendChild(mini);
+    }
+    mini.textContent = running ? '■' : '✕';
+    var panel = document.getElementById('mih-ab-panel');
+    if (panel && !running && MIH._abPanelOpen !== true) { panel.parentNode.removeChild(panel); }
+  }
+  function platePanel(open) {
+    MIH._abPanelOpen = !!open;
+    var p = document.getElementById('mih-ab-panel');
+    if (!open) { if (p && p.parentNode) p.parentNode.removeChild(p); return; }
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'mih-ab-panel';
+      p.className = 'mih-ab-panel';
+      p.setAttribute('data-ab-plate', '1');
+      document.body.appendChild(p);
+    }
+    var mins = MIH.abMinutes();
+    p.innerHTML = '<button class="mih-ab-go" data-ab-act="go" aria-label="' + (MIH.isAr() ? 'تشغيل' : 'Start') + '">▶</button>' +
+      '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
+      '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
+      '<button data-ab-act="inc">+</button></div>';
+  }
+  /* the page itself moves: the cell travels up over exactly pageSeconds, then the next page */
+  var platePos = 0;
+  function plateScroll(dt) {
+    var cell = plateCell();
+    if (!cell) return;
+    var h = cell.getBoundingClientRect().height || cell.offsetHeight || 1;
+    /* turn while the page still fills the frame: the last tenth of the travel would otherwise show
+       the surround through an empty gap under the plate */
+    if (platePos >= h * 0.9) { platePos = 0; elapsed = 0; lastTs = 0; advance(); return; }
+    platePos += (h / Math.max(1, pageDur)) * dt;
+    try { cell.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
+  }
+  function plateReset() {
+    var cell = plateCell();
+    if (cell) { try { cell.style.transform = ''; } catch (e) { } }
+    platePos = 0;
+  }
+
   function sweep(frac) {
     var host = pageHost(), area = pageArea(), line = ensureLine();
     if (!host || !area || !line) return;
@@ -3485,7 +3562,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       elapsed += dt;
       var frac = pageDur > 0 ? Math.min(1, elapsed / pageDur) : 1;
       if (isPage(r)) {
-        sweep(frac);
+        if (r.view === 'mushaf-img') { plateScroll(dt); }
+        else { sweep(frac); }
       } else {
         /* reader: one screenful per page of time, straight down, into the next surah at the end */
         var dist = Math.max(0, endY - baseY);
@@ -3500,7 +3578,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       markHighlight();
       paintFill();
       if (ts - lastLabel > 400) { lastLabel = ts; label(); }
-      if (elapsed >= pageDur) { advance(); return; }
+      /* the plate is driven by how far the page has travelled, not by the clock, so the two never
+         both turn it (that double-turn is why a page looked like it lasted half as long) */
+      if (!(isPage(r) && r.view === 'mushaf-img') && elapsed >= pageDur) { advance(); return; }
     }
     raf = requestAnimationFrame(tick);
   }
@@ -3517,7 +3597,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (n >= MIH.mushafPageCount()) { finish(); return; }
       MIH._abTurn = true;
       /* stay in the view he is reading: the plate turns through its own pager */
-      if (r.view === 'mushaf-img' && MIH.mushafImgGo) { MIH.mushafImgGo(n + 1); return; }
+      if (r.view === 'mushaf-img' && MIH.mushafImgGo) { plateReset(); MIH.mushafImgGo(n + 1); return; }
       window.location.hash = '#/mushaf/' + (n + 1);
       return;
     }
@@ -3535,8 +3615,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
+    plateReset();
     MIH.abRefreshBar();
-    plateChrome(false);
+    plateUi();
     MIH.toast(t('abEnd'));
   }
 
@@ -3546,15 +3627,24 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!(isReader(r) || isPage(r))) { MIH.toast(t('abNoView')); return; }
     /* it must never look dead: if the page is not there to read, say so in the bar itself */
     if (!pageHost()) {
+      /* say only what is known: there is no page element to read. Not a guess at why. */
       var lbx = document.getElementById('ab-label');
-      if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'الصفحة لسه بتحمل — جرب تاني' : 'The page is still loading - try again';
+      if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
     MIH._abOn = true; MIH._abPaused = false;
-    resetPage(false);
-    startLoop();
+    try { resetPage(false); startLoop(); }
+    catch (eStart) {
+      /* if the loop itself refuses to start, say that and nothing more */
+      MIH._abOn = false;
+      var lbz = document.getElementById('ab-label');
+      if (lbz) lbz.textContent = MIH.isAr && MIH.isAr() ? 'مقدرتش أبدأ' : 'Could not start';
+      return;
+    }
     screenLock(true);
-    plateChrome(true);
+    plateUi();
+    platePanel(false);
+    plateReset();
     MIH.abRefreshBar();
     label();
     /* an immediate, visible change on the same tap: the label counts down and the fill moves */
@@ -3577,7 +3667,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH._abOn) { MIH.abStart(); return; }
     MIH._abPaused = false;
     startLoop();
-    plateChrome(true);
+    plateUi();
+    platePanel(false);
     MIH.abRefreshBar();
     label();
   };
@@ -3586,8 +3677,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
+    plateReset();
     MIH.abRefreshBar();
-    plateChrome(false);
+    plateUi();
     if (!silent) MIH.toast(t('abStopped'));
   };
 
@@ -3642,7 +3734,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* called after every render */
   MIH.abMount = function () {
-    plateChrome(!!MIH._abOn);
+    plateUi();
     if (!MIH._abOn) { stopLoop(); clearHighlight(); paintResume(); return; }
     if (!MIH.abSupported()) { MIH.abStop(true); return; }
     resetPage(!MIH._abTurn);
@@ -3651,6 +3743,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH.abRefreshBar();
     label();
   };
+
+  /* the plate's control: the small icon opens the panel, the panel starts and closes, the very small
+     icon beside it stops a run or hides the control when nothing is running */
+  document.addEventListener('click', function (e) {
+    var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-mini, [data-ab-act]') : null;
+    if (!t2) return;
+    e.preventDefault(); e.stopPropagation();
+    if (t2.id === 'mih-ab-fab') { platePanel(MIH._abPanelOpen !== true); return; }
+    if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
+    var act = t2.getAttribute('data-ab-act');
+    if (act === 'go') { MIH.abStart(); platePanel(false); return; }
+    if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
+    if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
+  }, true);
 
   /* leaving the page or being backgrounded releases the lock, whatever ended the run */
   window.addEventListener('pagehide', function () { try { screenLock(false); } catch (e) { } });
@@ -10849,7 +10955,12 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
                 reject(new Error(_why));
                 return;
               }
-              if (Date.now() - t0 > 60 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
+              /* an hour is not a reason to call a running download stopped: while the service says it is
+                 working, the clock restarts. Only a quiet service after an hour is a real timeout. */
+              if (Date.now() - t0 > 60 * 60 * 1000) {
+                if (st.busy) { t0 = Date.now(); }
+                else { clearInterval(iv); reject(new Error('dl-timeout')); }
+              }
             }, 1200);
           });
         }
