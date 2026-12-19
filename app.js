@@ -3342,6 +3342,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function platePanel(open) {
     MIH._abPanelOpen = !!open;
+    /* one play control at a time: while the panel is open the round icon steps aside */
+    var fab0 = document.getElementById('mih-ab-fab');
+    if (fab0) fab0.style.display = open ? 'none' : '';
     var p = document.getElementById('mih-ab-panel');
     if (!open) { if (p && p.parentNode) p.parentNode.removeChild(p); return; }
     if (!p) {
@@ -3357,22 +3360,50 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
       '<button data-ab-act="inc">+</button></div>';
   }
-  /* the page itself moves: the cell travels up over exactly pageSeconds, then the next page */
-  var platePos = 0;
-  function plateScroll(dt) {
-    var cell = plateCell();
-    if (!cell) return;
-    var h = cell.getBoundingClientRect().height || cell.offsetHeight || 1;
-    /* turn while the page still fills the frame: the last tenth of the travel would otherwise show
-       the surround through an empty gap under the plate */
-    if (platePos >= h * 0.9) { platePos = 0; elapsed = 0; lastTs = 0; advance(); return; }
-    platePos += (h / Math.max(1, pageDur)) * dt;
-    try { cell.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
+  /* the page itself moves, with the next page stacked underneath so the frame is never empty */
+  var plateOverlay = null, platePos = 0;
+  function pad3(n) { var s = String(n); while (s.length < 3) s = '0' + s; return s; }
+  function plateStart() {
+    var st = plateStage(); if (!st) return;
+    var cur = document.getElementById('mvi-img'); if (!cur) return;
+    var cell = cur.closest ? (cur.closest('.mvi-cell') || cur.parentNode) : cur.parentNode;
+    var src = cur.getAttribute('src') || cur.src || '';
+    if (!/\d{3}\.jpg/.test(src)) return;                 /* not an addressable page: leave the page alone */
+    var n = curPage();
+    var nextSrc = src.replace(/(\d{3})\.jpg/, pad3(n + 1) + '.jpg');
+    var box = document.createElement('div');
+    box.id = 'mih-ab-scroll';
+    box.setAttribute('data-ab-plate', '1');
+    box.style.cssText = 'position:absolute;left:0;right:0;top:0;z-index:5;will-change:transform;background:transparent';
+    var a = document.createElement('img');
+    a.src = src; a.alt = ''; a.style.cssText = 'display:block;width:100%;height:auto';
+    var b2 = document.createElement('img');
+    b2.src = nextSrc; b2.alt = ''; b2.style.cssText = 'display:block;width:100%;height:auto';
+    box.appendChild(a); box.appendChild(b2);
+    st.appendChild(box);
+    try { cell.style.visibility = 'hidden'; } catch (e) { }
+    plateOverlay = { box: box, cell: cell, h: 0, first: a };
   }
-  function plateReset() {
-    var cell = plateCell();
-    if (cell) { try { cell.style.transform = ''; } catch (e) { } }
+  function plateStop() {
+    if (plateOverlay) {
+      try { if (plateOverlay.box.parentNode) plateOverlay.box.parentNode.removeChild(plateOverlay.box); } catch (e) { }
+      try { plateOverlay.cell.style.visibility = ''; } catch (e) { }
+      plateOverlay = null;
+    }
     platePos = 0;
+  }
+  function plateScroll(dt) {
+    if (!plateOverlay) plateStart();
+    if (!plateOverlay) return;
+    if (!plateOverlay.h) {
+      var hh = plateOverlay.first.clientHeight || plateOverlay.first.getBoundingClientRect().height || 0;
+      if (!hh) return;                                    /* still loading */
+      plateOverlay.h = hh;
+    }
+    var h = plateOverlay.h;
+    platePos += (h / Math.max(1, pageDur)) * dt;
+    if (platePos >= h) { platePos = 0; elapsed = 0; lastTs = 0; advance(); return; }
+    try { plateOverlay.box.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
   }
 
   function sweep(frac) {
@@ -3597,7 +3628,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (n >= MIH.mushafPageCount()) { finish(); return; }
       MIH._abTurn = true;
       /* stay in the view he is reading: the plate turns through its own pager */
-      if (r.view === 'mushaf-img' && MIH.mushafImgGo) { plateReset(); MIH.mushafImgGo(n + 1); return; }
+      if (r.view === 'mushaf-img' && MIH.mushafImgGo) { plateStop(); MIH.mushafImgGo(n + 1); return; }
       window.location.hash = '#/mushaf/' + (n + 1);
       return;
     }
@@ -3615,7 +3646,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
-    plateReset();
+    plateStop();
     MIH.abRefreshBar();
     plateUi();
     MIH.toast(t('abEnd'));
@@ -3644,7 +3675,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     screenLock(true);
     plateUi();
     platePanel(false);
-    plateReset();
+    plateStop();
     MIH.abRefreshBar();
     label();
     /* an immediate, visible change on the same tap: the label counts down and the fill moves */
@@ -3677,7 +3708,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
-    plateReset();
+    plateStop();
     MIH.abRefreshBar();
     plateUi();
     if (!silent) MIH.toast(t('abStopped'));
