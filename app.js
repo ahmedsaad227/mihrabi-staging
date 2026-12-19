@@ -601,7 +601,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   var DEFAULTS = {
     lang: 'ar',
-    theme: 'dark',
+    theme: 'light',
     city: { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', auto: false },
     method: 'Egypt',
     madhab: 'shafi',
@@ -1158,10 +1158,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     el.id = 'zikr-banner';
     el.className = 'zikr-banner';
     /* explicit colours: the shared rule once painted pale text on a cream box */
-    el.style.background = '#244B69'; el.style.color = '#F8F4EC';
+    el.style.background = 'var(--surface)'; el.style.color = 'var(--ink)'; el.style.border = '1px solid var(--line)';
     el.style.zIndex = '200'; el.style.isolation = 'isolate';
     el.style.opacity = '1'; el.style.animation = 'none';
-    el.style.boxShadow = '0 10px 30px rgba(0,0,0,.35)';
+    el.style.boxShadow = 'var(--shadow-lg)';
     el.innerHTML = '<div class="zikr-banner-head"><b>' + MIH.esc(title) + '</b>' +
       '<button class="zikr-banner-x" data-action="zikr-close" aria-label="' + MIH.esc(MIH.t('close') || 'إغلاق') + '">✕</button></div>' +
       '<div class="zikr-banner-text">' + MIH.esc(text) + '</div>' +
@@ -2446,7 +2446,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       row('data-action="toggle-translation"', t('msTr'), '') +
       row('data-action="ms-tajweed"', 'ألوان التجويد', MIH.state.tajweed ? 'مفعلة' : 'غير مفعلة', sw('ms-tj-sw', !!MIH.state.tajweed)) +
       (MIH.state.tajweed ? tjLegend() : '') +
-      row('data-action="toggle-theme"', t('msNight'), '', '<span class="row-chev">' + (MIH.state.theme === 'dark' ? '✓' : '‹') + '</span>') +
 
       '<div class="sub" style="margin:10px 0 6px">' + esc(t('msPaper')) + '</div>' +
       '<div class="papers" id="ms-papers">' + papers + '</div>' +
@@ -3205,13 +3204,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.abMinutes = function () { return clampMin(MIH.state && MIH.state.abMinPerJuz); };
   MIH.abRunning = function () { return !!MIH._abOn; };
   MIH.abPaused = function () { return !!(MIH._abOn && MIH._abPaused); };
-  /* manual control: while a finger/wheel moves the page, and for a short idle time after, auto-follow
-     does not write the scroll position. The reader then continues from where he left it. */
-  var userUntil = 0, needRebase = false;
-  function userTouch(ms) { userUntil = Date.now() + (ms || 2500); if (MIH._abOn) needRebase = true; }
-  ['touchstart', 'touchmove', 'wheel'].forEach(function (n) { document.addEventListener(n, function () { userTouch(3000); }, { passive: true, capture: true }); });
-  document.addEventListener('touchend', function () { userTouch(2500); }, { passive: true, capture: true });
-  MIH.abManual = function () { return Date.now() < userUntil; };
   function pageSeconds() { return MIH.abMinutes() * 60 / PAGES_PER_JUZ; }
 
   var raf = null, pageDur = 0, elapsed = 0, lastTs = 0, lastLabel = 0;
@@ -3224,20 +3216,47 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function isFlow(r) { return r.view === 'mushaf-flow'; }
   function isReader(r) { return (r.view === 'quran' && !!r.a) || isFlow(r); }
-  /* the plate view is the default mushaf screen now: auto turn has to know it too */
+  /* today the plate view is its own route: auto turn has to know it too */
   function isPage(r) { return r.view === 'mushaf' || r.view === 'mushaf-img'; }
   MIH.abSupported = function () { var r = route(); return isReader(r) || isPage(r); };
 
   function curPage() {
+    /* the plate view keeps the page in its own state, the text view on #mp-stage */
+    try {
+      if (route().view === 'mushaf-img' && MIH.__mvi && MIH.__mvi.page) return MIH.__mvi.page() || 1;
+    } catch (e) { }
     var st = document.getElementById('mp-stage');
-    var fromStage = st ? (parseInt(st.getAttribute('data-page'), 10) || 0) : 0;
-    if (fromStage) return fromStage;
-    /* the plate view keeps the page in the route */
-    var m = /#\/mushaf(?:-img)?\/(\d+)/.exec(window.location.hash || '');
-    return m ? (parseInt(m[1], 10) || 1) : 1;
+    return st ? (parseInt(st.getAttribute('data-page'), 10) || 1) : 1;
   }
-  function pageHost() { return document.getElementById('mp-sheet') || document.getElementById('mp-stage'); }
-  function pageArea() { return document.getElementById('mp-body') || pageHost(); }
+  function pageHost() { return document.getElementById('mp-sheet') || document.getElementById('mp-stage') || document.getElementById('mvi-stage'); }
+  function pageArea() { return document.getElementById('mp-body') || document.getElementById('mvi-img') || pageHost(); }
+
+  /* The plate is rendered by quran-img.js, which prints no bar and no line. While auto turn runs,
+     the module puts its own chrome over the plate and takes it away the moment it stops, so a plate
+     with auto turn off is exactly the clean page it is today. The plate image, its frame, its
+     ornaments and the ayah order are never touched. */
+  function plateChrome(on) {
+    if (route().view !== 'mushaf-img') return;
+    var bar = document.getElementById('ab-bar');
+    if (on) {
+      document.body.classList.add('mih-auto-run');
+      document.body.classList.remove('mp-idle');
+      var st = document.getElementById('mvi-stage');
+      if (st && getComputedStyle(st).position === 'static') st.style.position = 'relative';
+      if (!bar) {
+        var d = document.createElement('div');
+        d.innerHTML = MIH.abBar();
+        bar = d.firstChild;
+        if (bar) document.body.appendChild(bar);
+      }
+      ensureLine();
+    } else {
+      document.body.classList.remove('mih-auto-run');
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      var ln = document.getElementById('ab-line');
+      if (ln && ln.parentNode) ln.parentNode.removeChild(ln);
+    }
+  }
 
   /* ---------- the reading line (mushaf page) ---------- */
   function ensureLine() {
@@ -3254,39 +3273,34 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return line;
   }
 
-  /* the line moves with a GPU transform (fractional pixels, no layout), and the page is only scrolled when the line nears the bottom */
-  /* the page geometry is measured once per page and viewport, never per frame: a full page of
-     text measured sixty times a second is what made the sweep hitch */
-  var _swG = null, _swKey = '';
-  function sweepGeo() {
-    var host = pageHost(), area = pageArea(), line = ensureLine();
-    if (!host || !area || !line) return null;
-    var key = (host.getAttribute('data-page') || '') + '|' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
-    if (!_swG || _swKey !== key || !_swG.line.isConnected) {
-      _swG = { line: line, top: area.offsetTop, h: area.offsetHeight,
-               hostTop: host.getBoundingClientRect().top + (window.scrollY || 0) };
-      _swKey = key;
-    }
-    return _swG;
-  }
-  window.addEventListener('resize', function () { _swKey = ''; }, { passive: true });
   function sweep(frac) {
-    var g = sweepGeo();
-    if (!g) return;
+    var host = pageHost(), area = pageArea(), line = ensureLine();
+    if (!host || !area || !line) return;
+    var top;
+    if (route().view === 'mushaf-img') {
+      /* the plate image is the area the line travels over */
+      var hr = host.getBoundingClientRect(), ar = area.getBoundingClientRect();
+      top = (ar.top - hr.top) + ar.height * Math.max(0, Math.min(1, frac));
+      /* the page's own rule pins .ab-line at 45vh with !important, so the plate line travels on margin */
+      line.style.marginTop = Math.round(top) + 'px';
+      line.style.top = '0px';
+      top = 0;
+    } else {
+      top = area.offsetTop + area.offsetHeight * Math.max(0, Math.min(1, frac));
+    }
+    line.style.top = Math.round(top) + 'px';
+    /* if the sheet is taller than the screen, follow the line down */
     var vh = window.innerHeight;
-    var top = g.top + g.h * Math.max(0, Math.min(1, frac));
-    g.line.style.transform = 'translate3d(0,' + top.toFixed(2) + 'px,0)';
-    var lineTop = g.hostTop - (window.scrollY || 0) + top;
-    if (lineTop > vh - 130 && Date.now() >= userUntil) {
-      try { window.scrollBy(0, Math.round(lineTop - (vh - 130))); } catch (e) { }
+    var rect = line.getBoundingClientRect();
+    if (rect.top > vh - 130) {
+      try { window.scrollBy(0, Math.round(rect.top - (vh - 130))); } catch (e) { }
     }
   }
 
-  var _hlCache = null, lastHl = 0;
   function readingElNearLine() {
     var host = pageHost();
     if (!host) return null;
-    var els = (_hlCache && _hlCache.k === 'p' && _hlCache.n && document.contains(_hlCache.n[0])) ? _hlCache.n : (_hlCache = { k: 'p', n: Array.prototype.slice.call(document.querySelectorAll('#mp-body .mp-aya')) }).n;
+    var els = Array.prototype.slice.call(document.querySelectorAll('#mp-body .mp-aya'));
     if (!els.length) return null;
     var line = document.getElementById('ab-line');
     var y = line ? line.getBoundingClientRect().top + 4 : window.innerHeight * 0.42;
@@ -3302,7 +3316,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function readerElNearLine() {
-    var els = (_hlCache && _hlCache.k === 'r' && _hlCache.n && document.contains(_hlCache.n[0])) ? _hlCache.n : (_hlCache = { k: 'r', n: Array.prototype.slice.call(document.querySelectorAll('#app .ayah[data-a]')) }).n;
+    var els = Array.prototype.slice.call(document.querySelectorAll('#app .ayah[data-a]'));
     if (!els.length) return null;
     var line = window.innerHeight * 0.42, best = null, bestD = Infinity;
     for (var i = 0; i < els.length; i++) {
@@ -3316,8 +3330,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function markHighlight() {
     var r = route();
-    var el = isPage(r) ? pageElAtFrac(pageDur > 0 ? Math.min(1, elapsed / pageDur) : 1)
-      : (isFlow(r) ? readingElNearLine() : readerElNearLine());
+    var el = (isPage(r) || isFlow(r)) ? readingElNearLine() : readerElNearLine();
     if (el === curEl) return;
     if (curEl) curEl.classList.remove('ab-cur');
     curEl = el;
@@ -3398,7 +3411,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function resetPage(keepScroll) {
     var r = route();
     if (!keepScroll && !isReader(r)) { try { window.scrollTo(0, 0); } catch (e) { } }
-    pos = 0; elapsed = 0; lastTs = 0; curEl = null; _hlCache = null;
+    pos = 0; elapsed = 0; lastTs = 0; curEl = null;
     pageDur = pageSeconds() * 1000;
     if (isReader(r)) measureReader();
     else { baseY = Math.round(window.scrollY || 0); endY = baseY; }
@@ -3440,150 +3453,35 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function tick(ts) {
     if (!MIH._abOn) return;
     if (!lastTs) lastTs = ts;
-    var dt = Math.min(250, ts - lastTs);
+    var dt = Math.min(120, ts - lastTs);
     lastTs = ts;
     if (!MIH._abPaused) {
       var r = route();
       elapsed += dt;
       var frac = pageDur > 0 ? Math.min(1, elapsed / pageDur) : 1;
       if (isPage(r)) {
-        pageFollow();
+        sweep(frac);
       } else {
         /* reader: one screenful per page of time, straight down, into the next surah at the end */
         var dist = Math.max(0, endY - baseY);
         var rate = pageDur > 0 ? window.innerHeight / pageDur : 0;
-        if (Date.now() < userUntil) { dist = 0; }
-        else if (needRebase) { needRebase = false; baseY = (window.scrollY || 0); pos = 0; dist = Math.max(0, endY - baseY); }
         if (dist > 0 && rate > 0) {
-          pos += rate * Math.min(dt, 50);
+          pos += rate * dt;
           if (pos >= dist) { pos = dist; }
-          /* mushaf-smooth2: steady, time-based motion written every frame. The document scroller snaps
-             to whole CSS pixels (measured: scrollTo(0,100.37) lands on 100), so the whole pixels go to
-             the scroll and the leftover fraction is drawn with one transform, updated every frame. No
-             behavior:'smooth' retarget: restarting the browser's easing curve every 700ms was the
-             "pushed in steps" feel. */
-          var want = baseY + pos, whole = Math.floor(want);
-          if (whole !== lastWhole) { try { window.scrollTo(0, whole); } catch (e) { } lastWhole = whole; }
-          var rest = want - (window.scrollY || 0);
-          if (rest > -0.004 && rest < 0.004) rest = 0;
-          /* the fraction goes on the page sheet, never on .view: a transformed .view becomes the
-             containing block for the fixed control bar and drags it off screen (measured: bar top
-             41047 while the bar is meant to sit at 710). The sheet carries no fixed children. */
-          var host = pageHost();
-          if (host) {
-            var tf = rest ? 'translate3d(0,' + (-rest).toFixed(3) + 'px,0)' : '';
-            if (tf !== lastTf) { host.style.transform = tf; lastTf = tf; }
-          }
+          try { window.scrollTo(0, Math.round(baseY + pos)); } catch (e) { }
           if (pos >= dist) { advance(); return; }
         }
       }
-      if (ts - lastHl > 320) { lastHl = ts; markHighlight(); }
-      if (ts - lastFill > 400) { lastFill = ts; paintFill(); }
-      if (ts - lastLabel > 900) { lastLabel = ts; label(); }
+      markHighlight();
+      paintFill();
+      if (ts - lastLabel > 400) { lastLabel = ts; label(); }
       if (elapsed >= pageDur) { advance(); return; }
     }
     raf = requestAnimationFrame(tick);
   }
 
-  var vwEl = null, lastTf = '', lastWhole = -1, lastFill = 0, lastScrollAt = 0, lastWant = -1;
-  function clearShift() {
-    var vw = vwEl || document.querySelector('#app .view');
-    if (vw && vw.style.transform) vw.style.transform = '';
-    lastTf = ''; lastWhole = -1; lastFill = 0;
-  }
-  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } clearShift(); pageAnimStop(); }
-  function startLoop() {
-    stopLoop();
-    lastTs = 0; lastFill = 0; lastWhole = -1; lastTf = ''; lastScrollAt = 0; lastWant = -1;
-    vwEl = document.querySelector('#app .view');
-    pageAnimStart();
-    raf = requestAnimationFrame(tick);
-  }
-
-  /* ---------- the page moves on the compositor ---------- */
-  var _paf = null, _pageAnim = null;
-
-  function pageCache() {
-    var host = pageHost(), body = document.getElementById('mp-body') || host;
-    if (!host || !body) { _paf = null; return; }
-    var page = host.getAttribute('data-page') || '';
-    var base = body.getBoundingClientRect().top + (window.scrollY || 0);
-    var els = Array.prototype.slice.call(body.querySelectorAll('.mp-aya'));
-    _paf = {
-      page: page, body: body,
-      list: els.map(function (e) {
-        var r = e.getBoundingClientRect();
-        return { el: e, top: r.top + (window.scrollY || 0) - base, bot: r.bottom + (window.scrollY || 0) - base };
-      })
-    };
-  }
-
-  function pageAnimStart() {
-    pageAnimStop();
-    var r = route();
-    if (!isPage(r)) return;
-    var host = pageHost();
-    if (!host) return;
-    pageCache();
-    /* the line must live outside the moving page: a transformed ancestor would
-       otherwise carry a fixed line along with it */
-    try {
-      var ln = ensureLine();
-      if (ln && ln.parentNode !== document.body) document.body.appendChild(ln);
-    } catch (e) { }
-    var vh = window.innerHeight;
-    MIH._abLineY = Math.round(vh * 0.45);
-    var h = host.offsetHeight || 0;
-    /* the page slides until its last line reaches the reading line */
-    var travel = Math.max(0, Math.round(h - MIH._abLineY));
-    MIH._abTravel = travel;
-    if (travel < 8) return;
-    /* the reduce-motion switch turns this animation off too */
-    try {
-      if (document.documentElement.getAttribute('data-motion') === 'off') return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    } catch (e) { }
-    var remain = Math.max(400, pageDur - elapsed);
-    try {
-      host.style.willChange = 'transform';
-      _pageAnim = host.animate(
-        [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,' + (-travel) + 'px,0)' }],
-        { duration: remain, easing: 'linear', fill: 'forwards' }
-      );
-      MIH._abAnim = _pageAnim;
-      if (MIH._abPaused) _pageAnim.pause();
-    } catch (e) { _pageAnim = null; MIH._abAnim = null; }
-  }
-
-  function pageAnimStop() {
-    try { if (_pageAnim) { _pageAnim.cancel(); } } catch (e) { }
-    _pageAnim = null; MIH._abAnim = null;
-    var host = pageHost();
-    if (host) { host.style.willChange = ''; host.style.transform = ''; }
-  }
-
-  /* the loop keeps the animation in step with pause and never touches the page */
-  function pageFollow() {
-    var a = _pageAnim;
-    if (!a) return;
-    try {
-      if (MIH._abPaused && a.playState === 'running') a.pause();
-      else if (!MIH._abPaused && a.playState === 'paused') a.play();
-    } catch (e) { }
-  }
-
-  /* which ayah sits under the reading line, from offsets measured once per page */
-  function pageElAtFrac(frac) {
-    if (!_paf || !_paf.list.length) return null;
-    if (!_paf.list[0].el.isConnected) return null;
-    var y = frac * (MIH._abTravel || 0) + (MIH._abLineY || Math.round(window.innerHeight * 0.45));
-    var L = _paf.list, lo = 0, hi = L.length - 1, best = null;
-    while (lo <= hi) {
-      var mid = (lo + hi) >> 1;
-      if (L[mid].top <= y) { best = L[mid]; lo = mid + 1; } else hi = mid - 1;
-    }
-    return best ? best.el : L[0].el;
-  }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+  function startLoop() { stopLoop(); lastTs = 0; raf = requestAnimationFrame(tick); }
 
   function advance() {
     if (!MIH._abOn) return;
@@ -3593,6 +3491,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var n = curPage();
       if (n >= MIH.mushafPageCount()) { finish(); return; }
       MIH._abTurn = true;
+      /* stay in the view he is reading: the plate turns through its own pager */
+      if (r.view === 'mushaf-img' && MIH.mushafImgGo) { MIH.mushafImgGo(n + 1); return; }
       window.location.hash = '#/mushaf/' + (n + 1);
       return;
     }
@@ -3609,7 +3509,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
-    stopLoop(); clearHighlight();
+    stopLoop(); clearHighlight(); plateChrome(false);
     MIH.abRefreshBar();
     MIH.toast(t('abEnd'));
   }
@@ -3621,6 +3521,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = true; MIH._abPaused = false;
     resetPage(false);
     startLoop();
+    plateChrome(true);
     MIH.abRefreshBar();
     label();
   };
@@ -3637,6 +3538,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH._abOn) { MIH.abStart(); return; }
     MIH._abPaused = false;
     startLoop();
+    plateChrome(true);
     MIH.abRefreshBar();
     label();
   };
@@ -3644,14 +3546,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.abStop = function (silent) {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
+    plateChrome(false);
     MIH.abRefreshBar();
     if (!silent) MIH.toast(t('abStopped'));
-    if (MIH._abAutoOn) {
-      MIH._abAutoOn = false;
-      var abStage = document.getElementById('mp-stage');
-      var abPage = parseInt(abStage ? abStage.getAttribute('data-page') : '1', 10) || 1;
-      location.hash = '#/mushaf/' + abPage;
-    }
   };
 
   MIH.abToggle = function () { if (MIH._abOn) MIH.abStop(); else MIH.abStart(); };
@@ -3680,7 +3577,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       pageDur: pageDur, elapsed: elapsed,
       frac: pageDur > 0 ? elapsed / pageDur : 0,
       lineTop: line ? Math.round(line.getBoundingClientRect().top - (pageHost() ? pageHost().getBoundingClientRect().top : 0)) : null,
-      manual: Date.now() < userUntil, baseY: baseY, endY: endY, y: Math.round(window.scrollY || 0),
+      baseY: baseY, endY: endY, y: Math.round(window.scrollY || 0),
       cur: curEl ? (curEl.getAttribute('data-s') || '') + ':' + (curEl.getAttribute('data-a') || '') : ''
     };
   };
@@ -3705,6 +3602,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* called after every render */
   MIH.abMount = function () {
+    plateChrome(!!MIH._abOn);
     if (!MIH._abOn) { stopLoop(); clearHighlight(); paintResume(); return; }
     if (!MIH.abSupported()) { MIH.abStop(true); return; }
     resetPage(!MIH._abTurn);
@@ -4577,8 +4475,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '<div class="field"><span class="field-label">' + esc(t('theme')) + '</span>' +
           '<div class="seg">' +
           '<button data-action="theme" data-v="light" aria-pressed="' + (MIH.state.theme === 'light') + '">' + esc(t('themeLight')) + '</button>' +
-          '<button data-action="theme" data-v="dark" aria-pressed="' + (MIH.state.theme === 'dark') + '">' + esc(t('themeDark')) + '</button>' +
-          '<button data-action="theme" data-v="auto" aria-pressed="' + (MIH.state.theme === 'auto') + '">' + esc(t('themeAuto')) + '</button></div></div>' +
+          '</div></div>' +
         '<div class="field"><span class="field-label">' + esc(t('city')) + '<div class="field-hint">' + esc(MIH.state.city.tz) + '</div></span>' +
           '<input type="search" id="city-search" class="input" autocomplete="off" placeholder="' + esc(MIH.isAr() ? 'ابحث عن مدينة بالعربي أو الإنجليزي' : 'Search a city in Arabic or English') + '" style="width:100%;margin:0 0 6px">' +
           '<select data-action="city">' + cities + '</select></div>' +
@@ -6859,20 +6756,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function infoSheet(title, bodyHtml) {
     MIH.sheet(title, bodyHtml);
   }
-  /* he asked for white, on the navy panel, and for nothing softer: applied to the sheet
-     itself so it holds in both themes and for every element inside it */
-  function whiteOnNavy() {
-    var sh = document.getElementById('sheet');
-    if (!sh) return;
-    sh.style.setProperty('background', '#244B69', 'important');
-    sh.style.setProperty('color', '#FFFFFF', 'important');
-    var nodes = sh.querySelectorAll('*');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.tagName === 'SVG' || el.closest('svg')) continue;
-      el.style.setProperty('color', '#FFFFFF', 'important');
-    }
-  }
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
@@ -6882,7 +6765,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
       box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
-        (whiteOnNavy(), '') +
+        
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
     });
@@ -6912,7 +6795,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       var r = ok ? trText(code, s, a) : null;
       var fnTxt = r && r.fn ? '<div class="sub mp-fn">' + esc(r.fn) + '</div>' : '';
-      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) + (whiteOnNavy(), '') +
+      box.innerHTML = '<div class="rowflex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + chips + '</div>' + quranLine(s, a) + 
         (r ? '<div class="mp-tr-text" dir="' + (code === 'fr' || code.indexOf('a') >= 0 ? 'ltr' : 'ltr') + '">' + esc(r.t) + '</div>' + fnTxt
            : '<p class="sub">' + esc(ar ? 'تعذر تحميل الترجمة، تحقق من الاتصال.' : 'Could not load the translation. Check your connection.') + '</p>') +
         '<p class="sub" style="margin-top:10px">' + esc(credit) + '</p>';
@@ -13690,7 +13573,6 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     return [
       { t: T('حسابي', 'My account'), rows: [['i-user', T('حسابي', 'Account'), 'nav', '#/account']] },
       { t: T('عام', 'General'), rows: [
-        ['i-moon', T('المظهر (فاتح / داكن)', 'Theme (light / dark)'), 'toggle-theme'],
         ['i-globe', T('اللغة', 'Language'), 'lang-open'],
         ['i-book', T('فهرس السور', 'Surah index'), 'nav', '#/quran/index'],
         ['i-mp-ros', T('المصحف بالصفحات', 'Mushaf by page'), 'nav', '#/mushaf/' + ((MIH.state.lastRead && MIH.state.lastRead.s && MIH.pageForAyah) ? MIH.pageForAyah(MIH.state.lastRead.s, MIH.state.lastRead.a || 1) : 1)],
@@ -16396,11 +16278,12 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   } catch (e) {}
 
   function applyTheme() {
-    var th = MIH.state.theme;
-    var dark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    /* one theme: he asked for a clear background and clear text everywhere, so the dark theme is gone.
+       A saved 'dark' or 'auto' from an older build is overwritten here, not honoured. */
+    MIH.state.theme = 'light';
+    document.documentElement.setAttribute('data-theme', 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#2D5877' : '#F8F4EC');
+    if (meta) meta.setAttribute('content', '#F8F4EC');
   }
   function applyLang() {
     document.documentElement.lang = MIH.lang();
@@ -16475,7 +16358,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '<div class="topbar-spacer"></div>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
 
-      '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
       '</div>';
   }
 
@@ -17304,10 +17186,7 @@ MIH.render = render;
     }
     if (a === 'lang') { MIH.closeSheet(); MIH.state.lang = el.getAttribute('data-v'); MIH.state._prayerTab = MIH.state._prayerTab; saveAndRender(); return; }
     if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); saveAndRender(); return; }
-    if (a === 'toggle-theme') {
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      MIH.state.theme = isDark ? 'light' : 'dark'; saveAndRender(); return;
-    }
+    if (a === 'toggle-theme') { MIH.state.theme = 'light'; saveAndRender(); return; }
     if (a === 'toggle-translation') { MIH.state.showTranslation = !MIH.state.showTranslation; saveAndRender(); return; }
     if (a === 'font') {
       MIH.state.fontStep = Math.max(-3, Math.min(6, (MIH.state.fontStep || 0) + parseInt(el.getAttribute('data-v'), 10)));
@@ -19392,6 +19271,12 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
 
   window.addEventListener('hashchange', function () { MIH._azHash = null; if (MIH.npLeave) MIH.npLeave(); render(); });
   applyTheme();
+  /* the plate surround is light now: navy was the old default, so an install that never chose a tint gets the light one */
+  try {
+    var _tint = localStorage.getItem('mihrabi.mvi.tint');
+    if (!_tint || _tint === 'navy') localStorage.setItem('mihrabi.mvi.tint', 'sand');
+    if (MIH.state.mvi && (!MIH.state.mvi.tint || MIH.state.mvi.tint === 'navy')) MIH.state.mvi.tint = 'sand';
+  } catch (e0) { }
   applyLang();
   if (!window.location.hash) window.location.hash = '#/home';
   /* every launch starts on Home, not wherever the last visit ended (a shared #/share link and automated tests are left alone) */
@@ -24164,7 +24049,7 @@ window.MP_NOFIT = 1;
       '#notif-bar .nb-txt{flex:1;display:flex;flex-direction:column;gap:3px}' +
       '#notif-bar .nb-txt b{font-size:13.5px}' +
       '#notif-bar .nb-txt span{font-size:12px;color:#4A4A4A;line-height:1.5}' +
-      '#notif-bar .nb-go{border:0;border-radius:10px;padding:9px 12px;font:700 12.5px/1 inherit;background:#0F3D2E;color:#FBF7EC}' +
+      '#notif-bar .nb-go{border:0;border-radius:10px;padding:9px 12px;font:700 12.5px/1 inherit;background:var(--gold-100);color:var(--ink);border:1px solid var(--gold-500)!important}' +
       '#notif-bar .nb-later{border:0;background:transparent;font-size:18px;line-height:1;color:#666;padding:4px 6px}';
     document.head.appendChild(st);
   } catch (e) { }
@@ -24267,10 +24152,10 @@ window.MP_NOFIT = 1;
   try {
     var st = document.createElement('style');
     st.textContent =
-      '.more-guide-row{color:#0F2A45 !important}' +
-      '.more-guide-row span{color:#0F2A45 !important}' +
-      '.surah-meta{color:#D7E2EC !important}' +
-      'html body .row-sub,html body .row-sub span{color:#EAF2EC !important}';
+      '.more-guide-row{color:#1F2F40 !important}' +
+      '.more-guide-row span{color:#1F2F40 !important}' +
+      '.surah-meta{color:#46596B !important}' +
+      'html body .row-sub,html body .row-sub span{color:#46596B !important}';
     document.head.appendChild(st);
   } catch (e) { }
 })();
