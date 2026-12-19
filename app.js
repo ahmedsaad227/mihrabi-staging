@@ -8486,7 +8486,11 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     el.dataset.busy = '1';
     el.classList.add('busy');
     el.textContent = '0%';
-    MIH.dlSurah(rid, n, function (pct) { el.textContent = pct + '%'; }).then(function () {
+    MIH.dlSurah(rid, n, function (pct, got, state, tries) {
+      /* a download carried on from where it stopped says so instead of freezing at a number */
+      if (tries > 0 || state === 'paused') el.textContent = (MIH.isAr() ? 'بيكمل من حيث وقف · ' : 'Resuming · ') + MIH.arNum(pct) + '%';
+      else el.textContent = MIH.arNum(pct) + '%';
+    }).then(function () {
       el.dataset.busy = '0';
       el.classList.remove('busy'); el.classList.add('on'); el.textContent = '✓';
       var row = el.closest('.rec-row');
@@ -10688,6 +10692,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     return caches.open(CACHE);
   }
 
+
   /* one surah, with a real progress figure from the bytes that arrived */
   MIH.dlSurah = function (rid, n, onProgress, signal) {
     /* through the persistent queue: leaving the screen or reloading does not
@@ -10713,9 +10718,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
               else if (r.state === 'failed') { clearInterval(iv); reject(new Error(r.err || 'dl-failed')); }
               else if (Date.now() - t0 > 45 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
               else if (onProgress) {
-                /* the queue now records real bytes, so the counter moves */
+                /* the queue records real bytes, so the counter moves; a resumed job says so */
                 var pct = r.total ? Math.max(1, Math.min(99, Math.round((r.got || 0) / r.total * 100))) : 0;
-                onProgress(pct, r.got || 0);
+                onProgress(pct, r.got || 0, r.state, r.tries || 0);
               }
             });
           }, 1200);
@@ -24399,8 +24404,12 @@ window.MP_NOFIT = 1;
   var running = false, inflight = 0, CONC = 2, listeners = [];
   function db() {
     return new Promise(function (res, rej) {
-      var r = indexedDB.open(DB, 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore(STORE, { keyPath: 'k' }); };
+      var r = indexedDB.open(DB, 2);
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'k' });
+        if (!d.objectStoreNames.contains('parts')) d.createObjectStore('parts', { keyPath: 'p' });
+      };
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
     });
@@ -24409,6 +24418,11 @@ window.MP_NOFIT = 1;
   function all() { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction(STORE, 'readonly'), q = t.objectStore(STORE).getAll(); q.onsuccess = function () { res(q.result || []); }; q.onerror = function () { rej(q.error); }; }); }); }
   function del(k) { return db().then(function (d) { return new Promise(function (res) { var t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(k); t.oncomplete = res; }); }); }
   function emit() { listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
+  /* partial bytes on disk: an interrupted download resumes from the last chunk, never from zero */
+  function partPut(pk, buf) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction('parts', 'readwrite'); t.objectStore('parts').put({ p: pk, b: buf }); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
+  function partGet(pk) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction('parts', 'readonly'), q = t.objectStore('parts').get(pk); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { rej(q.error); }; }); }); }
+  function partsClear(k) { return db().then(function (d) { return new Promise(function (res) { var t = d.transaction('parts', 'readwrite'), q = t.objectStore('parts').openCursor(); q.onsuccess = function () { var c = q.result; if (!c) { res(true); return; } if (String(c.key).indexOf(k + ':') === 0) c.delete(); c.continue(); }; }); }); }
+  function partsAll(k, seq) { var out = [], i = 0; function step() { if (i >= seq) return Promise.resolve(out); return partGet(k + ':' + i).then(function (r) { if (r && r.b) out.push(r.b); i++; return step(); }); } return step(); }
   function count(n) { try { return window.MIH_QURAN.s[n - 1][4]; } catch (e) { return 0; } }
   function gnum(n, a) { var g = 0; for (var i = 1; i < n; i++) g += count(i); return g + a; }
   function url(n, a) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + gnum(n, a) + '.mp3'; }
@@ -24494,7 +24508,7 @@ window.MP_NOFIT = 1;
     if (aRunning) return;
     aRunning = true;
     all().then(function (rows) {
-      var todo = rows.filter(function (r) { return r.kind === 'audio' && r.state !== 'done' && (r.tries || 0) < 3; });
+      var todo = rows.filter(function (r) { return r.kind === 'audio' && r.state !== 'done' && (r.tries || 0) < 6; });
       if (!todo.length) { aRunning = false; emit(); return; }
       var i = 0;
       function next() {
@@ -24509,24 +24523,31 @@ window.MP_NOFIT = 1;
             if (!u) throw new Error('no-url');
             var hit = await cache.match(u);
             if (!hit) {
-              var res = await fetch(u, { mode: 'cors' });
-              if (!res.ok) throw new Error('http ' + res.status);
-              /* read the body ourselves so the record carries real bytes: the UI can
-                 then show true progress instead of a placeholder that never moves */
-              var total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
-              rec.total = total; rec.got = 0;
+              var hdr = {};
+              if (rec.got > 0) hdr.Range = 'bytes=' + rec.got + '-';
+              var res = await fetch(u, { mode: 'cors', headers: hdr });
+              if (!res.ok && res.status !== 206) throw new Error('http ' + res.status);
+              /* the server ignored the range: start this record again rather than write twice */
+              if (res.status === 200 && rec.got > 0) { await partsClear(rec.k); rec.got = 0; rec.seq = 0; }
+              var cr = /bytes\s+\d+-\d+\/(\d+)/i.exec(res.headers.get('content-range') || '');
+              if (cr) rec.total = parseInt(cr[1], 10) || rec.total;
+              else if (!rec.total) rec.total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+              rec.state = 'running';
               if (res.body && res.body.getReader) {
-                var reader = res.body.getReader(), chunks = [], got = 0, lastPut = 0;
+                var reader = res.body.getReader(), lastPut = 0, seq = rec.seq || 0;
                 for (;;) {
                   var step = await reader.read();
                   if (step.done) break;
-                  chunks.push(step.value); got += step.value.length;
-                  rec.got = got;
-                  if (got - lastPut > 262144) { lastPut = got; put(rec); emit(); }
+                  var v = new Uint8Array(step.value.buffer.slice(step.value.byteOffset, step.value.byteOffset + step.value.byteLength));
+                  await partPut(rec.k + ':' + seq, v);
+                  seq++; rec.seq = seq; rec.got = (rec.got || 0) + v.length;
+                  if (rec.got - lastPut > 262144) { lastPut = rec.got; put(rec); emit(); }
                 }
+                var chunks = await partsAll(rec.k, seq);
                 var blob = new Blob(chunks, { type: res.headers.get('content-type') || 'audio/mpeg' });
                 await cache.put(u, new Response(blob, { headers: { 'Content-Type': blob.type, 'Content-Length': String(blob.size) } }));
                 rec.got = blob.size; if (!rec.total) rec.total = blob.size;
+                await partsClear(rec.k); rec.seq = 0;
               } else {
                 await cache.put(u, res.clone());
               }
@@ -24534,7 +24555,7 @@ window.MP_NOFIT = 1;
             rec.state = 'done'; rec.at = Date.now();
           } catch (e) {
             rec.tries = (rec.tries || 0) + 1;
-            rec.state = rec.tries >= 3 ? 'failed' : 'pending';
+            rec.state = rec.tries >= 6 ? 'failed' : 'paused';
             rec.err = String((e && e.message) || e);
           }
           aInflight--;
@@ -24546,11 +24567,18 @@ window.MP_NOFIT = 1;
       next();
     }).catch(function () { aRunning = false; });
   }
+  function resumeAll() { aRunning = false; audioPump(); pump(); }
   window.MIH_DLQ = { start: start, resume: resume, remove: remove, list: list,
     startAudio: startAudio, startAllAudio: startAllAudio, audioPump: audioPump,
+    resumeAll: resumeAll,
     onChange: function (f) { listeners.push(f); } };
   window.addEventListener('load', function () { setTimeout(resume, 1200); setTimeout(audioPump, 1600); });
   setTimeout(resume, 1500);
+  setTimeout(audioPump, 1800);
+  /* back from the background, back online, back from another page: carry on */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) resumeAll(); });
+  window.addEventListener('online', function () { resumeAll(); });
+  window.addEventListener('pageshow', function () { resumeAll(); });
 })();
 
 /* the downloads screen: a list with progress, retry and delete */
