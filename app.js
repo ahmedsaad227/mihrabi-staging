@@ -24975,7 +24975,8 @@ window.MP_NOFIT = 1;
     }).catch(function () { aRunning = false; });
   }
   function resumeAll() { aRunning = false; audioPump(); pump(); }
-  window.MIH_DLQ = { start: start, resume: resume, remove: remove, list: list,
+  function removeKey(k) { return del(k).then(function () { emit(); }); }
+  window.MIH_DLQ = { start: start, resume: resume, remove: remove, removeKey: removeKey, list: list,
     startAudio: startAudio, startAllAudio: startAllAudio, audioPump: audioPump,
     resumeAll: resumeAll,
     onChange: function (f) { listeners.push(f); } };
@@ -24988,71 +24989,132 @@ window.MP_NOFIT = 1;
   window.addEventListener('pageshow', function () { resumeAll(); });
 })();
 
-/* the downloads screen: a list with progress, retry and delete */
+/* the downloads screen: the sheikh's audio and the saved pages in one list, with progress */
 (function () {
   'use strict';
   function name(n) { try { return window.MIH_QURAN.s[n - 1][0]; } catch (e) { return ''; } }
   function total(n) { try { return window.MIH_QURAN.s[n - 1][4]; } catch (e) { return 0; } }
-  function render(el) {
-    window.MIH_DLQ.list().then(function (rows) {
-      var by = {};
-      rows.forEach(function (r) { (by[r.surah] = by[r.surah] || []).push(r); });
-      var keys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
-      if (!keys.length) { el.innerHTML = '<div class="dl-empty">مفيش تنزيلات لسه</div>'; return; }
-      el.innerHTML = keys.map(function (n) {
-        var rs = by[n], done = rs.filter(function (r) { return r.state === 'done'; }).length;
-        var failed = rs.filter(function (r) { return r.state === 'failed'; }).length;
-        var t = total(n) || rs.length, pct = Math.round(done / t * 100);
-        var st = failed ? 'فشل' : (done >= t ? 'مكتمل' : 'بيتنزل');
-        return '<div class="dl-row"><div class="dl-top"><b>سورة ' + name(n) + '</b><span>' + st + ' · ' + done + ' / ' + t + '</span></div>' +
-          '<div class="dl-bar"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="dl-act"><button data-dl-retry="' + n + '">إعادة</button><button data-dl-del="' + n + '">حذف</button></div></div>';
-      }).join('');
-    });
+  function recName(rid) {
+    try {
+      var l = window.MIH_RECITERS || [];
+      for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(rid)) return MIH.isAr() ? l[i].ar : l[i].en;
+    } catch (e) { }
+    return '';
   }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var STATE_AR = { pending: 'في الانتظار', running: 'بيتنزل', done: 'مكتمل', failed: 'فشل' };
+
+  function audioRow(r) {
+    var st = STATE_AR[r.state] || 'بيتنزل';
+    var pct = r.state === 'done' ? 100 : 0;
+    return '<div class="dl-row"><div class="dl-top"><b>سورة ' + esc(name(r.n)) + ' · ' + esc(recName(r.rid)) + '</b><span>' + st + '</span></div>' +
+      '<div class="dl-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="dl-act"><button data-dl-retry-a="' + esc(r.rid) + ':' + r.n + '">إعادة</button><button data-dl-del-a="' + esc(r.rid) + ':' + r.n + '">حذف</button></div></div>';
+  }
+  function pageRow(surah, rs) {
+    var done = rs.filter(function (r) { return r.state === 'done'; }).length;
+    var failed = rs.filter(function (r) { return r.state === 'failed'; }).length;
+    var t = total(surah) || rs.length, pct = Math.round(done / t * 100);
+    var st = failed ? 'فشل' : (done >= t ? 'مكتمل' : 'بيتنزل');
+    return '<div class="dl-row"><div class="dl-top"><b>صفحات سورة ' + esc(name(surah)) + '</b><span>' + st + ' · ' + done + ' / ' + t + '</span></div>' +
+      '<div class="dl-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="dl-act"><button data-dl-retry="' + surah + '">إعادة</button><button data-dl-del="' + surah + '">حذف</button></div></div>';
+  }
+
+  function render(el) {
+    if (!window.MIH_DLQ) return;
+    window.MIH_DLQ.list().then(function (rows) {
+      var rank = function (r) { return r.state === 'done' ? 2 : (r.state === 'failed' ? 1 : 0); };
+      var audio = rows.filter(function (r) { return r.kind === 'audio'; })
+        .sort(function (a, b) { return rank(a) - rank(b) || (a.rid + '').localeCompare(b.rid + '') || a.n - b.n; });
+      var pages = rows.filter(function (r) { return r.kind !== 'audio'; });
+      var by = {};
+      pages.forEach(function (r) { (by[r.surah] = by[r.surah] || []).push(r); });
+      var keys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+      var html = '';
+      if (audio.length) {
+        var running = audio.filter(function (r) { return r.state !== 'done' && r.state !== 'failed'; }).length;
+        html += '<div class="dl-sec">الصوت · ' + (running ? 'بيتنزل ' + running : 'محفوظ') + '</div>' + audio.map(audioRow).join('');
+      }
+      if (keys.length) html += '<div class="dl-sec">الصفحات</div>' + keys.map(function (n) { return pageRow(n, by[n]); }).join('');
+      el.innerHTML = html || '<div class="dl-empty">مفيش تنزيلات لسه</div>';
+    }).catch(function () { el.innerHTML = '<div class="dl-empty">مفيش تنزيلات لسه</div>'; });
+  }
+
+  var timer = null;
   function open() {
     var w = document.getElementById('dl-page');
     if (!w) {
       w = document.createElement('div');
       w.id = 'dl-page';
-      w.innerHTML = '<div class="dl-bar-top"><button class="dl-x" aria-label="إغلاق">×</button><span>التنزيلات</span></div><div class="dl-body" id="dl-body"></div>';
+      w.innerHTML = '<div class="dl-bar-top"><button class="dl-x" aria-label="إغلاق">×</button><span>التنزيلات المحفوظة</span></div><div class="dl-body" id="dl-body"></div>';
       document.body.appendChild(w);
-      w.querySelector('.dl-x').addEventListener('click', function () { w.remove(); });
+      w.querySelector('.dl-x').addEventListener('click', function () { close(); });
       w.addEventListener('click', function (e) {
         var r = e.target.closest('[data-dl-retry]'), d = e.target.closest('[data-dl-del]');
+        var ra = e.target.closest('[data-dl-retry-a]'), da = e.target.closest('[data-dl-del-a]');
         if (r) window.MIH_DLQ.start(+r.getAttribute('data-dl-retry'));
         if (d) window.MIH_DLQ.remove(+d.getAttribute('data-dl-del'));
-        setTimeout(function () { render(document.getElementById('dl-body')); }, 300);
+        if (ra) { var p1 = ra.getAttribute('data-dl-retry-a').split(':'); window.MIH_DLQ.startAudio(p1[0], +p1[1]); }
+        if (da && window.MIH_DLQ.removeKey) window.MIH_DLQ.removeKey('a:' + da.getAttribute('data-dl-del-a'));
+        setTimeout(function () { render(document.getElementById('dl-body')); }, 250);
       });
       var st = document.createElement('style');
       st.textContent = '#dl-page{position:fixed;inset:0;z-index:85;background:#FBF7EC;display:flex;flex-direction:column}' +
         '#dl-page .dl-bar-top{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#0F2A45;color:#FBF7EC;font-weight:800}' +
         '#dl-page .dl-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#FBF7EC;font-size:18px}' +
         '#dl-page .dl-body{flex:1;overflow:auto;padding:12px}' +
+        '#dl-page .dl-sec{font:800 12.5px/1 inherit;color:#6B5B3E;margin:6px 2px 8px}' +
         '#dl-page .dl-row{background:#fff;border:1px solid #E6DCC4;border-radius:12px;padding:10px 12px;margin-bottom:10px}' +
-        '#dl-page .dl-top{display:flex;justify-content:space-between;font-size:12.5px;color:#1D2B24;margin-bottom:8px}' +
+        '#dl-page .dl-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#1D2B24;margin-bottom:8px}' +
         '#dl-page .dl-bar{height:6px;border-radius:4px;background:#EDE6D6;overflow:hidden}' +
         '#dl-page .dl-bar i{display:block;height:100%;background:#0F2A45}' +
         '#dl-page .dl-act{display:flex;gap:8px;margin-top:8px}' +
         '#dl-page .dl-act button{border:1px solid #CBB98F;background:#fff;border-radius:9px;padding:6px 10px;font:700 11.5px/1 inherit;color:#0F2A45}' +
-        '#dl-page .dl-empty{padding:24px;text-align:center;color:#5A6B62}';
+        '#dl-page .dl-empty{padding:24px;text-align:center;color:#5A6B62}' +
+        '.dl-ico{position:relative}' +
+        '.dl-ico i{position:absolute;top:-3px;inset-inline-end:-3px;min-width:14px;height:14px;border-radius:7px;background:#8A6A2F;color:#FBF7EC;font:700 9px/14px inherit;text-align:center;padding:0 3px}';
       document.head.appendChild(st);
       window.MIH_DLQ.onChange(function () { var b = document.getElementById('dl-body'); if (b) render(b); });
     }
     render(w.querySelector('#dl-body'));
+    clearInterval(timer);
+    timer = setInterval(function () {
+      var b = document.getElementById('dl-body');
+      if (!b || !document.getElementById('dl-page')) { clearInterval(timer); return; }
+      render(b);
+    }, 1500);
   }
+  function close() { var w = document.getElementById('dl-page'); if (w) w.remove(); clearInterval(timer); }
   window.MIH_DLSHOW = open;
-  function addRow() {
-    if ((location.hash || '').indexOf('#/more') !== 0) return;
-    var v = document.querySelector('.view') || document.body;
-    if (v.querySelector('.more-dl-row')) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'more-guide-row more-dl-row';
-    b.innerHTML = '<span style="flex:1;text-align:start;font-weight:700">التنزيلات</span><span style="color:#8A7448">›</span>';
-    b.addEventListener('click', function (e) { e.preventDefault(); open(); });
-    v.appendChild(b);
+
+  /* the small arrow at the top of the app: the way into the downloads, and where their progress shows */
+  function badge() {
+    var b = document.getElementById('dl-ico-b');
+    if (!b || !window.MIH_DLQ) return;
+    window.MIH_DLQ.list().then(function (rows) {
+      if (!rows.length) { b.hidden = true; return; }
+      var live = rows.filter(function (r) { return r.state !== 'done' && r.state !== 'failed'; }).length;
+      var done = rows.filter(function (r) { return r.state === 'done'; }).length;
+      b.hidden = false;
+      b.textContent = live ? String(live) : '✓';
+      b.style.background = live ? '#8A6A2F' : '#2F6B4F';
+      if (!live && !done) b.hidden = true;
+    }).catch(function () { b.hidden = true; });
   }
-  setInterval(addRow, 900);
+  function mountIcon() {
+    var bar = document.querySelector('.topbar');
+    if (!bar || bar.querySelector('#dl-ico')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'dl-ico'; btn.className = 'icon-btn dl-ico';
+    btn.setAttribute('aria-label', 'التنزيلات المحفوظة');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg><i id="dl-ico-b" hidden></i>';
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
+    var theme = bar.querySelector('[data-action="toggle-theme"]');
+    if (theme && theme.parentNode === bar) bar.insertBefore(btn, theme); else bar.appendChild(btn);
+  }
+  setInterval(function () { mountIcon(); badge(); }, 800);
+  window.addEventListener('load', function () { setTimeout(function () { mountIcon(); badge(); }, 600); });
 })();
 
 /* his «شوية»: one modest step down for the strip icons and the home tiles */
