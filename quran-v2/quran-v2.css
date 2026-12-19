@@ -1002,3 +1002,68 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 #mvi .mvi-maani-cr{font-size:11px;opacity:.8;margin-top:10px}
 #mvi .mvi-mnh{margin:2px 0 8px;font-size:13px;color:var(--mv-gold);font-weight:700}
 #mvi .mvi-mt{font-size:15px;line-height:1.9}
+
+/* ---- drawn page v1 (DRAWN_PAGE_V1): the page is drawn, not photographed ---- */
+@font-face{
+  font-family:'Elgharib Quran';
+  src:url('../fonts/elgharib-taweel.ttf') format('truetype');
+  font-display:block;
+}
+#mv2 .mv2-sheet.dp-on{
+  background:#FBF6EC !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin:3px 6px !important;
+  width:calc(100% - 12px) !important;
+  max-width:none !important;
+  height:calc(100% - 6px) !important;
+  max-height:none !important;
+}
+#mv2 .mv2-sheet.dp-on::after{ display:none !important; }
+#mv2 .mv2-sheet.dp-on .mv2-ptext{
+  position:absolute !important; inset:0 !important;
+  padding:0 !important; overflow:hidden !important;
+  background:#FBF6EC !important;
+}
+#mv2 .mv2-sheet.dp-on .mv2-pnum{ display:none !important; }
+#mv2 .dp{ position:absolute; inset:0; overflow:hidden; }
+#mv2 .dp-frame{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
+#mv2 .dp-body{
+  position:absolute; direction:rtl;
+  text-align:justify; text-align-last:justify;
+  -webkit-text-size-adjust:none; text-size-adjust:none;
+  font-family:'Elgharib Quran', serif !important;
+  font-size:var(--dp-fs, 22px) !important;
+  line-height:var(--dp-lh, 1.35) !important;
+  color:#241E16 !important;
+  overflow:hidden;
+  text-rendering:auto; font-feature-settings:normal; font-kerning:normal;
+  letter-spacing:0; word-spacing:normal;
+}
+#mv2 .dp-body .dp-p{ margin:0 !important; padding:0 !important; text-align:justify; text-align-last:center; }
+#mv2 .dp-band{
+  display:flex; align-items:center; gap:8px;
+  height:20px; margin:7px 0 3px; direction:rtl;
+}
+#mv2 .dp-band::before, #mv2 .dp-band::after{
+  content:''; flex:1 1 auto; height:1px;
+  background:linear-gradient(to left, rgba(169,133,63,0), #A9853F);
+}
+#mv2 .dp-band::after{ background:linear-gradient(to right, rgba(169,133,63,0), #A9853F); }
+#mv2 .dp-band .dp-bn{
+  flex:0 0 auto; white-space:nowrap;
+  border:1px solid #A9853F; border-radius:3px;
+  background:#FBF6EC; padding:0 10px;
+  font:600 11px/18px 'Cairo', sans-serif !important;
+  color:#6B5326;
+}
+#mv2 .dp-basmala{
+  text-align:center !important; text-align-last:center !important;
+  font-family:'Elgharib Quran', serif !important;
+  font-size:calc(var(--dp-fs, 22px) * .88) !important;
+  line-height:1.5 !important;
+  color:#241E16 !important;
+  margin:1px 0 3px;
+}

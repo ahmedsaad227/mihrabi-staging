@@ -191,8 +191,156 @@
       (withBasmala ? '<div class="mv2-basmala">' + BASMALA + '</div>' : '');
   }
 
+
+  /* ---- drawn page v1 (DRAWN_PAGE_V1) ----
+     The page is drawn, not photographed: a vector frame in the print's gold,
+     a header band with the surah and juz cartouches, a side juz/hizb marker,
+     a foot cartouche with the page number, and the page's text set in one
+     fixed size for all 604 pages. Surah openings carry their own band and
+     basmala. Nothing here changes the data, the bookmarks or the page model. */
+  var DP = { fs: 18.5, lh: 1.35, side: 26, sideR: 34, top: 40, bot: 40, G: '#A9853F', G2: '#C6A860', CREAM: '#FBF6EC', INK: '#241E16' };
+
+  function dpFrame(W, H, o) {
+    o = o || {};
+    var G = DP.G, G2 = DP.G2, CREAM = DP.CREAM, s = '', i, x, y;
+    s += '<svg class="dp-frame" xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+         '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+    s += '<defs><linearGradient id="dpg" x1="0" y1="0" x2="1" y2="0">' +
+         '<stop offset="0" stop-color="' + G2 + '"/><stop offset=".5" stop-color="' + G + '"/>' +
+         '<stop offset="1" stop-color="' + G2 + '"/></linearGradient></defs>';
+    s += '<g fill="none" stroke="url(#dpg)">' +
+         '<rect x="4.5" y="4.5" width="' + (W - 9) + '" height="' + (H - 9) + '" stroke-width="1.4"/>' +
+         '<rect x="7.5" y="7.5" width="' + (W - 15) + '" height="' + (H - 15) + '" stroke-width="0.6"/>' +
+         '<rect x="21" y="21" width="' + (W - 42) + '" height="' + (H - 42) + '" stroke-width="0.9"/>' +
+         '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" stroke-width="0.5"/></g>';
+    function vineH(x0, x1, yy, flip) {
+      var u = 26, d = 'M ' + x0 + ' ' + yy;
+      for (x = x0; x < x1; x += u) d += ' q ' + (u / 2) + ' ' + (flip ? -6 : 6) + ' ' + u + ' 0';
+      return '<path d="' + d + '" fill="none" stroke="' + G2 + '" stroke-width="0.7"/>';
+    }
+    function vineV(y0, y1, xx, flip) {
+      var u = 26, d = 'M ' + xx + ' ' + y0;
+      for (y = y0; y < y1; y += u) d += ' q ' + (flip ? -6 : 6) + ' ' + (u / 2) + ' 0 ' + u;
+      return '<path d="' + d + '" fill="none" stroke="' + G2 + '" stroke-width="0.7"/>';
+    }
+    function lens(cx, cy, r, rot) {
+      return '<g transform="translate(' + cx + ',' + cy + ') rotate(' + rot + ')"><path d="M ' + (-r) + ' 0 q ' + r + ' ' + (-r * 0.72) + ' ' + (2 * r) + ' 0 q ' + (-r) + ' ' + (r * 0.72) + ' ' + (-2 * r) + ' 0 z" fill="none" stroke="' + G + '" stroke-width="0.55"/><circle r="0.8" fill="' + G + '"/></g>';
+    }
+    s += vineV(46, H - 46, 14, true) + vineV(46, H - 46, W - 14, false) + vineH(46, W - 46, 14, false) + vineH(46, W - 46, H - 14, true);
+    for (y = 58; y < H - 58; y += 26) s += lens(14, y, 5, 90) + lens(W - 14, y, 5, 90);
+    for (x = 58; x < W - 58; x += 26) s += lens(x, 14, 5, 0) + lens(x, H - 14, 5, 0);
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) {
+      var cx = c[0], cy = c[1], sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1;
+      s += '<g transform="translate(' + cx + ',' + cy + ') scale(' + sx + ',' + sy + ')">' +
+        '<path d="M 9 38 L 9 9 L 38 9" fill="none" stroke="' + G + '" stroke-width="1.1"/>' +
+        '<path d="M 13 33 L 13 13 L 33 13" fill="none" stroke="' + G2 + '" stroke-width="0.6"/>' +
+        '<path d="M 17 24 q 7 -7 7 -7 q 0 0 7 7" fill="none" stroke="' + G2 + '" stroke-width="0.55"/>' +
+        '<circle cx="24" cy="24" r="2.1" fill="none" stroke="' + G + '" stroke-width="0.7"/>' +
+        '<circle cx="24" cy="24" r="0.7" fill="' + G + '"/></g>';
+    });
+    /* header band */
+    s += '<path d="M 21 ' + (DP.top - 2) + ' H ' + (W - 21) + '" stroke="' + G + '" stroke-width="0.8" fill="none"/>';
+    s += vineH(26, W - 26, DP.top - 12.5, false);
+    function cart(cx, cy, w, h, pp) {
+      var x0 = cx - w / 2, y0 = cy - h / 2;
+      return '<path d="M ' + x0 + ' ' + (y0 + h / 2) + ' L ' + (x0 + pp) + ' ' + y0 + ' H ' + (x0 + w - pp) +
+        ' L ' + (x0 + w) + ' ' + (y0 + h / 2) + ' L ' + (x0 + w - pp) + ' ' + (y0 + h) + ' H ' + (x0 + pp) +
+        ' Z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="0.9"/>';
+    }
+    var cxs = Math.round(W * 0.727), cxj = Math.round(W * 0.289);
+    s += cart(cxs, DP.top - 10.5, 128, 18, 9) + cart(cxj, DP.top - 10.5, 102, 16, 8);
+    s += '<text x="' + cxs + '" y="' + (DP.top - 5) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="10.5" fill="#6B5326">' + esc(o.sura || '') + '</text>';
+    s += '<text x="' + cxj + '" y="' + (DP.top - 5) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="9.5" fill="#6B5326">' + esc(o.juz || '') + '</text>';
+    s += '<g transform="translate(' + (W / 2) + ',' + (DP.top - 10.5) + ')"><circle r="4.4" fill="none" stroke="' + G + '" stroke-width="0.7"/><path d="M 0 -4.4 q 2.6 2.6 0 4.4 q -2.6 -1.8 0 -4.4" fill="' + G2 + '"/><circle r="0.9" fill="' + G + '"/></g>';
+    /* side marker */
+    var my = Math.round(H * 0.4725);
+    s += '<rect x="' + (W - 21) + '" y="' + (my - 42) + '" width="19" height="84" fill="' + CREAM + '"/>';
+    s += '<path d="M ' + (W - 11.5) + ' ' + (my - 42) + ' q 9.5 6 9.5 13 v 58 q 0 7 -9.5 13 q -9.5 -6 -9.5 -13 v -58 q 0 -7 9.5 -13 z" fill="' + CREAM + '" stroke="' + G + '" stroke-width="0.8"/>';
+    s += '<text x="' + (W - 11.5) + '" y="' + (my - 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.juzLbl || '') + '</text>';
+    s += '<text x="' + (W - 11.5) + '" y="' + (my - 1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.juzNum || '') + '</text>';
+    s += '<text x="' + (W - 11.5) + '" y="' + (my + 15) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="6" fill="#6B5326">' + esc(o.hizbLbl || '') + '</text>';
+    s += '<text x="' + (W - 11.5) + '" y="' + (my + 29) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" fill="#6B5326">' + esc(o.hizb || '') + '</text>';
+    /* foot band */
+    s += '<path d="M 21 ' + (H - DP.bot) + ' H ' + (W - 21) + '" stroke="' + G + '" stroke-width="0.8" fill="none"/>';
+    s += '<rect x="26" y="' + (H - DP.bot) + '" width="' + (W - 52) + '" height="24" fill="' + CREAM + '"/>';
+    s += cart(W / 2, H - DP.bot + 12, 54, 17, 8);
+    s += '<text x="' + (W / 2) + '" y="' + (H - DP.bot + 17.5) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="10" fill="#6B5326">' + esc(o.page || '') + '</text>';
+    s += '<path d="M 34 ' + (H - DP.bot + 12) + ' H ' + (W / 2 - 32) + '" stroke="' + G2 + '" stroke-width="0.5"/>';
+    s += '<path d="M ' + (W / 2 + 32) + ' ' + (H - DP.bot + 12) + ' H ' + (W - 34) + '" stroke="' + G2 + '" stroke-width="0.5"/>';
+    s += lens(W / 2 - 36, H - DP.bot + 12, 4.2, 0) + lens(W / 2 + 36, H - DP.bot + 12, 4.2, 0);
+    s += '</svg>';
+    return s;
+  }
+
+  function dpBand(sn) {
+    var d = data();
+    return '<div class="dp-band"><span class="dp-bn">' + esc(T('سورة', 'Surah')) + ' ' + esc(d.name(sn)) + '</span></div>';
+  }
+
+  function drawnInner(p) {
+    var d = data(), rg = pageRange(p), list = ayahList(rg[0], rg[1]);
+    if (!list || !list.length) return '';
+    /* the page's text comes from the same ayah list the app already reads, so a
+       surah opening is an exact boundary: band, basmala (not for 1 and 9), then
+       the surah's own ayahs. The ayah number rides in the print's rosette. */
+    var out = '', buf = '', curS = 0, i, x;
+    function flush() {
+      var t = buf.trim();
+      if (t) out += '<div class="dp-p">' + esc(t) + '</div>';
+      buf = '';
+    }
+    for (i = 0; i < list.length; i++) {
+      x = list[i];
+      if (x.s !== curS) {
+        flush();
+        curS = x.s;
+        if (x.a === 1) {
+          out += dpBand(x.s);
+          if (x.s !== 1 && x.s !== 9) out += '<div class="dp-basmala">' + BASMALA + '</div>';
+        }
+      }
+      buf += (buf ? ' ' : '') + cleanText(x.t) + ' \u06DD' + arNum(x.a);
+    }
+    flush();
+    if (!out) return '';
+    var sura = d.name(rg[0].s) || '';
+    var juzN = juzOfPage(p);
+    var o = {
+      sura: T('سورة', 'Surah') + ' ' + sura,
+      juz: T('الجزء', 'Juz') + ' ' + arNum(juzN),
+      juzLbl: T('الجزء', 'Juz'), juzNum: arNum(juzN),
+      hizbLbl: T('الحزب', 'Hizb'), hizb: arNum(Math.ceil(p * 60 / 604)),
+      page: arNum(p)
+    };
+    return '<div class="dp" data-dp="' + p + '">' + dpFrame(360, 660, o) + '<div class="dp-body">' + out + '</div></div>';
+  }
+
+  /* the sheet's real box decides the frame's coordinate space */
+  function drawnFit(box) {
+    try {
+      var dp = box.querySelector('.dp');
+      if (!dp) return;
+      var sheet = box.closest ? box.closest('.mv2-sheet') : null;
+      if (sheet) sheet.classList.add('dp-on');
+      var W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
+      if (!W || !H) return;
+      /* the frame is drawn in a fixed 360x660 design space and stretched to the
+         sheet, so it can never be clipped by a sheet that is still settling;
+         the text box is inset in the same proportion as the frame */
+      var kx = W / 360, ky = H / 660;
+      var body = dp.querySelector('.dp-body');
+      if (body) {
+        body.style.left = (DP.side * kx) + 'px'; body.style.right = (DP.sideR * kx) + 'px';
+        body.style.top = (DP.top * ky) + 'px'; body.style.bottom = (DP.bot * ky) + 'px';
+        body.style.setProperty('--dp-fs', (window.MIH_DP_FS || DP.fs) + 'px');
+        body.style.setProperty('--dp-lh', String(window.MIH_DP_LH || DP.lh));
+      }
+    } catch (e) { }
+  }
+
   /* ---- 3a. page mode ---- */
   function pageInner(p) {
+    if (window.MIH_DRAWN_ON !== false) { try { var dpv = drawnInner(p); if (dpv) return dpv; } catch (e) { } }
     /* the printed page: 604 Madinah pages, 15 fixed lines each, so the page is
        the page as printed and the fit only has to size 15 lines to the sheet */
     try {
@@ -259,6 +407,7 @@
   /* a printed line must stay on one rendered line: shrink the type until every
      one of the fifteen lines fits the sheet's width */
   function fitPrintedWidth(box) {
+    if (box && box.querySelector && box.querySelector('.dp')) return;
     try {
       var lns = box.querySelectorAll('.mv2-ln');
       if (!lns.length) return;
@@ -295,6 +444,7 @@
       pb[i - 1] = box;
       box.innerHTML = '<div class="mv2-pin">' + pageHTML(i) + '</div>';
       R.rendered[i] = 1;
+      if (window.MIH_DRAWN_ON !== false) drawnFit(box);
       if (onlyP && i !== p) continue;   /* neighbours are fitted right after the first paint */
       fitPage(box);
       fitPrintedWidth(box);
@@ -333,7 +483,7 @@
     var lo = Math.max(1, R.page - 2), hi = Math.min(604, R.page + 2);
     for (var i = lo; i <= hi; i++) {
       var bx = pb[i - 1];
-      if (bx && R.rendered[i]) { bx.style.paddingTop = '0px'; fitPage(bx); }
+      if (bx && R.rendered[i]) { bx.style.paddingTop = '0px'; if (window.MIH_DRAWN_ON !== false) drawnFit(bx); fitPage(bx); }
     }
   }
 
@@ -437,6 +587,7 @@
   }
 
   function fitPage(box) {
+    if (box && box.querySelector && box.querySelector('.dp')) return;
     if (pageFillFlex(box)) return;
     var base = FS_PX[S.fs] || 25, i, mid, h, best;
     var floor = 9, cap = Math.round(base * 2.6);
