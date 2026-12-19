@@ -3194,7 +3194,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var arNum = function (n) { return MIH.arNum ? MIH.arNum(n) : String(n); };
   var t = function (k) { return MIH.t(k); };
 
-  var MIN = 10, MAX = 60, DEFAULT = 20, PAGES_PER_JUZ = 20;
+  var MIN = 10, MAX = 60, DEFAULT = 10, PAGES_PER_JUZ = 20;   /* 10 min a juz = 30 s a page, so the first turn is never 90 s away */
 
   function clampMin(v) {
     v = parseInt(v, 10);
@@ -3204,6 +3204,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.abMinutes = function () { return clampMin(MIH.state && MIH.state.abMinPerJuz); };
   MIH.abRunning = function () { return !!MIH._abOn; };
   MIH.abPaused = function () { return !!(MIH._abOn && MIH._abPaused); };
+  /* the screen stays on while the pages turn: turning that dies when the screen dims is not the
+     feature he remembers, and a browser never sleeps so it could never show up in testing */
+  function screenLock(on) {
+    try {
+      var NB = window.MihrabiNative;
+      if (NB && typeof NB.keepScreenOn === 'function') NB.keepScreenOn(!!on);
+    } catch (e) { }
+  }
   function pageSeconds() { return MIH.abMinutes() * 60 / PAGES_PER_JUZ; }
 
   var raf = null, pageDur = 0, elapsed = 0, lastTs = 0, lastLabel = 0;
@@ -3236,41 +3244,32 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      with auto turn off is exactly the clean page it is today. The plate image, its frame, its
      ornaments and the ayah order are never touched. */
   function plateChrome(on) {
-    if (route().view !== 'mushaf-img') return;
+    var plate = route().view === 'mushaf-img';
     var bar = document.getElementById('ab-bar');
-    if (on) {
-      document.body.classList.add('mih-auto-run');
-      document.body.classList.remove('mp-idle');
-      var st = document.getElementById('mvi-stage');
-      if (st && getComputedStyle(st).position === 'static') st.style.position = 'relative';
-      if (!bar) {
-        var d = document.createElement('div');
-        d.innerHTML = MIH.abBar();
-        bar = d.firstChild;
-        if (bar) document.body.appendChild(bar);
-      }
-      ensureLine();
-    } else {
-      document.body.classList.remove('mih-auto-run');
-      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    if (!plate) {
+      /* leaving the plate takes our own bar with it; a view's own bar is not ours to remove */
+      var mine = document.querySelector('#ab-bar[data-ab-plate="1"]');
+      if (mine && mine.parentNode) mine.parentNode.removeChild(mine);
+      return;
+    }
+    /* 0.10 printed the bar on the page whether or not it was running, and he has asked twice for
+       that arrangement. The plate image, its frame, its ornaments and the ayah order are untouched:
+       this is chrome over the plate, added from outside quran-img.js. */
+    document.body.classList.add('mih-auto-run');
+    document.body.classList.remove('mp-idle');
+    var st = document.getElementById('mvi-stage');
+    if (st && getComputedStyle(st).position === 'static') st.style.position = 'relative';
+    if (!bar) {
+      var d = document.createElement('div');
+      d.innerHTML = MIH.abBar();
+      bar = d.firstChild;
+      if (bar) { bar.setAttribute('data-ab-plate', '1'); document.body.appendChild(bar); }
+    }
+    if (on) { ensureLine(); }
+    else {
       var ln = document.getElementById('ab-line');
       if (ln && ln.parentNode) ln.parentNode.removeChild(ln);
     }
-  }
-
-  /* ---------- the reading line (mushaf page) ---------- */
-  function ensureLine() {
-    var host = pageHost();
-    if (!host) return null;
-    var line = document.getElementById('ab-line');
-    if (!line) {
-      line = document.createElement('div');
-      line.id = 'ab-line';
-      line.className = 'ab-line';
-      line.setAttribute('aria-hidden', 'true');
-    }
-    if (line.parentNode !== host) host.appendChild(line);
-    return line;
   }
 
   function sweep(frac) {
@@ -3509,7 +3508,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
-    stopLoop(); clearHighlight(); plateChrome(false);
+    stopLoop(); clearHighlight(); screenLock(false); plateChrome(false);
     MIH.abRefreshBar();
     MIH.toast(t('abEnd'));
   }
@@ -3521,6 +3520,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = true; MIH._abPaused = false;
     resetPage(false);
     startLoop();
+    screenLock(true);
     plateChrome(true);
     MIH.abRefreshBar();
     label();
@@ -3546,6 +3546,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.abStop = function (silent) {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
+    screenLock(false);
     plateChrome(false);
     MIH.abRefreshBar();
     if (!silent) MIH.toast(t('abStopped'));
@@ -3611,6 +3612,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH.abRefreshBar();
     label();
   };
+
+  /* leaving the page or being backgrounded releases the lock, whatever ended the run */
+  window.addEventListener('pagehide', function () { try { screenLock(false); } catch (e) { } });
+  document.addEventListener('visibilitychange', function () { try { if (document.hidden && !MIH._abOn) screenLock(false); } catch (e) { } });
 
   document.addEventListener('keydown', function (e) {
     if (!MIH._abOn) return;
