@@ -1049,6 +1049,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
   MIH.toast = function (msg) {
     var el = document.getElementById('toast');
+    /* a confirmation with no words is worse than none: never mount an empty pill */
+    if (!msg || !String(msg).trim()) { if (el && !String(el.textContent || '').trim()) el.remove(); return; }
+    /* the ayah menu already shows the new state on its own row: no pill over it */
+    var _sh = document.getElementById('mp-sheet');
+    if (_sh && _sh.getClientRects().length) return;
     if (!el) {
       el = document.createElement('div');
       el.id = 'toast';
@@ -1140,9 +1145,17 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.zikrBanner = function (title, text, meta) {
     var old = document.getElementById('zikr-banner');
     if (old) old.remove();
+    /* nothing to say: mount nothing at all (an empty shell sat over the mushaf) */
+    var _t = String(title == null ? '' : title).trim(), _x = String(text == null ? '' : text).trim();
+    if (!_t && !_x) return null;
+    /* never over the mushaf page or the reader: the reminder waits for another screen */
+    var _v = (window.location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    if (_v === 'mushaf' || _v === 'mushaf-img' || _v === 'quran' || _v === 'mushaf-flow') return null;
     var el = document.createElement('div');
     el.id = 'zikr-banner';
     el.className = 'zikr-banner';
+    /* explicit colours: the shared rule once painted pale text on a cream box */
+    el.style.background = '#244B69'; el.style.color = '#F8F4EC';
     el.innerHTML = '<div class="zikr-banner-head"><b>' + MIH.esc(title) + '</b>' +
       '<button class="zikr-banner-x" data-action="zikr-close" aria-label="' + MIH.esc(MIH.t('close') || 'إغلاق') + '">✕</button></div>' +
       '<div class="zikr-banner-text">' + MIH.esc(text) + '</div>' +
@@ -10912,11 +10925,24 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     });
     return chain.then(function () { sizeSave(rid); return m; });
   }
-  function mb(b) { return (b / 1048576).toFixed(b > 10485760 ? 0 : 1) + ' MB'; }
+  function mb(b) {
+    var v = b / 1000000, r = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+    return (MIH.isAr() ? MIH.arNum(r) + ' \u0645\u064a\u062c\u0627' : r + ' MB');
+  }
   function freeSpace() {
+    try {
+      var N = window.MihrabiNative;
+      if (N && typeof N.freeBytes === 'function') {
+        var fb = 0;
+        try { fb = Number(N.freeBytes()) || 0; } catch (e) { fb = 0; }
+        if (fb > 0) return Promise.resolve(fb);
+      }
+    } catch (e) { }
     if (!navigator.storage || !navigator.storage.estimate) return Promise.resolve(null);
     return navigator.storage.estimate().then(function (e) {
-      return e && e.quota ? Math.max(0, e.quota - (e.usage || 0)) : null;
+      if (!e || !e.quota) return null;
+      var free = e.quota - (e.usage || 0);
+      return free > 0 ? free : null;
     }).catch(function () { return null; });
   }
   MIH.recPicker = function (rid) {
@@ -10947,9 +10973,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       list.forEach(function (n) { var s = sizeOf(rid, n); if (s) bytes += s; else unknown++; });
       freeSpace().then(function (free) {
         var el = document.getElementById('pk-sum'); if (!el) return;
-        el.textContent = (ar ? 'هتنزل ' + MIH.arNum(list.length) + ' سورة \u00b7 ' : list.length + ' surahs \u00b7 ') +
-          (unknown ? (ar ? 'أحجام لسه بتتحسب \u00b7 ' : 'sizes pending \u00b7 ') : mb(bytes) + ' \u00b7 ') +
-          (free != null ? (ar ? 'المتاح على الجهاز ' : 'free on device ') + mb(free) : '');
+        var bits = [];
+        if (list.length) {
+          bits.push(ar ? 'هتنزل ' + MIH.arNum(list.length) + ' سورة' : list.length + ' surahs');
+          if (!unknown) bits.push(mb(bytes));
+        }
+        if (free != null) bits.push((ar ? 'المتاح على الجهاز ' : 'free on device ') + mb(free));
+        el.textContent = bits.join(ar ? ' \u00b7 ' : ' \u00b7 ');
         var go = document.getElementById('pk-go');
         if (go) {
           var short = free != null && bytes > free;
@@ -10962,7 +10992,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var all = []; for (var n = 1; n <= 114; n++) all.push(n);
     probeSizes(rid, all, function (d, tot) {
       var st = document.getElementById('pk-status');
-      if (st) st.textContent = tot ? (ar ? 'بنجيب الأحجام ' + MIH.arNum(d) + ' / ' + MIH.arNum(tot) : 'Reading sizes ' + d + ' / ' + tot) : '';
+      if (st) st.textContent = tot ? (ar ? '\u0628\u062d\u0633\u0627\u0628 \u0627\u0644\u0623\u062d\u062c\u0627\u0645\u2026' : 'Reading sizes...') : '';
     }).then(function () { var st = document.getElementById('pk-status'); if (st) st.textContent = ''; render(); });
     var listEl = document.getElementById('pk-list');
     if (listEl) listEl.addEventListener('change', function (e) {
