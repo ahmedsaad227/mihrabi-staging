@@ -24818,7 +24818,7 @@ window.MP_NOFIT = 1;
       '#rdr-sheet{position:fixed;left:8px;right:8px;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 104px);z-index:71;max-width:560px;margin:0 auto;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.55);border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.28);overflow:hidden}' +
       '#rdr-sheet .rdr-sh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(201,162,74,.28);font-size:13px}' +
       '#rdr-sheet .rdr-sh button{background:transparent;border:0;color:inherit;font-size:15px;padding:2px 6px}' +
-      '#rdr-sheet .rdr-slist{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}' +
+      '#rdr-sheet .rdr-slist{position:relative;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:26px;mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}' +
       '#rdr-sheet .rdr-rrow{display:block;width:100%;text-align:start;background:transparent;border:0;color:inherit;font:inherit;font-size:13px;padding:10px 12px;border-bottom:1px solid rgba(248,244,236,.07)}' +
       '#rdr-sheet .rdr-rrow.on{background:rgba(201,162,74,.2)}' +
       'body.rdr-on .view{padding-bottom:118px}' +
@@ -24879,6 +24879,16 @@ window.MP_NOFIT = 1;
   }
 
   var SPD = [1, 1.25, 1.5, 2, 0.75];
+  var SV = 'width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"';
+  var IC = {
+    prev: '<svg ' + SV + '><path d="M18 5v14L8 12z"/><path d="M6 5v14"/></svg>',
+    next: '<svg ' + SV + '><path d="M6 5v14l10-7z"/><path d="M18 5v14"/></svg>',
+    play: '<svg ' + SV + '><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg>',
+    pause: '<svg ' + SV + '><path d="M8 4v16M16 4v16" stroke-width="3"/></svg>',
+    dl: '<svg ' + SV + '><path d="M12 4v10"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>',
+    rep: '<svg ' + SV + '><path d="M4 9a5 5 0 0 1 5-5h9"/><path d="M18 1l3 3-3 3"/><path d="M20 15a5 5 0 0 1-5 5H6"/><path d="M6 23l-3-3 3-3"/></svg>',
+    who: '<svg ' + SV + '><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg>'
+  };
   function spdTxt() { return (st.speed === 1 ? '1×' : st.speed + '×'); }
   function recSheet() {
     var ar = MIH.isAr();
@@ -24921,7 +24931,7 @@ window.MP_NOFIT = 1;
     sh.innerHTML = recSheet();
     var onr = document.getElementById('rdr-rec-on');
     if (onr) setTimeout(function () {
-      try { var lst = onr.parentNode; lst.scrollTop = Math.max(0, onr.offsetTop - lst.clientHeight / 2 + onr.offsetHeight / 2); } catch (e) { }
+      try { var lst = onr.parentNode; lst.scrollTop = Math.max(0, (onr.offsetTop - lst.offsetTop) - lst.clientHeight / 2 + onr.offsetHeight / 2); } catch (e) { }
     }, 20);
   }
   function closeRec() { st.rec = false; var sh = document.getElementById('rdr-sheet'); if (sh) sh.remove(); }
@@ -24942,13 +24952,13 @@ window.MP_NOFIT = 1;
     var h = '<div class="rdr-t"><span>' + MIH.esc(sname(st.n)) + ' · ' + MIH.esc(rname(r)) + '</span>' +
       '<button class="rdr-x" data-rdr="close" aria-label="' + (ar ? 'إغلاق المشغل' : 'Close the player') + '">✕</button></div>' +
       '<div class="rdr-row">' +
-      '<button data-rdr="prev"' + (st.n <= 1 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة السابقة' : 'Previous surah') + '">⏮</button>' +
-      '<button class="rdr-p" data-rdr="toggle" aria-label="' + (st.playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')) + '">' + (st.playing ? '❚❚' : '▶') + '</button>' +
-      '<button data-rdr="next"' + (st.n >= 114 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة التالية' : 'Next surah') + '">⏭</button>' +
-      '<button data-rdr="dl" id="rdr-dl" aria-label="' + (ar ? 'نزل السورة' : 'Download this surah') + '">⤓</button>' +
+      '<button data-rdr="prev"' + (st.n <= 1 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة السابقة' : 'Previous surah') + '">' + IC.prev + '</button>' +
+      '<button class="rdr-p" data-rdr="toggle" aria-label="' + (st.playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')) + '">' + (st.playing ? IC.pause : IC.play) + '</button>' +
+      '<button data-rdr="next"' + (st.n >= 114 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة التالية' : 'Next surah') + '">' + IC.next + '</button>' +
+      '<button data-rdr="dl" id="rdr-dl" aria-label="' + (ar ? 'نزل السورة' : 'Download this surah') + '">' + IC.dl + '</button>' +
       '<button data-rdr="speed" class="rdr-s" aria-label="' + (ar ? 'السرعة ' : 'Speed ') + spdTxt() + '">' + spdTxt() + '</button>' +
-      '<button data-rdr="rep" class="' + (st.rep === 'surah' ? 'on' : '') + '" aria-label="' + (ar ? 'التكرار' : 'Repeat') + '">🔁</button>' +
-      '<button data-rdr="rec" aria-label="' + (ar ? 'القارئ' : 'Reciter') + '">🎙</button>' +
+      '<button data-rdr="rep" class="' + (st.rep === 'surah' ? 'on' : '') + '" aria-label="' + (ar ? 'التكرار' : 'Repeat') + '">' + IC.rep + '</button>' +
+      '<button data-rdr="rec" aria-label="' + (ar ? 'القارئ' : 'Reciter') + '">' + IC.who + '</button>' +
       '</div>';
     box.innerHTML = h;
     /* the reciter sheet is its own element on the body: the bar's DOM never changes */
