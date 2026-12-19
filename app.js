@@ -24813,6 +24813,14 @@ window.MP_NOFIT = 1;
       '#rdr-gear{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}' +
       '#rdr-gear label{display:flex;align-items:center;gap:6px;justify-content:space-between;background:rgba(248,244,236,.08);border-radius:10px;padding:6px 8px}' +
       '#rdr-gear select{font:inherit;font-size:12px;max-width:112px;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.45);border-radius:8px;padding:3px 4px}' +
+      '#rdr-bar .rdr-row button{padding:6px 5px;font-size:13px}' +
+      '#rdr-bar .rdr-s{font-size:11.5px;min-width:34px}' +
+      '#rdr-sheet{position:fixed;left:8px;right:8px;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 104px);z-index:71;max-width:560px;margin:0 auto;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.55);border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.28);overflow:hidden}' +
+      '#rdr-sheet .rdr-sh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(201,162,74,.28);font-size:13px}' +
+      '#rdr-sheet .rdr-sh button{background:transparent;border:0;color:inherit;font-size:15px;padding:2px 6px}' +
+      '#rdr-sheet .rdr-slist{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}' +
+      '#rdr-sheet .rdr-rrow{display:block;width:100%;text-align:start;background:transparent;border:0;color:inherit;font:inherit;font-size:13px;padding:10px 12px;border-bottom:1px solid rgba(248,244,236,.07)}' +
+      '#rdr-sheet .rdr-rrow.on{background:rgba(201,162,74,.2)}' +
       'body.rdr-on .view{padding-bottom:118px}' +
       'body.rdr-on #ab-resume{bottom:calc(var(--nav-h,64px) + 118px)}';
     document.head.appendChild(s);
@@ -24870,8 +24878,57 @@ window.MP_NOFIT = 1;
     });
   }
 
+  var SPD = [1, 1.25, 1.5, 2, 0.75];
+  function spdTxt() { return (st.speed === 1 ? '1×' : st.speed + '×'); }
+  function recSheet() {
+    var ar = MIH.isAr();
+    var rows = recs().map(function (x) {
+      var on = String(x.id) === String(st.rid);
+      return '<button class="rdr-rrow' + (on ? ' on' : '') + '" data-rdr-rec="' + x.id + '"' + (on ? ' id="rdr-rec-on"' : '') + '>' +
+        MIH.esc(rname(x)) + (on ? ' <b>✓</b>' : '') + '</button>';
+    }).join('');
+    return '<div class="rdr-sh"><b>' + (ar ? 'القارئ' : 'Reciter') + '</b><button data-rdr="rec-close" aria-label="' + (ar ? 'إغلاق' : 'Close') + '">✕</button></div>' +
+      '<div class="rdr-slist">' + rows + '</div>';
+  }
+  function currentSurah() {
+    var hh2 = (window.location.hash || '').replace(/^#\/?/, '').split('/');
+    var v = hh2[0] || '';
+    if (v === 'quran' && hh2[1]) return parseInt(hh2[1], 10) || 0;
+    if (v === 'mushaf-img' || v === 'mushaf') {
+      try {
+        var pg = (MIH.state && (MIH.state.lastPage || MIH.state.page)) || 1;
+        var r2 = MIH.pageRange ? MIH.pageRange(pg) : null;
+        if (r2 && r2.from) return r2.from[0];
+      } catch (e) { }
+    }
+    return 0;
+  }
+  function follow() {
+    if (!st.open) return;
+    var s2 = currentSurah();
+    if (!s2 || s2 === st.n) return;
+    st.n = s2; save();
+    if (st.playing) play(); else paint();
+  }
+
+  /* the reciter sheet opens and closes on its own, without repainting the bar:
+     repainting the bar is what moved the page, and the page must not move */
+  function openRec() {
+    st.rec = true;
+    var sh = document.getElementById('rdr-sheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'rdr-sheet'; sh.setAttribute('role', 'dialog'); document.body.appendChild(sh); }
+    sh.setAttribute('aria-label', MIH.isAr() ? 'اختيار القارئ' : 'Choose a reciter');
+    sh.innerHTML = recSheet();
+    var onr = document.getElementById('rdr-rec-on');
+    if (onr) setTimeout(function () {
+      try { var lst = onr.parentNode; lst.scrollTop = Math.max(0, onr.offsetTop - lst.clientHeight / 2 + onr.offsetHeight / 2); } catch (e) { }
+    }, 20);
+  }
+  function closeRec() { st.rec = false; var sh = document.getElementById('rdr-sheet'); if (sh) sh.remove(); }
+
   function paint() {
     if (!st.open) return;
+    var sy = window.scrollY || 0;
     style();
     var ar = MIH.isAr();
     var box = document.getElementById('rdr-bar');
@@ -24889,27 +24946,37 @@ window.MP_NOFIT = 1;
       '<button class="rdr-p" data-rdr="toggle" aria-label="' + (st.playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play')) + '">' + (st.playing ? '❚❚' : '▶') + '</button>' +
       '<button data-rdr="next"' + (st.n >= 114 ? ' disabled' : '') + ' aria-label="' + (ar ? 'السورة التالية' : 'Next surah') + '">⏭</button>' +
       '<button data-rdr="dl" id="rdr-dl" aria-label="' + (ar ? 'نزل السورة' : 'Download this surah') + '">⤓</button>' +
-      '<button data-rdr="gear" class="' + (st.gear ? 'on' : '') + '" aria-label="' + (ar ? 'إعدادات التشغيل' : 'Playback settings') + '">⚙</button>' +
+      '<button data-rdr="speed" class="rdr-s" aria-label="' + (ar ? 'السرعة ' : 'Speed ') + spdTxt() + '">' + spdTxt() + '</button>' +
+      '<button data-rdr="rep" class="' + (st.rep === 'surah' ? 'on' : '') + '" aria-label="' + (ar ? 'التكرار' : 'Repeat') + '">🔁</button>' +
+      '<button data-rdr="rec" aria-label="' + (ar ? 'القارئ' : 'Reciter') + '">🎙</button>' +
       '</div>';
-    if (st.gear) {
-      var recOpts = recs().map(function (x) {
-        return '<option value="' + x.id + '"' + (String(x.id) === String(st.rid) ? ' selected' : '') + '>' + MIH.esc(rname(x)) + '</option>';
-      }).join('');
-      var spd = [0.75, 1, 1.25, 1.5, 2].map(function (v) {
-        return '<option value="' + v + '"' + (v === st.speed ? ' selected' : '') + '>' + (v === 1 ? '1×' : v + '×') + '</option>';
-      }).join('');
-      h += '<div id="rdr-gear">' +
-        '<label>' + (ar ? 'القارئ' : 'Reciter') + ' <select id="rdr-rec">' + recOpts + '</select></label>' +
-        '<label>' + (ar ? 'السرعة' : 'Speed') + ' <select id="rdr-spd">' + spd + '</select></label>' +
-        '<label>' + (ar ? 'التكرار' : 'Repeat') + ' <select id="rdr-rep">' +
-        '<option value="off"' + (st.rep === 'off' ? ' selected' : '') + '>' + (ar ? 'بدون' : 'Off') + '</option>' +
-        '<option value="surah"' + (st.rep === 'surah' ? ' selected' : '') + '>' + (ar ? 'السورة' : 'Surah') + '</option>' +
-        '</select></label>' +
-        '<label>' + (ar ? 'السورة' : 'Surah') + ' <select id="rdr-num">' +
-        (function () { var o = ''; for (var i = 1; i <= 114; i++) o += '<option value="' + i + '"' + (i === st.n ? ' selected' : '') + '>' + arn(i) + ' · ' + MIH.esc(sname(i)) + '</option>'; return o; })() +
-        '</select></label></div>';
-    }
     box.innerHTML = h;
+    /* the reciter sheet is its own element on the body: the bar's DOM never changes */
+    try {
+      var sh = document.getElementById('rdr-sheet');
+      if (st.rec) {
+        if (!sh) { sh = document.createElement('div'); sh.id = 'rdr-sheet'; sh.setAttribute('role', 'dialog'); document.body.appendChild(sh); }
+        sh.setAttribute('aria-label', ar ? 'اختيار القارئ' : 'Choose a reciter');
+        sh.innerHTML = recSheet();
+      } else if (sh) { sh.remove(); }
+    } catch (e) { }
+    /* make room once per open: the footprint is constant, so the plate never moves again */
+    try {
+      if (st.sized) return;
+      st.sized = true;
+      var stage = document.getElementById('mvi-stage');
+      if (stage) {
+        var top = stage.getBoundingClientRect().top + (window.scrollY || 0);
+        var navH = 64, hh = Math.max(240, Math.round(window.innerHeight - top - box.offsetHeight - 12 - navH));
+        stage.style.setProperty('flex', '0 0 ' + hh + 'px', 'important');
+        stage.style.setProperty('height', hh + 'px', 'important');
+        stage.style.marginBottom = '0';
+        var fit = document.getElementById('mvi-fit'); if (fit) fit.style.setProperty('height', hh + 'px', 'important');
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 40);
+      }
+    } catch (e) { }
+    /* repainting must never move the page under him */
+    try { if ((window.scrollY || 0) !== sy) window.scrollTo(0, sy); } catch (e) { }
   }
 
   MIH.rdrBar = {
@@ -24921,7 +24988,15 @@ window.MP_NOFIT = 1;
       play();
       return true;
     },
-    close: function () { if (st.au) { try { st.au.pause(); } catch (e) { } } st.playing = false; st.open = false; var b = document.getElementById('rdr-bar'); if (b) b.remove(); document.body.classList.remove('rdr-on'); },
+    close: function () { if (st.au) { try { st.au.pause(); } catch (e) { } } st.playing = false; st.open = false; var b = document.getElementById('rdr-bar'); if (b) b.remove();
+      document.body.classList.remove('rdr-on'); st.sized = false;
+      var shx = document.getElementById('rdr-sheet'); if (shx) shx.remove();
+      try {
+        var stage = document.getElementById('mvi-stage');
+        if (stage) { stage.style.removeProperty('flex'); stage.style.height = ''; stage.style.marginBottom = ''; }
+        var fit = document.getElementById('mvi-fit'); if (fit) fit.style.height = '';
+        window.dispatchEvent(new Event('resize'));
+      } catch (e) { } },
     isOpen: function () { return st.open; }
   };
 
@@ -24934,7 +25009,16 @@ window.MP_NOFIT = 1;
     else if (a === 'prev') step(-1);
     else if (a === 'next') step(1);
     else if (a === 'dl') download();
-    else if (a === 'gear') { st.gear = !st.gear; paint(); }
+    else if (a === 'speed') { var i2 = SPD.indexOf(st.speed); st.speed = SPD[(i2 + 1) % SPD.length]; save(); if (st.au) st.au.playbackRate = st.speed; paint(); }
+    else if (a === 'rep') { st.rep = (st.rep === 'surah') ? 'off' : 'surah'; save(); paint(); }
+    else if (a === 'rec') { openRec(); }
+    else if (a === 'rec-close') { closeRec(); }
+  });
+  document.addEventListener('click', function (ev) {
+    var bb = ev.target.closest ? ev.target.closest('[data-rdr-rec]') : null;
+    if (!bb) return;
+    st.rid = bb.getAttribute('data-rdr-rec'); st.rec = false; save();
+    if (st.playing) play(); else paint();
   });
   document.addEventListener('change', function (ev) {
     var t2 = ev.target; if (!t2 || !t2.id) return;
@@ -24943,6 +25027,8 @@ window.MP_NOFIT = 1;
     else if (t2.id === 'rdr-rep') { st.rep = t2.value; save(); paint(); }
     else if (t2.id === 'rdr-num') { st.n = parseInt(t2.value, 10) || 1; save(); if (st.playing) play(); else paint(); }
   });
+  window.addEventListener('hashchange', function () { setTimeout(follow, 250); });
+
   /* الصوتيات from the menu brings the same bar up */
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest ? ev.target.closest('[data-to^="#/reciters"], [data-to^="#/audio"], [data-to^="#/library"], [data-to^="#/lib"]') : null;
