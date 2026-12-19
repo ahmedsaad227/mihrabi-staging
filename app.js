@@ -9041,6 +9041,12 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       MIH.save();
     } catch (e) { }
   };
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-action="open-notif-settings"]') : null;
+    if (!el) return;
+    try { if (window.MihrabiNative && window.MihrabiNative.openAppSettings) window.MihrabiNative.openAppSettings(); } catch (x) { }
+  });
+
   MIH.views.reminder = function () {
     try { MIH.adWinMigrate(); } catch (e) { }
     var every = parseInt(MIH.state.zikrEvery, 10) || 0;
@@ -9088,6 +9094,37 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
     o.push('<div class="section-head" style="margin-top:12px"><div><h1 class="h1">' + esc(t('rmTitle')) + '</h1>' +
       '<p class="sub">' + esc(t('rmSub')) + '</p></div></div>');
+    /* the dhikr is a device notification now: hand the plan to the native side and say it plainly
+       when notifications are off, so he learns it from the screen and not from a notification that never came */
+    (function () {
+      var N = window.MihrabiNative;
+      if (!N || !N.dhikrPlan) return;
+      try {
+        var t = MIH.times(MIH.cityNow ? MIH.cityNow() : new Date());
+        function at(h) {
+          if (!isFinite(h)) return null;
+          var mm = Math.round((h + 0.4) * 60);
+          return { h: Math.floor(mm / 60) % 24, m: mm % 60 };
+        }
+        var cat = (MIH.azkar || [])[0] || { i: [] };
+        function one(i) {
+          var it = cat.i[i] || {};
+          return { text: it.t || '', src: (MIH.azkarSrc && MIH.azkarSrc['0:' + i]) || '' };
+        }
+        var a1 = at(t.fajr), a2 = at(t.asr), list = [];
+        if (a1 && one(0).text) list.push({ h: a1.h, m: a1.m, label: MIH.isAr() ? 'أذكار الصباح' : 'Morning adhkar', text: one(0).text, src: one(0).src });
+        if (a2 && one(2).text) list.push({ h: a2.h, m: a2.m, label: MIH.isAr() ? 'أذكار المساء' : 'Evening adhkar', text: one(2).text, src: one(2).src });
+        if (list.length) N.dhikrPlan(JSON.stringify({ times: list }));
+      } catch (e) { }
+      try {
+        if (N.dhikrPerm && !N.dhikrPerm()) {
+          o.push('<div class="card" style="border-color:rgba(201,162,74,.55);background:rgba(201,162,74,.14)">' +
+            '<button class="row" data-action="open-notif-settings"><span class="row-main"><span class="row-title">' +
+            esc(MIH.isAr() ? 'الإشعارات مقفولة — دوس تفتح الإعدادات' : 'Notifications are off — tap to open settings') +
+            '</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>');
+        }
+      } catch (e) { }
+    })();
 
     /* 1) التشغيل */
     o.push('<div class="section-head"><h2 class="h2">' + esc(ar ? 'التشغيل' : 'On / off') + '</h2></div>');
