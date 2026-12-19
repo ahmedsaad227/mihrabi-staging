@@ -3326,6 +3326,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       document.body.appendChild(fab);
     }
     fab.textContent = running ? '❚❚' : '▶';
+    fab.setAttribute('data-run', running ? '1' : '0');
     fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse'));
     var mini = document.getElementById('mih-ab-mini');
     if (!mini) {
@@ -3337,6 +3338,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       document.body.appendChild(mini);
     }
     mini.textContent = running ? '■' : '✕';
+    mini.setAttribute('data-run', running ? '1' : '0');
     var panel = document.getElementById('mih-ab-panel');
     if (panel && !running && MIH._abPanelOpen !== true) { panel.parentNode.removeChild(panel); }
   }
@@ -3371,22 +3373,27 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!/\d{3}\.jpg/.test(src)) return;                 /* not an addressable page: leave the page alone */
     var n = curPage();
     var nextSrc = src.replace(/(\d{3})\.jpg/, pad3(n + 1) + '.jpg');
-    var box = document.createElement('div');
-    box.id = 'mih-ab-scroll';
-    box.setAttribute('data-ab-plate', '1');
-    box.style.cssText = 'position:absolute;left:0;right:0;top:0;z-index:5;will-change:transform;background:transparent';
+    var r = cell.getBoundingClientRect();
+    /* the window sits exactly on the plate, so pressing play moves the page and nothing else */
+    var clip = document.createElement('div');
+    clip.id = 'mih-ab-scroll';
+    clip.setAttribute('data-ab-plate', '1');
+    clip.style.cssText = 'position:fixed;left:' + Math.round(r.left) + 'px;top:' + Math.round(r.top) + 'px;width:' + Math.round(r.width) + 'px;height:' + Math.round(r.height) + 'px;overflow:hidden;z-index:5;pointer-events:none';
+    var stack = document.createElement('div');
+    stack.style.cssText = 'position:absolute;left:0;top:0;width:100%;will-change:transform';
     var a = document.createElement('img');
     a.src = src; a.alt = ''; a.style.cssText = 'display:block;width:100%;height:auto';
     var b2 = document.createElement('img');
     b2.src = nextSrc; b2.alt = ''; b2.style.cssText = 'display:block;width:100%;height:auto';
-    box.appendChild(a); box.appendChild(b2);
-    st.appendChild(box);
+    stack.appendChild(a); stack.appendChild(b2);
+    clip.appendChild(stack);
+    document.body.appendChild(clip);
     try { cell.style.visibility = 'hidden'; } catch (e) { }
-    plateOverlay = { box: box, cell: cell, h: 0, first: a };
+    plateOverlay = { clip: clip, stack: stack, cell: cell, h: 0, first: a };
   }
   function plateStop() {
     if (plateOverlay) {
-      try { if (plateOverlay.box.parentNode) plateOverlay.box.parentNode.removeChild(plateOverlay.box); } catch (e) { }
+      try { if (plateOverlay.clip.parentNode) plateOverlay.clip.parentNode.removeChild(plateOverlay.clip); } catch (e) { }
       try { plateOverlay.cell.style.visibility = ''; } catch (e) { }
       plateOverlay = null;
     }
@@ -3403,7 +3410,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var h = plateOverlay.h;
     platePos += (h / Math.max(1, pageDur)) * dt;
     if (platePos >= h) { platePos = 0; elapsed = 0; lastTs = 0; advance(); return; }
-    try { plateOverlay.box.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
+    try { plateOverlay.stack.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
   }
 
   function sweep(frac) {
