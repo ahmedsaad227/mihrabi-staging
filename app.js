@@ -8381,8 +8381,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     }
     var name = MIH.isAr() ? r.ar : r.en;
     return '<div class="view" data-reciter="' + r.id + '">' +
-      '<button class="btn btn-ghost" data-action="nav" data-to="#/reciters" style="margin-top:10px">' + esc(t('recBack')) + '</button>' +
-      head(name, MIH.isAr() ? r.en : r.ar) +
+      '<div class="section-head" style="margin-top:10px"><div><h1 class="h1">' + esc(name) + '</h1>' +
+      '<p class="sub">' + esc(MIH.isAr() ? r.en : r.ar) + '</p></div>' +
+      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/reciters">' + esc(t('recBack')) + '</button></div>' +
       '<div class="rec-player is-hidden" id="rec-player">' +
       '<div class="rec-now" id="rec-now">' + esc(t('recPick')) + '</div>' +
       '<audio id="rec-audio" controls preload="none" style="width:100%;margin-top:8px"></audio>' +
@@ -8396,7 +8397,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '</div>' +
       '</div>' +
       (MIH.dlSummary ? MIH.dlSummary() : '') +
-      '<div class="card" style="padding:6px 10px" id="rec-surahs">' + rows + '</div>' +
+      '<div class="card" style="padding:6px 10px 210px" id="rec-surahs">' + rows + '</div>' +
       note(t('recNote')) +
       '</div>';
   };
@@ -10689,10 +10690,22 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
             window.MIH_DLQ.list().then(function (rows) {
               var r = rows.filter(function (x) { return x.k === k; })[0];
               if (!r) return;
-              if (r.state === 'done') { clearInterval(iv); if (onProgress) onProgress(100); resolve(1); }
+              if (r.state === 'done') {
+                clearInterval(iv);
+                /* the queue stores the file; this is the record the rest of the app
+                   reads to know it is on the device and to play it from there */
+                store()[key(rid, n)] = { bytes: r.got || 0, at: new Date().toISOString() };
+                try { MIH.save(); } catch (e) { }
+                if (onProgress) onProgress(100);
+                resolve(r.got || 1);
+              }
               else if (r.state === 'failed') { clearInterval(iv); reject(new Error(r.err || 'dl-failed')); }
               else if (Date.now() - t0 > 45 * 60 * 1000) { clearInterval(iv); reject(new Error('dl-timeout')); }
-              else if (onProgress) onProgress(1);
+              else if (onProgress) {
+                /* the queue now records real bytes, so the counter moves */
+                var pct = r.total ? Math.max(1, Math.min(99, Math.round((r.got || 0) / r.total * 100))) : 0;
+                onProgress(pct, r.got || 0);
+              }
             });
           }, 1200);
         });
@@ -24352,7 +24365,25 @@ window.MP_NOFIT = 1;
             if (!hit) {
               var res = await fetch(u, { mode: 'cors' });
               if (!res.ok) throw new Error('http ' + res.status);
-              await cache.put(u, res.clone());
+              /* read the body ourselves so the record carries real bytes: the UI can
+                 then show true progress instead of a placeholder that never moves */
+              var total = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+              rec.total = total; rec.got = 0;
+              if (res.body && res.body.getReader) {
+                var reader = res.body.getReader(), chunks = [], got = 0, lastPut = 0;
+                for (;;) {
+                  var step = await reader.read();
+                  if (step.done) break;
+                  chunks.push(step.value); got += step.value.length;
+                  rec.got = got;
+                  if (got - lastPut > 262144) { lastPut = got; put(rec); emit(); }
+                }
+                var blob = new Blob(chunks, { type: res.headers.get('content-type') || 'audio/mpeg' });
+                await cache.put(u, new Response(blob, { headers: { 'Content-Type': blob.type, 'Content-Length': String(blob.size) } }));
+                rec.got = blob.size; if (!rec.total) rec.total = blob.size;
+              } else {
+                await cache.put(u, res.clone());
+              }
             }
             rec.state = 'done'; rec.at = Date.now();
           } catch (e) {
