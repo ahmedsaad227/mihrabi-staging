@@ -7612,7 +7612,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (MIH._ruqKey === key && MIH._ruqA && !MIH._ruqA.paused) { MIH.ruqStop(); return; }
     MIH.ruqStop();
     var A = MIH._ruqA;
-    if (!A) { A = MIH._ruqA = new Audio(); A.preload = 'none'; }
+    if (!A) { A = MIH._ruqA = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio()); A.preload = 'none'; }
     MIH._ruqKey = key;
     if (btn) btn.setAttribute('data-key', key);
     var cur = a1;
@@ -7715,7 +7715,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var T = MIH._rqfTracks.filter(function (t) { return t.id === id; })[0]; if (!T) return;
     var A = MIH._rqf[id];
     if (!A) {
-      A = MIH._rqf[id] = new Audio(T.src); A.preload = 'none';
+      A = MIH._rqf[id] = (MIH.sound ? MIH.sound.reg(new Audio(T.src)) : new Audio(T.src)); A.preload = 'none';
       ['timeupdate', 'pause', 'play', 'ended', 'loadedmetadata'].forEach(function (ev) { A.addEventListener(ev, MIH.ruqFullSync); });
       A.addEventListener('error', function () { if (MIH.toast) MIH.toast(MIH.isAr() ? 'الملف الصوتي مش متاح دلوقتي' : 'Audio file unavailable'); MIH.ruqFullSync(); });
     }
@@ -7822,7 +7822,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     (MIH._rqfTracks || []).forEach(function (t) { var B = MIH._rqf && MIH._rqf[t.id]; if (B) B.pause(); });
     if (o.url[id]) { try { URL.revokeObjectURL(o.url[id]); } catch (e) { } }
     o.url[id] = URL.createObjectURL(it.blob);
-    var A = o.audio || (o.audio = new Audio());
+    var A = o.audio || (o.audio = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio()));
     A.src = o.url[id]; o.playing = id;
     A.ontimeupdate = function () {
       var sk = document.querySelector('.rqo-seek[data-id="' + id + '"]'), tm = document.querySelector('.rqo-time[data-id="' + id + '"]');
@@ -9955,7 +9955,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var A = MIH._odA, isAr = MIH.isAr();
     if (A && A.getAttribute('data-k') === key && !A.paused) { A.pause(); MIH.odState(false); return; }
     if (!A) {
-      A = MIH._odA = new Audio();
+      A = MIH._odA = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio());
       A.preload = 'none';
       A.addEventListener('ended', function () { MIH.odState(false); });
       A.addEventListener('pause', function () { MIH.odState(false); });
@@ -21993,7 +21993,7 @@ document.addEventListener('click', function (e) {
       }, 4000);
     } else {
       if (!audio) {
-        audio = new Audio();
+        audio = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio());
         audio.preload = 'none';
         audio.addEventListener('ended', function () { cmd('ended'); });
       }
@@ -24943,7 +24943,7 @@ window.MP_NOFIT = 1;
 
   function audio() {
     if (st.au) return st.au;
-    var a = new Audio(); a.preload = 'none';
+    var a = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio()); a.preload = 'none';
     a.addEventListener('ended', onEnded);
     a.addEventListener('timeupdate', function () {
       try {
@@ -25281,5 +25281,31 @@ window.MP_NOFIT = 1;
     var nx = MIH.zikrWaqtNext();
     if (nx && !nx.done) return { t: nx.item.t, c: nx.cat, i: nx.idx };
     return prevTick ? prevTick.apply(this, arguments) : null;
+  };
+})();
+
+/* ---------- one owner of playback ----------
+   Every audio element in the app registers here, and the moment one of them starts the others are
+   stopped and rewound. He hit two recitations playing on top of each other when he changed the
+   reciter or the surah; this makes that impossible regardless of which screen started what. */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var els = [];
+  function stopOthers(self) {
+    els.forEach(function (o) {
+      if (o === self) return;
+      try { if (!o.paused) { o.pause(); } o.currentTime = 0; } catch (e) { }
+    });
+  }
+  MIH.sound = {
+    reg: function (a) {
+      if (!a || els.indexOf(a) !== -1) return a;
+      els.push(a);
+      try { a.addEventListener('play', function () { stopOthers(a); }); } catch (e) { }
+      return a;
+    },
+    stopAll: function (except) { stopOthers(except || null); },
+    playing: function () { return els.filter(function (o) { return o && !o.paused && !o.ended; }).length; }
   };
 })();
