@@ -1845,6 +1845,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '<svg class="chev"><use href="#i-chev"/></svg></button>';
     }).join('');
 
+    /* the thirty juz, each opening the page it starts on (Madani mushaf, 604 pages) */
+    var JUZ_START = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+    var juzHtml = '<div class="section-head"><h2 class="h2">' + (MIH.isAr() ? 'الأجزاء' : 'Juz') + '</h2><span class="badge num">' + MIH.arNum(30) + '</span></div>' +
+      '<div class="card" style="padding:10px;display:flex;flex-wrap:wrap;gap:8px">' +
+      JUZ_START.map(function (pg, i) {
+        return '<button class="chip" data-action="nav" data-to="#/mushaf/' + pg + '" aria-label="' + (MIH.isAr() ? 'الجزء ' : 'Juz ') + MIH.arNum(i + 1) + '">' +
+          (MIH.isAr() ? 'الجزء ' : 'Juz ') + MIH.arNum(i + 1) + '</button>';
+      }).join('') + '</div>';
+
     var hits = q ? searchAyahs(q, 60) : [];
     var hitHtml = q ? ('<div class="section-head"><h2 class="h2">' + esc(t('searchQuran')) + '</h2><span class="badge num">' + hits.length + (hits.length === 60 ? '+' : '') + '</span></div>' +
       '<div class="card" style="padding:6px 16px">' + (hits.length ? hits.map(function (h) {
@@ -1884,6 +1893,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         }).join('') + '</div>' : '') +
 
       hitHtml +
+      juzHtml +
       '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + list.length + '</span></div>' +
       '<div class="card" style="padding:6px 16px">' + (rows || '<p class="sub">' + esc(t('search')) + ': 0</p>') + '</div>' +
       '</div>';
@@ -2312,8 +2322,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return '<div class="zikr">' +
         '<div class="zikr-text">' + esc(z.t) + '</div>' +
         '<div class="zikr-count">' +
-          '<button class="counter-btn ' + (done ? 'done' : '') + '" data-action="zikr" data-cat="' + idx + '" data-i="' + i + '">' +
-            (done ? '✓ ' + esc(t('done')) : esc(t('count'))) + '</button>' +
+          '<button class="counter-btn ' + (done ? 'done' : '') + '" style="color:#244B69 !important;background:#F8F4EC !important;border:1px solid rgba(36,75,105,.35)" data-action="zikr" data-cat="' + idx + '" data-i="' + i + '">' +
+            (done ? '✓ ' + esc(MIH.isAr() ? 'تم' : 'Done') : esc(MIH.isAr() ? 'احسب' : 'Count')) + '</button>' +
           '<span class="count-badge num">' + (z.c - Math.max(0,left)) + '/' + z.c + '</span>' +
         '</div>' +
         '</div>';
@@ -8754,7 +8764,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
         '<div class="zikr-text">' + esc(it.t) + '</div>' +
         '<div class="zikr-count">' +
           '<button class="counter-btn ' + (done ? 'done' : '') + '" data-action="list-count" data-id="' + esc(list.id) + '" data-k="' + k + '">' +
-            (done ? '✓ ' + esc(t('done')) : esc(t('count'))) + '</button>' +
+            (done ? '✓ ' + esc(MIH.isAr() ? 'تم' : 'Done') : esc(MIH.isAr() ? 'احسب' : 'Count')) + '</button>' +
           '<span class="count-badge num">' + (done ? it.c : left) + '/' + it.c + '</span>' +
           '<button class="btn btn-sm btn-ghost" data-action="list-rm" data-id="' + esc(list.id) + '" data-k="' + k + '">' + esc(t('remove')) + '</button>' +
         '</div>' +
@@ -15771,6 +15781,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         '<input type="search" aria-label="' + esc(t('searchQuran')) + '" placeholder="' + esc(t('searchQuran')) + '" value="' + esc(q) + '" data-action="quran-search">' +
       '</div>' +
       hitHtml +
+      (function () {
+        var JS2 = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+        return '<div class="section-head"><h2 class="h2">' + esc(L('الأجزاء', 'Juz')) + '</h2><span class="badge num">' + MIH.arNum(30) + '</span></div>' +
+          '<div class="card" style="padding:10px;display:flex;flex-wrap:wrap;gap:8px">' +
+          JS2.map(function (pg, i) {
+            return '<button class="chip" data-action="nav" data-to="#/mushaf/' + pg + '">' + esc(L('الجزء ', 'Juz ')) + MIH.arNum(i + 1) + '</button>';
+          }).join('') + '</div>';
+      })() +
       '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + rows.count + '</span></div>' +
       '<div class="card" style="padding:6px 16px">' + (rows.html || '<p class="sub">' + esc(L('لا سورة بهذا الاسم', 'No surah by that name')) + '</p>') + '</div>';
   }
@@ -24791,7 +24809,13 @@ window.MP_NOFIT = 1;
   function rname(r) { if (!r) return ''; return MIH.isAr() ? (r.ar || r.en) : (r.en || r.ar); }
   function sname(n) { try { return MIH.isAr() ? MIH.quran.s[n - 1][0] : (MIH.quran.s[n - 1][2] || MIH.quran.s[n - 1][1]); } catch (e) { return ''; } }
   function arn(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
-  function save() { try { MIH.state.rdrAudio = { rid: st.rid, n: st.n, speed: st.speed, rep: st.rep }; MIH.save(); } catch (e) { } }
+  function save() {
+    try {
+      var prev = MIH.state.rdrAudio || {};
+      MIH.state.rdrAudio = { rid: st.rid, n: st.n, speed: st.speed, rep: st.rep, pos: prev.pos };
+      MIH.save();
+    } catch (e) { }
+  }
   function load() {
     var s = (MIH.state && MIH.state.rdrAudio) || {};
     var first = recs()[0];
@@ -24813,6 +24837,8 @@ window.MP_NOFIT = 1;
       '#rdr-bar button.on{background:rgba(201,162,74,.22)}' +
       '#rdr-bar .rdr-p{background:rgba(248,244,236,.14);min-width:42px;font-size:15px}' +
       '#rdr-bar .rdr-x{opacity:.85}' +
+      '#rdr-bar .rdr-rs{display:flex;gap:6px;justify-content:center;margin-top:6px}' +
+      '#rdr-bar .rdr-rs button{font-size:11.5px;padding:4px 10px;border:1px solid rgba(201,162,74,.5);border-radius:999px}' +
       '#rdr-gear{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}' +
       '#rdr-gear label{display:flex;align-items:center;gap:6px;justify-content:space-between;background:rgba(248,244,236,.08);border-radius:10px;padding:6px 8px}' +
       '#rdr-gear select{font:inherit;font-size:12px;max-width:112px;background:#1B3A52;color:#F8F4EC;border:1px solid rgba(201,162,74,.45);border-radius:8px;padding:3px 4px}' +
@@ -24833,6 +24859,17 @@ window.MP_NOFIT = 1;
     if (st.au) return st.au;
     var a = new Audio(); a.preload = 'none';
     a.addEventListener('ended', onEnded);
+    a.addEventListener('timeupdate', function () {
+      try {
+        if (!a.duration || !isFinite(a.duration)) return;
+        var now = Date.now();
+        if (st._lastSave && now - st._lastSave < 4000) return;
+        st._lastSave = now;
+        MIH.state.rdrAudio = MIH.state.rdrAudio || {};
+        MIH.state.rdrAudio.pos = { rid: String(st.rid), n: st.n, t: Math.floor(a.currentTime) };
+        MIH.save();
+      } catch (e) { }
+    });
     a.addEventListener('error', function () {
       st.playing = false; paint();
       if (MIH.toast) MIH.toast(MIH.isAr() ? 'الملف الصوتي مش متاح دلوقتي' : 'Audio unavailable');
@@ -24851,6 +24888,13 @@ window.MP_NOFIT = 1;
       a.src = u;
     }
     a.playbackRate = st.speed;
+    if (st.startAt) {
+      var at = st.startAt; st.startAt = 0;
+      try {
+        if (a.readyState >= 1) a.currentTime = at;
+        else a.addEventListener('loadedmetadata', function once() { a.removeEventListener('loadedmetadata', once); try { a.currentTime = at; } catch (e) { } });
+      } catch (e) { }
+    }
     pauseAutoTurn();
     var pr = a.play();
     if (pr && pr.then) pr.then(function () { st.playing = true; paint(); }, function () { st.playing = false; paint(); });
@@ -24893,6 +24937,11 @@ window.MP_NOFIT = 1;
     who: '<svg ' + SV + '><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg>'
   };
   function spdTxt() { return (st.speed === 1 ? '1×' : st.speed + '×'); }
+  function fmtT(t) {
+    t = Math.max(0, Math.round(t || 0));
+    var m = Math.floor(t / 60), s2 = t % 60;
+    return (MIH.arNum ? MIH.arNum(m) : m) + ':' + (s2 < 10 ? '٠' : '') + (MIH.arNum ? MIH.arNum(s2) : s2);
+  }
   function recSheet() {
     var ar = MIH.isAr();
     var rows = recs().map(function (x) {
@@ -24964,6 +25013,16 @@ window.MP_NOFIT = 1;
       '<button data-rdr="rec" aria-label="' + (ar ? 'القارئ' : 'Reciter') + '">' + IC.who + '</button>' +
       '</div>';
     box.innerHTML = h;
+    /* carry on where it stopped: an offer, not a jump */
+    try {
+      if (st.startAt) {
+        var rs = document.createElement('div');
+        rs.className = 'rdr-rs';
+        rs.innerHTML = '<button data-rdr="resume" class="on">' + (ar ? 'كمل من ' : 'Carry on from ') + fmtT(st.startAt) + '</button>' +
+          '<button data-rdr="fromstart">' + (ar ? 'من الأول' : 'From the start') + '</button>';
+        box.appendChild(rs);
+      }
+    } catch (e) { }
     /* the reciter sheet is its own element on the body: the bar's DOM never changes */
     try {
       var sh = document.getElementById('rdr-sheet');
@@ -24996,8 +25055,12 @@ window.MP_NOFIT = 1;
     open: function (n) {
       load();
       if (n) st.n = Math.max(1, Math.min(114, parseInt(n, 10) || 1));
-      st.open = true; save(); paint();
+      st.open = true; save();
       if (MIH.stopAyah) { try { MIH.stopAyah(); } catch (e) { } }
+      var p2 = (MIH.state.rdrAudio || {}).pos;
+      st.startAt = (p2 && String(p2.rid) === String(st.rid) && p2.n === st.n && p2.t > 20) ? p2.t : 0;
+      paint();
+      if (st.startAt) return true;
       play();
       return true;
     },
@@ -25024,6 +25087,8 @@ window.MP_NOFIT = 1;
     else if (a === 'dl') download();
     else if (a === 'speed') { var i2 = SPD.indexOf(st.speed); st.speed = SPD[(i2 + 1) % SPD.length]; save(); if (st.au) st.au.playbackRate = st.speed; paint(); }
     else if (a === 'rep') { st.rep = (st.rep === 'surah') ? 'off' : 'surah'; save(); paint(); }
+    else if (a === 'resume') { play(); }
+    else if (a === 'fromstart') { st.startAt = 0; try { audio().currentTime = 0; } catch (e) { } play(); }
     else if (a === 'rec') { openRec(); }
     else if (a === 'rec-close') { closeRec(); }
   });
