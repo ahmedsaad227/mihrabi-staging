@@ -8553,7 +8553,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       if (row0 && row0.parentNode) row0.parentNode.insertBefore(line, row0.nextSibling);
       setTimeout(function () {
         var out = {};
-        try { out = JSON.parse(ND.dlSelfCheck(audioUrl(rid, n)) || '{}'); } catch (x) { }
+        try { out = JSON.parse(ND.dlSelfCheck(MIH.audioUrl ? MIH.audioUrl(rid, n) : '') || '{}'); } catch (x) { }
         var parts = [];
         parts.push('service ' + (out.service ? 'ok' : 'FAIL'));
         parts.push('notif ' + (out.perm ? 'ok' : 'denied'));
@@ -8587,7 +8587,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       el.dataset.busy = '0';
       el.classList.remove('busy'); el.textContent = '↓';
       /* the row carries the cause, in words and with the raw string, so a screenshot is enough */
-      var why = dlReason(e);
+      var why = MIH.dlReason ? MIH.dlReason(e) : t('dlFail');
       var raw = String((e && e.message) || '');
       var row1 = el.closest('.rec-row');
       if (row1) {
@@ -10789,6 +10789,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(rid)) return list[i];
     return null;
   }
+  MIH.audioUrl = function (rid, n) { return audioUrl(rid, n); };
   function audioUrl(rid, n) {
     var r = reciter(rid);
     return r ? MIH.reciterUrl(r, n) : '';
@@ -10826,6 +10827,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   /* one surah, with a real progress figure from the bytes that arrived */
   /* a failed download says why, in his language, instead of a percentage that stopped */
+  MIH.dlReason = function (e) { return dlReason(e); };
   function dlReason(e) {
     var ar = MIH.isAr();
     var m = String((e && e.message) || e || '');
@@ -10833,7 +10835,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     if (m === 'storage') return ar ? 'المساحة على الجهاز مش كفاية للسورة دي' : 'There is not enough space on the device for this surah';
     if (m === 'network') return ar ? 'التنزيل وقف — اتأكد من الاتصال وجرب تاني' : 'The download stopped - check the connection and try again';
     if (m === 'no-reciter') return ar ? 'القارئ ده مش متاح' : 'That reciter is not available';
-    if (m.indexOf('stopped @') === 0) return ar ? ('التنزيل وقف عند: ' + m.slice(11)) : ('Download stopped at: ' + m.slice(11));
+    if (m.indexOf('stopped @') === 0) return ar ? ('التنزيل وقف عند: ' + m.slice(10)) : ('Download stopped at: ' + m.slice(10));
     return t('dlFail');
   }
 
@@ -10868,6 +10870,13 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
               /* the service's own numbers, never a guess */
               var st = {};
               try { st = JSON.parse(ND.quranDlState() || '{}'); } catch (e) { }
+              /* the service stopped on THIS surah with a reason: say where, do not freeze on a number */
+              if (!st.busy && !st.paused && st.err && st.errKey &&
+                  String(st.errKey) === (String(rid) + ':' + parseInt(n, 10)) && Date.now() - t0 > 3000) {
+                clearInterval(iv);
+                reject(new Error('stopped @ ' + (st.stage || 'unknown') + ': ' + st.err));
+                return;
+              }
               var mine = (String(st.rid) === String(rid) && parseInt(st.n, 10) === parseInt(n, 10));
               if (mine) lastPct = Math.max(1, Math.min(99, parseInt(st.pct, 10) || 0));
               if (onProgress) onProgress(lastPct, mine ? (st.got || 0) : 0, st.paused ? 'paused' : 'running', 0);
