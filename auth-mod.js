@@ -15,7 +15,7 @@ var CFG = {
   projectId: 'mihrabi-app',
   storageBucket: 'mihrabi-app.appspot.com',
   messagingSenderId: '743099379741',
-  appId: '1:743099379741:web:0000000000000000000000'
+  appId: '1:743099379741:web:c50ca4aaa2b743f9a8d6f4'
 };
 
 function friendly(code) {

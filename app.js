@@ -6622,6 +6622,19 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         acc.user = u ? { email: u.email, uid: u.uid } : null; again();
         if (u && navigator.onLine !== false) sync(false);
       });
+      /* and the modular SDK, which is what the Google button signs in with: its session lives in its own
+         store, so nothing else would ever report it */
+      try {
+        if (window.MIH_AUTH && window.MIH_AUTH.ready) {
+          window.MIH_AUTH.onAuth(function (u) {
+            if (!u) return;
+            acc.user = { email: u.email, uid: u.uid }; again();
+            if (navigator.onLine !== false) sync(false);
+          });
+          var live = window.MIH_AUTH.current && window.MIH_AUTH.current();
+          if (live) acc.user = { email: live.email, uid: live.uid };
+        }
+      } catch (e2) { }
     }).catch(function () { });
   }
   /* returning user: wake the SDK in the background only if a session exists */
@@ -6685,7 +6698,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         say('مفيش حساب بالإيميل ده. اكتب كلمة سر جديدة وأعملك حساب.', '');
         return;
       }
-      say('', errText(e));
+      var c2 = (e && e.code) || '';
+      say('', errText(e) + (c2 ? ' [' + c2 + ']' : ''));
     });
   }
   document.addEventListener('click', function (e) {
@@ -6705,10 +6719,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       run(startAuth().then(function () {
         if (window.MIH_AUTH && window.MIH_AUTH.ready) return window.MIH_AUTH.signIn();
         return window.MIHFB.google();
-      }).catch(function (e) {
-        var msg = (e && e.message) || 'تعذر إتمام العملية. جرّب تاني بعد شوية.';
-        if (window.MIH_AUTH && window.MIH_AUTH.ready) throw new Error(msg);
-        throw e;
+      }).then(function (cred) {
+        /* the modular SDK owns the Google session: take the user it just returned and paint from it,
+           instead of waiting for the compat SDK to notice a session it never had */
+        var u = (cred && cred.user) || (window.MIH_AUTH && window.MIH_AUTH.current && window.MIH_AUTH.current());
+        if (u) { acc.user = { email: u.email, uid: u.uid }; again(); if (navigator.onLine !== false) sync(false); }
+        return cred;
       }));
       return;
     }
