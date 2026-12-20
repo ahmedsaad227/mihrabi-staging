@@ -22327,13 +22327,19 @@ document.addEventListener('click', function (e) {
     if (native) {
       NAT.quranPlay(JSON.stringify({ rid: String(rid), n: n, url: u, title: (isAr() ? 'سورة ' : 'Surah ') + surahName(n), sub: (reciter(rid) || {}).ar || '' }));
       /* if the native player never picks the surah up, the row still plays: the page's own audio element */
-      setTimeout(function () {
+      /* the native player must answer quickly or the row takes over: 250 ms steps, 1.6 s cap,
+         so the phone can never sit silent behind a bar that claims to be playing */
+      var waited = 0;
+      var chk = setInterval(function () {
+        waited += 250;
         var st2 = {};
         try { st2 = JSON.parse(NAT.quranState() || '{}'); } catch (e) { }
-        if (st2 && String(st2.n) === String(n)) return;
-        native = false;
-        play(rid, n);
-      }, 4000);
+        if (st2 && String(st2.n) === String(n) && (st2.playing || st2.pos > 0)) { clearInterval(chk); return; }
+        if (waited < 1600) return;
+        clearInterval(chk);
+        if (st2 && String(st2.n) === String(n) && st2.playing) return;
+        native = false; st.pending = true; play(rid, n);
+      }, 250);
     } else {
       if (!audio) {
         audio = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio());
