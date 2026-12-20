@@ -3771,7 +3771,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var mc = document.querySelector('#mvi .mvi-card.on'); if (mc) mc.classList.remove('on');
     } catch (eCard) { }
     try { resetPage(false); startLoop(); }
-    try { flowTick(true); } catch (eFlow) { }
     catch (eStart) {
       /* if the loop itself refuses to start, say that and nothing more */
       MIH._abOn = false;
@@ -3780,6 +3779,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return;
     }
     screenLock(true);
+    try { flowTick(true); } catch (eFlow) { }
     plateUi();
     platePanel(false);
     plateStop();
