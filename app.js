@@ -8617,7 +8617,6 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
       '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/reciters">' + esc(t('recBack')) + '</button></div>' +
       '<div class="rec-player is-hidden" id="rec-player">' +
       '<div class="rec-now" id="rec-now">' + esc(t('recPick')) + '</div>' +
-      '<audio id="rec-audio" controls preload="none" style="width:100%;margin-top:8px"></audio>' +
       '</div>' +
       '<div class="dl-batch" id="dl-batch">' +
         '<button class="btn btn-block" data-action="dl-pick" data-rid="' + r.id + '">' + esc(MIH.isAr() ? 'نزّل جزءًا أو سورًا' : 'Download a juz or surahs') + '</button>' +
@@ -22342,8 +22341,15 @@ document.addEventListener('click', function (e) {
         var pr = audio.play();
         if (pr && pr.catch) pr.catch(function () { st.playing = false; render(); });
       };
-      if (MIH.dlPlayUrl) MIH.dlPlayUrl(rid, n).then(go).catch(function () { go(u); });
-      else go(u);
+      if (MIH.dlPlayUrl) {
+        /* the offline lookup must never hold the player: if it has not answered in
+           700 ms, play the stream and let the lookup finish in the background */
+        var started = false;
+        var once = function (src) { if (started) return; started = true; go(src); };
+        var to = setTimeout(function () { once(u); }, 700);
+        MIH.dlPlayUrl(rid, n).then(function (p) { clearTimeout(to); once(p || u); })
+          .catch(function () { clearTimeout(to); once(u); });
+      } else { go(u); }
     }
     markRows();
     render();
