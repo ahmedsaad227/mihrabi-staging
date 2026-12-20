@@ -1107,3 +1107,9 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
   object-fit:cover;object-position:50% 50%;
 }
 #mvi[data-mode="page"] .mvi-stage{background:#0B1622}
+
+/* page mode, whole plate: keep the plate whole and width-fitted as he has it, centre it so the
+   paper above and below is even instead of all of it at the bottom, and make the surround the
+   plate's own paper white rather than the app cream, so it reads as a page on a page. */
+#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{align-items:center}
+#mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#FFFFFF}
