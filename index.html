@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="e4b53e09">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=e4b53e09">
+<script src="data/rub.js"></script><meta name="mih-build" content="99081d8e">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=99081d8e">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=e4b53e09" defer></script>
+<script src="app.js?v=99081d8e" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=e4b53e09" defer></script>
+<script src="quran-v2/quran-v2.js?v=99081d8e" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=e4b53e09"></script>
+<script src="quran-img.js?v=99081d8e"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=e4b53e09"></script>
+<script src="tajweed-check.js?v=99081d8e"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -3838,6 +3838,150 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
     }, 9000);
   } catch (e) { }
 })();
+</script>
+<script>
+/* auto-scroll for the printed-page mushaf (vertical mode): play, minutes per juz, bar below the page */
+/* Auto-scroll for the printed-page mushaf, vertical mode.
+   Self-contained: it only reads and scrolls #mvi-flowwrap and adds its own controls.
+   Nothing in the plate, its frame or the page images is touched. */
+(function () {
+  'use strict';
+  if (window.__mihAuto) return; window.__mihAuto = 1;
+  var MIH = window.MIH;
+  var KEY = 'mih.autojuzmin';
+  var juzMin = Math.max(5, Math.min(90, parseInt(localStorage.getItem(KEY) || '30', 10) || 30));
+  var on = false, raf = 0, last = 0, acc = 0;
+
+  function flow() { return document.getElementById('mvi-flowwrap'); }
+  function root() { return document.getElementById('mvi'); }
+  function inReader() { return !!root() && !!flow(); }
+  function flowMode() { var r = root(); return !!r && r.getAttribute('data-mode') === 'flow'; }
+  function blockH() {
+    var b = document.querySelector('#mvi-flowwrap .mvi-blk');
+    return b ? b.getBoundingClientRect().height : 600;
+  }
+  function pxPerMs() {
+    /* minutes per juz at 20 pages a juz: one page takes juzMin*60/20 seconds */
+    var perPageMs = (juzMin * 60 * 1000) / 20;
+    return Math.max(0.002, blockH() / perPageMs);
+  }
+
+  function ui() {
+    if (!inReader() || !flowMode()) { drop(); return; }
+    var fab = document.getElementById('mih-as-fab');
+    if (!fab) {
+      fab = document.createElement('button');
+      fab.id = 'mih-as-fab';
+      fab.type = 'button';
+      fab.setAttribute('aria-label', 'التصفح التلقائي');
+      fab.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;' +
+        'width:46px;height:46px;border-radius:50%;border:1px solid #B08D4F;background:#D7B47A;color:#12241E;' +
+        'font:600 17px/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18)';
+      fab.onclick = function (e) { e.stopPropagation(); on ? stop() : start(); };
+      document.body.appendChild(fab);
+    }
+    fab.textContent = '▶';
+    fab.style.display = on ? 'none' : 'grid';
+    var bar = document.getElementById('mih-as-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'mih-as-bar';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:59;display:none;align-items:center;gap:10px;' +
+        'padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#FBF4E4;border-top:1px solid #D9C79A;' +
+        'font:600 13px/1.2 system-ui,sans-serif;color:#244B69';
+      bar.innerHTML =
+        '<button type="button" id="mih-as-stop" style="width:34px;height:34px;border-radius:50%;border:1px solid #B08D4F;background:#244B69;color:#FBF0DC;font-size:13px">❚❚</button>' +
+        '<button type="button" id="mih-as-minus" style="width:32px;height:32px;border-radius:9px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:17px">−</button>' +
+        '<span id="mih-as-val" style="min-width:78px;text-align:center"></span>' +
+        '<button type="button" id="mih-as-plus" style="width:32px;height:32px;border-radius:9px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:17px">+</button>' +
+        '<span id="mih-as-rem" style="margin-inline-start:auto;opacity:.75"></span>';
+      document.body.appendChild(bar);
+      bar.querySelector('#mih-as-stop').onclick = function (e) { e.stopPropagation(); stop(); };
+      bar.querySelector('#mih-as-minus').onclick = function (e) { e.stopPropagation(); setMin(juzMin - 5); };
+      bar.querySelector('#mih-as-plus').onclick = function (e) { e.stopPropagation(); setMin(juzMin + 5); };
+    }
+    bar.style.display = on ? 'flex' : 'none';
+    paint();
+  }
+  function drop() {
+    ['mih-as-fab', 'mih-as-bar'].forEach(function (id) {
+      var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
+    });
+  }
+  function paint() {
+    var v = document.getElementById('mih-as-val');
+    if (v) v.textContent = juzMin + ' دقيقة للجزء';
+    var r = document.getElementById('mih-as-rem');
+    if (r && on) {
+      var f = flow();
+      /* time to the end of the juz he is in, which is what "minutes per juz" means */
+      var leftPx = Math.max(0, (f.scrollHeight - f.clientHeight - f.scrollTop));
+      var blocks = f.querySelectorAll('.mvi-blk');
+      var first = null;
+      for (var i = 0; i < blocks.length; i++) {
+        if (blocks[i].offsetTop + blocks[i].offsetHeight > f.scrollTop) { first = blocks[i]; break; }
+      }
+      var pno = first ? parseInt(first.getAttribute('data-p'), 10) || 1 : 1;
+      var juzEnd = (Math.floor((pno - 1) / 20) + 1) * 20;
+      var endPx = Math.max(0, (juzEnd - pno) * blockH() - (f.scrollTop - (first ? first.offsetTop : 0)));
+      var left = Math.min(leftPx, endPx) / pxPerMs() / 1000;
+      var m = Math.floor(left / 60), s2 = Math.floor(left % 60);
+      r.textContent = m + ':' + (s2 < 10 ? '0' : '') + s2;
+    } else if (r) r.textContent = '';
+  }
+  function setMin(v) {
+    juzMin = Math.max(5, Math.min(90, v));
+    try { localStorage.setItem(KEY, String(juzMin)); } catch (e) { }
+    paint();
+  }
+  function chrome(hide) {
+    try {
+      var top = document.querySelector('#mvi .mvi-top, #mvi .mvi-bar');
+      var foot = document.querySelector('#mvi .mvi-foot, #mvi .mvi-quick, #mvi .mvi-modes');
+      [top, foot].forEach(function (e) { if (e) e.style.visibility = hide ? 'hidden' : ''; });
+      if (hide) document.documentElement.setAttribute('data-mih-autorun', '1');
+      else document.documentElement.removeAttribute('data-mih-autorun');
+    } catch (e) { }
+  }
+  function tick(ts) {
+    if (!on) return;
+    var f = flow();
+    if (!f) { stop(); return; }
+    if (!last) last = ts;
+    var dt = Math.min(100, Math.max(0, ts - last));
+    last = ts;
+    acc += pxPerMs() * dt;
+    var whole = Math.floor(acc);
+    if (whole > 0) { acc -= whole; f.scrollTop = Math.min(f.scrollHeight - f.clientHeight, f.scrollTop + whole); }
+    if (f.scrollTop >= f.scrollHeight - f.clientHeight - 1) { stop(); return; }
+    if (Math.random() < 0.25) paint();
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (!flowMode()) return;
+    on = true; last = 0; acc = 0;
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+    chrome(true);
+    ui();
+  }
+  function stop() {
+    on = false;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    chrome(false);
+    ui();
+  }
+  /* a tap on the page stops it, and leaves him exactly where he is */
+  document.addEventListener('click', function (e) {
+    if (!on) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#mih-as-bar') || t.closest('#mih-as-fab'))) return;
+    if (t && t.closest && t.closest('#mvi')) { e.stopPropagation(); e.preventDefault(); stop(); }
+  }, true);
+  setInterval(function () { if (inReader()) ui(); else if (document.getElementById('mih-as-fab')) drop(); }, 1200);
+  ui();
+})();
+
 </script>
 </body>
 
