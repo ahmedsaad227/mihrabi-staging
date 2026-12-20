@@ -377,18 +377,8 @@
         flowSync();
         return;
       }
-      var origin = root.getBoundingClientRect();
-      var sx = (root.offsetWidth / origin.width) || 1, sy = (root.offsetHeight / origin.height) || 1;
-      var els = mark.bands.map(function (b) {
-        var el = document.createElement('i');
-        el.className = 'mvi-ayah-band'; el.setAttribute('aria-hidden', 'true');
-        el.style.left = ((frame.left - origin.left + frame.width * b[0] / n0.w) * sx) + 'px';
-        el.style.top = ((frame.top - origin.top + frame.height * b[1] / n0.h) * sy) + 'px';
-        el.style.width = (frame.width * b[2] / n0.w * sx) + 'px';
-        el.style.height = (frame.height * b[3] / n0.h * sy) + 'px';
-        root.appendChild(el); return el;
-      });
-      setTimeout(function () { els.forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); }, 3200);
+      /* page view: the whole page is on screen, so the page itself is the answer.
+         nothing is drawn over the printed page. */
     }
     function recName() {
       var id = (S && S.ayahReciter) || 'ar.alafasy', list = MIH.ayahReciters || [];
