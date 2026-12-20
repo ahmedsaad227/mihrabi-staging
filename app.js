@@ -3405,9 +3405,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function plateGuessSrc(p) {
     var cur = document.getElementById('mvi-img');
     var s = cur && (cur.getAttribute('src') || cur.src || '');
-    if (s && /\d{3}\.jpg/.test(s)) return s.replace(/(\d{3})\.jpg/, pad3(p) + '.jpg');
+    var ext = window.MIH_PLATE_EXT || 'jpg';
+    if (s && new RegExp('\\d{3}\\.' + ext + '$').test(s)) return s.replace(new RegExp('(\\d{3})\\.' + ext + '$'), pad3(p) + '.' + ext);
     var base = window.MIH_PAGE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
-    return base + 'p/' + pad3(p) + '.jpg';
+    return base + 'p/' + pad3(p) + '.' + (window.MIH_PLATE_EXT || 'jpg');
   }
   function plateStart() {
     var mv0 = (MIH.state && MIH.state.mvi) || {};
@@ -25937,7 +25938,9 @@ window.MP_NOFIT = 1;
       '.mvi-top .mvi-ttl,.mvi-top .mvi-sub,.mvi-top .mvi-mid,.mvi-top .mvi-title,.mvi-top h1,.mvi-top h2,.mvi-top p{display:none!important}',
       '.mvi-top .mvi-ico{background:rgba(247,241,228,.94)!important;color:#1D2B24!important;border:1px solid #D9CDB0!important;box-shadow:none!important}',
       '#mih-ab-fab,#mih-ab-mini,.mvi-top{transition:opacity .16s linear}',
-      'html[data-mih-chrome="off"] .mvi-top,html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}',
+      /* quiet chrome hides the title and the star, but the menu icon stays: it lives in the
+         frame margin and he asked for it to be there on every page, in both views */
+      'html[data-mih-chrome="off"] .mvi-top>*:not([data-mvi="menu"]),html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}',
       /* the auto-scroll icon sits in the paper margin, not over the script, so it stays put
          and stays tappable when the rest of the chrome goes quiet */
       'html[data-mih-chrome="off"] #mih-ab-fab{opacity:1!important;pointer-events:auto!important}'
