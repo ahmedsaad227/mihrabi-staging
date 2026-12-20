@@ -656,7 +656,7 @@
        at fit: one block per screen, the whole page inside it (unchanged since 0.163)
        zoomed: every block is exactly the scaled plate, the column is as wide as the plate,
                and both axes scroll, so no part of the page is out of reach */
-    var ZMAX = 2.5, PLATE_W = 807, PLATE_H = 1205;
+    var ZMAX = 2.5, PLATE_W = 807, PLATE_H = 1205, PLATE_GAP = 10;
     function flowZoomNow() { return clamp(Number(st().zoom) || 1, 1, ZMAX); }
     /* the app is drawn inside a scaled root, so a finger's visual pixel is not a CSS pixel:
        a scroll value must be divided by this before it is written */
@@ -686,13 +686,21 @@
       var sw = Math.round(stage.clientWidth), sh = Math.round(stage.clientHeight);
       if (!sw || !sh) return;
       var z = flowZoomNow();
+      var fit = Math.min(sw / PLATE_W, sh / PLATE_H);
       if (z <= 1.001) {
+        /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
+           is exactly the height the plate draws at, plus one small white gap so two pages can be
+           told apart. The whole page stays visible; nothing is cropped. */
         stage.classList.remove('is-z');
         flow.style.width = sw + 'px';
-        try { flow.style.setProperty('--mvi-blk-h', sh + 'px'); flow.style.removeProperty('--mvi-pl-w'); } catch (eH) { }
+        var pwFit = Math.round(PLATE_W * fit), phFit = Math.round(PLATE_H * fit);
+        try {
+          flow.style.setProperty('--mvi-blk-h', (phFit + PLATE_GAP) + 'px');
+          flow.style.setProperty('--mvi-pl-h', phFit + 'px');
+          flow.style.setProperty('--mvi-pl-w', pwFit + 'px');
+        } catch (eH) { }
         return;
       }
-      var fit = Math.min(sw / PLATE_W, sh / PLATE_H);
       var pw = Math.round(PLATE_W * fit * z), ph = Math.round(PLATE_H * fit * z);
       flow.style.width = pw + 'px';
       try { flow.style.setProperty('--mvi-blk-h', ph + 'px'); flow.style.setProperty('--mvi-pl-w', pw + 'px'); } catch (eZ) { }

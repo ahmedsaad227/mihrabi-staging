@@ -1189,3 +1189,10 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-blk{height:var(--mvi-bl
 html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl{width:var(--mvi-pl-w) !important;height:var(--mvi-blk-h) !important;flex:0 0 auto !important}
 html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl img{width:100% !important;height:100% !important;max-height:none !important;object-fit:contain !important;object-position:center !important}
 html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-med{display:none !important}
+
+/* ---- vertical view: the pages sit close together (20 Dec, 22:17) ----
+   the block is the height the plate really draws at plus one small white gap; the plate is
+   not letterboxed inside a taller block, so no dead band above and below each page */
+html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-blk{align-items:flex-start !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl{width:var(--mvi-pl-w,100%) !important;height:var(--mvi-pl-h,100%) !important;max-height:var(--mvi-pl-h,100%) !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important}
