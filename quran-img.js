@@ -703,7 +703,13 @@
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
-      return wrap(p, resolveTap(p, (cx - ir2.left) / ir2.width * n2.w, (cy - ir2.top) / ir2.height * n2.h));
+      /* the plate is drawn to COVER the stage, so part of it is cropped away on one axis.
+         Map the finger through the drawn size and its offset, never through the box, or
+         every tap lands a line or two off. */
+      var sc = Math.max(ir2.width / n2.w, ir2.height / n2.h) || 1;
+      var dw = n2.w * sc, dh = n2.h * sc;
+      var ox = ir2.left + (ir2.width - dw) / 2, oy = ir2.top + (ir2.height - dh) / 2;
+      return wrap(p, resolveTap(p, (cx - ox) / sc, (cy - oy) / sc));
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near, rosette: !!hit.rosette } : null; }
 
