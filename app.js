@@ -25804,7 +25804,7 @@ window.MP_NOFIT = 1;
     if (top) top.style.setProperty('background', 'transparent', 'important');
     var st2 = document.getElementById('mvi-stage');
     /* page mode: the surround is the plate's own paper, so the page reads as a page on a page */
-    if (st2) st2.style.setProperty('background', (st().mode === 'page' ? '#FFFFFF' : PAPER), 'important');
+    if (st2) { var mvRoot = document.getElementById('mvi'); st2.style.setProperty('background', ((mvRoot && mvRoot.getAttribute('data-mode') === 'page') ? '#FFFFFF' : PAPER), 'important'); }
   }
   document.addEventListener('click', function (e) {
     if (!here()) return;
