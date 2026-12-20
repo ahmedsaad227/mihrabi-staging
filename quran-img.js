@@ -185,7 +185,9 @@
     /* a reading of what the tab actually holds, so the preload claim can be measured */
     MIH.plateMemory = function () {
       var m = (window.performance && performance.memory) ? performance.memory : null;
+      var wm = (typeof warm === 'object' && warm) ? Object.keys(warm).map(Number).sort(function (a, b) { return a - b; }) : [];
       return { held: Object.keys(MEM).length, pages: Object.keys(MEM).map(Number).sort(function (a, b) { return a - b; }),
+               warm: wm.length, warmPages: wm,
                heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null };
     };
     function getURL(p) {
