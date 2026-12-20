@@ -1190,6 +1190,18 @@
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
         '</div></div>' +
+        /* his timed flip: a chosen interval in seconds a page, beside the smooth scroll */
+        '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
+        '<div class="mvi-flips">' + [0, 15, 30, 45, 60].map(function (sc) {
+          var curSec = (st().flipSec == null) ? 45 : st().flipSec;
+          var on = sc ? curSec === sc : !curSec;
+          return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
+            (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="mvi-flips" style="padding-top:0"><input type="number" min="5" max="600" step="1" inputmode="numeric" data-mvi="d-flip-custom" placeholder="' + esc(T('ثانية مخصصة', 'Custom seconds')) + '" value="' + ((st().flipSec && [15,30,45,60].indexOf(st().flipSec) < 0) ? st().flipSec : '') + '" style="flex:1;min-width:120px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;padding:8px 12px;font:inherit"></div>' +
+        '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '❚❚' : '▶') + '</i></button>' +
+        '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
+        '</div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('الانتقال', 'Go to')) + '</h4>' +
         '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
         '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
@@ -1211,18 +1223,6 @@
         '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
-        '</div>' +
-        /* the two auto-scroll controls live in the page margin, and the same two are here,
-           so he can reach them from the menu as well. Vertical view only (his rule, 20 Dec) */
-        '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
-        '<div class="mvi-flips">' + [0, 15, 30, 45, 60].map(function (sc) {
-          var curSec = (st().flipSec == null) ? 45 : st().flipSec;
-          var on = sc ? curSec === sc : !curSec;
-          return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
-            (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
-        }).join('') + '</div>' +
-        '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '\u275A\u275A' : '\u25B6') + '</i></button>' +
-        '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
         '</div>' +
         /* the installed app carries every page, so there is nothing to download there and
            no download entry to show: the whole offline section goes */
@@ -1605,6 +1605,7 @@
         case 'd-diag': sheetDiag(); break;
         case 'd-auto-play': closeDrawer(); if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); break;
         case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
+        case 'd-flip-custom': break;
         case 'd-flip': {
           var _sc = parseInt(el.getAttribute('data-s'), 10) || 0;
           st().flipSec = _sc ? _sc : 0;
@@ -1932,6 +1933,16 @@
       if (p<1 || p>TOTAL) return;
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
+    /* a typed interval: committed on change, so a half-typed number never re-arms the timer */
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (!el || el.getAttribute('data-mvi') !== 'd-flip-custom') return;
+      var v2 = parseInt(el.value, 10);
+      if (!(v2 >= 5 && v2 <= 600)) return;
+      st().flipSec = v2; save();
+      if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
+      drawDrawer();
+    });
     function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
     /* the reader can be left by the menu, the back button or a link: the turn must not outlive it */
     window.addEventListener('hashchange', function () {
