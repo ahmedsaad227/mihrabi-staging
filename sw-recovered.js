@@ -1,5 +1,6 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const CACHE = 'mihrabi-v239-b2c5fa619';
+const BUILD = 'c224b225';
+const CACHE = 'mihrabi-v240-bc224b225';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [
@@ -86,29 +87,28 @@ self.addEventListener('fetch', e => {
   const isAudio = /\.mp3($|\?)/.test(u.pathname);
   if (isAudio) { e.respondWith(audioResponse(e.request)); return; }
   if (isPage) {
-    /* open at once from the kept copy; look for a new deploy with a conditional request (a 304 costs no download), at most every 10 minutes */
+    /* The kept copy opens at once, but only when it is the same build the server is
+       serving. A stale shell next to a fresh app.js is exactly what leaves a phone on a
+       dead boot screen, so the build is checked first: one tiny no-store request. */
     e.respondWith(caches.open(SHELL).then(async c => {
       const hit = await c.match('./index.html');
-      /* ask the server every time (a 304 costs no download) but never wait more than 2.5 s: a new deploy shows on the FIRST open
-         when the network answers, and a slow network still opens the kept copy at once */
-      /* GitHub Pages serves the page with a ten minute cache, so a plain revalidation can
-         hand back the previous deploy: ask a URL the CDN has never seen, then keep the answer */
-      const check = () => fetch(new Request('./index.html?sw=' + Date.now(), { cache: 'no-store' })).then(async res => {
-        if (!res || !res.ok) return null;
-        const old = hit && hit.headers.get('etag'), cur = res.headers.get('etag');
-        if (hit && old && cur && old === cur) return null;
-        await c.put('./index.html', res.clone());
-        return res;
-      }).catch(() => null);
-      if (hit) {
-        const pending = check();
-        const first = await Promise.race([pending, new Promise(r => setTimeout(() => r('late'), 2500))]);
-        if (first && first !== 'late') return first;
-        if (first === 'late') e.waitUntil(pending);
-        return hit;
+      const fresh = () => fetch(new Request('./index.html?sw=' + Date.now(), { cache: 'no-store' }))
+        .then(res => { if (res && res.ok) { c.put('./index.html', res.clone()).catch(() => { }); return res; } return null; })
+        .catch(() => null);
+      if (!hit) {
+        const r = await fresh();
+        return r || new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
-      return fetch(e.request).then(res => { if (res && res.ok) c.put('./index.html', res.clone()); return res; })
-        .catch(() => caches.match('./index.html').then(r => r || new Response('offline', { status: 503 })));
+      const live = await Promise.race([
+        fetch(new Request('./version.json?t=' + Date.now(), { cache: 'no-store' }))
+          .then(r => (r && r.ok ? r.json() : null)).catch(() => null),
+        new Promise(r => setTimeout(() => r('late'), 5000))
+      ]);
+      if (live && live !== 'late' && live.build && live.build !== BUILD) {
+        const r = await Promise.race([fresh(), new Promise(x => setTimeout(() => x('late'), 25000))]);
+        if (r && r !== 'late') return r;
+      }
+      return hit;
     }));
     return;
   }

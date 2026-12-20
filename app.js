@@ -22812,10 +22812,25 @@ window.mihTapOk = function (btn, on) {
   window.addEventListener('hashchange', paint);
   setTimeout(paint, 1500);
 
-  /* 4. if the first screen never renders, say so instead of showing a dead shell */
-  setTimeout(function () {
-    try { if (!document.querySelector('.view') && !document.querySelector('.am-reader') && !document.getElementById('mv2')) bar('BOOT no screen rendered'); } catch (e) { }
-  }, 7000);
+  /* 4. boot watchdog. The page's own loading shell owns the wait, so nothing turns red
+        while the scripts are still arriving: a phone on a slow line simply keeps loading,
+        and the shell offers a repair button if it really never arrives. */
+  (function () {
+    var t0 = Date.now(), stopped = false;
+    function painted() {
+      try { return !!(document.querySelector('.view') || document.querySelector('.am-reader') || document.getElementById('mv2')); }
+      catch (e) { return false; }
+    }
+    function say(t) { try { var m = document.getElementById('boot-msg'); if (m) m.textContent = t; } catch (e) { } }
+    function tick() {
+      if (stopped) return;
+      if (painted()) { stopped = true; try { if (window.MIH_BOOT_OK) window.MIH_BOOT_OK(); } catch (e) { } return; }
+      var el = Date.now() - t0;
+      if (el > 22000) say('الاتصال بطيء والتحميل مستمر… · Slow connection, still loading…');
+      setTimeout(tick, 1500);
+    }
+    setTimeout(tick, 7000);
+  })();
 })();
 /* auto-geo: follow the device */
 (function () {
