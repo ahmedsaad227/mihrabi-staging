@@ -7050,15 +7050,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* the card's rows: our own icons, our own colours. `why` marks a row we cannot
      honestly deliver yet; it shows a "not available" chip and explains on tap. */
+  /* his reference app's menu, exactly five rows in his order: label on the right,
+     icon on the left, one thin divider between rows. The handlers are our own. */
   var ROWS = [
-    { a: 'mp-copy', ic: 'i-copy', k: 'mpCopy' },
-    { a: 'mp-note-open', ic: 'i-note', k: 'mpNoteRow' },
-    { a: 'mp-mark', ic: 'i-bookmark', k: 'mpBookmark', id: 'mp-mark-btn' },
-    { a: 'mp-last', ic: 'i-ribbon', k: 'mpLast' },
-    { a: 'mp-share', ic: 'i-share', k: 'mpShareCard' },
-    { a: 'mp-tafsir', ic: 'i-book', k: 'mpTafsir' },
-    { a: 'mp-trans', ic: 'i-globe', k: 'mpTrans' },
-    { a: 'mp-audio', ic: 'i-play', k: 'mpAudio' }
+    { a: 'mp-tafsir', ic: 'i-book-open', label: 'التفسير' },
+    { a: 'mp-trans', ic: 'i-globe', label: 'الترجمة' },
+    { a: 'mp-audio', ic: 'i-play', label: 'الاستماع للآيات' },
+    { a: 'mp-mark', ic: 'i-star', label: 'أضف للمفضلة', id: 'mp-mark-btn' },
+    { a: 'mp-share', ic: 'i-share', label: 'نشر' }
   ];
   MIH.mpRowCount = ROWS.length;
 
@@ -7152,8 +7151,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return ROWS.map(function (r) {
       return '<button class="aycard-row" data-action="' + r.a + '"' + (r.id ? ' id="' + r.id + '"' : '') +
         (r.why ? ' data-why="' + r.why + '" data-na="1"' : '') + '>' +
-        '<svg class="aycard-ic" aria-hidden="true"><use href="#' + r.ic + '"/></svg>' +
-        '<span class="aycard-lbl">' + esc(tx(r.k)) + '</span>' +
+        (r.ic === 'i-book-open'
+          ? '<svg class="aycard-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2C10.6 6 8.8 5.5 6.8 5.5c-.9 0-1.7.1-2.3.3v12.4c.6-.2 1.4-.3 2.3-.3 2 0 3.8.5 5.2 1.7 1.4-1.2 3.2-1.7 5.2-1.7.9 0 1.7.1 2.3.3V5.8c-.6-.2-1.4-.3-2.3-.3-2 0-3.8.5-5.2 1.7z"/><path d="M12 7.2v12.4"/></svg>'
+          : '<svg class="aycard-ic" aria-hidden="true"><use href="#' + r.ic + '"/></svg>') +
+        '<span class="aycard-lbl">' + esc(r.label || tx(r.k)) + '</span>' +
         (r.why ? '<span class="aycard-chip">' + esc(tx('mpNA')) + '</span>' : '') +
         '</button>';
     }).join('');
@@ -7163,7 +7164,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return '<div class="aycard-wrap" id="mp-ayah-sheet" hidden>' +
       '<div class="aycard-back" data-action="mp-sheet-close"></div>' +
       '<div class="aycard" id="mp-ayah-card" role="dialog" aria-labelledby="mp-sheet-title">' +
-      '<span class="aycard-tail is-above" id="mp-ayah-tail"></span>' +
       '<div class="aycard-head">' +
       '<strong class="aycard-title" id="mp-sheet-title"></strong>' +
       '<button class="aycard-x" data-action="mp-sheet-close" aria-label="' + esc(tx('mpClose')) + '">✕</button>' +
@@ -7185,12 +7185,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      little tail pointing back at the ayah. Never under the fixed bottom nav. */
   function place() {
     var card = document.getElementById('mp-ayah-card');
-    var tail = document.getElementById('mp-ayah-tail');
     var el = MIH.mpAnchor;
-    if (!card || !tail || !el || !el.isConnected) return;
+    if (!card || !el || !el.isConnected) return;
     var vw = window.innerWidth, vh = window.innerHeight;
     var navH = 78;                       /* the fixed bottom nav */
-    var gap = 12;
+    var gap = 10;
     var r = el.getBoundingClientRect();
     /* anchor on the point the reader actually tapped, kept as a fraction of the ayah
        so it moves with the ayah when the page scrolls. A long ayah can be taller than
@@ -7205,15 +7204,41 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var room = Math.max(150, below ? belowSpace : aboveSpace);
     card.style.maxHeight = Math.round(Math.min(470, vh * 0.7, room)) + 'px';
     var cw = card.offsetWidth, ch = card.offsetHeight;
-    var left = Math.max(10, Math.min(px - cw / 2, vw - cw - 10));
-    var top = below ? py + gap : py - gap - ch;
+    /* layout px -> visual px: the app is drawn inside a scaled root */
+    var zs = 1;
+    try { var rz = card.getBoundingClientRect(); if (card.offsetWidth) zs = (rz.width / card.offsetWidth) || 1; } catch (e) { }
+    cw = Math.round(cw * zs); ch = Math.round(ch * zs);
+    /* beside the ayah, not over it: the popup hangs to the left of the tapped word,
+       below it when there is room and above it when there is not, so it never runs
+       off the bottom. It only slides right when its left edge would go off screen. */
+    var M = 12;                                  /* the same margin from the screen edge as from the ayah */
+    /* the ayah's own last line decides where the panel goes: right-aligned to it,
+       under it when there is room, above it when there is not */
+    var box = (MIH.ayahScreenBox && MIH.mpSel) ? MIH.ayahScreenBox(MIH.mpSel.s, MIH.mpSel.a) : null;
+    var anchorRight = box ? box.right : px;
+    var anchorBottom = box ? box.bottom : py;
+    var anchorTop = box ? box.top : py;
+    var left = anchorRight - cw;
+    if (left + cw > vw - M) left = vw - M - cw;
+    if (left < M) left = M;
+    /* the card can settle wider than it measured; clamp again on the settled width */
+    var cw2 = card.offsetWidth;
+    if (cw2 > cw) {
+      cw = cw2;
+      left = Math.max(M, Math.min(anchorRight - cw, vw - M - cw));
+    }
+    var below = (vh - 12 - (anchorBottom + 10)) >= ch;
+    var top = below ? anchorBottom + 10 : anchorTop - 10 - ch;
+    if (top < 8) { top = 8; below = true; }
+    if (top + ch > vh - 12) top = Math.max(8, vh - 12 - ch);
     if (top < 10) { top = 10; }
     if (top + ch > vh - 10) { top = Math.max(10, vh - 10 - ch); }
-    card.style.left = Math.round(left) + 'px';
-    card.style.top = Math.round(top) + 'px';
-    var t = Math.max(18, Math.min(px - left, cw - 18));
-    tail.style.left = Math.round(t - 7) + 'px';
-    tail.className = 'aycard-tail ' + (below ? 'is-below' : 'is-above');
+    /* the app is drawn inside a scaled root, so a style left/top in layout px lands
+       further out than the visual px we computed. Divide by the root's own scale. */
+    var z = 1;
+    try { var rr0 = card.getBoundingClientRect(); if (card.offsetWidth) z = (rr0.width / card.offsetWidth) || 1; } catch (e) { }
+    card.style.left = Math.round(left / z) + 'px';
+    card.style.top = Math.round(top / z) + 'px';
     MIH.mpCardBox = { left: left, top: top, w: cw, h: ch, below: below, py: py, px: px };
   }
   MIH.mpPlace = place;
@@ -7231,6 +7256,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     /* the tapped ayah stays visibly selected while its card is open */
     Array.prototype.slice.call(document.querySelectorAll('.mp-aya.is-sel')).forEach(function (n) { n.classList.remove('is-sel'); });
     if (MIH.mpAnchor) MIH.mpAnchor.classList.add('is-sel');
+    if (MIH.mviRepaint) MIH.mviRepaint();
     /* the card is rendered inside .app, which is its own stacking context, so the
        fixed bottom nav would paint over it and swallow taps. Move it to <body>. */
     if (wrap.parentNode !== document.body) {
@@ -7247,19 +7273,25 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var listEl = document.querySelector('#mp-ayah-card .aycard-rows');
     if (listEl) listEl.hidden = false;
     var markLbl = document.querySelector('#mp-mark-btn .aycard-lbl');
-    if (markLbl) markLbl.textContent = isMarked(s, a) ? tx('mpBookmarkOn') : tx('mpBookmark');
+    if (markLbl) markLbl.textContent = isMarked(s, a) ? 'إزالة من المفضلة' : 'أضف للمفضلة';
     wrap.hidden = false;
+    try { if (!(history.state && history.state.mpSheet)) history.pushState({ mpSheet: 1 }, ''); } catch (e) { }
     place();
+    /* the card sizes to its content, which settles one frame later; place it again
+       then so the edge clamp and the caret use the real width */
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { if (MIH.mpSel) place(); });
     /* the card is measured before it paints; re-measure once the webfont settles */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (MIH.mpSel) place(); });
   }
   MIH.mpSheetOpen = open;
 
-  function close() {
+  function close(fromBack) {
     var wrap = document.getElementById('mp-ayah-sheet');
     if (wrap) wrap.hidden = true;
+    if (!fromBack) { try { if (history.state && history.state.mpSheet) history.back(); } catch (e) { } }
     Array.prototype.slice.call(document.querySelectorAll('.mp-aya.is-sel')).forEach(function (n) { n.classList.remove('is-sel'); });
     MIH.mpSel = null;
+    if (MIH.mviRepaint) MIH.mviRepaint();
     MIH.mpAnchor = null;
     MIH.mpCardBox = null;
     MIH.mpPointX = null;
@@ -7267,6 +7299,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     try { document.body.style.overflow = ''; } catch (e) { }
   }
   MIH.mpSheetClose = close;
+  window.addEventListener('popstate', function () { if (MIH.mpSel) close(true); });
 
   /* the card is anchored, so it follows its ayah while the page scrolls; if the ayah
      leaves the screen the card goes with it instead of floating over other text */

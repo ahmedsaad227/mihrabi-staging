@@ -107,6 +107,18 @@
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
         if (q('mvi')) paint();
+        /* the two opening pages are so heavily ornamented that the base dataset could not
+           register bands there. Their bands are registered separately and merged in. */
+        return fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (sup) {
+          if (!sup || !sup.pages) return;
+          Object.keys(sup.pages).forEach(function (p) {
+            var row = sup.pages[p];
+            if (!GEO[p] || !row || !row.rows || !row.image) return;
+            GEO[p] = row;
+            delete GROWS[p];
+          });
+          if (q('mvi')) paint();
+        }).catch(function () { });
       }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
     }
     function pageAyahs(p) {
@@ -707,6 +719,25 @@
       return true;
     }
     function dots(layer, p, img) {
+      /* the ayah whose menu is open keeps a soft highlight behind its words */
+      var selBands = function (n) {
+        var sel = MIH.mpSel;
+        if (!sel) return '';
+        var rows = pageAyahs(p), out = '';
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.s !== sel.s || r.a !== sel.a) continue;
+          for (var k = 0; k < r.bands.length; k++) {
+            var b = r.bands[k];
+            /* the band is the line box; pull it in to the words so the wash does not
+               run out over the frame. 2% of the plate's width on each side. */
+            var pad = n.w * 0.02;
+            var bx = b[0] + pad, bw = Math.max(1, b[2] - pad * 2);
+            out += '<b class="mvi-sel-band" aria-hidden="true" style="left:' + (bx/n.w*100).toFixed(4) + '%;top:' + (b[1]/n.h*100).toFixed(4) + '%;width:' + (bw/n.w*100).toFixed(4) + '%;height:' + (b[3]/n.h*100).toFixed(4) + '%"></b>';
+          }
+        }
+        return out;
+      };
       /* the plate's own size wins: the manifest's sizes are not exact for every page */
       var list = marksOn(p), n = (img && img.naturalWidth) ? { w: img.naturalWidth, h: img.naturalHeight } : natSize(p);
       var html = '';
@@ -716,6 +747,7 @@
         });
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
+      html = selBands(n) + html;
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 
@@ -1420,9 +1452,16 @@
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
-        /* the menu comes from touching the ayah; the bookmark comes only from its number */
+        /* the number is a bookmark toggle and nothing else; the menu comes from the
+           ayah's words. Two targets, one thumb: the number never opens the card. */
         if (h.rosette) {
-          if (!isFav(h.s, h.a)) { toggleFav(h.s, h.a); S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
+          var hadMark = isFav(h.s, h.a);
+          toggleFav(h.s, h.a);
+          S.lastRead = { s: h.s, a: h.a, at: Date.now() };
+          save();
+          paintMarks();
+          try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+          return;
         }
         /* a tap that stopped auto-scroll must not also open the ayah card */
         if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
@@ -1628,6 +1667,31 @@
       if (root) { if (!root.__mvi) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoGeo) { clearInterval(autoGeo); autoGeo = null; } }
     }, 350);
     MIH.mushafImgGo = function (p) { goPage(p); };
+    /* the menu in app.js asks for a repaint when it opens and closes, so the highlight
+       follows the selection without the reader knowing anything about the card */
+    MIH.mviRepaint = function () { try { paintMarks(); } catch (e) { } };
+    /* where an ayah's words actually sit on screen: the card is anchored to the ayah's
+       last line, right-aligned to it, and never to the whole page box */
+    MIH.ayahScreenBox = function (s, a, p) {
+      try {
+        p = p || page();
+        var rows = pageAyahs(p), img = visiblePlate();
+        if (!img) return null;
+        var ir = img.getBoundingClientRect(), n = { w: img.naturalWidth || natSize(p).w, h: img.naturalHeight || natSize(p).h };
+        var sc = Math.max(ir.width / n.w, ir.height / n.h) || 1;
+        var ox = ir.left + (ir.width - n.w * sc) / 2, oy = ir.top + (ir.height - n.h * sc) / 2;
+        var row = null;
+        for (var i = 0; i < rows.length; i++) if (rows[i].s === s && rows[i].a === a) { row = rows[i]; break; }
+        if (!row || !row.bands || !row.bands.length) {
+          if (!row || row.x == null) return null;
+          return { left: ox + row.x * sc, right: ox + row.x * sc, top: oy + row.y * sc, bottom: oy + row.y * sc, single: true };
+        }
+        var last = row.bands[0];
+        for (var k = 1; k < row.bands.length; k++) if (row.bands[k][1] > last[1]) last = row.bands[k];
+        return { left: ox + last[0] * sc, right: ox + (last[0] + last[2]) * sc,
+                 top: oy + last[1] * sc, bottom: oy + (last[1] + last[3]) * sc };
+      } catch (e) { return null; }
+    };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
     MIH.__mvi = {
       ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },
