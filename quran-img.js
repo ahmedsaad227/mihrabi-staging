@@ -940,7 +940,7 @@
       var bm = S.bookmarks || (S.bookmarks = []), i = -1;
       for (var k = 0; k < bm.length; k++) if (bm[k].s === s && bm[k].a === a) { i = k; break; }
       if (i >= 0) { bm.splice(i, 1); toast(T('أُزيلت العلامة', 'Bookmark removed')); }
-      else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('أُضيفت إلى المفضلة', 'Added to favourites')); }
+      else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('تم حفظ الآية', 'Ayah saved')); }
       save(); paint(); if (CARD) paintMenu();
     }
     function setLastRead(s, a) { S.lastRead = { s: s, a: a, at: Date.now() }; save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint(); }
@@ -1702,7 +1702,7 @@
             S.lastRead = { s: h.s, a: h.a, at: Date.now() };
             save();
             paintMarks();
-            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('تم حفظ الآية', 'Ayah saved')); } catch (e) { }
             return true;
           }
           /* a tap that stopped auto-scroll must not also open the ayah card */
