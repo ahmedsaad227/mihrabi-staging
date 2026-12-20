@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="2ef1c610">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=2ef1c610">
+<script src="data/rub.js"></script><meta name="mih-build" content="34a3dbcd">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=34a3dbcd">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=2ef1c610" defer></script>
+<script src="app.js?v=34a3dbcd" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=2ef1c610" defer></script>
+<script src="quran-v2/quran-v2.js?v=34a3dbcd" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=2ef1c610"></script>
+<script src="quran-img.js?v=34a3dbcd"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=2ef1c610"></script>
+<script src="tajweed-check.js?v=34a3dbcd"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4098,10 +4098,10 @@ html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
 <style id="mih-ab-flowoff">
 /* vertical mode has its own scroller and auto-scroll's moving window drew the same page twice in it,
    so the run is offered where it is proven: the page view. No control, no double page. */
-#mvi[data-mode="flow"] #mih-ab-fab,
-#mvi[data-mode="flow"] #mih-ab-mini,
-#mvi[data-mode="flow"] #mih-ab-panel,
-#mvi[data-mode="flow"] #mih-ab-scroll{display:none!important}
+body:has(#mvi[data-mode="flow"]) #mih-ab-fab,
+body:has(#mvi[data-mode="flow"]) #mih-ab-mini,
+body:has(#mvi[data-mode="flow"]) #mih-ab-panel,
+body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
 </style>
 <style id="mih-nowbar-css">
 /* whatever is playing, there is always something on screen that can stop it */
