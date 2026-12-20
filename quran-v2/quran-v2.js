@@ -2035,7 +2035,13 @@
     try {
       if (MIH.quranV2On === false) { unmount(); return; }
       var param = routeParam(location.hash);
-      if (!param) { unmount(); return; }
+      if (!param) {
+        /* the app's own route for the drawn page is #/mushaf-img, which routeParam does
+           not know: the router mounts the reader itself, so leave it mounted instead of
+           unmounting the page it has just built (that was the empty mushaf) */
+        if (/^#\/?mushaf-img(\/|$)/.test(String(location.hash || ''))) return;
+        unmount(); return;
+      }
       if (Date.now() - _mAt < 1500) return;                    /* the router is mounting it right now */
       var ex = document.getElementById('mv2');
       if (ex) {
