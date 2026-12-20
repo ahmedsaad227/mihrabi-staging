@@ -1622,7 +1622,8 @@
           /* a flip interval is the page view's turn: choosing one brings that view forward */
           if (st().mode !== 'page') { st().mode = 'page'; save(); closeCard(); setMode(); paint(); }
           if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
-          drawDrawer();
+          /* he chose the interval to watch the plate turn, not the menu: get out of the way */
+          closeDrawer();
           break;
         }
         case 'shclose': closeSheet2(); break;
