@@ -3466,6 +3466,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       flowRaf = requestAnimationFrame(flowStep);
     });
   }
+  MIH._flowTick = flowTick;
   function plateScroll(dt) {
     /* vertical (flow) mode: the column is the reader, so the column moves. The old window over the
        page-mode plate drew the same page twice - once sliding in the window, once in the list behind
@@ -3742,7 +3743,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function finish() {
-    try { flowTick(false); } catch (eFlow4) { }
+    try { if (MIH._flowTick) MIH._flowTick(false); } catch (eFlow4) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
     plateStop();
@@ -3779,7 +3780,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return;
     }
     screenLock(true);
-    try { flowTick(true); } catch (eFlow) { }
+    try { if (MIH._flowTick) MIH._flowTick(true); } catch (eFlow) { }
     plateUi();
     platePanel(false);
     plateStop();
@@ -3802,7 +3803,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abResume = function () {
-    try { flowTick(true); } catch (eFlow2) { }
+    try { if (MIH._flowTick) MIH._flowTick(true); } catch (eFlow2) { }
     if (!MIH._abOn) { MIH.abStart(); return; }
     MIH._abPaused = false;
     startLoop();
@@ -3813,7 +3814,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
-    try { flowTick(false); } catch (eFlow3) { }
+    try { if (MIH._flowTick) MIH._flowTick(false); } catch (eFlow3) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
