@@ -10562,6 +10562,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
 
   /* play one ayah. In the page view the page turns by itself when the ayah is on the next page. */
   function play(s, a, auto) {
+    if (MIH.qpStop) { try { MIH.qpStop(); } catch (err) { } }
     var e = audio();
     if (MIH.stopAudio) { try { MIH.stopAudio(); } catch (err) { } }
     cur = { s: s, a: a }; paused = false;
@@ -10622,6 +10623,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     opt.done = 0; play(cur.s, a, true);
   }
 
+  /* one audio element for the whole app: whoever plays, plays through this */
+  MIH.audioEl = function () { return audio(); };
   MIH.playAyah = function (s, a) { start(s, a); };
   MIH.stopAyah = stop;
   MIH.pauseAyah = toggle;
@@ -22323,6 +22326,7 @@ document.addEventListener('click', function (e) {
     st.rid = String(rid); st.n = n; st.pos = 0; st.dur = 0;
     /* the icon follows the element, never the tap: pending until something is really playing */
     st.playing = false; st.pending = true;
+    if (MIH.stopAyah) { try { MIH.stopAyah(); } catch (e1) { } }
     var u = url(rid, n);
     if (native) {
       NAT.quranPlay(JSON.stringify({ rid: String(rid), n: n, url: u, title: (isAr() ? 'سورة ' : 'Surah ') + surahName(n), sub: (reciter(rid) || {}).ar || '' }));
@@ -22342,7 +22346,9 @@ document.addEventListener('click', function (e) {
       }, 250);
     } else {
       if (!audio) {
-        audio = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio());
+        /* the same element the ayah player uses: two players must never own two elements */
+        audio = MIH.audioEl ? MIH.audioEl() : new Audio();
+        if (MIH.sound && MIH.sound.reg) { try { MIH.sound.reg(audio); } catch (e0) { } }
         audio.preload = 'none';
         audio.addEventListener('ended', function () { st.pending = false; cmd('ended'); });
         audio.addEventListener('playing', function () { st.pending = false; st.playing = true; render(); });
@@ -22492,6 +22498,14 @@ document.addEventListener('click', function (e) {
     render();
   });
   mo.observe(document.body, { childList: true, subtree: true });
+
+  /* the ayah player calls this before it plays, so one element never serves two owners */
+  MIH.qpStop = function () {
+    st.playing = false; st.pending = false;
+    if (tick) { clearInterval(tick); tick = null; }
+    if (audio) { try { audio.pause(); } catch (e2) { } }
+    render();
+  };
 
   /* opening a surah from the list: the app's own click handler also fires, so the row is driven from here */
   MIH.recPlay = function (n, btn) {
