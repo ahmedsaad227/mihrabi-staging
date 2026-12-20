@@ -403,6 +403,7 @@
         }
       }
       applyZoom();
+      applyFlowZoom();
       paintMarks();
       if (v.mode==='page') setTimeout(warmAround,0);
     }
@@ -531,16 +532,7 @@
     function zoomTo(z, cx, cy) {
       var stage = q('mvi-stage'), v = st();
       if (!stage) return;
-      if (v.mode === 'flow') {
-        var flow = q('mvi-flow'), box = flowBox(), z0 = v.zoom || 1;
-        if (!flow || !box) return;
-        z = clamp(z,1,3);
-        var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
-        var off = blk ? (box.scrollTop - blk.offsetTop) : 0;
-        v.zoom = z; save(); applyFlowZoom();
-        if (blk) box.scrollTop = blk.offsetTop + off * (z / z0);
-        paintMarks(); return;
-      }
+      if (v.mode === 'flow') { zoomFlowTo(z, cx, cy); return; }
       var img = visiblePlate();
       if (!img || turning) return;
       var r = stage.getBoundingClientRect(), ir = img.getBoundingClientRect();
@@ -656,14 +648,91 @@
       var start = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
       if (start) stage.scrollTop = start.offsetTop;
     }
+    /* ---------------- zoom on the printed plate ----------------
+       His rule (20 Dec): the page itself never changes - same type, same line breaks, same
+       frame, same page number. Two fingers scale the plate as an image, one finger moves
+       inside it, double tap puts it back to the whole page. Only the plate scales; the
+       header, the footer and the page column stay where they are.
+       at fit: one block per screen, the whole page inside it (unchanged since 0.163)
+       zoomed: every block is exactly the scaled plate, the column is as wide as the plate,
+               and both axes scroll, so no part of the page is out of reach */
+    var ZMAX = 2.5, PLATE_W = 807, PLATE_H = 1205;
+    function flowZoomNow() { return clamp(Number(st().zoom) || 1, 1, ZMAX); }
+    /* the app is drawn inside a scaled root, so a finger's visual pixel is not a CSS pixel:
+       a scroll value must be divided by this before it is written */
+    function visScale(el) {
+      if (!el) return 1;
+      var r = el.getBoundingClientRect();
+      return (el.clientWidth && r.width) ? (r.width / el.clientWidth) || 1 : 1;
+    }
+    function flowPlateImg() {
+      var flow = q('mvi-flow'); if (!flow) return null;
+      var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+      return blk ? blk.querySelector('img') : null;
+    }
+    /* the box the picture is actually painted in, not the element: at fit the element is
+       taller than the plate, so the letterbox must not be counted as page */
+    function paintRect(img) {
+      var r = img.getBoundingClientRect();
+      var nw = img.naturalWidth || PLATE_W, nh = img.naturalHeight || PLATE_H;
+      var s = Math.min(r.width / nw, r.height / nh);
+      if (!s || !isFinite(s)) return { left: r.left, top: r.top, width: r.width, height: r.height };
+      var w = nw * s, h = nh * s;
+      return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+    }
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
-      /* his rule (20 Dec): in the vertical view the whole page is visible - top frame to bottom
-         frame, page number included. One page per screen: the column is exactly one screen wide,
-         and each block is exactly as tall as the reading area. */
-      flow.style.width = Math.round(stage.clientWidth) + 'px';
-      try { flow.style.setProperty('--mvi-blk-h', Math.round(stage.clientHeight) + 'px'); } catch (eH) { }
+      var sw = Math.round(stage.clientWidth), sh = Math.round(stage.clientHeight);
+      if (!sw || !sh) return;
+      var z = flowZoomNow();
+      if (z <= 1.001) {
+        stage.classList.remove('is-z');
+        flow.style.width = sw + 'px';
+        try { flow.style.setProperty('--mvi-blk-h', sh + 'px'); flow.style.removeProperty('--mvi-pl-w'); } catch (eH) { }
+        return;
+      }
+      var fit = Math.min(sw / PLATE_W, sh / PLATE_H);
+      var pw = Math.round(PLATE_W * fit * z), ph = Math.round(PLATE_H * fit * z);
+      flow.style.width = pw + 'px';
+      try { flow.style.setProperty('--mvi-blk-h', ph + 'px'); flow.style.setProperty('--mvi-pl-w', pw + 'px'); } catch (eZ) { }
+      stage.classList.add('is-z');
+    }
+    /* change the zoom and keep the point under the fingers where it is */
+    function zoomFlowTo(z, cx, cy) {
+      var stage = flowBox(), v = st();
+      if (!stage) return;
+      var sr = stage.getBoundingClientRect();
+      if (cx == null) cx = sr.left + sr.width / 2;
+      if (cy == null) cy = sr.top + sr.height / 2;
+      var img = flowPlateImg(), fx = 0.5, fy = 0.5;
+      if (img) {
+        var r = paintRect(img);
+        if (r.width) fx = clamp((cx - r.left) / r.width, 0, 1);
+        if (r.height) fy = clamp((cy - r.top) / r.height, 0, 1);
+      }
+      var z2 = clamp(z, 1, ZMAX);
+      if (Math.abs(z2 - flowZoomNow()) < 0.001) return;
+      v.zoom = z2;
+      if (z2 > 1.001) v.zoomLast = z2;
+      save(); applyFlowZoom();
+      var img2 = flowPlateImg();
+      if (img2) {
+        var r2 = paintRect(img2), k = visScale(stage);
+        stage.scrollTop += ((r2.top + fy * r2.height) - cy) / k;
+        stage.scrollLeft += ((r2.left + fx * r2.width) - cx) / k;
+      }
+      paintMarks();
+    }
+    /* double tap: back to the whole page, on the page he was reading */
+    function flowFit() {
+      var stage = flowBox(), flow = q('mvi-flow'), v = st();
+      if (!stage || !flow) return;
+      var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+      v.zoom = 1; save(); applyFlowZoom();
+      if (blk) stage.scrollTop = blk.offsetTop;
+      stage.scrollLeft = 0;
+      paintMarks();
     }
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
@@ -1090,7 +1159,10 @@
         (window.MIH_PAGES_BUNDLED ? '' :
         '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
         '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>');
+        '</div>') +
+        '<div class="mvi-dsec"><h4>' + esc(T('اختبار', 'Testing')) + '</h4>' +
+        '<button data-mvi="d-diag"><span>' + esc(T('تشخيص', 'Diagnostic')) + '</span><i>\u2039</i></button>' +
+        '</div>';
       dressRows(d);
       /* his rule: navy ground, white text, in BOTH themes and whatever the stylesheet says.
          Written on the nodes themselves so a cached old stylesheet cannot win. */
@@ -1137,6 +1209,27 @@
     function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
 
     /* ---------------- sheets inside the reader ---------------- */
+    function sheetDiag() {
+      var build = '?';
+      try { var m = document.querySelector('meta[name="mih-build"]'); build = m ? m.getAttribute('content') : '?'; } catch (eB) { }
+      var logs = (MIH.__tapLog || []).slice(-6).reverse().map(function (r) {
+        return (r.mode + ' p' + r.page + ' @' + r.x + ',' + r.y + ' inPlate=' + r.inPlate + ' hit=' + r.hit + ' map=' + r.geo);
+      });
+      var geo = GEO ? Object.keys(GEO).length : 0;
+      var ay = AY ? Object.keys(AY).length : 0;
+      var html = '<div class="mvi-hint" style="line-height:2;text-align:right">' +
+        'build: ' + esc(build) + '<br>' +
+        'map: ' + geo + ' pages · ayah text: ' + ay + ' pages<br>' +
+        'plates: ' + (window.MIH_PAGES_BUNDLED ? 'bundled' : 'remote') + ' · ext ' + (window.MIH_PLATE_EXT || 'jpg') + '<br>' +
+        'base: ' + esc((window.MIH_PAGE_BASE || '').slice(0, 46)) + '<br>' +
+        'mode: ' + esc(st().mode) + ' · page ' + ar(page()) + ' · zoom ' + (st().zoom || 1) + '<br>' +
+        'bookmarks: ' + ((S.bookmarks || []).length) + '<br><br>' +
+        '<b>' + esc(T('آخر اللمسات', 'Last taps')) + '</b><br>' +
+        (logs.length ? logs.map(function (l) { return esc(l); }).join('<br>') : esc(T('لا لمسات بعد', 'No taps yet'))) +
+        '</div>';
+      sheet2(T('تشخيص', 'Diagnostic'), html);
+    }
+
     function sheet2(title, html, cls) {
       var old = q('mvi-sheet'); if (old) old.remove();
       var w = document.createElement('div');
@@ -1439,6 +1532,7 @@
         case 'd-marks': sheetMarks(); break;
         case 'd-markcolor': st().marks = !st().marks; save(); paint(); drawDrawer(); break;
         case 'd-dl': sheetDl(); break;
+        case 'd-diag': sheetDiag(); break;
         case 'd-auto-play': closeDrawer(); if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); break;
         case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
         case 'shclose': closeSheet2(); break;
@@ -1467,13 +1561,19 @@
     /* ---------------- touch: swipe, pinch, tap ---------------- */
     function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
+      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null, pan = null;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+        if (e.touches.length === 2) { x0 = null; pan = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
+        /* a zoomed page is moved by the finger itself: the scroller is not asked to pan */
+        pan = null;
+        if (st().mode === 'flow' && flowZoomNow() > 1.001) {
+          var fw0 = flowBox();
+          if (fw0) pan = { x: t.clientX, y: t.clientY, top: fw0.scrollTop, left: fw0.scrollLeft, k: visScale(fw0) };
+        }
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
         if (e.touches.length === 2 && pinch) {
@@ -1498,15 +1598,22 @@
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
             if (st().mode==='flow' && st().autoRun) autoPause();
           }
-
+          if (pan) {
+            var fwp = flowBox();
+            if (fwp) {
+              if (e.cancelable) e.preventDefault();
+              fwp.scrollTop = pan.top - dy / (pan.k || 1);
+              fwp.scrollLeft = pan.left - dx / (pan.k || 1);
+            }
+          }
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (e.touches.length) return;
-        if (pinch) { pinch = 0; pinchMid = null; x0 = null; save(); return; }
+        if (pinch) { pinch = 0; pinchMid = null; x0 = null; pan = null; save(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-        x0 = null;
+        x0 = null; pan = null;
         if (moved) {
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
@@ -1525,33 +1632,77 @@
           }
           stage.__lastTap = nowT;
         }
-        if (st().auto) { autoToggleRun(); return; }
-        /* without the ayah geometry a tap cannot resolve to an ayah: say it and retry, never
-           leave a dead tap that reads as the menu being gone */
-        if (!GEO) {
-          try { geometryLoading = false; loadGeometry(); } catch (eG) { }
-          try { MIH.toast && MIH.toast(T('جارٍ تحميل مواضع الآيات — اضغط مرة أخرى بعد لحظة', 'Loading ayah positions - tap again in a moment')); } catch (eT) { }
+        /* zoomed vertical page: two taps inside 320 ms put the whole page back; one tap
+           still opens the ayah it landed on, so a zoomed page never reads as dead */
+        if (st().mode === 'flow' && flowZoomNow() > 1.001) {
+          var nowF = Date.now();
+          if (nowF - (stage.__lastTapF || 0) < 320) {
+            stage.__lastTapF = 0;
+            stage.__tapTok = (stage.__tapTok || 0) + 1;
+            flowFit();
+            return;
+          }
+          stage.__lastTapF = nowF;
+          var tok = (stage.__tapTok = (stage.__tapTok || 0) + 1);
+          setTimeout(function () { if (stage.__tapTok !== tok || !stage.isConnected) return; tapAt(t); }, 230);
           return;
         }
-        var h = hitTest(t.clientX, t.clientY);
-        if (h && h.outside) { closeCard(); return; }
-        if (!h) return;
-        /* the number is a bookmark toggle and nothing else; the menu comes from the
-           ayah's words. Two targets, one thumb: the number never opens the card. */
-        if (h.rosette) {
-          var hadMark = isFav(h.s, h.a);
-          toggleFav(h.s, h.a);
-          S.lastRead = { s: h.s, a: h.a, at: Date.now() };
-          save();
-          paintMarks();
-          try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+        /* at the whole page: a tap on the words acts at once, and a tap on bare paper followed
+           by a second one goes back to the level he last chose */
+        if (st().mode === 'flow' && flowZoomNow() <= 1.001) {
+          var memZ = Number(st().zoomLast) || 1;
+          var acted = tapAt(t);
+          if (!acted && memZ > 1.001) {
+            var nowM = Date.now();
+            if (nowM - (stage.__lastTapM || 0) < 340) { stage.__lastTapM = 0; zoomFlowTo(memZ, t.clientX, t.clientY); }
+            else stage.__lastTapM = nowM;
+          }
           return;
         }
-        /* a tap that stopped auto-scroll must not also open the ayah card */
-        if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
-        TAPX = t.clientX; TAPY = t.clientY;
-        openCard(h.s, h.a, h.p);
+        tapAt(t);
       }, { passive: true });
+      /* one tap on the plate: resolve the ayah under the finger.
+         returns true when it opened or toggled something, false on bare paper */
+      function tapAt(t) {
+          if (st().auto) { autoToggleRun(); return true; }
+          /* without the ayah geometry a tap cannot resolve to an ayah: say it and retry, never
+             leave a dead tap that reads as the menu being gone */
+          if (!GEO) {
+            try { geometryLoading = false; loadGeometry(); } catch (eG) { }
+            try { MIH.toast && MIH.toast(T('جارٍ تحميل مواضع الآيات — اضغط مرة أخرى بعد لحظة', 'Loading ayah positions - tap again in a moment')); } catch (eT) { }
+            return false;
+          }
+          var h = hitTest(t.clientX, t.clientY);
+          /* staging diagnostic: what the finger landed on, kept for the تشخيص card */
+          try {
+            var fwD = flowBox(), inPlate = null;
+            if (st().mode === 'flow' && fwD) {
+              var blkD = [...fwD.querySelectorAll('.mvi-blk')].find(function (b) { var r = b.getBoundingClientRect(), f = fwD.getBoundingClientRect(); return t.clientY >= r.top && t.clientY <= r.bottom && t.clientX >= f.left && t.clientX <= f.right; });
+              if (blkD) { var imD = blkD.querySelector('img'), irD = imD ? imD.getBoundingClientRect() : null; inPlate = irD ? (t.clientX >= irD.left && t.clientX <= irD.right && t.clientY >= irD.top && t.clientY <= irD.bottom) : false; }
+            } else { var imP = visiblePlate(), irP = imP ? imP.getBoundingClientRect() : null; inPlate = irP ? (t.clientX >= irP.left && t.clientX <= irP.right && t.clientY >= irP.top && t.clientY <= irP.bottom) : false; }
+            MIH.__tapLog = MIH.__tapLog || [];
+            MIH.__tapLog.push({ at: Date.now(), mode: st().mode, page: page(), x: Math.round(t.clientX), y: Math.round(t.clientY), inPlate: inPlate, hit: h ? (h.rosette ? 'number ' + h.s + ':' + h.a : 'words ' + h.s + ':' + h.a) : 'none', geo: GEO ? Object.keys(GEO).length : 0 });
+            if (MIH.__tapLog.length > 12) MIH.__tapLog.shift();
+          } catch (eTapLog) { }
+          if (h && h.outside) { closeCard(); return false; }
+          if (!h) return false;
+          /* the number is a bookmark toggle and nothing else; the menu comes from the
+             ayah's words. Two targets, one thumb: the number never opens the card. */
+          if (h.rosette) {
+            var hadMark = isFav(h.s, h.a);
+            toggleFav(h.s, h.a);
+            S.lastRead = { s: h.s, a: h.a, at: Date.now() };
+            save();
+            paintMarks();
+            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+            return true;
+          }
+          /* a tap that stopped auto-scroll must not also open the ayah card */
+          if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return true; }
+          TAPX = t.clientX; TAPY = t.clientY;
+          openCard(h.s, h.a, h.p);
+          return true;
+      }
       stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
     }
 
@@ -1726,12 +1877,17 @@
       if (!root) { mounted = 0; return; }
       if (root.__mvi) return;
       root.__mvi = 1; mounted = 1;
+      /* his rule (20 Dec, via main): a fresh open starts at the whole page, even if he left the
+         app zoomed - opening onto a cropped page reads as a broken page. The level he chose is
+         kept in zoomLast, and a double tap on the paper goes straight back to it. */
+      var vOpen = st();
+      if (Number(vOpen.zoom) > 1.001) { vOpen.zoomLast = Number(vOpen.zoom); vOpen.zoom = 1; save(); }
       cancelPageTurn(); curCell=0;
       buildStage();
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
+      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); applyFlowZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();

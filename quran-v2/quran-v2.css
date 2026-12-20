@@ -1179,3 +1179,13 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 #mvi[data-mode="flow"] .mvi-blk{height:var(--mvi-blk-h,100vh) !important;display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;padding:0 !important;margin:0 !important;background:transparent !important}
 html body #mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:100% !important;aspect-ratio:auto !important;display:flex !important;align-items:center !important;justify-content:center !important;background:transparent !important;overflow:visible !important}
 html body #mvi[data-mode="flow"] .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important;object-fit:contain !important;object-position:center !important;display:block !important}
+
+/* ---- zoom on the printed plate, vertical view (20 Dec) ----
+   The page is never redrawn or reflowed: the plate image scales, the column becomes as wide
+   as the plate, and both axes scroll so every part of the page can be reached. The header,
+   the footer and the page column keep their size and place. */
+html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z{overflow-x:auto !important;overflow-y:auto !important;touch-action:none !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-blk{height:var(--mvi-blk-h) !important;align-items:flex-start !important;justify-content:flex-start !important;flex:0 0 auto !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl{width:var(--mvi-pl-w) !important;height:var(--mvi-blk-h) !important;flex:0 0 auto !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl img{width:100% !important;height:100% !important;max-height:none !important;object-fit:contain !important;object-position:center !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-med{display:none !important}
