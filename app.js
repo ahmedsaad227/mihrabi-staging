@@ -3861,7 +3861,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      ayah sheet or follow a link, so this listens in the capture phase */
   document.addEventListener('click', function (e) {
     if (!MIH._abOn) return;
-    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume') : null;
+    /* the reader's own controls stay live during a run: without this the ☰ never opens and the mode
+       switch he uses constantly becomes unreachable the moment a run starts */
+    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume, #mvi .mvi-top, #mih-ab-fab, #mih-ab-mini, #mih-ab-panel') : null;
     if (el) return;
     e.preventDefault();
     e.stopPropagation();
