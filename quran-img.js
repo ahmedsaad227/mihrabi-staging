@@ -1204,7 +1204,7 @@
         }).join('') + '</div>' +
         '<div class="mvi-flips" style="padding-top:0"><input type="number" min="5" max="600" step="1" inputmode="numeric" data-mvi="d-flip-custom" placeholder="' + esc(T('ثانية مخصصة', 'Custom seconds')) + '" value="' + ((st().flipSec && [15,30,45,60].indexOf(st().flipSec) < 0) ? st().flipSec : '') + '" style="flex:1;min-width:120px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;padding:8px 12px;font:inherit"></div>' +
         '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '❚❚' : '▶') + '</i></button>' +
-        '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
+        '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span></button>' +
         '</div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('الانتقال', 'Go to')) + '</h4>' +
         '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
@@ -1622,8 +1622,7 @@
           /* a flip interval is the page view's turn: choosing one brings that view forward */
           if (st().mode !== 'page') { st().mode = 'page'; save(); closeCard(); setMode(); paint(); }
           if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
-          /* he chose the interval to watch the plate turn, not the menu: get out of the way */
-          closeDrawer();
+          drawDrawer();
           break;
         }
         case 'shclose': closeSheet2(); break;
