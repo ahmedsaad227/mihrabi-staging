@@ -1098,3 +1098,12 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 #mv2 .dp-head-svg{ display:block; width:100%; height:auto; }
 /* slim frame variant: print proportions, the text column ~92% of the page */
 #mv2 .dp.dp-slim .dp-body{ left:3.9% !important; right:4.4% !important; top:4.5% !important; bottom:4.5% !important; }
+
+/* horizontal (page) mode fills the screen: the plate covers the stage, centred on both
+   axes, so the crop is split evenly and no tint or cream shows around it. Zoom keeps
+   the plate at its own size, so it is excluded here. */
+#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{
+  width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;
+  object-fit:cover !important;object-position:50% 50% !important;
+}
+#mvi[data-mode="page"] .mvi-stage{background:#0B1622}
