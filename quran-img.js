@@ -772,6 +772,14 @@
         if (wrap) {
           var anc = tapAnchor();
           try { MIH.mpSheetOpen(s, a, anc, { x: TAPX, y: TAPY }); } catch (e) { }
+          /* the tap that opened it also produces a click, and that click lands on the
+             card's backdrop: swallow it or the card opens and shuts in the same gesture */
+          var openedAt = Date.now();
+          var guard = function (ev) {
+            if (Date.now() - openedAt < 450) { ev.stopPropagation(); ev.preventDefault(); }
+            else document.removeEventListener('click', guard, true);
+          };
+          document.addEventListener('click', guard, true);
           return;
         }
       }
