@@ -167,9 +167,27 @@
 
     /* ---------------- the images: cache first, then the network -------------- */
     function keep(p, u) {
-      MEM[p] = u; MEMQ.push(p);
-      while (MEMQ.length > 30) { var old = MEMQ.shift(); if (old !== p && MEM[old] && MEM[old].indexOf('blob:') === 0) { try { URL.revokeObjectURL(MEM[old]); } catch (e) { } delete MEM[old]; } }
+      MEM[p] = u;
+      /* his rule: the plate in front and the one either side, never the 604. Anything else
+         is released here rather than left decoded in the tab. */
+      var cur = page();
+      Object.keys(MEM).forEach(function (k) {
+        var kp = +k;
+        if (kp === p) return;
+        if (Math.abs(kp - cur) <= 1 || Math.abs(kp - p) <= 1) return;
+        var u2 = MEM[k];
+        if (u2 && u2.indexOf('blob:') === 0) { try { URL.revokeObjectURL(u2); } catch (e) { } }
+        delete MEM[k];
+      });
+      MEMQ = Object.keys(MEM).map(Number);
+      if (window.__MIH_MEMLOG) { try { window.__MIH_MEMLOG.push({ page: p, held: Object.keys(MEM).length }); } catch (e) { } }
     }
+    /* a reading of what the tab actually holds, so the preload claim can be measured */
+    MIH.plateMemory = function () {
+      var m = (window.performance && performance.memory) ? performance.memory : null;
+      return { held: Object.keys(MEM).length, pages: Object.keys(MEM).map(Number).sort(function (a, b) { return a - b; }),
+               heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null };
+    };
     function getURL(p) {
       if (MEM[p]) return Promise.resolve(MEM[p]);
       return caches.open(IMG_CACHE).then(function (c) { return c.match(src(p)); }).then(function (res) {
@@ -1196,10 +1214,15 @@
         '</div>' +
         /* the two auto-scroll controls live in the page margin, and the same two are here,
            so he can reach them from the menu as well. Vertical view only (his rule, 20 Dec) */
-        (v.mode === 'flow' ? '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
+        '<div class="mvi-flips">' + [0, 15, 30, 45, 60].map(function (sc) {
+          var on = sc ? st().flipSec === sc : !st().flipSec;
+          return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
+            (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
+        }).join('') + '</div>' +
         '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '\u275A\u275A' : '\u25B6') + '</i></button>' +
         '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
-        '</div>' : '') +
+        '</div>' +
         /* the installed app carries every page, so there is nothing to download there and
            no download entry to show: the whole offline section goes */
         (window.MIH_PAGES_BUNDLED ? '' :
@@ -1581,6 +1604,14 @@
         case 'd-diag': sheetDiag(); break;
         case 'd-auto-play': closeDrawer(); if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); break;
         case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
+        case 'd-flip': {
+          var _sc = parseInt(el.getAttribute('data-s'), 10) || 0;
+          st().flipSec = _sc ? _sc : 0;
+          save();
+          if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
+          drawDrawer();
+          break;
+        }
         case 'shclose': closeSheet2(); break;
         case 'go': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); break;
         case 'gobm': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); openCard(+b.getAttribute('data-s'), +b.getAttribute('data-a')); break;
@@ -1611,6 +1642,7 @@
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
         if (e.touches.length === 2) { x0 = null; pan = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+        if (st().autoRun) autoPause();          /* his rule: the turn stops the instant he touches the page */
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
@@ -1757,7 +1789,12 @@
        turn as a swipe, so nothing new can hitch. */
     var autoT = null;
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
-    function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
+    function autoPerPage() {
+      /* his timed flip: a fixed number of seconds a page, chosen from 15/30/45/60 or typed in */
+      var f = parseInt(st().flipSec, 10);
+      if (f >= 5 && f <= 600) return f;
+      return Math.max(4, Math.round(autoMinPer() * 60 / 20));
+    }
     function autoUI() {
       var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
       var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
@@ -1895,6 +1932,10 @@
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
     function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
+    /* the reader can be left by the menu, the back button or a link: the turn must not outlive it */
+    window.addEventListener('hashchange', function () {
+      if (location.hash.indexOf('mushaf') < 0 && st().autoRun) autoPause();
+    });
     function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
