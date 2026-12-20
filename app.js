@@ -3863,7 +3863,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH._abOn) return;
     /* the reader's own controls stay live during a run: without this the ☰ never opens and the mode
        switch he uses constantly becomes unreachable the moment a run starts */
-    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume, #mvi .mvi-top, #mih-ab-fab, #mih-ab-mini, #mih-ab-panel') : null;
+    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume, #mvi .mvi-top, #mvi .mvi-dw, #mih-ab-fab, #mih-ab-mini, #mih-ab-panel') : null;
     if (el) return;
     e.preventDefault();
     e.stopPropagation();
