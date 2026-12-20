@@ -3332,7 +3332,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     try { fab.style.setProperty('opacity', '1', 'important'); fab.style.setProperty('pointer-events', 'auto', 'important'); } catch (eF) { }
     var open = MIH._abPanelOpen === true;
     /* play/stop does only that: it never cycles a value */
-    fab.textContent = running ? '❚❚' : '▶';
+    fab.textContent = MIH._abPrep ? '⋯' : (running ? '❚❚' : '▶');
     fab.setAttribute('data-run', running ? '1' : '0');
     fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح التلقائي' : 'Stop auto-scroll')
       : (MIH.isAr() ? 'ابدأ التصفح التلقائي' : 'Start auto-scroll'));
@@ -3501,6 +3501,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (mv.mode === 'flow') {
       var fw = document.getElementById('mvi-flowwrap');
       if (!fw) return;
+      /* never travel on, or end, a column that is still being built: wait, and keep saying so */
+      if (!flowLaidOut()) {
+        if (!MIH._abPrep) { MIH._abPrep = true; try { plateUi(); } catch (ePrep) { } }
+        return;
+      }
+      if (MIH._abPrep) { MIH._abPrep = false; try { plateUi(); } catch (ePrep2) { } }
       var blk0 = fw.querySelector('.mvi-blk');
       var bh = blk0 ? blk0.getBoundingClientRect().height : 0;
       if (!bh) return;
@@ -3695,6 +3701,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function label() {
+    if (MIH._abPrep) return;
     paceChip();
     var el = document.getElementById('ab-label');
     if (!el || !MIH._abOn) return;
@@ -3741,6 +3748,26 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (!(isPage(r) && r.view === 'mushaf-img') && elapsed >= pageDur) { advance(); return; }
     }
     raf = requestAnimationFrame(tick);
+  }
+
+  /* the continuous view carries 604 plates: on a slow phone it is still being built when the tap
+     lands. a run must wait for a real laid-out column, not for a fixed delay, and must say so. */
+  function flowLaidOut() {
+    var fw = document.getElementById('mvi-flowwrap');
+    if (!fw) return false;
+    var b0 = fw.querySelector('.mvi-blk');
+    if (!b0) return false;
+    /* a block still collapsed to a few pixels is not a laid-out column */
+    var h = b0.getBoundingClientRect().height;
+    return h >= Math.max(80, fw.clientHeight * 0.5) && fw.querySelectorAll('.mvi-blk').length > 1;
+  }
+  function whenFlowLaidOut(cb) {
+    var t0 = Date.now();
+    (function poll() {
+      if (flowLaidOut()) { cb(true); return; }
+      if (Date.now() - t0 > 15000) { cb(false); return; }
+      setTimeout(poll, 60);
+    })();
   }
 
   function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
@@ -3816,26 +3843,49 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var ac = document.querySelector('.aycard'); if (ac && ac.parentNode) ac.parentNode.removeChild(ac);
       var mc = document.querySelector('#mvi .mvi-card.on'); if (mc) mc.classList.remove('on');
     } catch (eCard) { }
-    try { resetPage(false); startLoop(); }
-    catch (eStart) {
-      /* if the loop itself refuses to start, say that and nothing more */
-      MIH._abOn = false;
-      var lbz = document.getElementById('ab-label');
-      if (lbz) lbz.textContent = MIH.isAr && MIH.isAr() ? 'مقدرتش أبدأ' : 'Could not start';
+    var startTravel = function () {
+      try { resetPage(false); startLoop(); }
+      catch (eStart) {
+        /* if the loop itself refuses to start, say that and nothing more */
+        MIH._abOn = false;
+        var lbz = document.getElementById('ab-label');
+        if (lbz) lbz.textContent = MIH.isAr && MIH.isAr() ? 'مقدرتش أبدأ' : 'Could not start';
+        return;
+      }
+      screenLock(true);
+      plateUi();
+      platePanel(false);
+      plateStop();
+      MIH.abRefreshBar();
+      label();
+      /* an immediate, visible change on the same tap: the label counts down and the fill moves */
+      try {
+        var lb1 = document.getElementById('ab-label');
+        if (lb1 && !MIH._abPaused) lb1.textContent = (MIH.isAr && MIH.isAr() ? 'يتصفح… ' : 'Browsing… ') + t('abPageWord') + ' ' + arNum(curPage());
+        paintFill();
+      } catch (e) { }
+    };
+    /* on a slow phone the column is still being built when the tap lands: do not run against a
+       half-built column, and do not look dead while it builds */
+    var needFlow = false;
+    try { var mvN = (MIH.state && MIH.state.mvi) || {}; needFlow = (r.view === 'mushaf-img' && mvN.mode === 'flow'); } catch (eNF) { }
+    if (needFlow && !flowLaidOut()) {
+      MIH._abPrep = true;
+      screenLock(true);
+      plateUi();
+      platePanel(false);
+      MIH.abRefreshBar();
+      try { var lbp = document.getElementById('ab-label'); if (lbp) lbp.textContent = MIH.isAr && MIH.isAr() ? 'بيتجهز…' : 'Getting ready…'; } catch (eP) { }
+      whenFlowLaidOut(function () {
+        if (!MIH._abOn) return;
+        MIH._abPrep = false;
+        plateUi();
+        startTravel();
+      });
       return;
     }
-    screenLock(true);
-    plateUi();
-    platePanel(false);
-    plateStop();
-    MIH.abRefreshBar();
-    label();
-    /* an immediate, visible change on the same tap: the label counts down and the fill moves */
-    try {
-      var lb1 = document.getElementById('ab-label');
-      if (lb1 && !MIH._abPaused) lb1.textContent = (MIH.isAr && MIH.isAr() ? 'يتصفح… ' : 'Browsing… ') + t('abPageWord') + ' ' + arNum(curPage());
-      paintFill();
-    } catch (e) { }
+    MIH._abPrep = false;
+    startTravel();
   };
 
   MIH.abPause = function () {
@@ -18784,7 +18834,7 @@ MIH.render = render;
   /* ---------- background sync (Android Chrome, installed app) ---------- */
   MIH.bgSync = { state: 'unknown' };
   function initBgSync() {
-    if (!('serviceWorker' in navigator)) { MIH.bgSync.state = 'unsupported'; return; }
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !navigator.serviceWorker.ready) { MIH.bgSync.state = 'unsupported'; return; }
     navigator.serviceWorker.ready.then(function (reg) {
       if (!reg.periodicSync) { MIH.bgSync.state = 'unsupported'; return; }
       reg.periodicSync.getTags().then(function (tags) {
@@ -19814,7 +19864,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     });
   }
 
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  if (navigator.serviceWorker && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
       var scope = new URL('./', location.href).href;
       var original = new URL('sw.js', scope).href;
@@ -19946,7 +19996,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
 /* first visit: once the app is open, keep the page itself for instant opens (it comes from the browser's own cache, not downloaded again) */
 (function () {
   try {
-    if (!('serviceWorker' in navigator) || !window.caches) return;
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !navigator.serviceWorker.ready || !window.caches) return;
     window.addEventListener('load', function () {
       setTimeout(function () {
         navigator.serviceWorker.ready.then(function () {
@@ -23477,6 +23527,10 @@ window.mihTapOk = function (btn, on) {
   /* in the installed app the full-size page set is not carried: the grid draws 160px
      thumbnails made from the plates, and the pages themselves come from mushaf-plates */
   function thumbBase() { return window.MIH_PAGES_BUNDLED ? 'pages-thumbs/' : 'pages/'; }
+  function thumbSrc(p) {
+    if (!window.MIH_PAGES_BUNDLED) return thumbBase() + pad3(p) + '.webp';
+    return (window.MIH_PAGE_BASE || 'mushaf-plates/') + 'p/' + pad3(p) + '.' + (window.MIH_PLATE_EXT || 'jpg');
+  }
   function indexBody() {
     var p0 = curPage();
     if (idxJuz < 0) idxJuz = juzOf(p0);
@@ -23485,7 +23539,7 @@ window.mihTapOk = function (btn, on) {
     var cells = '';
     for (var p = start; p < end; p++) {
       cells += '<button class="mp-th' + (p === p0 ? ' on' : '') + '" data-act="pgo" data-val="' + p + '">' +
-        '<img src="' + thumbBase() + pad3(p) + '.webp" loading="lazy" alt=""><span>' + p + '</span></button>';
+        '<img src="' + thumbSrc(p) + '" loading="lazy" alt=""><span>' + p + '</span></button>';
     }
     return '<div class="mp-idxhead">' +
       '<button class="mp-jz" data-act="juznext" aria-label="next">&#8249;</button>' +

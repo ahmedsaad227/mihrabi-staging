@@ -187,8 +187,16 @@
         else showPlateFailure(el, p);
       }
       el.onerror = failed;
-      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); paintMarks(); };
+      el.onload = function () {
+        clearTimeout(timer); if (!valid()) return;
+        var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove();
+        /* the plate is only now paintable: until this fires the block shows the page placeholder,
+           never a blank white sheet */
+        try { var pl = el.closest && el.closest('.mvi-pl'); if (pl) pl.removeAttribute('data-loading'); } catch (eL) { }
+        paintMarks();
+      };
       timer = setTimeout(failed, 10000);
+      try { var pl0 = el.closest && el.closest('.mvi-pl'); if (pl0 && !el.complete) pl0.setAttribute('data-loading', '1'); } catch (eL0) { }
       el.src = url;
     }
     function putImg(el, p) {
@@ -613,7 +621,7 @@
     function flowHTML() {
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
-        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl" data-n="' + ar(p) + '" data-loading="1"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
           '<div class="mvi-med"><span>' + ar(p) + '</span></div></div>';
       }
       return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
