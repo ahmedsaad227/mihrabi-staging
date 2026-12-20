@@ -16851,7 +16851,9 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       /* his ask: the mushaf opens as text, the same page the app already draws, with a simple frame */
       view = 'mushafImg';
       var _pg = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
-      if (MIH.views.mushafV2 && MIH.quranV2On !== false) {
+      /* the paper mushaf is the mushaf: the typeset page is kept in the repo but only
+         reached when it is asked for by name, so the entry always opens the printed page */
+      if (MIH.views.mushafV2 && window.MIH_DRAWN_ENTRY === true) {
         try { html = MIH.views.mushafV2(String(_pg)); } catch (eMV) { html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
       } else { html = (MIH.views.mushafImg ? MIH.views.mushafImg() : staleCard('المصحف المصور')); }
     }
