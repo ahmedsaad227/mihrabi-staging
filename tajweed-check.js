@@ -1,1 +1,311 @@
-!function(){"use strict";!function boot(t){var a=window.MIH;a&&a.views?function start(t){var a=t.esc||function(t){return String(null==t?"":t)},e=t.state||(t.state={});function T(a,e){return t.isAr&&!t.isAr()?e:a}function ar(a){return t.arNum?t.arNum(a):String(a)}function save(){try{t.save()}catch(t){}}function q(t){return document.getElementById(t)}function st(){return e.tjCheck&&"object"==typeof e.tjCheck||(e.tjCheck={}),e.tjCheck.s||(e.tjCheck.s=1),e.tjCheck.a||(e.tjCheck.a=1),e.tjCheck}var n={madd:"m",qalqalah:"c",noon:"k",meem:"i",ghunna:"g",waqf:"x"},r={};function ayahText(a,e){try{var n=t.ayahOf(a,e);return n&&n[0]||""}catch(t){return""}}function surahName(a){try{return t.surahName(a)}catch(t){return String(a)}}function ayahCount(t){try{return window.MIH_QURAN.s[t-1][4]}catch(t){return 7}}function engineOK(){return!(!window.TJ||!window.TJ.analyze)}function analyzed(t,a){var e=t+":"+a;if(r[e])return r[e];if(!engineOK())return null;var n=ayahText(t,a);if(!n)return null;var s=null;try{s=window.TJ.analyze(n,{surah:t,ayah:a})}catch(t){s=null}return s&&(s.text=n,s.s=t,s.a=a,r[e]=s),s}function coloured(t,e){var r=analyzed(t,e);if(!r)return a(ayahText(t,e));var s,i=r.text,c=(r.chars,r.rules||[]),o=[];for(s=0;s<c.length;s++){var l=c[s];if(!l.implicit){var d=n[l.g];if(d)for(var u=l.from;u<l.to&&u<i.length;u++)o[u]||(o[u]=d)}}var h="",v=null;for(s=0;s<i.length;s++){var p=o[s]||null;p!==v&&(v&&(h+="</span>"),p&&(h+='<span class="tj-'+p+'">'),v=p),h+=a(i.charAt(s))}return v&&(h+="</span>"),h}function rulesIn(t,a){var e=analyzed(t,a);if(!e)return[];var r={},s=[];return(e.rules||[]).forEach(function(t){if(!t.implicit){var a=t.g+"|"+t.ar+"|"+(t.n?t.n.join("-"):"");r[a]?r[a].n++:(r[a]={g:t.g,ar:t.ar,n:t.n,count:1,cls:n[t.g]||"x",word:t.words||""},s.push(r[a]))}}),s}var s=null,i=null;function recorder(){return s||(window.TJCorrector&&window.TJCorrector.record?s=window.TJCorrector.record({onstate:function(t){paintRec(t)},ondone:function(t){var a=st(),e=analyzed(a.s,a.a);if(i=null,paintResult(),!e)return i={ok:!1,reason:"no-ayah"},void paintResult();window.TJCorrector.analyze(t,e,function(t){i=t,paintResult()})}}):null)}function fmt(t){var a=Math.floor(t/1e3);return("0"+Math.floor(a/60)).slice(-2)+":"+("0"+a%60).slice(-2)}function recName(){for(var a=e.ayahReciter||"ar.alafasy",n=t.ayahReciters||[],r=0;r<n.length;r++)if(n[r][0]===a)return t.isAr&&!t.isAr()&&n[r][3]||n[r][2];return T("مشاري العفاسي","al-Afasy")}function reciterURL(){var t,a=st(),n=0;try{for(t=1;t<a.s;t++)n+=ayahCount(t)}catch(t){return""}return n+=a.a,"https://cdn.islamic.network/quran/audio/128/"+(e.ayahReciter||"ar.alafasy")+"/"+n+".mp3"}function rulesHtml(t,e){var n=rulesIn(t,e);return'<div class="h2">'+a(T("أحكام التجويد في هذه الآية","Tajweed rules in this ayah"))+"</div>"+(n.length?n.map(function(t){return'<div class="tjc-rule"><i class="tj-dot tj-bg-'+t.cls+'"></i><span>'+a(t.ar)+(t.n&&t.n.length?' <b class="num">'+a(ar(t.n[0]))+(t.n[1]!==t.n[0]?"-"+a(ar(t.n[1])):"")+"</b>":"")+'</span><b class="num">'+a(ar(t.count))+"</b></div>"}).join(""):'<div class="tjc-hint">'+a(engineOK()?T("لا أحكام في هذه الآية.","No rules in this ayah."):T("محرّك التجويد لم يُحمّل.","The engine is not loaded."))+"</div>")}function legend(){return'<div class="tjc-legend">'+["g","k","i","c","m","x"].map(function(t){var e={g:"غنة",k:"إخفاء/نون",i:"ميم",c:"قلقلة",m:"مد",x:"وقف"}[t];return'<span><i class="tj-dot tj-bg-'+t+'"></i>'+a(T(e,e))+"</span>"}).join("")+"<small>"+a(T("المحرّك يحسب الأحكام من نص تنزيل داخل التطبيق، من دروس التجويد المعتمدة، ولم يراجعه عالم بعد.","The engine works the rules out from the app's own Tanzil text, from the standard teaching, and no scholar has reviewed it yet."))+"</small></div>"}function recHtml(t){var e=s,n=e&&"rec"===e.state,r='<button class="tjc-mic'+(n?" on":"")+'" data-tjc="mic" aria-label="'+a(T("تسجيل","Record"))+'"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-5 5.9V20h-2v-2.6a6 6 0 0 1-5-5.9h2a4 4 0 0 0 8 0Z"/></svg></button><div class="tjc-reclbl">'+a(n?T("اضغط للإيقاف","Tap to stop"):e&&"done"===e.state?T("سجّل من جديد","Record again"):T("اضغط للتسجيل","Tap to record"))+"</div>"+(n?'<div class="tjc-timer num">'+fmt(e.elapsed?e.elapsed():0)+"</div>":"");return e&&"fail"===e.state&&(r+='<div class="tjc-err">'+a("denied"===e.fail||"denied"===e.lastFail?T("لم يُسمح باستخدام الميكروفون","Microphone permission was refused"):T("تعذّر فتح الميكروفون","Could not open the microphone"))+"</div>"),e&&"done"===e.state&&(r+='<div class="tjc-plays"><button class="btn btn-ghost" data-tjc="mine">▶ '+a(T("تلاوتي","My recitation"))+'</button><button class="btn btn-ghost" data-tjc="compare">⇄ '+a(T("قارن","Compare"))+'</button></div><div class="tjc-hint">'+a(T("«قارن» يشغّل الشيخ ثم تسجيلك وراءه.","Compare plays the reciter, then your recording."))+"</div>"),r}function paintRec(){var t=q("tjc-rec");t&&(t.innerHTML=recHtml())}function paintResult(){var t=q("tjc-res");if(t)if(i)if(i.ok){var e=i.band,n="";if(e){var r=i.pct||0,s=78,c=2*Math.PI*s;n='<div class="card tjc-res-card"><div class="tjc-ring"><svg viewBox="0 0 180 180" width="168" height="168" aria-hidden="true"><circle cx="90" cy="90" r="'+s+'" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="12"></circle><circle cx="90" cy="90" r="'+s+'" fill="none" stroke="#B08D4F" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(c*r/100).toFixed(1)+" "+c.toFixed(1)+'" transform="rotate(-90 90 90)"></circle></svg><div class="tjc-ring-t"><b>'+a(T(e.ar,e.en))+"</b>"+(i.complete?'<span class="num">'+a(ar(r))+"%</span>":"<span>"+a(T("قياس ناقص","partial"))+"</span>")+'</div></div><div class="tjc-est">ⓘ '+a(T("تقدير آلي — قد يخطئ، راجع معلمك","An automatic estimate - it can be wrong, check with your teacher"))+'</div><div class="tjc-count">'+a(1===i.okCount?T("ملاحظة واحدة","One note"):0===i.okCount?T("لا ملاحظات","No notes"):ar(i.okCount)+" "+T("ملاحظات","notes"))+'</div><div class="tjc-hint">'+a(T("قِيست "+ar(i.measured)+" من "+ar(i.total)+" موضع مدّ. الوحدة المقدّرة "+ar(Math.round(1e3*(i.unit||0)))+" مللي ثانية.","Measured "+i.measured+" of "+i.total+" madd positions. Estimated unit "+Math.round(1e3*(i.unit||0))+" ms."))+"</div></div>"}else n='<div class="card tjc-note"><b>'+a(T("لم تُقس مدود هذه الآية","No madd was measured in this ayah"))+'</b><p class="row-sub">'+a(T("عدد المقاطع الصوتية في تسجيلك لا يطابق مواضع المدّ في الآية، فلم نطابق بينهما بدل أن نخمّن. هذا يحدث كثيرا: تحديد موضع المدّ في الصوت يحتاج نموذج تعلّم آلي.","The voiced runs in your recording do not match the madd positions in the ayah, so nothing was paired rather than guessed. That is common: locating a madd in the audio needs a speech model."))+"</p></div>";var o=(i.rows||[]).filter(function(t){return"ok"!==t.state}).map(function(t,e){var n,r=t.f||{};return n="unmeasured"===t.state?T("لم يُقس هذا الموضع في تسجيلك.","This position could not be located in your recording."):"short"===t.state?T("نقص المدّ — نطقتها "+ar(t.got)+" والصواب "+ar(t.want[0])+" حركات","Madd too short - you held "+t.got+", the rule asks for "+t.want[0]):T("زيادة المدّ — نطقتها "+ar(t.got)+" والصواب لا يزيد عن "+ar(t.want[1])+" حركات","Madd too long - you held "+t.got+", the rule allows up to "+t.want[1]),'<div class="tjc-find"><div class="tjc-find-h"><i class="tj-dot tj-bg-m"></i><b>'+a(r.ar||T("مد","Madd"))+'</b><span class="tjc-find-n num">'+a(ar(e+1))+'</span></div><div class="tjc-find-w">'+a(r.words||"")+'</div><div class="tjc-find-t">'+a(n)+'</div><div class="tjc-find-b"><button data-tjc="hear">▶ '+a(T("اسمع الصواب","Hear the right one"))+'</button><button data-tjc="mine">▶ '+a(T("تلاوتي","My recitation"))+'</button><button data-tjc="report">'+a(T("النتيجة غير دقيقة؟","Result looks wrong?"))+"</button></div></div>"}).join("");t.innerHTML=n+o}else{var l="no-audio"===i.reason?T("هذا المتصفح لا يدعم تحليل الصوت.","This browser cannot analyse audio."):"decode"===i.reason?T("تعذّر قراءة التسجيل.","The recording could not be read."):"no-ayah"===i.reason?T("لم يُحمّل نص الآية.","The ayah text is not loaded."):T("لم يُقس شيء.","Nothing was measured.");t.innerHTML='<div class="card tjc-note"><b>'+a(T("لم يُقس شيء","Nothing measured"))+'</b><p class="row-sub">'+a(l)+"</p></div>"}else t.innerHTML=""}function paintAyah(){var t=st(),a=q("tjc-text");a&&(a.innerHTML=coloured(t.s,t.a));var e=q("tjc-an");e&&(e.textContent=ar(t.a));var n=q("tjc-sum");n&&(n.textContent=surahName(t.s)+" · "+T("الآية ","Ayah ")+ar(t.a));var r=document.querySelector("#tjc .tjc-rules");r&&(r.innerHTML=rulesHtml(t.s,t.a));var s=q("tjc-chip");s&&(s.textContent=recName()),i=null,paintResult()}function setSurah(t){var a=st();a.s=Math.max(1,Math.min(114,t)),a.a=1,save(),paintAyah()}function setAyah(t){var a=st();a.a=Math.max(1,Math.min(ayahCount(a.s),t)),save(),paintAyah()}function playMine(){var t=s;t&&t.url&&new Audio(t.url).play().catch(function(){})}function compare(){var t=reciterURL();if(t){var a=new Audio(t);a.onended=function(){playMine()},a.play().catch(function(){playMine()})}}function onClick(e){var n=e.target.closest?e.target.closest("[data-tjc]"):null;if(n){var r=n.getAttribute("data-tjc"),s=st();if("back"!==r)if("plus"!==r)if("minus"!==r)if("listen"!==r)if("mic"!==r)"mine"!==r?"compare"!==r?"hear"!==r?"report"!==r||t.sheet(T("النتيجة غير دقيقة؟","Result looks wrong?"),'<p style="line-height:1.9">'+a(T("التقدير يقيس مدة المدّ فقط، ويقيسها على سرعتك أنت. لو كان في الآية مدّ لم نستطع مطابقته، أو قرأت بسرعة مختلفة عن المعتاد، فقد يخطئ الرقم. معلمك أعلم من هذا الرقم.","The estimate measures madd duration only, against your own pace. If a madd could not be paired, or you read at a different speed than usual, the number can be wrong. Your teacher knows better than this number."))+'</p><button class="btn btn-block" data-action="close-sheet" style="margin-top:10px">'+a(T("فهمت","Got it"))+"</button>"):t.playAyah&&t.playAyah(s.s,s.a):compare():playMine();else{var i=recorder();if(!i)return;"rec"===i.state?i.stop():i.start()}else t.playAyah&&t.playAyah(s.s,s.a);else setAyah(s.a-1);else setAyah(s.a+1);else location.hash="#/tajweed"}}function onChange(t){t.target&&"tjc-s"===t.target.id&&setSurah(parseInt(t.target.value,10)||1)}t.views.tajweedCheck=function(){var t=st(),e="";try{for(var n=1;n<=114;n++)e+='<option value="'+n+'"'+(n===t.s?" selected":"")+">"+a(surahName(n))+"</option>"}catch(t){}var r=rulesIn(t.s,t.a);r.length?r.map(function(t){return'<div class="tjc-rule"><i class="tj-dot tj-bg-'+t.cls+'"></i><span>'+a(t.ar)+(t.n&&t.n.length?' <b class="num">'+a(ar(t.n[0]))+(t.n[1]!==t.n[0]?"-"+a(ar(t.n[1])):"")+"</b>":"")+'</span><b class="num">'+a(ar(t.count))+"</b></div>"}).join(""):a(engineOK()?T("لا أحكام في هذه الآية.","No rules in this ayah."):T("محرّك التجويد لم يُحمّل.","The engine is not loaded."));return'<div class="view" id="tjc"><div class="tjc-head"><button class="tjc-back" data-tjc="back" aria-label="'+a(T("رجوع","Back"))+'">‹</button><b>'+a(T("تصحيح التجويد","Tajweed check"))+'</b><span></span></div><div class="card tjc-intro"><b>'+a(T("سجّل تلاوتك، وراجع أحكام التجويد كلمة كلمة","Record your recitation and go over the rules"))+'</b><p class="row-sub">'+a(T("تختار آية، تسمعها من الشيخ، تسجّل تلاوتك، وتسمع الاثنين وراء بعض. والأحكام التي في الآية معروضة تحتها.","Pick an ayah, hear the reciter, record yourself, then play both. The rules present in the ayah are listed under it."))+'</p></div><div class="card tjc-pick"><div class="h2">'+a(T("اختر الآية","Choose the ayah"))+'</div><label class="tjc-lbl">'+a(T("السورة","Surah"))+'</label><select id="tjc-s" class="input" aria-label="'+a(T("السورة","Surah"))+'">'+e+'</select><label class="tjc-lbl">'+a(T("الآية","Ayah"))+'</label><div class="tjc-step"><button data-tjc="minus" aria-label="'+a(T("أنقص","Minus"))+'">−</button><b class="num" id="tjc-an">'+a(ar(t.a))+'</b><button data-tjc="plus" aria-label="'+a(T("زد","Plus"))+'">+</button></div><div class="tjc-sum" id="tjc-sum">'+a(surahName(t.s))+" · "+a(T("الآية ","Ayah "))+a(ar(t.a))+'</div></div><div class="card tjc-ayah"><div class="tjc-ayah-h"><b>'+a(T("الآيات المختارة","Selected ayah"))+'</b><span class="tjc-tag">'+a(T("التجويد","Tajweed"))+'</span></div><div class="tjc-text" id="tjc-text">'+coloured(t.s,t.a)+'</div><div class="tjc-listen"><button class="btn tjc-listen-b" data-tjc="listen">▶ '+a(T("استمع","Listen"))+'</button><span class="tjc-rec-chip" id="tjc-chip">'+a(recName())+"</span></div>"+legend()+'</div><div class="card tjc-rules">'+rulesHtml(t.s,t.a)+'</div><div class="card tjc-rec" id="tjc-rec">'+recHtml()+'</div><div id="tjc-res"></div><div class="card tjc-note"><b>'+a(T("ما يقيسه التقدير وما لا يقيسه","What the estimate measures and what it does not"))+'</b><p class="row-sub">'+a(T("يقيس أطوال المدود في تسجيلك مقابل وحدتك في القراءة، ويقارنها بما يطلبه الحكم. لا يسمع مخارج الحروف ولا الغنة ولا الإخفاء ولا يصحح النطق، ولا يرسل صوتك إلى أي جهة — التحليل كله داخل جهازك.","It measures how long you hold the madds against your own reading unit and compares that with the rule. It does not hear articulation, ghunnah or ikhfa, and it does not correct pronunciation. Your voice is not sent anywhere - the analysis runs on your device."))+"</p></div></div>"};var c=0;function mount(){var t=q("tjc");if(!t)return c=0,void(s&&"rec"===s.state&&s.stop());t.__tjc||(t.__tjc=1,c=1,t.addEventListener("click",onClick),t.addEventListener("change",onChange))}setInterval(function(){q("tjc")?c||mount():c&&(c=0,s&&"rec"===s.state&&s.stop())},350);try{0===location.hash.indexOf("#/tajweed-check")&&t.render&&setTimeout(function(){try{t.render()}catch(t){}},60)}catch(t){}}(a):(t||0)<100&&setTimeout(function(){boot((t||0)+1)},100)}(0)}();
+/* MIHRABI — تصحيح التجويد (tajweed check screen).
+
+   Pick a surah and an ayah, see it coloured by the tajweed engine, read the rules
+   it carries, hear the reciter, record yourself, and hear the two back to back.
+   The measurement is the engine's own: TJ.analyze for the rules, TJCorrector for
+   the recording. Everything happens on the device — the recording is never sent
+   anywhere, and there is no network call for it at all.
+
+   An estimate is labelled as an estimate: «تقدير آلي — قد يخطئ، راجع معلمك».
+   A madd the corrector cannot locate is shown as not measured, never guessed,
+   and a percentage is only shown when every madd in the ayah was located. */
+(function () {
+  'use strict';
+  function boot(tries) {
+    var MIH = window.MIH;
+    if (!MIH || !MIH.views) {
+      if ((tries || 0) < 100) setTimeout(function () { boot((tries || 0) + 1); }, 100);
+      return;
+    }
+    start(MIH);
+  }
+
+  function start(MIH) {
+    var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
+    var S = MIH.state || (MIH.state = {});
+    function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
+    function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+    function save() { try { MIH.save(); } catch (e) { } }
+    function q(id) { return document.getElementById(id); }
+    function st() {
+      if (!S.tjCheck || typeof S.tjCheck !== 'object') S.tjCheck = {};
+      if (!S.tjCheck.s) S.tjCheck.s = 1;
+      if (!S.tjCheck.a) S.tjCheck.a = 1;
+      return S.tjCheck;
+    }
+
+    /* colour per rule group; the noisy groups (every plain lam, every isti'la
+       letter) are not coloured at all, they are listed instead */
+    var GC = { madd: 'm', qalqalah: 'c', noon: 'k', meem: 'i', ghunna: 'g', waqf: 'x' };
+    var GL = { madd: 'مد', qalqalah: 'قلقلة', noon: 'نون ساكنة والتنوين', meem: 'ميم ساكنة', ghunna: 'غنة', waqf: 'وقف', lam: 'لام', ra: 'راء', tafkhim: 'تفخيم', letter: 'حروف' };
+
+    var AY = null, AYCACHE = {};
+    function ayahText(s, a) { try { var r = MIH.ayahOf(s, a); return r ? (r[0] || '') : ''; } catch (e) { return ''; } }
+    function surahName(s) { try { return MIH.surahName(s); } catch (e) { return String(s); } }
+    function ayahCount(s) { try { return window.MIH_QURAN.s[s - 1][4]; } catch (e) { return 7; } }
+    function engineOK() { return !!(window.TJ && window.TJ.analyze); }
+
+    function analyzed(s, a) {
+      var k = s + ':' + a;
+      if (AYCACHE[k]) return AYCACHE[k];
+      if (!engineOK()) return null;
+      var txt = ayahText(s, a);
+      if (!txt) return null;
+      var r = null;
+      try { r = window.TJ.analyze(txt, { surah: s, ayah: a }); } catch (e) { r = null; }
+      if (r) { r.text = txt; r.s = s; r.a = a; AYCACHE[k] = r; }
+      return r;
+    }
+
+    /* the ayah, coloured from the engine's own per-character rule map */
+    function coloured(s, a) {
+      var r = analyzed(s, a);
+      if (!r) return esc(ayahText(s, a));
+      var txt = r.text, chars = r.chars || [], rules = r.rules || [];
+      var cls = [], i;
+      for (i = 0; i < rules.length; i++) {
+        var f = rules[i];
+        if (f.implicit) continue;
+        var c = GC[f.g];
+        if (!c) continue;
+        for (var p = f.from; p < f.to && p < txt.length; p++) if (!cls[p]) cls[p] = c;
+      }
+      var out = '', last = null;
+      for (i = 0; i < txt.length; i++) {
+        var cc = cls[i] || null;
+        if (cc !== last) { if (last) out += '</span>'; if (cc) out += '<span class="tj-' + cc + '">'; last = cc; }
+        out += esc(txt.charAt(i));
+      }
+      if (last) out += '</span>';
+      return out;
+    }
+
+    function rulesIn(s, a) {
+      var r = analyzed(s, a);
+      if (!r) return [];
+      var seen = {}, out = [];
+      (r.rules || []).forEach(function (f) {
+        if (f.implicit) return;
+        var key = f.g + '|' + f.ar + '|' + (f.n ? f.n.join('-') : '');
+        if (seen[key]) { seen[key].n++; return; }
+        seen[key] = { g: f.g, ar: f.ar, n: f.n, count: 1, cls: GC[f.g] || 'x', word: f.words || '' };
+        out.push(seen[key]);
+      });
+      return out;
+    }
+
+    /* ---- recording, through the engine's own corrector ---- */
+    var rec = null, RES = null, err = '';
+    function recorder() {
+      if (rec) return rec;
+      if (!window.TJCorrector || !window.TJCorrector.record) return null;
+      rec = window.TJCorrector.record({
+        onstate: function (s2) { paintRec(s2); },
+        ondone: function (blob) {
+          var v = st(), ay = analyzed(v.s, v.a);
+          RES = null; paintResult();
+          if (!ay) { RES = { ok: false, reason: 'no-ayah' }; paintResult(); return; }
+          window.TJCorrector.analyze(blob, ay, function (out) { RES = out; paintResult(); });
+        }
+      });
+      return rec;
+    }
+    function fmt(ms) { var s2 = Math.floor(ms / 1000); return ('0' + Math.floor(s2 / 60)).slice(-2) + ':' + ('0' + (s2 % 60)).slice(-2); }
+    function recName() {
+      var id = S.ayahReciter || 'ar.alafasy', list = MIH.ayahReciters || [];
+      for (var i = 0; i < list.length; i++) if (list[i][0] === id) return (MIH.isAr && !MIH.isAr()) ? (list[i][3] || list[i][2]) : list[i][2];
+      return T('مشاري العفاسي', 'al-Afasy');
+    }
+    function reciterURL() {
+      var v = st(), g = 0, i;
+      try { for (i = 1; i < v.s; i++) g += ayahCount(i); } catch (e) { return ''; }
+      g += v.a;
+      return 'https://cdn.islamic.network/quran/audio/128/' + (S.ayahReciter || 'ar.alafasy') + '/' + g + '.mp3';
+    }
+
+    /* ---- the view ---- */
+    MIH.views.tajweedCheck = function () {
+      var v = st(), sOpts = '';
+      try { for (var s2 = 1; s2 <= 114; s2++) sOpts += '<option value="' + s2 + '"' + (s2 === v.s ? ' selected' : '') + '>' + esc(surahName(s2)) + '</option>'; } catch (e) { }
+      var rules = rulesIn(v.s, v.a);
+      var ruleRows = rules.length ? rules.map(function (r) {
+        return '<div class="tjc-rule"><i class="tj-dot tj-bg-' + r.cls + '"></i><span>' + esc(r.ar) +
+          (r.n && r.n.length ? ' <b class="num">' + esc(ar(r.n[0])) + (r.n[1] !== r.n[0] ? '-' + esc(ar(r.n[1])) : '') + '</b>' : '') +
+          '</span><b class="num">' + esc(ar(r.count)) + '</b></div>';
+      }).join('') : '<div class="tjc-hint">' + esc(engineOK() ? T('لا أحكام في هذه الآية.', 'No rules in this ayah.') : T('محرّك التجويد لم يُحمّل.', 'The engine is not loaded.')) + '</div>';
+      return '<div class="view" id="tjc">' +
+        '<div class="tjc-head"><button class="tjc-back" data-tjc="back" aria-label="' + esc(T('رجوع', 'Back')) + '">\u2039</button>' +
+        '<b>' + esc(T('تصحيح التجويد', 'Tajweed check')) + '</b><span></span></div>' +
+        '<div class="card tjc-intro"><b>' + esc(T('سجّل تلاوتك، وراجع أحكام التجويد كلمة كلمة', 'Record your recitation and go over the rules')) + '</b>' +
+        '<p class="row-sub">' + esc(T('تختار آية، تسمعها من الشيخ، تسجّل تلاوتك، وتسمع الاثنين وراء بعض. والأحكام التي في الآية معروضة تحتها.',
+          'Pick an ayah, hear the reciter, record yourself, then play both. The rules present in the ayah are listed under it.')) + '</p></div>' +
+        '<div class="card tjc-pick"><div class="h2">' + esc(T('اختر الآية', 'Choose the ayah')) + '</div>' +
+        '<label class="tjc-lbl">' + esc(T('السورة', 'Surah')) + '</label>' +
+        '<select id="tjc-s" class="input" aria-label="' + esc(T('السورة', 'Surah')) + '">' + sOpts + '</select>' +
+        '<label class="tjc-lbl">' + esc(T('الآية', 'Ayah')) + '</label>' +
+        '<div class="tjc-step"><button data-tjc="minus" aria-label="' + esc(T('أنقص', 'Minus')) + '">\u2212</button>' +
+        '<b class="num" id="tjc-an">' + esc(ar(v.a)) + '</b>' +
+        '<button data-tjc="plus" aria-label="' + esc(T('زد', 'Plus')) + '">+</button></div>' +
+        '<div class="tjc-sum" id="tjc-sum">' + esc(surahName(v.s)) + ' \u00B7 ' + esc(T('الآية ', 'Ayah ')) + esc(ar(v.a)) + '</div></div>' +
+        '<div class="card tjc-ayah"><div class="tjc-ayah-h"><b>' + esc(T('الآيات المختارة', 'Selected ayah')) + '</b>' +
+        '<span class="tjc-tag">' + esc(T('التجويد', 'Tajweed')) + '</span></div>' +
+        '<div class="tjc-text" id="tjc-text">' + coloured(v.s, v.a) + '</div>' +
+        '<div class="tjc-listen"><button class="btn tjc-listen-b" data-tjc="listen">\u25B6 ' + esc(T('استمع', 'Listen')) + '</button>' +
+        '<span class="tjc-rec-chip" id="tjc-chip">' + esc(recName()) + '</span></div>' +
+        legend() + '</div>' +
+        '<div class="card tjc-rules">' + rulesHtml(v.s, v.a) + '</div>' +
+        '<div class="card tjc-rec" id="tjc-rec">' + recHtml() + '</div>' +
+        '<div id="tjc-res"></div>' +
+        '<div class="card tjc-note"><b>' + esc(T('ما يقيسه التقدير وما لا يقيسه', 'What the estimate measures and what it does not')) + '</b>' +
+        '<p class="row-sub">' + esc(T('يقيس أطوال المدود في تسجيلك مقابل وحدتك في القراءة، ويقارنها بما يطلبه الحكم. لا يسمع مخارج الحروف ولا الغنة ولا الإخفاء ولا يصحح النطق، ولا يرسل صوتك إلى أي جهة — التحليل كله داخل جهازك.',
+          'It measures how long you hold the madds against your own reading unit and compares that with the rule. It does not hear articulation, ghunnah or ikhfa, and it does not correct pronunciation. Your voice is not sent anywhere - the analysis runs on your device.')) + '</p></div>' +
+        '</div>';
+    };
+    function rulesHtml(s, a) {
+      var rules = rulesIn(s, a);
+      return '<div class="h2">' + esc(T('أحكام التجويد في هذه الآية', 'Tajweed rules in this ayah')) + '</div>' +
+        (rules.length ? rules.map(function (r) {
+          return '<div class="tjc-rule"><i class="tj-dot tj-bg-' + r.cls + '"></i><span>' + esc(r.ar) +
+            (r.n && r.n.length ? ' <b class="num">' + esc(ar(r.n[0])) + (r.n[1] !== r.n[0] ? '-' + esc(ar(r.n[1])) : '') + '</b>' : '') +
+            '</span><b class="num">' + esc(ar(r.count)) + '</b></div>';
+        }).join('') : '<div class="tjc-hint">' + esc(engineOK() ? T('لا أحكام في هذه الآية.', 'No rules in this ayah.') : T('محرّك التجويد لم يُحمّل.', 'The engine is not loaded.')) + '</div>');
+    }
+    function legend() {
+      return '<div class="tjc-legend">' + ['g', 'k', 'i', 'c', 'm', 'x'].map(function (c) {
+        var label = { g: 'غنة', k: 'إخفاء/نون', i: 'ميم', c: 'قلقلة', m: 'مد', x: 'وقف' }[c];
+        return '<span><i class="tj-dot tj-bg-' + c + '"></i>' + esc(T(label, label)) + '</span>';
+      }).join('') + '<small>' + esc(T('المحرّك يحسب الأحكام من نص تنزيل داخل التطبيق، من دروس التجويد المعتمدة، ولم يراجعه عالم بعد.',
+        'The engine works the rules out from the app\'s own Tanzil text, from the standard teaching, and no scholar has reviewed it yet.')) + '</small></div>';
+    }
+    function recHtml(s2) {
+      var r = rec, on = r && r.state === 'rec';
+      var body = '<button class="tjc-mic' + (on ? ' on' : '') + '" data-tjc="mic" aria-label="' + esc(T('تسجيل', 'Record')) + '">' +
+        '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-5 5.9V20h-2v-2.6a6 6 0 0 1-5-5.9h2a4 4 0 0 0 8 0Z"/></svg></button>' +
+        '<div class="tjc-reclbl">' + esc(on ? T('اضغط للإيقاف', 'Tap to stop') : ((r && r.state === 'done') ? T('سجّل من جديد', 'Record again') : T('اضغط للتسجيل', 'Tap to record'))) + '</div>' +
+        (on ? '<div class="tjc-timer num">' + fmt(r.elapsed ? r.elapsed() : 0) + '</div>' : '');
+      if (r && r.state === 'fail') body += '<div class="tjc-err">' + esc(r.fail === 'denied' || (r.lastFail === 'denied') ? T('لم يُسمح باستخدام الميكروفون', 'Microphone permission was refused') : T('تعذّر فتح الميكروفون', 'Could not open the microphone')) + '</div>';
+      if (r && r.state === 'done') {
+        body += '<div class="tjc-plays">' +
+          '<button class="btn btn-ghost" data-tjc="mine">\u25B6 ' + esc(T('تلاوتي', 'My recitation')) + '</button>' +
+          '<button class="btn btn-ghost" data-tjc="compare">\u21C4 ' + esc(T('قارن', 'Compare')) + '</button></div>' +
+          '<div class="tjc-hint">' + esc(T('«قارن» يشغّل الشيخ ثم تسجيلك وراءه.', 'Compare plays the reciter, then your recording.')) + '</div>';
+      }
+      return body;
+    }
+    function paintRec() { var box = q('tjc-rec'); if (box) box.innerHTML = recHtml(); }
+
+    /* ---- the result, from the engine's rows ---- */
+    function paintResult() {
+      var box = q('tjc-res'); if (!box) return;
+      if (!RES) { box.innerHTML = ''; return; }
+      if (!RES.ok) {
+        var why = RES.reason === 'no-audio' ? T('هذا المتصفح لا يدعم تحليل الصوت.', 'This browser cannot analyse audio.')
+          : RES.reason === 'decode' ? T('تعذّر قراءة التسجيل.', 'The recording could not be read.')
+            : RES.reason === 'no-ayah' ? T('لم يُحمّل نص الآية.', 'The ayah text is not loaded.') : T('لم يُقس شيء.', 'Nothing was measured.');
+        box.innerHTML = '<div class="card tjc-note"><b>' + esc(T('لم يُقس شيء', 'Nothing measured')) + '</b><p class="row-sub">' + esc(why) + '</p></div>';
+        return;
+      }
+      var band = RES.band, head = '';
+      if (band) {
+        var pct = RES.pct || 0, R = 78, C = 2 * Math.PI * R, dash = C * pct / 100;
+        head = '<div class="card tjc-res-card">' +
+          '<div class="tjc-ring"><svg viewBox="0 0 180 180" width="168" height="168" aria-hidden="true">' +
+          '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="12"></circle>' +
+          '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="#B08D4F" stroke-width="12" stroke-linecap="round" ' +
+          'stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 90 90)"></circle>' +
+          '</svg><div class="tjc-ring-t"><b>' + esc(T(band.ar, band.en)) + '</b>' +
+          (RES.complete ? '<span class="num">' + esc(ar(pct)) + '%</span>' : '<span>' + esc(T('قياس ناقص', 'partial')) + '</span>') + '</div></div>' +
+          '<div class="tjc-est">\u24D8 ' + esc(T('تقدير آلي — قد يخطئ، راجع معلمك', 'An automatic estimate - it can be wrong, check with your teacher')) + '</div>' +
+          '<div class="tjc-count">' + esc(RES.okCount === 1 ? T('ملاحظة واحدة', 'One note') : (RES.okCount === 0 ? T('لا ملاحظات', 'No notes') : ar(RES.okCount) + ' ' + T('ملاحظات', 'notes'))) + '</div>' +
+          '<div class="tjc-hint">' + esc(T('قِيست ' + ar(RES.measured) + ' من ' + ar(RES.total) + ' موضع مدّ. الوحدة المقدّرة ' + ar(Math.round((RES.unit || 0) * 1000)) + ' مللي ثانية.',
+            'Measured ' + RES.measured + ' of ' + RES.total + ' madd positions. Estimated unit ' + Math.round((RES.unit || 0) * 1000) + ' ms.')) + '</div>' +
+          '</div>';
+      } else {
+        head = '<div class="card tjc-note"><b>' + esc(T('لم تُقس مدود هذه الآية', 'No madd was measured in this ayah')) + '</b>' +
+          '<p class="row-sub">' + esc(T('عدد المقاطع الصوتية في تسجيلك لا يطابق مواضع المدّ في الآية، فلم نطابق بينهما بدل أن نخمّن. هذا يحدث كثيرا: تحديد موضع المدّ في الصوت يحتاج نموذج تعلّم آلي.',
+            'The voiced runs in your recording do not match the madd positions in the ayah, so nothing was paired rather than guessed. That is common: locating a madd in the audio needs a speech model.')) + '</p></div>';
+      }
+      var cards = (RES.rows || []).filter(function (r) { return r.state !== 'ok'; }).map(function (r, i) {
+        var f = r.f || {};
+        var msg;
+        if (r.state === 'unmeasured') msg = T('لم يُقس هذا الموضع في تسجيلك.', 'This position could not be located in your recording.');
+        else if (r.state === 'short') msg = T('نقص المدّ — نطقتها ' + ar(r.got) + ' والصواب ' + ar(r.want[0]) + ' حركات', 'Madd too short - you held ' + r.got + ', the rule asks for ' + r.want[0]);
+        else msg = T('زيادة المدّ — نطقتها ' + ar(r.got) + ' والصواب لا يزيد عن ' + ar(r.want[1]) + ' حركات', 'Madd too long - you held ' + r.got + ', the rule allows up to ' + r.want[1]);
+        return '<div class="tjc-find">' +
+          '<div class="tjc-find-h"><i class="tj-dot tj-bg-m"></i><b>' + esc(f.ar || T('مد', 'Madd')) + '</b><span class="tjc-find-n num">' + esc(ar(i + 1)) + '</span></div>' +
+          '<div class="tjc-find-w">' + esc(f.words || '') + '</div>' +
+          '<div class="tjc-find-t">' + esc(msg) + '</div>' +
+          '<div class="tjc-find-b">' +
+          '<button data-tjc="hear">\u25B6 ' + esc(T('اسمع الصواب', 'Hear the right one')) + '</button>' +
+          '<button data-tjc="mine">\u25B6 ' + esc(T('تلاوتي', 'My recitation')) + '</button>' +
+          '<button data-tjc="report">' + esc(T('النتيجة غير دقيقة؟', 'Result looks wrong?')) + '</button>' +
+          '</div></div>';
+      }).join('');
+      box.innerHTML = head + cards;
+    }
+
+    function paintAyah() {
+      var v = st();
+      var t = q('tjc-text'); if (t) t.innerHTML = coloured(v.s, v.a);
+      var an = q('tjc-an'); if (an) an.textContent = ar(v.a);
+      var sum = q('tjc-sum'); if (sum) sum.textContent = surahName(v.s) + ' \u00B7 ' + T('الآية ', 'Ayah ') + ar(v.a);
+      var rl = document.querySelector('#tjc .tjc-rules'); if (rl) rl.innerHTML = rulesHtml(v.s, v.a);
+      var chip = q('tjc-chip'); if (chip) chip.textContent = recName();
+      RES = null; paintResult();
+    }
+    function setSurah(s) { var v = st(); v.s = Math.max(1, Math.min(114, s)); v.a = 1; save(); paintAyah(); }
+    function setAyah(a) { var v = st(); v.a = Math.max(1, Math.min(ayahCount(v.s), a)); save(); paintAyah(); }
+
+    function playMine() { var r = rec; if (!r || !r.url) return; var a = new Audio(r.url); a.play().catch(function () { }); }
+    function compare() {
+      var u = reciterURL(); if (!u) return;
+      var a = new Audio(u);
+      a.onended = function () { playMine(); };
+      a.play().catch(function () { playMine(); });
+    }
+
+    function onClick(e) {
+      var b = e.target.closest ? e.target.closest('[data-tjc]') : null;
+      if (!b) return;
+      var w = b.getAttribute('data-tjc'), v = st();
+      if (w === 'back') { location.hash = '#/tajweed'; return; }
+      if (w === 'plus') { setAyah(v.a + 1); return; }
+      if (w === 'minus') { setAyah(v.a - 1); return; }
+      if (w === 'listen') { if (MIH.playAyah) MIH.playAyah(v.s, v.a); return; }
+      if (w === 'mic') {
+        var r = recorder(); if (!r) return;
+        if (r.state === 'rec') r.stop(); else r.start();
+        return;
+      }
+      if (w === 'mine') { playMine(); return; }
+      if (w === 'compare') { compare(); return; }
+      if (w === 'hear') { if (MIH.playAyah) MIH.playAyah(v.s, v.a); return; }
+      if (w === 'report') {
+        MIH.sheet(T('النتيجة غير دقيقة؟', 'Result looks wrong?'),
+          '<p style="line-height:1.9">' + esc(T('التقدير يقيس مدة المدّ فقط، ويقيسها على سرعتك أنت. لو كان في الآية مدّ لم نستطع مطابقته، أو قرأت بسرعة مختلفة عن المعتاد، فقد يخطئ الرقم. معلمك أعلم من هذا الرقم.',
+            'The estimate measures madd duration only, against your own pace. If a madd could not be paired, or you read at a different speed than usual, the number can be wrong. Your teacher knows better than this number.')) + '</p>' +
+          '<button class="btn btn-block" data-action="close-sheet" style="margin-top:10px">' + esc(T('فهمت', 'Got it')) + '</button>');
+        return;
+      }
+    }
+    function onChange(e) { if (e.target && e.target.id === 'tjc-s') setSurah(parseInt(e.target.value, 10) || 1); }
+
+    var mounted = 0;
+    function mount() {
+      var root = q('tjc');
+      if (!root) { mounted = 0; if (rec && rec.state === 'rec') rec.stop(); return; }
+      if (root.__tjc) return;
+      root.__tjc = 1; mounted = 1;
+      root.addEventListener('click', onClick);
+      root.addEventListener('change', onChange);
+    }
+    setInterval(function () {
+      if (q('tjc')) { if (!mounted) mount(); }
+      else if (mounted) { mounted = 0; if (rec && rec.state === 'rec') rec.stop(); }
+    }, 350);
+    try {
+      if (location.hash.indexOf('#/tajweed-check') === 0 && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 60);
+    } catch (e0) { }
+  }
+  boot(0);
+})();

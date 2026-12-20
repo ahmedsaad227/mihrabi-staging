@@ -1,1 +1,72 @@
-import{initializeApp as t,getApps as e}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";import{getAuth as a,setPersistence as r,browserLocalPersistence as n,GoogleAuthProvider as o,signInWithPopup as u,signInWithRedirect as c,getRedirectResult as i,signOut as s,onAuthStateChanged as p}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";var h={ready:!1,auth:null,signIn:function(){if(!h.auth)return Promise.reject(new Error("auth-not-ready"));var t=new o;return t.setCustomParameters({prompt:"select_account"}),r(h.auth,n).then(function(){return u(h.auth,t)}).catch(function(e){var a=e&&e.code||"";if(console.warn("[mih-auth] popup failed:",a,e&&e.message),/popup-blocked|cancelled-popup-request|operation-not-supported/.test(a))return c(h.auth,t);throw e}).catch(function(t){console.warn("[mih-auth] sign-in failed:",t&&t.code||"",t&&t.message);var e=new Error(function friendly(t){var e=String(t||"");return/popup-closed-by-user|cancelled-popup-request/.test(e)?"اتقفلت نافذة جوجل قبل ما تخلص. جرّب تاني.":/popup-blocked/.test(e)?"المتصفح منع نافذة جوجل. جرّب تاني بعد ما تسمح بالنوافذ.":/network/.test(e)?"النت مش واصل. اتأكد من الاتصال وجرّب تاني.":/unauthorized-domain/.test(e)?"الدخول بجوجل مش متاح من العنوان ده.":"تعذر إتمام العملية. جرّب تاني بعد شوية."}(t&&t.code));throw e.code=t&&t.code||"auth/unknown",e})},onAuth:function(t){h.auth&&p(h.auth,t)},signOut:function(){return h.auth?s(h.auth):Promise.resolve()},current:function(){return h.auth&&h.auth.currentUser}};try{var d=e().length?e()[0]:t({apiKey:"AIzaSyDG1oSS23Qu6sBWFaKxprdqQcvAOueGSOs",authDomain:"mihrabi-app.firebaseapp.com",projectId:"mihrabi-app",storageBucket:"mihrabi-app.appspot.com",messagingSenderId:"743099379741",appId:"1:743099379741:web:c50ca4aaa2b743f9a8d6f4"});h.auth=a(d),r(h.auth,n).catch(function(){}),i(h.auth).catch(function(t){console.warn("[mih-auth] redirect result:",t&&t.code||"",t&&t.message)}),h.ready=!0}catch(t){console.warn("[mih-auth] init failed:",t&&t.code||"",t&&t.message)}window.MIH_AUTH=h,window.dispatchEvent(new Event("mih-auth-ready"));
+/* Google sign-in through the modular Firebase SDK.
+   The bundled SDK in firebase-bundle.js signs in with a redirect on Android
+   Chrome, where the storage partition loses the result and the user lands back
+   with auth/internal-error. The modular SDK keeps the result in
+   browserLocalPersistence and can use a popup, which survives the partition. */
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {
+  getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider,
+  signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+var CFG = {
+  apiKey: 'AIzaSyDG1oSS23Qu6sBWFaKxprdqQcvAOueGSOs',
+  authDomain: 'mihrabi-app.firebaseapp.com',
+  projectId: 'mihrabi-app',
+  storageBucket: 'mihrabi-app.appspot.com',
+  messagingSenderId: '743099379741',
+  appId: '1:743099379741:web:c50ca4aaa2b743f9a8d6f4'
+};
+
+function friendly(code) {
+  var c = String(code || '');
+  if (/popup-closed-by-user|cancelled-popup-request/.test(c)) return 'اتقفلت نافذة جوجل قبل ما تخلص. جرّب تاني.';
+  if (/popup-blocked/.test(c)) return 'المتصفح منع نافذة جوجل. جرّب تاني بعد ما تسمح بالنوافذ.';
+  if (/network/.test(c)) return 'النت مش واصل. اتأكد من الاتصال وجرّب تاني.';
+  if (/unauthorized-domain/.test(c)) return 'الدخول بجوجل مش متاح من العنوان ده.';
+  return 'تعذر إتمام العملية. جرّب تاني بعد شوية.';
+}
+
+var api = {
+  ready: false,
+  auth: null,
+  signIn: function () {
+    if (!api.auth) return Promise.reject(new Error('auth-not-ready'));
+    var prov = new GoogleAuthProvider();
+    prov.setCustomParameters({ prompt: 'select_account' });
+    return setPersistence(api.auth, browserLocalPersistence)
+      .then(function () { return signInWithPopup(api.auth, prov); })
+      .catch(function (e) {
+        var code = (e && e.code) || '';
+        console.warn('[mih-auth] popup failed:', code, e && e.message);
+        if (/popup-blocked|cancelled-popup-request|operation-not-supported/.test(code)) {
+          return signInWithRedirect(api.auth, prov);
+        }
+        throw e;
+      })
+      .catch(function (e) {
+        console.warn('[mih-auth] sign-in failed:', (e && e.code) || '', e && e.message);
+        var err = new Error(friendly(e && e.code));
+        err.code = (e && e.code) || 'auth/unknown';
+        throw err;
+      });
+  },
+  onAuth: function (cb) { if (api.auth) onAuthStateChanged(api.auth, cb); },
+  signOut: function () { return api.auth ? signOut(api.auth) : Promise.resolve(); },
+  current: function () { return api.auth && api.auth.currentUser; }
+};
+
+try {
+  var app = getApps().length ? getApps()[0] : initializeApp(CFG);
+  api.auth = getAuth(app);
+  setPersistence(api.auth, browserLocalPersistence).catch(function () {});
+  getRedirectResult(api.auth).catch(function (e) {
+    console.warn('[mih-auth] redirect result:', (e && e.code) || '', e && e.message);
+  });
+  api.ready = true;
+} catch (e) {
+  console.warn('[mih-auth] init failed:', (e && e.code) || '', e && e.message);
+}
+
+window.MIH_AUTH = api;
+window.dispatchEvent(new Event('mih-auth-ready'));
