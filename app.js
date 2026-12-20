@@ -3832,6 +3832,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* ---------- public controls ---------- */
   MIH.abStart = function () {
+    /* exclusive with the timed page turn: starting the scroll stops it first */
+    try { if (MIH.state && MIH.state.mvi && MIH.state.mvi.autoRun && MIH.mushafAutoStop) MIH.mushafAutoStop(); } catch (eEx2) { }
     var r = route();
     if (!(isReader(r) || isPage(r))) { MIH.toast(t('abNoView')); return; }
     /* it must never look dead: if the page is not there to read, say so in the bar itself */

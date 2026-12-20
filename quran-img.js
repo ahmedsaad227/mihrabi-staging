@@ -441,6 +441,8 @@
       w.__built = 1; w.innerHTML = flowHTML(); flowBind();
     }
     function setMode() {
+      /* the two auto modes never run together: leaving the view ends the timed turn */
+      if (st().autoRun) autoPause();
       stopFlowAuto(); cancelPageTurn();
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
@@ -1605,7 +1607,12 @@
         case 'd-markcolor': st().marks = !st().marks; save(); paint(); drawDrawer(); break;
         case 'd-dl': sheetDl(); break;
         case 'd-diag': sheetDiag(); break;
-        case 'd-auto-play': closeDrawer(); if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); break;
+        case 'd-auto-play':
+          closeDrawer();
+          /* page view: the timed turn; vertical view: the continuous scroll */
+          if (st().mode === 'flow') { if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); }
+          else if (st().autoRun) autoPause(); else autoPlay();
+          break;
         case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
         case 'd-flip-custom': break;
         case 'd-flip': {
@@ -1950,7 +1957,12 @@
     window.addEventListener('hashchange', function () {
       if (location.hash.indexOf('mushaf') < 0 && st().autoRun) autoPause();
     });
-    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
+    function autoPlay() {
+      var v = st();
+      /* exclusive: the timed turn stops the continuous scroll before it arms */
+      try { if (window.MIH && MIH._abOn && MIH.abStop) MIH.abStop(); } catch (eEx) { }
+      v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI();
+    }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
@@ -2019,6 +2031,7 @@
         save(); closeCard(); setMode(); paint(); drawDrawer();
       } catch (e) { }
     };
+    MIH.mushafAutoStop = function () { try { autoPause(); } catch (eSt) { } };
     /* where an ayah's words actually sit on screen: the card is anchored to the ayah's
        last line, right-aligned to it, and never to the whole page box */
     MIH.ayahScreenBox = function (s, a, p) {
