@@ -1,6 +1,6 @@
 /* MIHRABI service worker — offline app shell + prayer plan for background sync */
-const BUILD = 'a9dd553d';
-const CACHE = 'mihrabi-v240-ba9dd553d';
+const BUILD = '78c88e51';
+const CACHE = 'mihrabi-v240-b78c88e51';
 const PLAN = 'mihrabi-plan';
 const SHELL = 'mihrabi-shell'; /* the page itself: kept across versions so an update never leaves a blank wait */
 const ASSETS = [

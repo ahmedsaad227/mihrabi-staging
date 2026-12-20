@@ -22499,6 +22499,9 @@ document.addEventListener('click', function (e) {
   });
   mo.observe(document.body, { childList: true, subtree: true });
 
+  /* what the row is playing, so the now bar can name it on every screen */
+  MIH.qpState = function () { return { rid: String(st.rid || ''), n: st.n || 0 }; };
+
   /* the ayah player calls this before it plays, so one element never serves two owners */
   MIH.qpStop = function () {
     st.playing = false; st.pending = false;

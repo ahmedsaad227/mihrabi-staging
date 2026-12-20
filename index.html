@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="a9dd553d">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=a9dd553d">
+<script src="data/rub.js"></script><meta name="mih-build" content="78c88e51">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=78c88e51">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=a9dd553d" defer></script>
+<script src="app.js?v=78c88e51" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=a9dd553d" defer></script>
+<script src="quran-v2/quran-v2.js?v=78c88e51" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=a9dd553d"></script>
+<script src="quran-img.js?v=78c88e51"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=a9dd553d"></script>
+<script src="tajweed-check.js?v=78c88e51"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4101,27 +4101,33 @@ html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
   function el(id) { return document.getElementById(id); }
   function audio() { return el('mih-ayah-audio'); }
 
-  function label(a) {
-    var t = '', sub = '';
-    try {
-      var p = window.MIH && MIH.ayahPlaying && MIH.ayahPlaying();
-      if (p && p.s) {
-        t = (MIH.surahName ? MIH.surahName(p.s) : '') + (p.a ? ' · ' + p.a : '');
-        sub = (MIH.reciterName && MIH.reciterName()) || '';
-      }
-    } catch (e) { }
-    if (!t) {
-      var src = (a.getAttribute('src') || '');
-      var m = /\/audio\/([^/]+)\/[^/]+\/(\d+)\./.exec(src);
-      if (m) {
-        var rid = m[1], n = parseInt(m[2], 10);
-        var list = window.MIH_RECITERS || [], name = '';
-        for (var i = 0; i < list.length; i++) if (String(list[i].id) === rid || String(list[i].folder) === rid) name = list[i].ar || list[i].en || '';
-        try { t = (MIH.surahName ? MIH.surahName(n) : ('سورة ' + n)); } catch (e2) { t = 'سورة ' + n; }
-        sub = name;
-      }
+  function reciterName(rid) {
+    if (!rid) return '';
+    var list = window.MIH_RECITERS || [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(rid)) {
+      return (window.MIH && MIH.isAr && !MIH.isAr()) ? (list[i].en || list[i].ar) : (list[i].ar || list[i].en);
     }
-    return { t: t || 'تلاوة', sub: sub };
+    return '';
+  }
+  function label(a) {
+    var t = '', sub = '', n = 0, rid = '';
+    try {
+      var q = window.MIH && MIH.qpState && MIH.qpState();
+      if (q && q.n) { n = q.n; rid = q.rid; }
+    } catch (e) { }
+    if (!n) {
+      try {
+        var p = window.MIH && MIH.ayahPlaying && MIH.ayahPlaying();
+        if (p && p.s) { n = p.s; }
+      } catch (e2) { }
+    }
+    if (!n) {
+      var m = /\/(\d{3})\.mp3/.exec(a.getAttribute('src') || '');
+      if (m) n = parseInt(m[1], 10);
+    }
+    if (n) { try { t = (window.MIH && MIH.surahName) ? MIH.surahName(n) : ('سورة ' + n); } catch (e3) { t = 'سورة ' + n; } }
+    sub = reciterName(rid);
+    return { t: t, sub: sub };
   }
 
   function build() {
@@ -4173,6 +4179,7 @@ html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
       lastKey = key;
       el('nb-name').textContent = L.t;
       el('nb-sub').textContent = L.sub || '';
+      el('nb-sub').style.display = L.sub ? 'block' : 'none';
       el('nb-play').textContent = a.paused ? '▶' : '❚❚';
       el('nb-play').setAttribute('aria-label', a.paused ? 'تشغيل' : 'إيقاف مؤقت');
     }
