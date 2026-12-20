@@ -1320,7 +1320,13 @@
           var rb = rows[ri];
           rb.style.setProperty('background', 'rgba(255,255,255,.06)', 'important');
           rb.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
-          var rs = rb.querySelector('span'); if (rs) { rs.style.setProperty('color', '#FFFFFF', 'important'); rs.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); rs.style.setProperty('font-size', '15px', 'important'); rs.style.setProperty('font-family', 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif', 'important'); }
+          var rs = rb.querySelector('span'); if (rs) { rs.style.setProperty('color', '#FFFFFF', 'important'); rs.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); rs.style.setProperty('font-size', '15px', 'important');
+            /* the index names carry U+06E1; the system stack drew tofu for it, so the index
+               takes the font the Quran tab renders those names in. No other sheet changes. */
+            var fam = (cls && String(cls).indexOf('mvi-idx') >= 0)
+              ? "'Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif"
+              : 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+            rs.style.setProperty('font-family', fam, 'important'); }
           var rv = rb.querySelector('i'); if (rv) { rv.style.setProperty('color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('-webkit-text-fill-color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('font-size', '12.5px', 'important'); }
         }
       } catch (eSh) { }
