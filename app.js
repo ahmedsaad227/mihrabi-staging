@@ -22264,7 +22264,7 @@ document.addEventListener('click', function (e) {
     if (nameEl) nameEl.textContent = st.n ? (isAr() ? 'سورة ' : 'Surah ') + surahName(st.n) : (isAr() ? 'اختر سورة' : 'Pick a surah');
     if (recEl) recEl.textContent = r ? (isAr() ? r.ar : r.en) : '';
     var playBtn = el('qp-play');
-    if (playBtn) playBtn.innerHTML = st.playing
+    if (playBtn) playBtn.innerHTML = (st.playing && !st.pending)
       ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
     var fill = el('qp-fill');
@@ -22298,10 +22298,12 @@ document.addEventListener('click', function (e) {
         if (s && s.n) {
           if (String(s.n) !== String(st.n)) { st.n = s.n; st.rid = s.rid || st.rid; }
           st.playing = !!s.playing; st.pos = s.pos || 0; st.dur = s.dur || 0;
+          if (st.playing || st.pos > 0) st.pending = false;
         }
       } catch (e) { }
     } else if (audio) {
       st.playing = !audio.paused && !audio.ended;
+      if (st.playing) st.pending = false;
       st.pos = (audio.currentTime || 0) * 1000;
       st.dur = (audio.duration || 0) * 1000;
     }
@@ -22318,7 +22320,9 @@ document.addEventListener('click', function (e) {
   function startPoll() { if (!tick) tick = setInterval(poll, 600); }
 
   function play(rid, n) {
-    st.rid = String(rid); st.n = n; st.pos = 0; st.dur = 0; st.playing = true;
+    st.rid = String(rid); st.n = n; st.pos = 0; st.dur = 0;
+    /* the icon follows the element, never the tap: pending until something is really playing */
+    st.playing = false; st.pending = true;
     var u = url(rid, n);
     if (native) {
       NAT.quranPlay(JSON.stringify({ rid: String(rid), n: n, url: u, title: (isAr() ? 'سورة ' : 'Surah ') + surahName(n), sub: (reciter(rid) || {}).ar || '' }));
@@ -22334,12 +22338,15 @@ document.addEventListener('click', function (e) {
       if (!audio) {
         audio = (MIH.sound ? MIH.sound.reg(new Audio()) : new Audio());
         audio.preload = 'none';
-        audio.addEventListener('ended', function () { cmd('ended'); });
+        audio.addEventListener('ended', function () { st.pending = false; cmd('ended'); });
+        audio.addEventListener('playing', function () { st.pending = false; st.playing = true; render(); });
+        audio.addEventListener('pause', function () { st.playing = false; render(); });
+        audio.addEventListener('error', function () { st.pending = false; st.playing = false; render(); });
       }
       var go = function (src) {
         if (audio.getAttribute('src') !== src) audio.setAttribute('src', src);
         var pr = audio.play();
-        if (pr && pr.catch) pr.catch(function () { st.playing = false; render(); });
+        if (pr && pr.catch) pr.catch(function () { st.playing = false; st.pending = false; render(); });
       };
       if (MIH.dlPlayUrl) {
         /* the offline lookup must never hold the player: if it has not answered in
