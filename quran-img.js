@@ -1064,11 +1064,11 @@
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '</div>' +
         /* the two auto-scroll controls live in the page margin, and the same two are here,
-           so he can reach them from the menu as well */
-        '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
+           so he can reach them from the menu as well. Vertical view only (his rule, 20 Dec) */
+        (v.mode === 'flow' ? '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
         '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '\u275A\u275A' : '\u25B6') + '</i></button>' +
         '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
-        '</div>' +
+        '</div>' : '') +
         /* the installed app carries every page, so there is nothing to download there and
            no download entry to show: the whole offline section goes */
         (window.MIH_PAGES_BUNDLED ? '' :
@@ -1356,7 +1356,10 @@
           break;
         case 'mode':
           st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
-          save(); closeCard(); setMode(); paint(); drawDrawer(); break;
+          save(); closeCard(); setMode(); paint(); drawDrawer();
+          /* the auto-browse controls belong to the vertical view, so they come and go with it */
+          try { if (window.MIH && MIH.plateUiRefresh) MIH.plateUiRefresh(); } catch (eUi) { }
+          break;
         case 'reciter': sheetAudio(); break;
         case 'pset': sheetAudio(); break;
         case 'aplay':

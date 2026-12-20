@@ -3308,7 +3308,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return st ? (st.querySelector('.mvi-cell.on') || st.querySelector('.mvi-cell') || st.querySelector('#mvi-img')) : null;
   }
   function plateUi() {
-    if (route().view !== 'mushaf-img') {
+    /* his rule (20 Dec): the auto-browse controls belong to the vertical view only. In أفقي there
+       is no play button and no gear at all. */
+    var mvUi = (MIH.state && MIH.state.mvi) || {};
+    if (route().view !== 'mushaf-img' || mvUi.mode !== 'flow') {
       ['mih-ab-fab', 'mih-ab-set', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
         var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
       });
@@ -3332,7 +3335,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     try { fab.style.setProperty('opacity', '1', 'important'); fab.style.setProperty('pointer-events', 'auto', 'important'); } catch (eF) { }
     var open = MIH._abPanelOpen === true;
     /* play/stop does only that: it never cycles a value */
-    fab.textContent = MIH._abPrep ? '⋯' : (running ? '❚❚' : '▶');
+    fab.textContent = running ? '❚❚' : '▶';
     fab.setAttribute('data-run', running ? '1' : '0');
     fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح التلقائي' : 'Stop auto-scroll')
       : (MIH.isAr() ? 'ابدأ التصفح التلقائي' : 'Start auto-scroll'));
@@ -3502,13 +3505,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var fw = document.getElementById('mvi-flowwrap');
       if (!fw) return;
       /* never travel on, or end, a column that is still being built: wait, and keep saying so */
-      if (!flowLaidOut()) {
-        if (!MIH._abPrep) { MIH._abPrep = true; try { plateUi(); } catch (ePrep) { } }
-        return;
-      }
-      if (MIH._abPrep) { MIH._abPrep = false; try { plateUi(); } catch (ePrep2) { } }
-      var blk0 = fw.querySelector('.mvi-blk');
-      var bh = blk0 ? blk0.getBoundingClientRect().height : 0;
+      /* the pace is per page, so it must be the page in view that sets it - not block 1 */
+      var live = flowLiveBlock();
+      var bh = live ? live.h : 0;
       if (!bh) return;
       var fmax = fw.scrollHeight - fw.clientHeight;
       if (fmax > 4 && fw.scrollTop >= fmax - 2) { finish(); return; }
@@ -3701,7 +3700,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function label() {
-    if (MIH._abPrep) return;
     paceChip();
     var el = document.getElementById('ab-label');
     if (!el || !MIH._abOn) return;
@@ -3752,14 +3750,28 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* the continuous view carries 604 plates: on a slow phone it is still being built when the tap
      lands. a run must wait for a real laid-out column, not for a fixed delay, and must say so. */
+  /* the block the reader is actually looking at, not the first one in the column: at page 144
+     block 1 is far above the viewport and its plate may not even be loaded, so asking block 1
+     whether the column is ready answers a question about a page nobody is on. */
+  function flowLiveBlock() {
+    var fw = document.getElementById('mvi-flowwrap');
+    if (!fw) return null;
+    var fr = fw.getBoundingClientRect(), best = null, bh = 0;
+    var blocks = fw.querySelectorAll('.mvi-blk');
+    for (var i = 0; i < blocks.length; i++) {
+      var r = blocks[i].getBoundingClientRect();
+      if (r.bottom <= fr.top + 1 || r.top >= fr.bottom - 1) continue;
+      if (r.height > bh) { bh = r.height; best = blocks[i]; }
+    }
+    return bh > 0 ? { el: best, h: bh } : null;
+  }
   function flowLaidOut() {
     var fw = document.getElementById('mvi-flowwrap');
     if (!fw) return false;
-    var b0 = fw.querySelector('.mvi-blk');
-    if (!b0) return false;
+    if (fw.querySelectorAll('.mvi-blk').length < 2) return false;
+    var lb = flowLiveBlock();
     /* a block still collapsed to a few pixels is not a laid-out column */
-    var h = b0.getBoundingClientRect().height;
-    return h >= Math.max(80, fw.clientHeight * 0.5) && fw.querySelectorAll('.mvi-blk').length > 1;
+    return !!lb && lb.h >= Math.max(80, fw.clientHeight * 0.5);
   }
   function whenFlowLaidOut(cb) {
     var t0 = Date.now();
@@ -3826,13 +3838,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
-    /* his rule: a run reads continuously. Starting from the single page view switches to the
-       stacked view, and stopping puts him back on the page he reached. */
+    /* his rule (20 Dec): auto-browse lives in the vertical view only. No switching the view for him. */
     try {
       var mv0 = (MIH.state && MIH.state.mvi) || {};
-      if (r.view === 'mushaf-img' && mv0.mode === 'page' && MIH.mushafImgMode) {
-        MIH._abReturnToPage = 1;
-        MIH.mushafImgMode('flow');
+      if (r.view === 'mushaf-img' && mv0.mode !== 'flow') {
+        MIH.toast(MIH.isAr && MIH.isAr() ? 'التصفح التلقائي في العرض الرأسي' : 'Auto-browse works in the vertical view');
+        return;
       }
     } catch (eMode) { }
     MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
@@ -3865,25 +3876,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         paintFill();
       } catch (e) { }
     };
-    /* on a slow phone the column is still being built when the tap lands: do not run against a
-       half-built column, and do not look dead while it builds */
-    var needFlow = false;
-    try { var mvN = (MIH.state && MIH.state.mvi) || {}; needFlow = (r.view === 'mushaf-img' && mvN.mode === 'flow'); } catch (eNF) { }
-    if (needFlow && !flowLaidOut()) {
-      MIH._abPrep = true;
-      screenLock(true);
-      plateUi();
-      platePanel(false);
-      MIH.abRefreshBar();
-      try { var lbp = document.getElementById('ab-label'); if (lbp) lbp.textContent = MIH.isAr && MIH.isAr() ? 'بيتجهز…' : 'Getting ready…'; } catch (eP) { }
-      whenFlowLaidOut(function () {
-        if (!MIH._abOn) return;
-        MIH._abPrep = false;
-        plateUi();
-        startTravel();
-      });
-      return;
-    }
+    /* he presses play in the vertical view and it moves: no waiting for a column to be "ready",
+       the column he is already scrolling is the one the run travels */
     MIH._abPrep = false;
     startTravel();
   };
@@ -4002,12 +3996,25 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }, true);
 
   /* the same two controls are reachable from the mushaf menu */
+  MIH.plateUiRefresh = function () { try { plateUi(); } catch (eR) { } };
   MIH.autoPlayToggle = function () { if (MIH._abOn) MIH.abStop(); else MIH.abStart(); try { plateUi(); } catch (eA) { } };
   MIH.autoPaceOpen = function () { platePanel(true); try { plateUi(); } catch (eB2) { } };
   MIH.autoPaceNow = function () { try { return MIH.abMinutes(); } catch (eC) { return 30; } };
   MIH.autoIsOn = function () { return !!MIH._abOn; };
 
-  /* a tap on the page stops a running auto-scroll, the way he asked for it */
+  /* a tap on the page stops a running auto-scroll, the way he asked for it.
+     pointerdown as well as click: in the vertical view the column's own touch handling can eat
+     the synthesized click, and a stop that sometimes does not stop is worse than none. */
+  document.addEventListener('pointerdown', function (e) {
+    if (!MIH._abOn || MIH._abPaused) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet, #mvi-dw, #mvi-sheet')) return;
+    if (!t.closest('#mvi-stage, #mvi')) return;
+    MIH.abStop();
+    try { if (MIH.mpSel && MIH.mpSheetClose) MIH.mpSheetClose(true); } catch (eSel0) { }
+  }, true);
+
   document.addEventListener('click', function (e) {
     if (!MIH._abOn) return;
     var t = e.target;
