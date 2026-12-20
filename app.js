@@ -22459,6 +22459,9 @@ document.addEventListener('click', function (e) {
   function play_(rid, n) {
     var pl = document.getElementById('rec-player');
     if (pl) pl.classList.remove('is-hidden');
+    /* one player on screen, and it is the one that is playing: the reciter page has its own row,
+       so the reader's audio bar must not sit under it showing the reciter it last remembered */
+    try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (e) { }
     play(rid, n);
   }
 
@@ -25656,7 +25659,7 @@ window.MP_NOFIT = 1;
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest ? ev.target.closest('[data-to^="#/reciters"], [data-to^="#/audio"], [data-to^="#/library"], [data-to^="#/lib"]') : null;
     if (!el) return;
-    setTimeout(function () { if (!st.open) MIH.rdrBar.open(); }, 60);
+    setTimeout(function () { if (!st.open && st.playing) MIH.rdrBar.open(); }, 60);
   });
 })();
 
