@@ -91,7 +91,12 @@
       if (AY) { cb(AY); return; }
       if (AYASK) { setTimeout(function () { loadAyat(cb); }, 120); return; }
       AYASK = true;
-      fetch(BASE + 'ayat.json').then(function (r) { return r.json(); }).then(function (j) {
+      /* inside the app the page is served from the package (file://), where fetch() of a local
+         file is refused; the packaged build carries the same map as a script instead. */
+      var _p = (window.MIH_AYAT_JSON && window.MIH_AYAT_JSON.pages)
+        ? Promise.resolve(window.MIH_AYAT_JSON)
+        : fetch(BASE + 'ayat.json').then(function (r) { return r.json(); });
+      _p.then(function (j) {
         AY = (j && j.pages) || {};
         cb(AY);
       }).catch(function () { AY = {}; cb(AY); });
@@ -113,14 +118,19 @@
          own copy first; the web build retries with a cache-busting query instead of trusting
          one fetch. A plate with no ayah map under it is not a state to mount silently. */
       var url = 'data/framed-ayahs-v1.json' + (n ? '?r=' + Date.now() : '');
-      fetch(url, n ? { cache: 'reload' } : undefined).then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+      var _g = (window.MIH_GEO_A1 && window.MIH_GEO_A1.pages)
+        ? Promise.resolve(window.MIH_GEO_A1)
+        : fetch(url, n ? { cache: 'reload' } : undefined).then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); });
+      _g.then(function (j) {
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) throw new Error('Geometry incomplete');
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
         if (q('mvi')) paint();
         /* the two opening pages are so heavily ornamented that the base dataset could not
            register bands there. Their bands are registered separately and merged in. */
-        return fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (sup) {
+        return ((window.MIH_GEO_P12 && window.MIH_GEO_P12.pages)
+          ? Promise.resolve(window.MIH_GEO_P12)
+          : fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (sup) {
           if (!sup || !sup.pages) return;
           Object.keys(sup.pages).forEach(function (p) {
             var row = sup.pages[p];
