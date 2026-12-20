@@ -8636,10 +8636,33 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var a = document.getElementById('rec-audio');
     if (!r || !a) return false;
     var src = url(r, n);
+    /* one player at a time. The global mini player has its own reciter and its own bar;
+       leaving it running over the reciter page is what put two players with two
+       different reciters on his screen, one of them stuck at 0:00. */
+    try {
+      var others = document.querySelectorAll('audio');
+      for (var oi = 0; oi < others.length; oi++) {
+        if (others[oi] !== a) { try { others[oi].pause(); } catch (e0) { } }
+      }
+      var mb = document.getElementById('mih-player');
+      if (mb) mb.style.display = 'none';
+    } catch (e1) { }
+    try {
+      a.onerror = function () {
+        if (MIH.toast) MIH.toast(MIH.isAr() ? 'تعذر تشغيل الصوت على هذا الجهاز' : 'This device could not play the audio');
+      };
+    } catch (e2) { }
     if (MIH.dlPlayUrl) {
       MIH.dlPlayUrl(r.id, n).then(function (playUrl) {
         if (a.getAttribute('src') !== playUrl) a.setAttribute('src', playUrl);
-        try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        try {
+          var p = a.play();
+          if (p && p.catch) p.catch(function () {
+            if (MIH.toast) MIH.toast(MIH.isAr() ? 'التشغيل اتوقف. دوس تاني' : 'Playback did not start. Tap again');
+          });
+        } catch (e3) {
+          if (MIH.toast) MIH.toast(MIH.isAr() ? 'التشغيل اتوقف. دوس تاني' : 'Playback did not start. Tap again');
+        }
       });
     } else if (a.getAttribute('src') !== src) a.setAttribute('src', src);
     var rows = view.querySelectorAll('.rec-row');
