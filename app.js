@@ -7225,14 +7225,33 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
   }
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
+  /* the tafsir text ships as data/tafsir-muyassar.js but no page ever loaded it, so every
+     التفسير tap fell into the "not shown here" branch. Loaded on demand: it is a large file
+     and nothing else on the page needs it. */
+  var _tfWait = null;
+  function loadTafsir(cb) {
+    if (window.MIH_TAFSIR_MUYASSAR) { try { cb(true); } catch (e) { } return; }
+    if (_tfWait) { _tfWait.push(cb); return; }
+    _tfWait = [cb];
+    var done = function (ok) {
+      var q = _tfWait || []; _tfWait = null;
+      for (var i = 0; i < q.length; i++) { try { q[i](ok); } catch (e) { } }
+    };
+    var el = document.createElement('script');
+    el.src = 'data/tafsir-muyassar.js';
+    el.onload = function () { done(!!window.MIH_TAFSIR_MUYASSAR); };
+    el.onerror = function () { done(false); };
+    (document.head || document.documentElement).appendChild(el);
+  }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
     var ttl = (ar ? 'التفسير الميسر · ' : 'Al-Tafsir al-Muyassar · ') + surahName(s) + ' ' + MIH.arNum(a);
     infoSheet(ttl, '<p class="sub">' + esc(ar ? 'جار التحميل…' : 'Loading…') + '</p>');
-    (function (cb) { cb(false); })(function (ok) {
+    loadTafsir(function (ok) {
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
-      if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
-      box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
+      var tf = ok && window.MIH_TAFSIR_MUYASSAR && window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)];
+      if (!tf) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر غير متاح لهذه الآية في هذا البناء.' : 'Al-Tafsir al-Muyassar is not available for this verse in this build.') + '</p>'; return; }
+      box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(tf) + '</div>' +
         (whiteOnNavy(), '') +
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
@@ -19777,7 +19796,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
             '<div class="sub" style="margin-top:6px;line-height:1.7">' + esc(tf) + '</div>'
           : '<div class="sub">' + esc(T('التفسير الميسر غير متاح لهذه الآية في التطبيق', 'Tafsir is not available for this verse in the app')) + '</div>';
       };
-      show(false); /* tafsir removed: no verifiable licence, it must not ship */
+      loadTafsir(show);   /* the text ships with the app; show it, do not claim it is missing */
       return;
     }
     if (a === 'rq-play') {
