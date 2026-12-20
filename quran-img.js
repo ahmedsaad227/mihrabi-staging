@@ -105,11 +105,16 @@
       return G2S[g] || null;
     }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
-    function loadGeometry() {
+    function loadGeometry(attempt) {
       if (GEO || geometryLoading) return;
       geometryLoading = true;
-      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
-        if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
+      var n = attempt || 0;
+      /* the map of where the ayahs sit is carried inside the app, so it is read from the app's
+         own copy first; the web build retries with a cache-busting query instead of trusting
+         one fetch. A plate with no ayah map under it is not a state to mount silently. */
+      var url = 'data/framed-ayahs-v1.json' + (n ? '?r=' + Date.now() : '');
+      fetch(url, n ? { cache: 'reload' } : undefined).then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+        if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) throw new Error('Geometry incomplete');
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
         if (q('mvi')) paint();
@@ -125,7 +130,12 @@
           });
           if (q('mvi')) paint();
         }).catch(function () { });
-      }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
+      }).catch(function () {
+        if (n < 2) { geometryLoading = false; setTimeout(function () { loadGeometry(n + 1); }, 700 * (n + 1)); return; }
+        /* loud in staging: he must not be handed a plate that cannot resolve a tap */
+        try { MIH.errorNote && MIH.errorNote('ayah map missing: data/framed-ayahs-v1.json could not be read', 'loadGeometry'); } catch (eN) { }
+        try { console.error('[mih] ayah geometry missing after 3 tries'); } catch (eC) { }
+      }).then(function () { geometryLoading = false; });
     }
     function pageAyahs(p) {
       if (GROWS[p]) return GROWS[p];
@@ -1078,6 +1088,27 @@
         '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
         '</div>');
       dressRows(d);
+      /* his rule: navy ground, white text, in BOTH themes and whatever the stylesheet says.
+         Written on the nodes themselves so a cached old stylesheet cannot win. */
+      try {
+        d.style.setProperty('background', '#122234', 'important');
+        var cols = d.querySelectorAll('.mvi-dsec button, .mvi-mode button');
+        for (var ci = 0; ci < cols.length; ci++) {
+          var el0 = cols[ci];
+          el0.style.setProperty('color', '#FFFFFF', 'important');
+          el0.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important');
+          el0.style.setProperty('background', 'rgba(255,255,255,.06)', 'important');
+          el0.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
+          var sp0 = el0.querySelector('span');
+          if (sp0) { sp0.style.setProperty('color', '#FFFFFF', 'important'); sp0.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
+          var iv0 = el0.querySelector('i');
+          if (iv0 && !iv0.classList.contains('mvi-na')) { iv0.style.setProperty('color', 'rgba(255,255,255,.78)', 'important'); iv0.style.setProperty('-webkit-text-fill-color', 'rgba(255,255,255,.78)', 'important'); }
+        }
+        var hs = d.querySelectorAll('.mvi-dsec h4, .mvi-dh b, .mvi-cx');
+        for (var hi = 0; hi < hs.length; hi++) { hs[hi].style.setProperty('color', '#FFFFFF', 'important'); hs[hi].style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
+        var onb = d.querySelector('.mvi-mode button.on');
+        if (onb) { onb.style.setProperty('border-color', '#D7B47A', 'important'); onb.style.setProperty('background', 'rgba(215,180,122,.20)', 'important'); }
+      } catch (eCol) { }
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
@@ -1110,6 +1141,18 @@
         '<div class="mvi-sb">' + html + '</div>';
       var root = q('mvi'); (root || document.body).appendChild(w);
       requestAnimationFrame(function () { w.classList.add('on'); });
+      /* the index reads white on navy whatever the theme or a cached stylesheet says */
+      try {
+        var tt = w.querySelectorAll('.mvi-sh b, .mvi-cx'); for (var ti = 0; ti < tt.length; ti++) { tt[ti].style.setProperty('color', '#FFFFFF', 'important'); tt[ti].style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
+        var rows = w.querySelectorAll('.mvi-list button');
+        for (var ri = 0; ri < rows.length; ri++) {
+          var rb = rows[ri];
+          rb.style.setProperty('background', 'rgba(255,255,255,.06)', 'important');
+          rb.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
+          var rs = rb.querySelector('span'); if (rs) { rs.style.setProperty('color', '#FFFFFF', 'important'); rs.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); rs.style.setProperty('font-size', '15px', 'important'); rs.style.setProperty('font-family', 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif', 'important'); }
+          var rv = rb.querySelector('i'); if (rv) { rv.style.setProperty('color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('-webkit-text-fill-color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('font-size', '12.5px', 'important'); }
+        }
+      } catch (eSh) { }
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
@@ -1479,6 +1522,13 @@
           stage.__lastTap = nowT;
         }
         if (st().auto) { autoToggleRun(); return; }
+        /* without the ayah geometry a tap cannot resolve to an ayah: say it and retry, never
+           leave a dead tap that reads as the menu being gone */
+        if (!GEO) {
+          try { geometryLoading = false; loadGeometry(); } catch (eG) { }
+          try { MIH.toast && MIH.toast(T('جارٍ تحميل مواضع الآيات — اضغط مرة أخرى بعد لحظة', 'Loading ayah positions - tap again in a moment')); } catch (eT) { }
+          return;
+        }
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
