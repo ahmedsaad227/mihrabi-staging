@@ -1216,7 +1216,8 @@
            so he can reach them from the menu as well. Vertical view only (his rule, 20 Dec) */
         '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
         '<div class="mvi-flips">' + [0, 15, 30, 45, 60].map(function (sc) {
-          var on = sc ? st().flipSec === sc : !st().flipSec;
+          var curSec = (st().flipSec == null) ? 45 : st().flipSec;
+          var on = sc ? curSec === sc : !curSec;
           return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
             (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
         }).join('') + '</div>' +
@@ -1791,7 +1792,7 @@
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
     function autoPerPage() {
       /* his timed flip: a fixed number of seconds a page, chosen from 15/30/45/60 or typed in */
-      var f = parseInt(st().flipSec, 10);
+      var f = (st().flipSec == null) ? 45 : parseInt(st().flipSec, 10);
       if (f >= 5 && f <= 600) return f;
       return Math.max(4, Math.round(autoMinPer() * 60 / 20));
     }

@@ -17706,6 +17706,29 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       return '<details class="card kh-sec" data-sec="' + id + '"><summary><span>' + esc(title) + '</span><span class="sub">▾</span></summary><div class="kh-body">' + body + '</div></details>';
     };
     var pgNext = juzPages(next);
+    /* ---- khatma timer: his numbers, 21 Dec 01:04 ----
+       daily goal in pages (5..60, default 20), days = ceil(604 / goal), what is left of today's
+       portion and the minutes it needs at his seconds-per-page, and the pages left to finish. */
+    var kht = MIH.state.kht || (MIH.state.kht = {});
+    var goal = Math.max(5, Math.min(60, parseInt(kht.goal, 10) || 20));
+    var secPage = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
+    var days = Math.ceil(604 / goal);
+    var today = MIH.dayKey();
+    var rd = (kht.read && kht.read.day === today) ? (parseInt(kht.read.n, 10) || 0) : 0;
+    var leftToday = Math.max(0, goal - rd);
+    var minsToday = Math.round(leftToday * secPage / 60);
+    var curPg = MIH.__mvi && MIH.__mvi.page ? (MIH.__mvi.page() || 1) : 1;
+    var leftTotal = Math.max(0, 604 - curPg);
+    var khtCard = '<div class="card" id="kht-timer" style="padding:14px 16px">' +
+      '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px">' +
+        '<b>' + esc(MIH.isAr() ? 'مؤقت الختمة' : 'Khatma timer') + '</b>' +
+        '<span class="sub num">' + goal + ' ' + esc(MIH.isAr() ? 'صفحة يوميا' : 'pages a day') + '</span></div>' +
+      '<input type="range" min="5" max="60" step="1" value="' + goal + '" data-action="kht-goal" aria-label="' + esc(MIH.isAr() ? 'هدفك اليومي بالصفحات' : 'Daily goal in pages') + '" style="width:100%;margin:12px 0 6px">' +
+      '<div class="row-sub">' + esc(MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + days + '</b> ' + esc(MIH.isAr() ? 'يوم' : 'days') + '</div>' +
+      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + leftToday + '</b> ' + esc(MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + minsToday + '</b> ' + esc(MIH.isAr() ? 'دقيقة' : 'min') + '</div>' +
+      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'باقي المصحف: ' : 'Pages left: ') + '<b class="num">' + leftTotal + '</b> ' + esc(MIH.isAr() ? 'صفحة' : 'pages') + '</div>' +
+      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'ثانية للصفحة: ' : 'Seconds a page: ') + '<b class="num">' + secPage + '</b> ' + esc(MIH.isAr() ? '(من مؤقت القلب)' : '(from the flip timer)') + '</div>' +
+      '</div>';
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('khatmaTitle')) + '</h1>' +
       '<p class="sub">' + esc(t('khatmaSub')) + '</p></div>' +
@@ -17717,6 +17740,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         '</div>' +
         '<div class="row-sub" style="margin-top:10px">' + esc(t('khatmaCount')) + ' ' + n + ' / 30</div>' +
       '</div>' +
+      khtCard +
       '<div class="kh-grid" id="khatma-grid">' + cells.join('') + '</div>' +
       '<div class="rowflex" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">' +
         '<button class="btn btn-sm btn-primary" data-action="khatma-next" data-j="' + next + '">' + esc(t('khatmaNext')) + ' ' + next + '</button>' +
@@ -17732,6 +17756,22 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   };
 
   function curId(s) { return s.active; }
+  /* the goal slider answers while it is dragged, not on click */
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || el.getAttribute('data-action') !== 'kht-goal') return;
+    var g2 = Math.max(5, Math.min(60, parseInt(el.value, 10) || 20));
+    MIH.state.kht = MIH.state.kht || {};
+    MIH.state.kht.goal = g2;
+    try { MIH.save(); } catch (e2) { }
+    var host = document.getElementById('kht-timer'); if (!host) return;
+    var lbl = host.querySelector('.sub.num'); if (lbl) lbl.textContent = g2 + (MIH.isAr() ? ' صفحة يوميا' : ' pages a day');
+    var subs = host.querySelectorAll('.row-sub');
+    var today2 = MIH.dayKey(), rd2 = (MIH.state.kht.read && MIH.state.kht.read.day === today2) ? (parseInt(MIH.state.kht.read.n, 10) || 0) : 0;
+    var sp2 = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
+    if (subs[0]) subs[0].innerHTML = (MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + Math.ceil(604 / g2) + '</b> ' + (MIH.isAr() ? 'يوم' : 'days');
+    if (subs[1]) subs[1].innerHTML = (MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + Math.max(0, g2 - rd2) + '</b> ' + (MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + Math.round(Math.max(0, g2 - rd2) * sp2 / 60) + '</b> ' + (MIH.isAr() ? 'دقيقة' : 'min');
+  });
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-action^="kh-"]');
     if (!el) return;
@@ -17739,6 +17779,22 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     if (a === 'kh-open') {
       var j = parseInt(el.getAttribute('data-j'), 10), pg = juzPages(j);
       if (pg) { location.hash = '#/mushaf/' + pg.a; }
+      return;
+    }
+    if (a === 'kht-goal') {
+      var g2 = Math.max(5, Math.min(60, parseInt(el.value, 10) || 20));
+      MIH.state.kht = MIH.state.kht || {};
+      MIH.state.kht.goal = g2;
+      try { MIH.save(); } catch (e) { }
+      var host = document.getElementById('kht-timer');
+      if (host) {
+        var lbl = host.querySelector('.sub.num'); if (lbl) lbl.textContent = g2 + (MIH.isAr() ? ' صفحة يوميا' : ' pages a day');
+        var subs = host.querySelectorAll('.row-sub');
+        var today2 = MIH.dayKey(), rd2 = (MIH.state.kht.read && MIH.state.kht.read.day === today2) ? (parseInt(MIH.state.kht.read.n, 10) || 0) : 0;
+        var sp2 = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
+        if (subs[0]) subs[0].innerHTML = (MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + Math.ceil(604 / g2) + '</b> ' + (MIH.isAr() ? 'يوم' : 'days');
+        if (subs[1]) subs[1].innerHTML = (MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + Math.max(0, g2 - rd2) + '</b> ' + (MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + Math.round(Math.max(0, g2 - rd2) * sp2 / 60) + '</b> ' + (MIH.isAr() ? 'دقيقة' : 'min');
+      }
       return;
     }
     if (a === 'kh-plan') { cur(s).plan = Math.max(1, Math.min(120, parseInt(el.getAttribute('data-d'), 10) || 30)); save(s); MIH.render(); return; }
