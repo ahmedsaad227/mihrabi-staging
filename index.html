@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="550c045a">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=550c045a">
+<script src="data/rub.js"></script><meta name="mih-build" content="04ee37ae">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=04ee37ae">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=550c045a" defer></script>
+<script src="app.js?v=04ee37ae" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=550c045a" defer></script>
+<script src="quran-v2/quran-v2.js?v=04ee37ae" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=550c045a"></script>
+<script src="quran-img.js?v=04ee37ae"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=550c045a"></script>
+<script src="tajweed-check.js?v=04ee37ae"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4117,8 +4117,9 @@ html.mih-quiet #mih-ab-fab,html.mih-quiet #mih-ab-mini{opacity:0 !important;poin
 /* while a run is on, the floating controls step back so the page is what he sees: the two chips dim,
    the round controls fade out and give their place to the dock, which owns play, pause and close.
    Every one of them comes back the moment the run stops or he taps the page. */
-body.mih-auto-run #mih-ab-fab,
 body.mih-auto-run #mih-ab-mini{opacity:0;pointer-events:none;transition:opacity .18s linear}
+/* while it runs the icon stays, and says so: he has to be able to see that it is running */
+body.mih-auto-run #mih-ab-fab{opacity:1 !important;pointer-events:auto !important}
 body.mih-auto-run #mvi .mvi-ico{opacity:.3;transition:opacity .18s linear}
 </style>
 <style id="mih-clean-page">
@@ -4126,8 +4127,29 @@ body.mih-auto-run #mvi .mvi-ico{opacity:.3;transition:opacity .18s linear}
    ayah number bookmarks, and the play circle belongs to الصوتيات, not to the page.
    What must stay reachable lives in the ornament margin or off the page. */
 #mvi .mvi-top #mvi-bm{display:none !important}
-body:has(#mvi) #mih-ab-fab{display:none !important}
 body:has(#mvi) #mih-ab-mini{display:none !important}
+/* the auto-scroll he wants back: one small icon, in the paper margin, never over a letter.
+   It shows the pace, opens the setting, starts the run and stops on a tap on the page. */
+#mih-ab-fab{position:fixed !important;inset-inline-end:10px !important;inset-inline-start:auto !important;
+  top:calc(env(safe-area-inset-top,0px) + 8px) !important;bottom:auto !important;
+  width:30px !important;height:30px !important;border-radius:50% !important;padding:0 !important;
+  border:1px solid rgba(36,75,105,.34) !important;background:rgba(255,255,255,.92) !important;
+  color:#244B69 !important;font:600 11.5px/1 'Cairo',sans-serif !important;display:grid !important;
+  place-items:center !important;box-shadow:none !important;z-index:81 !important}
+#mih-ab-fab[data-run="1"]{border-color:#B08D4F !important;color:#8A6A2F !important;
+  background:rgba(255,250,240,.95) !important}
+/* the icon lives in the plate's own margin, so it belongs to the page view only */
+body:not(:has(#mvi[data-mode="page"])) #mih-ab-fab{display:none !important}
+/* the setting is a small quiet card in the same margin, never over the script */
+#mih-ab-panel{position:fixed !important;inset-inline-end:10px !important;inset-inline-start:auto !important;
+  top:calc(env(safe-area-inset-top,0px) + 44px) !important;bottom:auto !important;
+  padding:6px 8px !important;border-radius:12px !important;background:rgba(255,255,255,.97) !important;
+  border:1px solid rgba(36,75,105,.22) !important;box-shadow:0 6px 18px rgba(6,14,24,.14) !important;
+  font-size:12px !important;z-index:81 !important}
+#mih-ab-panel .mih-ab-sp button{width:26px !important;height:26px !important;border-radius:8px !important;
+  border:1px solid rgba(36,75,105,.25) !important;background:#F7F1E6 !important;color:#244B69 !important;
+  font:600 14px/1 'Cairo',sans-serif !important;padding:0 !important}
+#mih-ab-panel .mih-ab-sp span{color:#244B69 !important;font:600 12px/1.2 'Cairo',sans-serif !important;white-space:nowrap}
 /* ☰ keeps its place in the top margin, above the plate, never over a letter */
 #mvi .mvi-top{top:6px !important}
 </style>

@@ -3197,7 +3197,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var arNum = function (n) { return MIH.arNum ? MIH.arNum(n) : String(n); };
   var t = function (k) { return MIH.t(k); };
 
-  var MIN = 10, MAX = 60, DEFAULT = 10, PAGES_PER_JUZ = 20;   /* 10 min a juz = 30 s a page, so the first turn is never 90 s away */
+  var MIN = 10, MAX = 50, DEFAULT = 30, PAGES_PER_JUZ = 20;   /* 10 min a juz = 30 s a page, so the first turn is never 90 s away */
 
   function clampMin(v) {
     v = parseInt(v, 10);
@@ -3327,9 +3327,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       document.body.appendChild(fab);
     }
     fab.style.display = flowOnly ? 'none' : '';
-    fab.textContent = running ? '❚❚' : '▶';
+    /* the icon must stay on screen and stay tappable while it runs: he has to be able to see
+       that it is running, and a tap on it stops the run */
+    try { fab.style.setProperty('opacity', '1', 'important'); fab.style.setProperty('pointer-events', 'auto', 'important'); } catch (eF) { }
+    var open = MIH._abPanelOpen === true;
+    fab.textContent = running ? '❚❚' : (open ? '▶' : MIH.arNum(MIH.abMinutes()));
     fab.setAttribute('data-run', running ? '1' : '0');
-    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse'));
+    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse')
+      : (open ? (MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse')));
     var mini = document.getElementById('mih-ab-mini');
     if (!mini) {
       mini = document.createElement('button');
@@ -3360,10 +3365,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       document.body.appendChild(p);
     }
     var mins = MIH.abMinutes();
-    p.innerHTML = '<button class="mih-ab-go" data-ab-act="go" aria-label="' + (MIH.isAr() ? 'تشغيل' : 'Start') + '">▶</button>' +
-      '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
+    p.innerHTML = '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
       '<button data-ab-act="inc">+</button></div>';
+    /* the icon is the start button, so it says so once the setting is on screen */
+    var fab1 = document.getElementById('mih-ab-fab');
+    if (fab1 && !MIH._abOn) { fab1.textContent = '▶'; fab1.setAttribute('aria-label', MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse'); }
   }
   /* the page itself moves, with the next page stacked underneath so the frame is never empty */
   var plateOverlay = null, platePos = 0;
@@ -3895,12 +3902,27 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-mini, [data-ab-act]') : null;
     if (!t2) return;
     e.preventDefault(); e.stopPropagation();
-    if (t2.id === 'mih-ab-fab') { platePanel(MIH._abPanelOpen !== true); return; }
+    if (t2.id === 'mih-ab-fab') {
+      if (MIH._abOn) { MIH.abStop(); return; }
+      if (MIH._abPanelOpen === true) { MIH.abStart(); platePanel(false); plateUi(); return; }
+      platePanel(true); plateUi(); return;
+    }
     if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
     if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
+  }, true);
+
+  /* a tap on the page stops a running auto-scroll, the way he asked for it */
+  document.addEventListener('click', function (e) {
+    if (!MIH._abOn) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet')) return;
+    if (!t.closest('#mvi-stage, #mvi')) return;
+    e.preventDefault(); e.stopPropagation();
+    MIH.abStop();
   }, true);
 
   /* leaving the page or being backgrounded releases the lock, whatever ended the run */
@@ -25888,7 +25910,10 @@ window.MP_NOFIT = 1;
       '.mvi-top .mvi-ttl,.mvi-top .mvi-sub,.mvi-top .mvi-mid,.mvi-top .mvi-title,.mvi-top h1,.mvi-top h2,.mvi-top p{display:none!important}',
       '.mvi-top .mvi-ico{background:rgba(247,241,228,.94)!important;color:#1D2B24!important;border:1px solid #D9CDB0!important;box-shadow:none!important}',
       '#mih-ab-fab,#mih-ab-mini,.mvi-top{transition:opacity .16s linear}',
-      'html[data-mih-chrome="off"] .mvi-top,html[data-mih-chrome="off"] #mih-ab-fab,html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}'
+      'html[data-mih-chrome="off"] .mvi-top,html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}',
+      /* the auto-scroll icon sits in the paper margin, not over the script, so it stays put
+         and stays tappable when the rest of the chrome goes quiet */
+      'html[data-mih-chrome="off"] #mih-ab-fab{opacity:1!important;pointer-events:auto!important}'
     ].join('');
     document.head.appendChild(st);
   }
