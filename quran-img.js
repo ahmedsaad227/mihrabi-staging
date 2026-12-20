@@ -21,7 +21,11 @@
   }
 
   function start(MIH) {
-    var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    /* the installed app carries all 604 plates inside itself. There the page is served from
+       /bundled/assets/www/, so the plates sit right next to it and nothing is fetched. */
+    var BUNDLED = /\/bundled\/assets\/www\//.test(location.pathname);
+    var BASE = BUNDLED ? 'mushaf-plates/' : 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    try { window.MIH_PAGE_BASE = BASE; window.MIH_PAGES_BUNDLED = BUNDLED; } catch (eB) { }
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null;
@@ -1049,9 +1053,18 @@
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '</div>' +
+        /* the two auto-scroll controls live in the page margin, and the same two are here,
+           so he can reach them from the menu as well */
+        '<div class="mvi-dsec"><h4>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</h4>' +
+        '<button data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i>' + ((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? '\u275A\u275A' : '\u25B6') + '</i></button>' +
+        '<button data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i>' + esc(ar((window.MIH && MIH.autoPaceNow) ? MIH.autoPaceNow() : 30) + ' ' + T('دقيقة للجزء', 'min / juz')) + '</i></button>' +
+        '</div>' +
+        /* the installed app carries every page, so there is nothing to download there and
+           no download entry to show: the whole offline section goes */
+        (window.MIH_PAGES_BUNDLED ? '' :
         '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
         '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>';
+        '</div>');
       dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
@@ -1364,6 +1377,8 @@
         case 'd-marks': sheetMarks(); break;
         case 'd-markcolor': st().marks = !st().marks; save(); paint(); drawDrawer(); break;
         case 'd-dl': sheetDl(); break;
+        case 'd-auto-play': closeDrawer(); if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); break;
+        case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
         case 'shclose': closeSheet2(); break;
         case 'go': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); break;
         case 'gobm': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); openCard(+b.getAttribute('data-s'), +b.getAttribute('data-a')); break;

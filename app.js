@@ -3309,7 +3309,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function plateUi() {
     if (route().view !== 'mushaf-img') {
-      ['mih-ab-fab', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
+      ['mih-ab-fab', 'mih-ab-set', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
         var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
       });
       return;
@@ -3331,10 +3331,24 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
        that it is running, and a tap on it stops the run */
     try { fab.style.setProperty('opacity', '1', 'important'); fab.style.setProperty('pointer-events', 'auto', 'important'); } catch (eF) { }
     var open = MIH._abPanelOpen === true;
-    fab.textContent = running ? '❚❚' : (open ? '▶' : MIH.arNum(MIH.abMinutes()));
+    /* play/stop does only that: it never cycles a value */
+    fab.textContent = running ? '❚❚' : '▶';
     fab.setAttribute('data-run', running ? '1' : '0');
-    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse')
-      : (open ? (MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse')));
+    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح التلقائي' : 'Stop auto-scroll')
+      : (MIH.isAr() ? 'ابدأ التصفح التلقائي' : 'Start auto-scroll'));
+    /* the gear beside it opens the pace, and closing it returns to the two buttons */
+    var setb = document.getElementById('mih-ab-set');
+    if (!setb) {
+      setb = document.createElement('button');
+      setb.id = 'mih-ab-set';
+      setb.className = 'mih-ab-set';
+      setb.setAttribute('data-ab-plate', '1');
+      document.body.appendChild(setb);
+    }
+    setb.textContent = '\u2699';
+    setb.setAttribute('aria-label', MIH.isAr() ? 'سرعة التصفح التلقائي' : 'Auto-scroll pace');
+    setb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    try { setb.style.setProperty('opacity', '1', 'important'); setb.style.setProperty('pointer-events', 'auto', 'important'); } catch (eS) { }
     var mini = document.getElementById('mih-ab-mini');
     if (!mini) {
       mini = document.createElement('button');
@@ -3352,9 +3366,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function platePanel(open) {
     MIH._abPanelOpen = !!open;
-    /* one play control at a time: while the panel is open the round icon steps aside */
-    var fab0 = document.getElementById('mih-ab-fab');
-    if (fab0) fab0.style.display = open ? 'none' : '';
+    /* both controls stay on screen: the gear opens and closes the pace, the play button
+       starts and stops, and neither of them takes the other's place */
+    var setb2 = document.getElementById('mih-ab-set');
+    if (setb2) setb2.setAttribute('aria-expanded', open ? 'true' : 'false');
     var p = document.getElementById('mih-ab-panel');
     if (!open) { if (p && p.parentNode) p.parentNode.removeChild(p); return; }
     if (!p) {
@@ -3367,10 +3382,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var mins = MIH.abMinutes();
     p.innerHTML = '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
-      '<button data-ab-act="inc">+</button></div>';
-    /* the icon is the start button, so it says so once the setting is on screen */
-    var fab1 = document.getElementById('mih-ab-fab');
-    if (fab1 && !MIH._abOn) { fab1.textContent = '▶'; fab1.setAttribute('aria-label', MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse'); }
+      '<button data-ab-act="inc">+</button>' +
+      '<button data-ab-act="close" aria-label="' + (MIH.isAr() ? 'تم' : 'Done') + '">✓</button></div>';
+    var setb1 = document.getElementById('mih-ab-set');
+    if (setb1) setb1.setAttribute('aria-expanded', 'true');
   }
   /* the page itself moves, with the next page stacked underneath so the frame is never empty */
   var plateOverlay = null, platePos = 0;
@@ -3899,20 +3914,28 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the plate's control: the small icon opens the panel, the panel starts and closes, the very small
      icon beside it stops a run or hides the control when nothing is running */
   document.addEventListener('click', function (e) {
-    var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-mini, [data-ab-act]') : null;
+    var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-set, #mih-ab-mini, [data-ab-act]') : null;
     if (!t2) return;
     e.preventDefault(); e.stopPropagation();
     if (t2.id === 'mih-ab-fab') {
-      if (MIH._abOn) { MIH.abStop(); return; }
-      if (MIH._abPanelOpen === true) { MIH.abStart(); platePanel(false); plateUi(); return; }
-      platePanel(true); plateUi(); return;
+      if (MIH._abOn) { MIH.abStop(); } else { MIH.abStart(); }
+      plateUi();
+      return;
     }
+    if (t2.id === 'mih-ab-set') { platePanel(MIH._abPanelOpen !== true); plateUi(); return; }
     if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
+    if (act === 'close') { platePanel(false); plateUi(); return; }
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
     if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
   }, true);
+
+  /* the same two controls are reachable from the mushaf menu */
+  MIH.autoPlayToggle = function () { if (MIH._abOn) MIH.abStop(); else MIH.abStart(); try { plateUi(); } catch (eA) { } };
+  MIH.autoPaceOpen = function () { platePanel(true); try { plateUi(); } catch (eB2) { } };
+  MIH.autoPaceNow = function () { try { return MIH.abMinutes(); } catch (eC) { return 30; } };
+  MIH.autoIsOn = function () { return !!MIH._abOn; };
 
   /* a tap on the page stops a running auto-scroll, the way he asked for it */
   document.addEventListener('click', function (e) {
@@ -25253,7 +25276,9 @@ window.MP_NOFIT = 1;
         var running = audio.filter(function (r) { return r.state !== 'done' && r.state !== 'failed'; }).length;
         html += '<div class="dl-sec">الصوت · ' + (running ? 'بيتنزل ' + running : 'محفوظ') + '</div>' + audio.map(audioRow).join('');
       }
-      if (keys.length) html += '<div class="dl-sec">الصفحات</div>' + keys.map(function (n) { return pageRow(n, by[n]); }).join('');
+      /* the mushaf pages are inside the app now, so there is nothing to download and no
+         entry for them in this list: what is left here is the reciter audio only */
+      if (!window.MIH_PAGES_BUNDLED && keys.length) html += '<div class="dl-sec">الصفحات</div>' + keys.map(function (n) { return pageRow(n, by[n]); }).join('');
       el.innerHTML = html || '<div class="dl-empty">مفيش تنزيلات لسه</div>';
     }).catch(function () { el.innerHTML = '<div class="dl-empty">مفيش تنزيلات لسه</div>'; });
   }
