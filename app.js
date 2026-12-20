@@ -22460,21 +22460,21 @@ document.addEventListener('click', function (e) {
 
   /* the reciter screen's own row markup: swap the native audio element for ours once it is on the page */
   var mo = new MutationObserver(function () {
-    var old = document.getElementById('rec-audio');
-    if (!old) return;
+    /* keyed on the player holder, not on the legacy <audio> element: the row must
+       appear even when that element is gone, and must never appear twice */
+    var player = document.getElementById('rec-player');
+    if (!player || document.getElementById('qp')) return;
     var view = document.querySelector('[data-reciter]');
     if (!view) return;
+    var old = document.getElementById('rec-audio');
     var holder = document.createElement('div');
     holder.innerHTML = MIH.qpRow(view.getAttribute('data-reciter'));
     var row = holder.firstChild;
-    var player = document.getElementById('rec-player');
-    if (player) {
-      /* it stays hidden until a surah is chosen, so the page never opens on an empty bar */
-      var now = document.getElementById('rec-now');
-      if (now) now.style.display = 'none';
-      player.appendChild(row);
-    }
-    old.parentNode && old.parentNode.removeChild(old);
+    /* it stays hidden until a surah is chosen, so the page never opens on an empty bar */
+    var now = document.getElementById('rec-now');
+    if (now) now.style.display = 'none';
+    player.appendChild(row);
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     st.rid = view.getAttribute('data-reciter'); st.n = 0;
     render();
   });
