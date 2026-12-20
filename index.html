@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="1d7c36ac">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=1d7c36ac">
+<script src="data/rub.js"></script><meta name="mih-build" content="b3d5127a">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=b3d5127a">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=1d7c36ac" defer></script>
+<script src="app.js?v=b3d5127a" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=1d7c36ac" defer></script>
+<script src="quran-v2/quran-v2.js?v=b3d5127a" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=1d7c36ac"></script>
+<script src="quran-img.js?v=b3d5127a"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=1d7c36ac"></script>
+<script src="tajweed-check.js?v=b3d5127a"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4039,6 +4039,16 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 #mvi[data-mode="flow"] .mvi-pl{background:transparent !important;border-radius:0 !important}
 #mvi[data-mode="flow"] .mvi-med{display:none !important}
 #mvi[data-mode="flow"] .mvi-pl img{border-radius:0 !important}
+/* one plate width, the same one in every view and every scroll position: exactly the
+   width the page view gives the plate - min(stage width, stage height x 843/1140, the
+   real plate ratio). The old box ratio 807/1205 is taller than the plate, so object-fit
+   letterboxed each plate and left a cream band between pages. */
+#mvi[data-mode="flow"] .mvi-flowwrap{scrollbar-width:none !important;-ms-overflow-style:none !important}
+#mvi[data-mode="flow"] .mvi-flowwrap::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}
+#mvi[data-mode="flow"] .mvi-flow{width:100% !important;margin:0 !important;padding:0 !important}
+#mvi[data-mode="flow"] .mvi-blk{width:var(--mvi-plw, 100%) !important;margin:0 auto !important;padding:0 !important}
+#mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:auto !important;aspect-ratio:auto !important;background:transparent !important;border-radius:0 !important;overflow:hidden !important}
+#mvi[data-mode="flow"] .mvi-pl img{position:static !important;width:100% !important;height:auto !important;object-fit:fill !important;display:block !important}
 </style>
 <style id="mih-quiet-chrome">
 /* the reader is paper. Nothing above the page, nothing sitting on it while he reads. */
@@ -4064,7 +4074,7 @@ html.mih-quiet #mvi #mvi-aplay,html.mih-quiet #mvi .mvi-cx{
 html.mih-quiet #mvi[data-mode="page"] .mvi-play{
   opacity:0 !important;pointer-events:none !important}
 /* the floating ayah button is a control: it fades with the marks, it never stays on the page */
-html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
+html.mih-quiet #mih-ab-fab,html.mih-quiet #mih-ab-mini{opacity:0 !important;pointer-events:none !important}
 #mih-ab-fab{transition:opacity .45s ease}
 #mvi[data-mode="page"] .mvi-play{transition:opacity .45s ease}
 </style>
@@ -4074,7 +4084,13 @@ html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
   'use strict';
   if (window.__mihQuiet) return; window.__mihQuiet = 1;
   var t = null;
-  function quiet() { try { document.documentElement.classList.add('mih-quiet'); } catch (e) { } }
+  function quiet() {
+    try {
+      document.documentElement.classList.add('mih-quiet');
+      /* the quiet state IS chrome off: one tap then brings the whole set back together */
+      document.documentElement.setAttribute('data-mih-chrome', 'off');
+    } catch (e) { }
+  }
   function wake() {
     try { document.documentElement.classList.remove('mih-quiet'); } catch (e) { }
     if (t) clearTimeout(t);

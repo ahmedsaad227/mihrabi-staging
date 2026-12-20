@@ -25869,7 +25869,15 @@ window.MP_NOFIT = 1;
     if (top) top.style.setProperty('background', 'transparent', 'important');
     var st2 = document.getElementById('mvi-stage');
     /* page mode: the surround is the plate's own paper, so the page reads as a page on a page */
-    if (st2) { var mvRoot = document.getElementById('mvi'); st2.style.setProperty('background', ((mvRoot && mvRoot.getAttribute('data-mode') === 'page') ? '#FFFFFF' : PAPER), 'important'); }
+    if (st2) { st2.style.setProperty('background', '#FFFFFF', 'important'); }
+    /* one plate width everywhere: exactly the width the page view gives the plate,
+       min(stage width, stage height x 843/1140). vertical mode reads the same number. */
+    if (st2 && root) {
+      var im0 = document.getElementById('mvi-img');
+      var nw0 = (im0 && im0.naturalWidth) || 843, nh0 = (im0 && im0.naturalHeight) || 1140;
+      var pw = Math.min(st2.clientWidth, Math.round(st2.clientHeight * nw0 / nh0));
+      if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
+    }
   }
   document.addEventListener('click', function (e) {
     if (!here()) return;
