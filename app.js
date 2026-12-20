@@ -16693,6 +16693,14 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
      ("Script error."); that is the browser withholding them, not our code. */
   MIH.errorNote = function (msg, where) {
     try {
+      /* "Script error." with no file and no line is the browser withholding a cross-origin
+         error: it tells him nothing he can act on, and on screen it reads as the app being
+         broken. Keep it in the console and in a buffer for diagnosis, never as a toast. */
+      if (/^Script error\.?$/i.test(String(msg || '').trim()) && !/[a-z0-9_-]+\.js:\d+/i.test(String(where || ''))) {
+        try { (window.__mihScriptErrors = window.__mihScriptErrors || []).push({ at: Date.now(), where: String(where || '') }); } catch (e2) { }
+        try { console.warn('[mih] cross-origin script error (no file, no line):', where || 'unknown'); } catch (e3) { }
+        return;
+      }
       var id = 'mih-err-note';
       var d = document.getElementById(id);
       if (!d) {
