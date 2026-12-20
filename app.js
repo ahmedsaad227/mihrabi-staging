@@ -25803,7 +25803,8 @@ window.MP_NOFIT = 1;
     var top = document.querySelector('.mvi-top');
     if (top) top.style.setProperty('background', 'transparent', 'important');
     var st2 = document.getElementById('mvi-stage');
-    if (st2) st2.style.setProperty('background', PAPER, 'important');
+    /* page mode: the surround is the plate's own paper, so the page reads as a page on a page */
+    if (st2) st2.style.setProperty('background', (st().mode === 'page' ? '#FFFFFF' : PAPER), 'important');
   }
   document.addEventListener('click', function (e) {
     if (!here()) return;
