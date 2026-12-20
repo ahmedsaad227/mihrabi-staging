@@ -1138,3 +1138,44 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 #mvi .mvi-list button.on{border-color:#D7B47A !important;background:rgba(215,180,122,.16) !important}
 #mvi .mvi-go input{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.16) !important;color:#FFFFFF !important}
 #mvi .mvi-hint{color:rgba(255,255,255,.6) !important}
+
+/* ---- the ☰ drawer, to his reference (20 Dec): parchment identity, not a theme surface ----
+   warm parchment ground, bronze accent, centred header, segmented pill, hairline dividers.
+   Cream in both themes on purpose; every row keeps the handler it already had. */
+#mvi .mvi-dw{background:#F7EFE6 !important;border-left:1px solid #E5D8C8 !important;color:#4A3B30 !important;
+  font-family:'Cairo','Tajawal','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}
+#mvi .mvi-dw .dw-h{display:flex;align-items:center;justify-content:center;position:relative;padding:8px 4px 14px;border-bottom:1px solid #E5D8C8;margin-bottom:14px}
+#mvi .mvi-dw .dw-h b{font-size:16px !important;font-weight:700 !important;color:#4A3B30 !important;-webkit-text-fill-color:#4A3B30 !important}
+#mvi .mvi-dw .dw-x{position:absolute;inset-inline-start:0;top:6px;width:34px;height:34px;border-radius:10px;border:1px solid #E5D8C8 !important;background:#FFFDFA !important;color:#9C7A5B !important;font-size:15px;line-height:32px;text-align:center;padding:0}
+#mvi .mvi-dw .dw-seg{display:flex;gap:6px;background:#FFFDFA !important;border:1px solid #E5D8C8 !important;border-radius:999px;padding:4px;margin:0 0 16px}
+#mvi .mvi-dw .dw-seg button{flex:1;height:38px;border:0 !important;border-radius:999px !important;background:transparent !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;font:inherit !important;font-size:12.5px !important;font-weight:600 !important;white-space:nowrap !important;padding:0 6px !important}
+#mvi .mvi-dw .dw-seg button.on{background:#9C7A5B !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important}
+#mvi .mvi-dw .dw-list{border:1px solid #E5D8C8 !important;border-radius:14px;overflow:hidden;background:#FFFDFA !important}
+#mvi .mvi-dw .dw-r{display:flex !important;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px !important;border:0 !important;border-bottom:1px solid #E5D8C8 !important;background:transparent !important;font:inherit !important;font-size:14.5px !important;text-align:right;margin:0 !important;border-radius:0 !important;box-shadow:none !important}
+#mvi .mvi-dw .dw-list .dw-r:last-child{border-bottom:0 !important}
+#mvi .mvi-dw .dw-i{width:20px;height:20px;flex:0 0 auto;color:#9C7A5B !important;fill:#9C7A5B !important}
+#mvi .mvi-dw .dw-l{flex:1;font-weight:600 !important;color:#4A3B30 !important;-webkit-text-fill-color:#4A3B30 !important}
+#mvi .mvi-dw .dw-v{font-style:normal;font-size:12.5px !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;font-weight:500 !important}
+#mvi .mvi-dw .dw-sec h4{margin:16px 4px 8px !important;font-size:12px !important;font-weight:700 !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;letter-spacing:.3px !important;border:0 !important}
+#mvi .mvi-dw .dw-sec{border:0 !important;padding:0 !important;margin:0 0 6px !important}
+#mvi .mvi-dw .dw-new{display:inline-block;margin-inline-start:8px;background:#C0392B !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-style:normal;font-size:10px !important;font-weight:700 !important;padding:2px 8px;border-radius:999px;vertical-align:middle}
+#mvi .mvi-dw .dw-sw{position:relative;width:42px;height:24px;border-radius:999px;background:#E5D8C8 !important;flex:0 0 auto;display:block}
+#mvi .mvi-dw .dw-sw u{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(74,59,48,.25);text-decoration:none}
+#mvi .mvi-dw .dw-sw.on{background:#9C7A5B !important}
+#mvi .mvi-dw .dw-sw.on u{inset-inline-start:21px}
+#mvi .mvi-dw .dw-dots{display:flex;gap:12px;padding:14px;border-bottom:1px solid #E5D8C8 !important;background:#FFFDFA !important}
+#mvi .mvi-dw .dw-dot{width:30px;height:30px;border-radius:50% !important;border:0 !important;position:relative;padding:0 !important;min-height:0 !important}
+#mvi .mvi-dw .dw-dot.s-beige{background:#EADFC8 !important}
+#mvi .mvi-dw .dw-dot.s-blue{background:#8FA9C4 !important}
+#mvi .mvi-dw .dw-dot.s-green{background:#9DBFA0 !important}
+#mvi .mvi-dw .dw-dot.s-red{background:#A9564E !important}
+#mvi .mvi-dw .dw-dot.on{box-shadow:0 0 0 2px #F7EFE6,0 0 0 4px #9C7A5B}
+#mvi .mvi-dw .dw-dot[disabled]{opacity:.5}
+#mvi .mvi-dw .dw-dot svg{width:14px;height:14px;color:#4A3B30;position:absolute;inset:0;margin:auto}
+
+/* ---- vertical view: one complete page per screen (his rule, 20 Dec) ----
+   the whole plate, top frame to bottom frame and the page number with it, fitted to the
+   viewport; the column scrolls page by page instead of sliding a taller page under him. */
+#mvi[data-mode="flow"] .mvi-blk{height:var(--mvi-blk-h,100vh) !important;display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;padding:0 !important;margin:0 !important;background:transparent !important}
+html body #mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:100% !important;aspect-ratio:auto !important;display:flex !important;align-items:center !important;justify-content:center !important;background:transparent !important;overflow:visible !important}
+html body #mvi[data-mode="flow"] .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important;object-fit:contain !important;object-position:center !important;display:block !important}

@@ -659,7 +659,11 @@
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
-      flow.style.width = Math.round((stage.clientWidth - 8) * (v.zoom || 1)) + 'px';
+      /* his rule (20 Dec): in the vertical view the whole page is visible - top frame to bottom
+         frame, page number included. One page per screen: the column is exactly one screen wide,
+         and each block is exactly as tall as the reading area. */
+      flow.style.width = Math.round(stage.clientWidth) + 'px';
+      try { flow.style.setProperty('--mvi-blk-h', Math.round(stage.clientHeight) + 'px'); } catch (eH) { }
     }
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
