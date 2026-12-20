@@ -2266,6 +2266,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (idx === 0 && cat.i.some(function (z) { return z.tm === 'am' || z.tm === 'pm'; })) {
         var it0 = cat.i, cts0 = MIH.state.azkarCounts[0] || it0.map(function (x) { return x.c; });
         function grpIdx(k) {
+          /* the tile has to advertise the list the reader actually walks: same time rule, same dropped
+             item. Otherwise the card said 25 and the reader could only ever finish 24. */
+          if (MIH._az && MIH._az.orderFor) return MIH._az.orderFor(0, k);
           var out = [];
           it0.forEach(function (z, i) {
             if (k === 'am' ? z.tm !== 'pm' : z.tm !== 'am') out.push(i);
@@ -8099,8 +8102,9 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* ---- ruqyah: full offline recordings (two files, no reciter credit; shared with the owner's permission) ---- */
   MIH._rqf = {};
   MIH._rqfTracks = [
-    { id: 1, src: 'audio/ruqyah-full.opus', dur: 790 },
-    { id: 2, src: 'audio/ruqyah-full-2.opus', dur: 1208 }
+    /* both tracks ship as .mp3 in the package; pointing at the .opus left these two rows silent in the APK */
+    { id: 1, src: 'audio/ruqyah-full.mp3', dur: 790 },
+    { id: 2, src: 'audio/ruqyah-full-2.mp3', dur: 1208 }
   ];
   function rqfFmt(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
   MIH.ruqFullSync = function () {
@@ -10267,22 +10271,23 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var t = String((z && z.t) || '');
     return { am: AM_RE.test(t), pm: PM_RE.test(t) };
   }
-  function inTime(idx, j) {
+  function inTime(idx, j, time) {
     if (idx !== 0) return true;
-    var z = MIH.azkar[idx].i[j], k = timeOfItem(z), pm = MIH.state.azkarTime === 'pm';
+    var z = MIH.azkar[idx].i[j], k = timeOfItem(z), pm = (time || MIH.state.azkarTime) === 'pm';
     return pm ? (!k.am || k.pm) : (!k.pm || k.am);
   }
   /* display order inside a category: the dhikr said once first, then the higher repeat counts.
      Only the ORDER changes; counts, targets and the stored position stay keyed by the item's own
      index j, so the dock, the counter and the "next dhikr" step still point at the same dhikr. */
   var ORDER = {};
-  function orderOf(idx) {
+  function orderOf(idx, time) {
     var pk = picksOf(idx); if (pk) return pk;
     var cat = MIH.azkar[idx]; if (!cat) return [];
-    var key = idx + ':' + (idx === 0 ? (MIH.state.azkarTime === 'pm' ? 'pm' : 'am') : '');
+    var tm = (time || MIH.state.azkarTime) === 'pm' ? 'pm' : 'am';
+    var key = idx + ':' + (idx === 0 ? tm : '');
     if (!ORDER[key]) {
       var a = [];
-      for (var j = 0; j < cat.i.length; j++) if (inTime(idx, j)) a.push(j);
+      for (var j = 0; j < cat.i.length; j++) if (inTime(idx, j, tm)) a.push(j);
       a.sort(function (x, y) {
         var cx = Math.max(1, parseInt(cat.i[x].c, 10) || 1), cy = Math.max(1, parseInt(cat.i[y].c, 10) || 1);
         return cx === cy ? x - y : cx - cy;
@@ -10307,6 +10312,7 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function jAt(idx, r) { var o = orderOf(idx); return o[Math.max(0, Math.min(o.length - 1, r))]; }
   /* the reader's own list order, exposed so the counter can walk the same list the screen shows */
   MIH._az = { orderOf: orderOf, rankOf: rankOf, lenOf: lenOf, jAt: jAt, doneIn: doneIn,
+              orderFor: orderOf, lenFor: function (idx, time) { return orderOf(idx, time).length; },
               countsFor: countsFor, setCur: setCur, curPos: curPos, swapTo: swapTo };
   function doneIn(idx, counts) {
     var pk = picksOf(idx); if (!pk) return doneCount(idx, counts);
@@ -17768,7 +17774,14 @@ MIH.render = render;
     var a = el.getAttribute('data-action');
     if (a === 'hard-reload') { MIH.hardReload(); return; }
     if (a === 'nav') { window.location.hash = el.getAttribute('data-to'); return; }
-    if (a === 'prayer-tab') { MIH.state._prayerTab = el.getAttribute('data-tab'); render(); return; }
+    if (a === 'prayer-tab') {
+      /* the redraw used to end with the page back at the top; keep him where he was standing */
+      var _pv = window.pageYOffset || window.scrollY || 0;
+      MIH.state._prayerTab = el.getAttribute('data-tab');
+      render();
+      try { window.scrollTo(0, _pv); } catch (e) { }
+      return;
+    }
     if (a === 'times-reset') { MIH.state.method = 'Egypt'; MIH.state.madhab = 'shafi'; MIH.state.highLat = 'angle'; MIH.state.tune = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }; saveAndRender(); return; }
     if (a === 'tune') {
       var k = el.getAttribute('data-k'), v = parseInt(el.getAttribute('data-v'), 10);
