@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="d3d4960a">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=d3d4960a">
+<script src="data/rub.js"></script><meta name="mih-build" content="a9dd553d">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=a9dd553d">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=d3d4960a" defer></script>
+<script src="app.js?v=a9dd553d" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=d3d4960a" defer></script>
+<script src="quran-v2/quran-v2.js?v=a9dd553d" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=d3d4960a"></script>
+<script src="quran-img.js?v=a9dd553d"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=d3d4960a"></script>
+<script src="tajweed-check.js?v=a9dd553d"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4076,6 +4076,117 @@ html.mih-quiet #mih-ab-fab{opacity:0 !important;pointer-events:none !important}
 #mvi .mvi-fit{display:flex !important;align-items:flex-start !important;justify-content:center !important}
 #mvi .mvi-cell{display:flex !important;align-items:flex-start !important;justify-content:center !important}
 </style>
+
+<style id="mih-nowbar-css">
+/* whatever is playing, there is always something on screen that can stop it */
+#mih-nowbar{position:fixed;left:0;right:0;bottom:0;z-index:59;display:none;align-items:center;gap:8px;
+  height:54px;padding:0 10px env(safe-area-inset-bottom);box-sizing:content-box;
+  background:#122234;border-top:1px solid rgba(215,180,122,.5);color:#F4E9CC;
+  font:600 13px/1.2 system-ui,sans-serif}
+#mih-nowbar.on{display:flex}
+#mih-nowbar .nb-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mih-nowbar .nb-s{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:2px}
+#mih-nowbar button{flex:0 0 auto;width:36px;height:36px;border-radius:11px;border:1px solid rgba(215,180,122,.5);
+  background:rgba(255,255,255,.07);color:#F4E9CC;font-size:15px;line-height:1;padding:0}
+#mih-nowbar #nb-play{background:rgba(215,180,122,.18);color:#E8C888}
+</style>
+<script>
+/* the now bar: the one control that follows the sound. It reads the app's single audio
+   element, so it is right whatever started playback and whichever screen he is on. */
+(function () {
+  'use strict';
+  if (window.__mihNowBar) return; window.__mihNowBar = 1;
+  var bar = null, tick = null, lastKey = '';
+
+  function el(id) { return document.getElementById(id); }
+  function audio() { return el('mih-ayah-audio'); }
+
+  function label(a) {
+    var t = '', sub = '';
+    try {
+      var p = window.MIH && MIH.ayahPlaying && MIH.ayahPlaying();
+      if (p && p.s) {
+        t = (MIH.surahName ? MIH.surahName(p.s) : '') + (p.a ? ' · ' + p.a : '');
+        sub = (MIH.reciterName && MIH.reciterName()) || '';
+      }
+    } catch (e) { }
+    if (!t) {
+      var src = (a.getAttribute('src') || '');
+      var m = /\/audio\/([^/]+)\/[^/]+\/(\d+)\./.exec(src);
+      if (m) {
+        var rid = m[1], n = parseInt(m[2], 10);
+        var list = window.MIH_RECITERS || [], name = '';
+        for (var i = 0; i < list.length; i++) if (String(list[i].id) === rid || String(list[i].folder) === rid) name = list[i].ar || list[i].en || '';
+        try { t = (MIH.surahName ? MIH.surahName(n) : ('سورة ' + n)); } catch (e2) { t = 'سورة ' + n; }
+        sub = name;
+      }
+    }
+    return { t: t || 'تلاوة', sub: sub };
+  }
+
+  function build() {
+    bar = document.createElement('div');
+    bar.id = 'mih-nowbar';
+    bar.innerHTML = '<span class="nb-t"><span id="nb-name"></span><span class="nb-s" id="nb-sub"></span></span>' +
+      '<button type="button" id="nb-play" aria-label="إيقاف مؤقت">❚❚</button>' +
+      '<button type="button" id="nb-x" aria-label="إغلاق">✕</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#nb-play').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var a = audio(); if (!a) return;
+      if (a.paused) { var pr = a.play(); if (pr && pr.catch) pr.catch(function () { }); }
+      else a.pause();
+      paint();
+    });
+    bar.querySelector('#nb-x').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var a = audio(); if (!a) return;
+      try {
+        if (window.MIH && MIH.stopAyah) MIH.stopAyah();
+        else { a.pause(); a.removeAttribute('src'); a.load(); }
+      } catch (err) { }
+      paint();
+    });
+  }
+
+  /* the dock and the reader reserve their own space; the bar takes its 54px above them */
+  function setReserve(on) {
+    var d = el('mih-as-dock'), f = el('mvi-flowwrap');
+    var H = 54;
+    if (d) d.style.bottom = on ? H + 'px' : '';
+    if (f) {
+      var dh = d ? d.getBoundingClientRect().height : 0;
+      var cur = parseFloat(getComputedStyle(f).bottom) || 0;
+      f.style.bottom = on ? (dh + H) + 'px' : (dh ? dh + 'px' : '');
+    }
+    document.documentElement.style.setProperty('--mih-now-h', on ? H + 'px' : '0px');
+  }
+
+  function paint() {
+    var a = audio();
+    var live = !!(a && a.getAttribute('src') && !a.ended);
+    if (!live) { if (bar && bar.classList.contains('on')) { bar.classList.remove('on'); setReserve(false); lastKey = ''; } return; }
+    if (!bar) build();
+    var L = label(a);
+    var key = L.t + '|' + L.sub + '|' + (a.paused ? 'p' : 'r');
+    if (key !== lastKey) {
+      lastKey = key;
+      el('nb-name').textContent = L.t;
+      el('nb-sub').textContent = L.sub || '';
+      el('nb-play').textContent = a.paused ? '▶' : '❚❚';
+      el('nb-play').setAttribute('aria-label', a.paused ? 'تشغيل' : 'إيقاف مؤقت');
+    }
+    if (!bar.classList.contains('on')) { bar.classList.add('on'); setReserve(true); }
+  }
+
+  function start() {
+    if (tick) return;
+    tick = setInterval(function () { try { paint(); } catch (e) { } }, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 </body>
 
 
