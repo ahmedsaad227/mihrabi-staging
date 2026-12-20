@@ -3879,6 +3879,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* called after every render */
   MIH.abMount = function () {
+    /* vertical mode has no run: if one is going when the reader switches, it ends here, so no bar
+       is left on screen for something that is not moving */
+    try { if (MIH._abOn && MIH.state && MIH.state.mvi && MIH.state.mvi.mode === 'flow') { MIH.abStop(true); } } catch (eFlowStop) { }
     plateUi();
     if (!MIH._abOn) { stopLoop(); clearHighlight(); paintResume(); return; }
     if (!MIH.abSupported()) { MIH.abStop(true); return; }
