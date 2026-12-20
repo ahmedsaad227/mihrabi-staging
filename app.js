@@ -3923,6 +3923,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!t.closest('#mvi-stage, #mvi')) return;
     e.preventDefault(); e.stopPropagation();
     MIH.abStop();
+    /* the same tap must not leave an ayah selected with no card: stop means stop */
+    try { if (MIH.mpSel && MIH.mpSheetClose) MIH.mpSheetClose(true); } catch (eSel) { }
   }, true);
 
   /* leaving the page or being backgrounded releases the lock, whatever ended the run */
