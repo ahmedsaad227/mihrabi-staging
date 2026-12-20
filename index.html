@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="c224b225">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=c224b225">
+<script src="data/rub.js"></script><meta name="mih-build" content="6df969e5">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=6df969e5">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3085,12 +3085,12 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
     if (done) return;
     if (painted()) { hide(); return; }
     var el = (Date.now() - T0) / 1000;
-    if (el > 5) say('جاري تجهيز المصحف… · Preparing the mushaf…');
-    if (el > 16 && el < 34) say('الاتصال بطيء والتحميل مستمر… · Slow connection, still loading…');
+    if (el > 75) say('التحميل بياخد وقت أطول من المعتاد · Taking longer than usual');
+    else if (el > 16) say('الاتصال بطيء والتحميل مستمر… · Slow connection, still loading…');
+    else if (el > 5) say('جاري تجهيز المصحف… · Preparing the mushaf…');
     if (el > 16 && !window.MIH) retryApp();
-    if (el > 34 && !fixed) {
+    if (el > 75 && !fixed) {
       fixed = true;
-      say('التطبيق لم يظهر بعد · The app has not appeared yet');
       var b = document.createElement('button');
       b.id = 'boot-fix'; b.type = 'button';
       b.textContent = 'إعادة المحاولة · Try again';
@@ -3156,9 +3156,9 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=c224b225" defer></script>
+<script src="app.js?v=6df969e5" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
-<script src="quran-v2/quran-v2.js?v=c224b225" defer></script>
+<script src="quran-v2/quran-v2.js?v=6df969e5" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=c224b225"></script>
+<script src="quran-img.js?v=6df969e5"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=c224b225"></script>
+<script src="tajweed-check.js?v=6df969e5"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
