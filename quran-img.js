@@ -360,14 +360,14 @@
       var g = S.mvi && S.mvi.ayah;
       if (!g || !MIH.pageForAyah) return;
       if (page() !== (MIH.pageForAyah(g.s, g.a) || 0)) return;
-      S.mvi.ayah = null; save();
       var root = q('mvi'); if (!root) return;
       var flow = st().mode === 'flow';
       var blk = flow ? root.querySelector('.mvi-blk[data-p="' + page() + '"]') : null;
       var img = flow ? (blk && blk.querySelector('img')) : visiblePlate();
       var frame = plateRect(img, page(), flow);
       var mark = pageAyahs(page()).filter(function (r) { return r.s === g.s && r.a === g.a; })[0];
-      if (!frame || !mark || !mark.bands || !mark.bands.length) return;
+      if (!frame || !mark || !mark.bands || !mark.bands.length) return;   /* plate not drawn yet: keep the request for the next paint */
+      S.mvi.ayah = null; save();
       var n0 = natSize(page());
       if (flow) {
         var stage = flowBox(), band = mark.bands[0];
