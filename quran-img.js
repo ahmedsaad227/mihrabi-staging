@@ -351,6 +351,44 @@
       if (v.mode === 'flow') flowSync();
       paintMarks();
       if (root.__dw) drawDrawer();
+      gotoLastAyah();
+    }
+    /* «كمل قراءة» carries a page and the ayah he stopped at. The page opens as always;
+       the ayah is marked on it, and in the vertical view its line is brought into sight
+       instead of the top of the page. One shot: the request is cleared as it is served. */
+    function gotoLastAyah() {
+      var g = S.mvi && S.mvi.ayah;
+      if (!g || !MIH.pageForAyah) return;
+      if (page() !== (MIH.pageForAyah(g.s, g.a) || 0)) return;
+      S.mvi.ayah = null; save();
+      var root = q('mvi'); if (!root) return;
+      var flow = st().mode === 'flow';
+      var blk = flow ? root.querySelector('.mvi-blk[data-p="' + page() + '"]') : null;
+      var img = flow ? (blk && blk.querySelector('img')) : visiblePlate();
+      var frame = plateRect(img, page(), flow);
+      var mark = pageAyahs(page()).filter(function (r) { return r.s === g.s && r.a === g.a; })[0];
+      if (!frame || !mark || !mark.bands || !mark.bands.length) return;
+      var n0 = natSize(page());
+      if (flow) {
+        var stage = flowBox(), band = mark.bands[0];
+        if (!stage || !blk) return;
+        var yInImg = frame.top + frame.height * (band[1] + band[3] / 2) / n0.h;
+        stage.scrollTop = Math.max(0, stage.scrollTop + (yInImg - blk.getBoundingClientRect().top) - Math.round(stage.clientHeight * 0.22));
+        flowSync();
+        return;
+      }
+      var origin = root.getBoundingClientRect();
+      var sx = (root.offsetWidth / origin.width) || 1, sy = (root.offsetHeight / origin.height) || 1;
+      var els = mark.bands.map(function (b) {
+        var el = document.createElement('i');
+        el.className = 'mvi-ayah-band'; el.setAttribute('aria-hidden', 'true');
+        el.style.left = ((frame.left - origin.left + frame.width * b[0] / n0.w) * sx) + 'px';
+        el.style.top = ((frame.top - origin.top + frame.height * b[1] / n0.h) * sy) + 'px';
+        el.style.width = (frame.width * b[2] / n0.w * sx) + 'px';
+        el.style.height = (frame.height * b[3] / n0.h * sy) + 'px';
+        root.appendChild(el); return el;
+      });
+      setTimeout(function () { els.forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); }, 3200);
     }
     function recName() {
       var id = (S && S.ayahReciter) || 'ar.alafasy', list = MIH.ayahReciters || [];

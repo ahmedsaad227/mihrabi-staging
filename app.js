@@ -16786,6 +16786,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     if (ai > 0 && tt > ai) h = h.slice(0, ai) + '<div hidden aria-hidden="true" class="home-legacy">' + h.slice(ai, tt) + '</div>' + h.slice(tt);
     var i = h.indexOf('<div class="hero'), ar = MIH.isAr();
     if (i > 0 && wx) h = h.slice(0, i) + wx + h.slice(i);
+    /* «كمل قراءة» was only inside the legacy block the illustrated home hides, so the card had
+       vanished from Home while the ayah menu still promised it there. Put it back, on top. */
+    var lr = (MIH.state.lastRead && MIH.state.lastRead.at) ? MIH.state.lastRead : null;
+    if (lr && i > 0) {
+      var T2 = function (a2, e2) { return MIH.isAr() ? a2 : e2; };
+      var pg2 = MIH.pageForAyah ? MIH.pageForAyah(lr.s, lr.a) : 0;
+      var lrHtml = '<div class="section-head"><h2 class="h2">' + MIH.esc(T2('متابعة القراءة', 'Continue reading')) + '</h2></div>' +
+        '<div class="card lr-card">' +
+          '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
+            '<div><div class="h3">' + MIH.esc(MIH.surahName(lr.s)) + ' · ' + MIH.esc(T2('الآية', 'Ayah')) + ' ' + MIH.arNum(lr.a) + '</div>' +
+            '<div class="sub">' + MIH.esc(T2('صفحة', 'Page')) + ' ' + MIH.arNum(pg2) + '</div></div>' +
+            '<button class="btn btn-sm" data-action="lr-go" data-s="' + lr.s + '" data-a="' + lr.a + '">' + MIH.esc(T2('كمل من آخر قراءة', 'Continue from last read')) + '</button>' +
+          '</div></div>';
+      h = h.slice(0, i) + lrHtml + h.slice(i);
+    }
     return h;
   };
 })();
@@ -17774,6 +17789,16 @@ MIH.render = render;
     var a = el.getAttribute('data-action');
     if (a === 'hard-reload') { MIH.hardReload(); return; }
     if (a === 'nav') { window.location.hash = el.getAttribute('data-to'); return; }
+    if (a === 'lr-go') {
+      /* last read is a page AND an ayah: the reader opens the page and marks that ayah */
+      var _ls = parseInt(el.getAttribute('data-s'), 10) || 1, _la = parseInt(el.getAttribute('data-a'), 10) || 1;
+      if (!MIH.state.mvi) MIH.state.mvi = {};
+      MIH.state.mvi.page = MIH.pageForAyah ? (MIH.pageForAyah(_ls, _la) || 1) : 1;
+      MIH.state.mvi.ayah = { s: _ls, a: _la };
+      try { MIH.save(); } catch (e) { }
+      window.location.hash = '#/mushaf/' + MIH.state.mvi.page;
+      return;
+    }
     if (a === 'prayer-tab') {
       /* the redraw used to end with the page back at the top; keep him where he was standing */
       var _pv = window.pageYOffset || window.scrollY || 0;
