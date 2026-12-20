@@ -3317,8 +3317,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var st = plateStage();
     if (!st) return;
     var running = !!MIH._abOn;
-    /* vertical mode has its own scroller: the run is offered where it is proven, the page view */
-    var flowOnly = ((MIH.state && MIH.state.mvi && MIH.state.mvi.mode) === 'flow');
+    var flowOnly = false;
     var fab = document.getElementById('mih-ab-fab');
     if (!fab) {
       fab = document.createElement('button');
@@ -3442,7 +3441,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
     platePos = 0;
   }
-  var flowRaf = null, flowLast = 0;
+  var flowRaf = null, flowLast = 0, flowAcc = 0;
   /* flow mode has its own scroller, so the column is what moves. One page, one motion: no window
      over the list, nothing drawn twice. Runs only while a run is on and the view is flow. */
   function flowTick(on) {
@@ -3484,8 +3483,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (!bh) return;
       var fmax = fw.scrollHeight - fw.clientHeight;
       if (fmax > 4 && fw.scrollTop >= fmax - 2) { finish(); return; }
-      var step = (bh / Math.max(1, pageDur)) * dt;
-      fw.scrollTop = fw.scrollTop + step;
+      /* a scrollTop write rounds to a whole pixel, so the fraction is kept here and only the whole
+         pixels are written; at 6-17 px a second that is smooth and it never stalls */
+      flowAcc += (bh / Math.max(1, pageDur)) * dt;
+      if (flowAcc >= 1) { var whole = Math.floor(flowAcc); flowAcc -= whole; fw.scrollTop = fw.scrollTop + whole; }
       return;
     }
     if (!plateOverlay) plateStart();
@@ -3747,7 +3748,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function finish() {
-    try { if (MIH._flowTick) MIH._flowTick(false); } catch (eFlow4) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
     plateStop();
@@ -3767,7 +3767,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
-    MIH._abOn = true; MIH._abPaused = false;
+    MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
     /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
     try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
     try {
@@ -3784,7 +3784,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return;
     }
     screenLock(true);
-    try { if (MIH._flowTick) MIH._flowTick(true); } catch (eFlow) { }
     plateUi();
     platePanel(false);
     plateStop();
@@ -3807,7 +3806,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abResume = function () {
-    try { if (MIH._flowTick) MIH._flowTick(true); } catch (eFlow2) { }
     if (!MIH._abOn) { MIH.abStart(); return; }
     MIH._abPaused = false;
     startLoop();
@@ -3818,7 +3816,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
-    try { if (MIH._flowTick) MIH._flowTick(false); } catch (eFlow3) { }
+    flowAcc = 0;
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
@@ -3879,9 +3877,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* called after every render */
   MIH.abMount = function () {
-    /* vertical mode has no run: if one is going when the reader switches, it ends here, so no bar
-       is left on screen for something that is not moving */
-    try { if (MIH._abOn && MIH.state && MIH.state.mvi && MIH.state.mvi.mode === 'flow') { MIH.abStop(true); } } catch (eFlowStop) { }
     plateUi();
     if (!MIH._abOn) { stopLoop(); clearHighlight(); paintResume(); return; }
     if (!MIH.abSupported()) { MIH.abStop(true); return; }
