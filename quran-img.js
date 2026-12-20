@@ -1687,6 +1687,14 @@
     /* the menu in app.js asks for a repaint when it opens and closes, so the highlight
        follows the selection without the reader knowing anything about the card */
     MIH.mviRepaint = function () { try { paintMarks(); } catch (e) { } };
+    /* the auto-scroll run needs to change view by itself: page -> continuous and back */
+    MIH.mushafImgMode = function (m) {
+      try {
+        var v = st();
+        v.mode = (m === 'flow') ? 'flow' : 'page';
+        save(); closeCard(); setMode(); paint(); drawDrawer();
+      } catch (e) { }
+    };
     /* where an ayah's words actually sit on screen: the card is anchored to the ayah's
        last line, right-aligned to it, and never to the whole page box */
     MIH.ayahScreenBox = function (s, a, p) {

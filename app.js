@@ -3770,10 +3770,19 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
   }
 
+  function backToPage() {
+    try {
+      if (!MIH._abReturnToPage) return;
+      MIH._abReturnToPage = 0;
+      var mv = (MIH.state && MIH.state.mvi) || {};
+      if (mv.mode === 'flow' && MIH.mushafImgMode) MIH.mushafImgMode('page');
+    } catch (eBack) { }
+  }
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
     plateStop();
+    backToPage();
     MIH.abRefreshBar();
     plateUi();
     MIH.toast(t('abEnd'));
@@ -3790,6 +3799,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
+    /* his rule: a run reads continuously. Starting from the single page view switches to the
+       stacked view, and stopping puts him back on the page he reached. */
+    try {
+      var mv0 = (MIH.state && MIH.state.mvi) || {};
+      if (r.view === 'mushaf-img' && mv0.mode === 'page' && MIH.mushafImgMode) {
+        MIH._abReturnToPage = 1;
+        MIH.mushafImgMode('flow');
+      }
+    } catch (eMode) { }
     MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
     /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
     try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
@@ -3844,6 +3862,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     stopLoop(); clearHighlight();
     screenLock(false);
     plateStop();
+    backToPage();
     MIH.abRefreshBar();
     plateUi();
     if (!silent) MIH.toast(t('abStopped'));
@@ -20853,7 +20872,10 @@ document.addEventListener('click', function (e) {
   function build(preview) {
     var c = current(), box = document.createElement('div');
     box.id = 'adhan-screen'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', L('شاشة الأذان', 'Adhan screen'));
-    box.innerHTML = '<video class="as-v" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" src="media/haram-adhan-loop.mp4"></video>' +
+    /* the loop video is not carried inside the installed app; the screen keeps its layout and
+       simply has no video behind it rather than an empty black rectangle */
+    if (window.MIH_NO_ADHAN_VIDEO) box.className = 'as-novid';
+    box.innerHTML = (window.MIH_NO_ADHAN_VIDEO ? '' : '<video class="as-v" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" src="media/haram-adhan-loop.mp4"></video>') +
       '<div class="as-dim"></div><div class="as-body">' +
       '<div class="as-top"><button class="as-x" data-as="close" aria-label="' + esc(L('إغلاق', 'Close')) + '">\u00d7</button></div>' +
       '<div class="as-mid"><div class="as-k">' + esc(L('الأذان', 'Adhan')) + '</div><div class="as-n">' + esc(c.name) + '</div><div class="as-t">' + esc(c.time) + '</div>' +
@@ -23452,6 +23474,9 @@ window.mihTapOk = function (btn, on) {
   function curPage() { var m = /#\/mushaf\/(\d+)/.exec(location.hash); return m ? parseInt(m[1], 10) : 1; }
   function juzOf(page) { var k = 0; for (var i = 0; i < JUZ_P.length; i++) { if (JUZ_P[i] <= page) k = i; } return k; }
   var idxJuz = -1;
+  /* in the installed app the full-size page set is not carried: the grid draws 160px
+     thumbnails made from the plates, and the pages themselves come from mushaf-plates */
+  function thumbBase() { return window.MIH_PAGES_BUNDLED ? 'pages-thumbs/' : 'pages/'; }
   function indexBody() {
     var p0 = curPage();
     if (idxJuz < 0) idxJuz = juzOf(p0);
@@ -23460,7 +23485,7 @@ window.mihTapOk = function (btn, on) {
     var cells = '';
     for (var p = start; p < end; p++) {
       cells += '<button class="mp-th' + (p === p0 ? ' on' : '') + '" data-act="pgo" data-val="' + p + '">' +
-        '<img src="pages/' + pad3(p) + '.webp" loading="lazy" alt=""><span>' + p + '</span></button>';
+        '<img src="' + thumbBase() + pad3(p) + '.webp" loading="lazy" alt=""><span>' + p + '</span></button>';
     }
     return '<div class="mp-idxhead">' +
       '<button class="mp-jz" data-act="juznext" aria-label="next">&#8249;</button>' +
@@ -24316,13 +24341,20 @@ window.MP_NOFIT = 1;
     if (j) { j.setAttribute('data-k', 'v' + p); j.innerHTML = '<span>\u0627\u0644\u062c\u0632\u0621 ' + toAr(r[5]) + '</span><i class="mih-sep"></i><span>\u0627\u0644\u062d\u0632\u0628 ' + toAr(r[4]) + '</span>'; }
     if (rb) rb.textContent = '\u0627\u0644\u0631\u0628\u0639 ' + toAr(r[0]);
   }
+  /* the page itself: the same plate the page view draws, so the stacked view keeps working
+     with no network and no second copy of 604 pages inside the app */
+  function plateUrl(n) {
+    var ext = window.MIH_PLATE_EXT || 'jpg';
+    var base = window.MIH_PAGE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    return base + 'p/' + ('00' + n).slice(-3) + '.' + ext;
+  }
   function makeImg(n) {
     var im = document.createElement('img');
     im.setAttribute('data-p', n);
-    im.src = 'pages/' + ('00' + n).slice(-3) + '.webp' + PV;
+    im.src = plateUrl(n);
     im.alt = ''; im.decoding = 'async'; im.loading = 'eager';
-    im.setAttribute('width', '750'); im.setAttribute('height', '1195');
-    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important;transform:none!important';
+    im.setAttribute('width', '807'); im.setAttribute('height', '1205');
+    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:807/1205!important;margin:0!important;padding:0!important;transform:none!important';
     return im;
   }
   function build(p) {
@@ -24456,7 +24488,7 @@ window.MP_NOFIT = 1;
 /* ---- page turn: the incoming page slides in from the side he turned, on a decoded image ---- */
 (function () {
   var lastSrc = '', lastP = null, PV2 = '?pv=20261205a';
-  function pageUrl(n) { return 'pages/' + ('00' + n).slice(-3) + '.webp' + PV2; }
+  function pageUrl(n) { return plateUrl(n); }
   function preload(n) {
     if (n < 1 || n > 604) return;
     try { var im = new Image(); im.src = pageUrl(n); if (im.decode) { im.decode().catch(function () { }); } } catch (e) { }
