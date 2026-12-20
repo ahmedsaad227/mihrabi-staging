@@ -4012,6 +4012,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet, #mvi-dw, #mvi-sheet')) return;
     if (!t.closest('#mvi-stage, #mvi')) return;
     MIH.abStop();
+    /* stop means stop: the same gesture must not also open an ayah card */
+    window.__mihAutoStoppedAt = Date.now();
     try { if (MIH.mpSel && MIH.mpSheetClose) MIH.mpSheetClose(true); } catch (eSel0) { }
   }, true);
 

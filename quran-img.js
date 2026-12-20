@@ -809,7 +809,7 @@
           var r = blk[i].getBoundingClientRect();
           if (cy >= r.top && cy <= r.bottom) {
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
-            var ir = plateRect(im, pp, true);
+            var ir = plateRect(im, pp, false);
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
             return wrap(pp, resolveTap(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
@@ -1038,26 +1038,28 @@
       d.innerHTML =
         '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('العرض', 'View')) + '</h4>' +
         '<div class="mvi-mode">' +
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
-        '</div>' +
-        '<div class="mvi-dsec">' +
-        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
-        '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
+        '</div></div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('الانتقال', 'Go to')) + '</h4>' +
         '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
         '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
+        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
         '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
-        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('القراءة', 'Reading')) + '</h4>' +
         '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i>‹</i></button>' +
         '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
         '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
         '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('المظهر', 'Appearance')) + '</h4>' +
         '<button data-mvi="d-night"><span>' + esc(T('الوضع الليلي', 'Night mode')) + '</span><i>' + esc(nightOn() ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '<button data-mvi="d-tint"><span>' + esc(T('لون مصحفك', 'Page surround')) + '</span><i>' + esc(tintName(v.tint)) + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
+        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
         '</div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +

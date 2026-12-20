@@ -1113,3 +1113,28 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
    plate's own paper white rather than the app cream, so it reads as a page on a page. */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{align-items:center !important}
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#FFFFFF}
+
+/* ---- his rule (20 Dec): the ☰ menu and the index take the site's colours ----
+   navy ground, white text, and the index written in a face a person can read.
+   Everything else in the drawer keeps its place and its behaviour. */
+#mvi .mvi-dw{background:#122234 !important;border-left:1px solid rgba(255,255,255,.10) !important}
+#mvi .mvi-dw .mvi-dh{background:#122234 !important;border-bottom:1px solid rgba(255,255,255,.08) !important}
+#mvi .mvi-dw .mvi-dh b{color:#FFFFFF !important;font-size:15px !important;font-weight:700 !important}
+#mvi .mvi-dw .mvi-cx{color:#FFFFFF !important;border-color:rgba(255,255,255,.18) !important;background:rgba(255,255,255,.06) !important}
+#mvi .mvi-dsec{border-top:1px solid rgba(255,255,255,.08) !important}
+#mvi .mvi-dsec h4{color:rgba(255,255,255,.55) !important;font-size:11px !important;font-weight:600 !important;letter-spacing:.4px !important}
+#mvi .mvi-dsec button{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.10) !important;color:#FFFFFF !important;font-size:14.5px !important;font-weight:500 !important}
+#mvi .mvi-dsec button span{color:#FFFFFF !important}
+#mvi .mvi-dsec button i{color:rgba(255,255,255,.66) !important;opacity:1 !important}
+#mvi .mvi-dsec button i.mvi-na{color:#F0C89A !important;border-color:rgba(240,200,154,.45) !important}
+#mvi .mvi-mode button{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.12) !important;color:#FFFFFF !important;font-weight:600 !important}
+#mvi .mvi-mode button.on{background:rgba(215,180,122,.18) !important;border-color:#D7B47A !important;color:#FFFFFF !important}
+/* the index: white, system face, room to breathe, the page number quiet under it */
+#mvi .mvi-sb h3,#mvi .mvi-sb b,#mvi .mvi-sb span{color:#FFFFFF !important}
+#mvi .mvi-list button{min-height:46px !important;background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.10) !important;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important}
+#mvi .mvi-list button span{color:#FFFFFF !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important;line-height:1.5 !important}
+#mvi .mvi-list button i{color:rgba(255,255,255,.66) !important;opacity:1 !important;font-size:12.5px !important;letter-spacing:0 !important;font-weight:400 !important}
+#mvi .mvi-list button.on{border-color:#D7B47A !important;background:rgba(215,180,122,.16) !important}
+#mvi .mvi-go input{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.16) !important;color:#FFFFFF !important}
+#mvi .mvi-hint{color:rgba(255,255,255,.6) !important}
