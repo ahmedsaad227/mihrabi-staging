@@ -1103,7 +1103,7 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
    axes, so the crop is split evenly and no tint or cream shows around it. Zoom keeps
    the plate at its own size, so it is excluded here. */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{
-  width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;
-  object-fit:cover !important;object-position:50% 50% !important;
+  width:100%;height:100%;max-width:none;max-height:none;
+  object-fit:cover;object-position:50% 50%;
 }
 #mvi[data-mode="page"] .mvi-stage{background:#0B1622}
