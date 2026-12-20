@@ -3438,6 +3438,34 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
     platePos = 0;
   }
+  var flowRaf = null, flowLast = 0;
+  /* flow mode has its own scroller, so the column is what moves. One page, one motion: no window
+     over the list, nothing drawn twice. Runs only while a run is on and the view is flow. */
+  function flowTick(on) {
+    if (!on) { if (flowRaf) { cancelAnimationFrame(flowRaf); flowRaf = null; } flowLast = 0; return; }
+    if (flowRaf) return;
+    flowLast = 0;
+    flowRaf = requestAnimationFrame(function flowStep(ts) {
+      flowRaf = null;
+      var mvf = (MIH.state && MIH.state.mvi) || {};
+      if (!MIH._abOn || mvf.mode !== 'flow') { flowLast = 0; return; }
+      var fw = document.getElementById('mvi-flowwrap');
+      if (!fw) { flowLast = 0; return; }
+      var blk = fw.querySelector('.mvi-blk');
+      var bh = blk ? blk.getBoundingClientRect().height : 0;
+      if (!bh) { flowLast = 0; return; }
+      var now = ts || performance.now();
+      if (MIH._abPaused) { flowLast = now; }
+      else if (!flowLast) { flowLast = now; }
+      else {
+        var d = Math.min(120, now - flowLast); flowLast = now;
+        var max = fw.scrollHeight - fw.clientHeight;
+        if (max > 4 && fw.scrollTop >= max - 2) { finish(); return; }
+        fw.scrollTop = fw.scrollTop + (bh / Math.max(1, pageDur)) * d;
+      }
+      flowRaf = requestAnimationFrame(flowStep);
+    });
+  }
   function plateScroll(dt) {
     /* vertical (flow) mode: the column is the reader, so the column moves. The old window over the
        page-mode plate drew the same page twice - once sliding in the window, once in the list behind
@@ -3714,6 +3742,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
 
   function finish() {
+    try { flowTick(false); } catch (eFlow4) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
     plateStop();
@@ -3742,6 +3771,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var mc = document.querySelector('#mvi .mvi-card.on'); if (mc) mc.classList.remove('on');
     } catch (eCard) { }
     try { resetPage(false); startLoop(); }
+    try { flowTick(true); } catch (eFlow) { }
     catch (eStart) {
       /* if the loop itself refuses to start, say that and nothing more */
       MIH._abOn = false;
@@ -3772,6 +3802,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abResume = function () {
+    try { flowTick(true); } catch (eFlow2) { }
     if (!MIH._abOn) { MIH.abStart(); return; }
     MIH._abPaused = false;
     startLoop();
@@ -3782,6 +3813,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
+    try { flowTick(false); } catch (eFlow3) { }
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
