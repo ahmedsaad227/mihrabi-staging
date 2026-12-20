@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="8fd70d7e">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=8fd70d7e">
+<script src="data/rub.js"></script><meta name="mih-build" content="d3a05c45">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=d3a05c45">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3155,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=8fd70d7e" defer></script>
+<script src="app.js?v=d3a05c45" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=8fd70d7e" defer></script>
+<script src="quran-v2/quran-v2.js?v=d3a05c45" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=8fd70d7e"></script>
+<script src="quran-img.js?v=d3a05c45"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=8fd70d7e"></script>
+<script src="tajweed-check.js?v=d3a05c45"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -3840,17 +3840,20 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script>
-/* auto-scroll for the printed-page mushaf (vertical mode): play, minutes per juz, bar below the page */
+/* auto-scroll for the printed-page mushaf (vertical mode): docked bar, nothing over the page */
 /* Auto-scroll for the printed-page mushaf, vertical mode.
-   Self-contained: it only reads and scrolls #mvi-flowwrap and adds its own controls.
-   Nothing in the plate, its frame or the page images is touched. */
+   The control is a docked strip at the bottom edge and the scroller's height is reduced
+   by the strip, so pages scroll above it and never behind it. Nothing floats over the
+   plate. The plate, its frame and the page images are not touched. */
 (function () {
   'use strict';
   if (window.__mihAuto) return; window.__mihAuto = 1;
-  var MIH = window.MIH;
   var KEY = 'mih.autojuzmin';
-  var juzMin = Math.max(5, Math.min(90, parseInt(localStorage.getItem(KEY) || '30', 10) || 30));
+  var juzMin = Math.max(5, Math.min(60, parseInt(localStorage.getItem(KEY) || '30', 10) || 30));
   var on = false, raf = 0, last = 0, acc = 0;
+  var SLIM = 34, FULL = 58, TINY = 22;
+  var POS = localStorage.getItem('mih.autopos') === 'top' ? 'top' : 'bottom';
+  var COLLAPSED = localStorage.getItem('mih.autocollapsed') === '1';
 
   function flow() { return document.getElementById('mvi-flowwrap'); }
   function root() { return document.getElementById('mvi'); }
@@ -3861,76 +3864,102 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
     return b ? b.getBoundingClientRect().height : 600;
   }
   function pxPerMs() {
-    /* minutes per juz at 20 pages a juz: one page takes juzMin*60/20 seconds */
-    var perPageMs = (juzMin * 60 * 1000) / 20;
+    var perPageMs = (juzMin * 60 * 1000) / 20;      /* 20 pages to a juz */
     return Math.max(0.002, blockH() / perPageMs);
   }
+  function dockH() { return COLLAPSED ? TINY : (on ? FULL : SLIM); }
+  function reserve() {
+    var f = flow();
+    if (!f) return;
+    if (POS === 'top') { f.style.top = dockH() + 'px'; f.style.bottom = '0'; }
+    else { f.style.bottom = dockH() + 'px'; f.style.top = '0'; }
+  }
 
-  function ui() {
-    if (!inReader() || !flowMode()) { drop(); return; }
-    var fab = document.getElementById('mih-as-fab');
-    if (!fab) {
-      fab = document.createElement('button');
-      fab.id = 'mih-as-fab';
-      fab.type = 'button';
-      fab.setAttribute('aria-label', 'التصفح التلقائي');
-      fab.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;' +
-        'width:46px;height:46px;border-radius:50%;border:1px solid #B08D4F;background:#D7B47A;color:#12241E;' +
-        'font:600 17px/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18)';
-      fab.onclick = function (e) { e.stopPropagation(); on ? stop() : start(); };
-      document.body.appendChild(fab);
+  function dock() {
+    var d = document.getElementById('mih-as-dock');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'mih-as-dock';
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:58;background:#FBF4E4;' +
+        'border-top:1px solid #E0D2AE;display:flex;align-items:center;gap:10px;' +
+        'padding:0 12px env(safe-area-inset-bottom);font:600 13px/1.2 system-ui,sans-serif;color:#244B69;' +
+        'box-shadow:0 -1px 6px rgba(0,0,0,.06)';
+      d.innerHTML =
+        '<button type="button" id="mih-as-play" style="width:34px;height:34px;border-radius:50%;border:1px solid #B08D4F;background:#D7B47A;color:#12241E;font-size:13px;flex:0 0 auto">▶</button>' +
+        '<button type="button" id="mih-as-minus" style="width:30px;height:30px;border-radius:8px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:16px;flex:0 0 auto">−</button>' +
+        '<span id="mih-as-val" style="min-width:74px;text-align:center;flex:0 0 auto"></span>' +
+        '<button type="button" id="mih-as-plus" style="width:30px;height:30px;border-radius:8px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:16px;flex:0 0 auto">+</button>' +
+        '<span id="mih-as-rem" style="margin-inline-start:auto;opacity:.75;flex:0 0 auto"></span>' +
+        '<button type="button" id="mih-as-pos" aria-label="أعلى أو أسفل" style="width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#244B69;font-size:15px;flex:0 0 auto">⇅</button>' +
+        '<button type="button" id="mih-as-hide" aria-label="إخفاء" style="width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#244B69;font-size:14px;flex:0 0 auto">✕</button>';
+      document.body.appendChild(d);
+      d.querySelector('#mih-as-play').onclick = function (e) {
+        e.stopPropagation();
+        if (COLLAPSED && !on) { COLLAPSED = false; try { localStorage.setItem('mih.autocollapsed', '0'); } catch (x) { } dock(); return; }
+        on ? stop() : start();
+      };
+      d.querySelector('#mih-as-minus').onclick = function (e) { e.stopPropagation(); setMin(juzMin - 1); };
+      d.querySelector('#mih-as-plus').onclick = function (e) { e.stopPropagation(); setMin(juzMin + 1); };
+      d.querySelector('#mih-as-pos').onclick = function (e) {
+        e.stopPropagation(); POS = (POS === 'top' ? 'bottom' : 'top');
+        try { localStorage.setItem('mih.autopos', POS); } catch (x) { }
+        dock();
+      };
+      d.querySelector('#mih-as-hide').onclick = function (e) {
+        e.stopPropagation(); COLLAPSED = true;
+        try { localStorage.setItem('mih.autocollapsed', '1'); } catch (x) { }
+        dock();
+      };
     }
-    fab.textContent = '▶';
-    fab.style.display = on ? 'none' : 'grid';
-    var bar = document.getElementById('mih-as-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'mih-as-bar';
-      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:59;display:none;align-items:center;gap:10px;' +
-        'padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#FBF4E4;border-top:1px solid #D9C79A;' +
-        'font:600 13px/1.2 system-ui,sans-serif;color:#244B69';
-      bar.innerHTML =
-        '<button type="button" id="mih-as-stop" style="width:34px;height:34px;border-radius:50%;border:1px solid #B08D4F;background:#244B69;color:#FBF0DC;font-size:13px">❚❚</button>' +
-        '<button type="button" id="mih-as-minus" style="width:32px;height:32px;border-radius:9px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:17px">−</button>' +
-        '<span id="mih-as-val" style="min-width:78px;text-align:center"></span>' +
-        '<button type="button" id="mih-as-plus" style="width:32px;height:32px;border-radius:9px;border:1px solid #D9C79A;background:#fff;color:#244B69;font-size:17px">+</button>' +
-        '<span id="mih-as-rem" style="margin-inline-start:auto;opacity:.75"></span>';
-      document.body.appendChild(bar);
-      bar.querySelector('#mih-as-stop').onclick = function (e) { e.stopPropagation(); stop(); };
-      bar.querySelector('#mih-as-minus').onclick = function (e) { e.stopPropagation(); setMin(juzMin - 5); };
-      bar.querySelector('#mih-as-plus').onclick = function (e) { e.stopPropagation(); setMin(juzMin + 5); };
-    }
-    bar.style.display = on ? 'flex' : 'none';
+    var h = dockH();
+    d.style.height = h + 'px';
+    d.style.display = 'flex';
+    d.style.top = POS === 'top' ? '0' : 'auto';
+    d.style.bottom = POS === 'top' ? 'auto' : '0';
+    d.style.borderTop = POS === 'top' ? '0' : '1px solid #E0D2AE';
+    d.style.borderBottom = POS === 'top' ? '1px solid #E0D2AE' : '0';
+    d.style.boxShadow = POS === 'top' ? '0 1px 6px rgba(0,0,0,.06)' : '0 -1px 6px rgba(0,0,0,.06)';
+    var play = d.querySelector('#mih-as-play');
+    play.textContent = on ? '❚❚' : (COLLAPSED ? '▴' : '▶');
+    play.style.width = COLLAPSED ? '20px' : '34px';
+    play.style.height = COLLAPSED ? '20px' : '34px';
+    ['#mih-as-minus', '#mih-as-plus', '#mih-as-val', '#mih-as-rem', '#mih-as-pos'].forEach(function (sel) {
+      var el = d.querySelector(sel);
+      if (el) el.style.display = COLLAPSED ? 'none' : '';
+    });
+    d.querySelector('#mih-as-minus').style.display = (COLLAPSED || !on) ? 'none' : 'block';
+    d.querySelector('#mih-as-plus').style.display = (COLLAPSED || !on) ? 'none' : 'block';
+    d.querySelector('#mih-as-hide').style.display = COLLAPSED ? 'none' : '';
+    reserve();
     paint();
   }
-  function drop() {
-    ['mih-as-fab', 'mih-as-bar'].forEach(function (id) {
-      var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
-    });
+  function undock() {
+    var d = document.getElementById('mih-as-dock');
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+    var f = flow();
+    if (f) f.style.bottom = '';
   }
   function paint() {
     var v = document.getElementById('mih-as-val');
     if (v) v.textContent = juzMin + ' دقيقة للجزء';
     var r = document.getElementById('mih-as-rem');
-    if (r && on) {
-      var f = flow();
-      /* time to the end of the juz he is in, which is what "minutes per juz" means */
-      var leftPx = Math.max(0, (f.scrollHeight - f.clientHeight - f.scrollTop));
-      var blocks = f.querySelectorAll('.mvi-blk');
-      var first = null;
-      for (var i = 0; i < blocks.length; i++) {
-        if (blocks[i].offsetTop + blocks[i].offsetHeight > f.scrollTop) { first = blocks[i]; break; }
-      }
-      var pno = first ? parseInt(first.getAttribute('data-p'), 10) || 1 : 1;
-      var juzEnd = (Math.floor((pno - 1) / 20) + 1) * 20;
-      var endPx = Math.max(0, (juzEnd - pno) * blockH() - (f.scrollTop - (first ? first.offsetTop : 0)));
-      var left = Math.min(leftPx, endPx) / pxPerMs() / 1000;
-      var m = Math.floor(left / 60), s2 = Math.floor(left % 60);
-      r.textContent = m + ':' + (s2 < 10 ? '0' : '') + s2;
-    } else if (r) r.textContent = '';
+    if (!r) return;
+    if (!on) { r.textContent = ''; return; }
+    var f = flow();
+    if (!f) { r.textContent = ''; return; }
+    var blocks = f.querySelectorAll('.mvi-blk'), first = null;
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i].offsetTop + blocks[i].offsetHeight > f.scrollTop) { first = blocks[i]; break; }
+    }
+    var pno = first ? parseInt(first.getAttribute('data-p'), 10) || 1 : 1;
+    var juzEnd = (Math.floor((pno - 1) / 20) + 1) * 20;
+    var toJuzEnd = Math.max(0, (juzEnd - pno) * blockH() - (f.scrollTop - (first ? first.offsetTop : 0)));
+    var left = Math.min(Math.max(0, f.scrollHeight - f.clientHeight - f.scrollTop), toJuzEnd) / pxPerMs() / 1000;
+    var m = Math.floor(left / 60), s = Math.floor(left % 60);
+    r.textContent = m + ':' + (s < 10 ? '0' : '') + s;
   }
   function setMin(v) {
-    juzMin = Math.max(5, Math.min(90, v));
+    juzMin = Math.max(5, Math.min(60, v));
     try { localStorage.setItem(KEY, String(juzMin)); } catch (e) { }
     paint();
   }
@@ -3939,8 +3968,6 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
       var top = document.querySelector('#mvi .mvi-top, #mvi .mvi-bar');
       var foot = document.querySelector('#mvi .mvi-foot, #mvi .mvi-quick, #mvi .mvi-modes');
       [top, foot].forEach(function (e) { if (e) e.style.visibility = hide ? 'hidden' : ''; });
-      if (hide) document.documentElement.setAttribute('data-mih-autorun', '1');
-      else document.documentElement.removeAttribute('data-mih-autorun');
     } catch (e) { }
   }
   function tick(ts) {
@@ -3954,7 +3981,7 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
     var whole = Math.floor(acc);
     if (whole > 0) { acc -= whole; f.scrollTop = Math.min(f.scrollHeight - f.clientHeight, f.scrollTop + whole); }
     if (f.scrollTop >= f.scrollHeight - f.clientHeight - 1) { stop(); return; }
-    if (Math.random() < 0.25) paint();
+    if (Math.random() < 0.3) paint();
     raf = requestAnimationFrame(tick);
   }
   function start() {
@@ -3963,23 +3990,27 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
     if (raf) cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
     chrome(true);
-    ui();
+    dock();
   }
   function stop() {
     on = false;
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     chrome(false);
-    ui();
+    dock();
   }
-  /* a tap on the page stops it, and leaves him exactly where he is */
   document.addEventListener('click', function (e) {
     if (!on) return;
     var t = e.target;
-    if (t && t.closest && (t.closest('#mih-as-bar') || t.closest('#mih-as-fab'))) return;
+    if (t && t.closest && t.closest('#mih-as-dock')) return;
     if (t && t.closest && t.closest('#mvi')) { e.stopPropagation(); e.preventDefault(); stop(); }
   }, true);
-  setInterval(function () { if (inReader()) ui(); else if (document.getElementById('mih-as-fab')) drop(); }, 1200);
-  ui();
+  function sync() {
+    if (!inReader() || !flowMode()) { undock(); return; }
+    dock();
+  }
+  setInterval(sync, 1000);
+  window.addEventListener('resize', function () { if (inReader() && flowMode()) dock(); });
+  sync();
 })();
 
 </script>
@@ -3991,6 +4022,39 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 #mvi[data-mode="flow"] .mvi-med{display:none !important}
 #mvi[data-mode="flow"] .mvi-pl img{border-radius:0 !important}
 </style>
+<style id="mih-quiet-chrome">
+/* the reader is paper. Nothing above the page, nothing sitting on it while he reads. */
+#mvi > #sn-note{display:none !important}
+#mvi .mvi-top{position:absolute !important;top:4px !important;left:auto !important;right:6px !important;
+  height:auto !important;background:transparent !important;border:0 !important;box-shadow:none !important;
+  z-index:46 !important;padding:0 !important;gap:6px !important;justify-content:flex-end !important}
+#mvi .mvi-top .mvi-ico,#mvi .mvi-top #mvi-bm,#mvi-bm{background:transparent !important;border:0 !important;
+  box-shadow:none !important;color:#244B69 !important}
+#mvi .mvi-top,#mvi #mvi-aplay,#mvi .mvi-cx{transition:opacity .45s ease}
+html.mih-quiet #mvi #mvi-aplay,html.mih-quiet #mvi .mvi-cx{
+  opacity:0 !important;pointer-events:none !important}
+</style>
+<script>
+/* quiet chrome: the marks fade a moment after the page appears and come back on a tap */
+(function () {
+  'use strict';
+  if (window.__mihQuiet) return; window.__mihQuiet = 1;
+  var t = null;
+  function quiet() { try { document.documentElement.classList.add('mih-quiet'); } catch (e) { } }
+  function wake() {
+    try { document.documentElement.classList.remove('mih-quiet'); } catch (e) { }
+    if (t) clearTimeout(t);
+    t = setTimeout(quiet, 2500);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target;
+    if (el && el.closest && el.closest('#mih-as-dock')) return;
+    wake();
+  }, true);
+  document.addEventListener('hashchange', wake);
+  setTimeout(quiet, 2500);
+})();
+</script>
 </body>
 
 
