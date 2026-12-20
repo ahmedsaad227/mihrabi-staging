@@ -1424,6 +1424,8 @@
         if (h.rosette) {
           if (!isFav(h.s, h.a)) { toggleFav(h.s, h.a); S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
         }
+        /* a tap that stopped auto-scroll must not also open the ayah card */
+        if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
         TAPX = t.clientX; TAPY = t.clientY;
         openCard(h.s, h.a, h.p);
       }, { passive: true });
