@@ -520,6 +520,77 @@
       applyZoom(); paintMarks();
     }
 
+    /* ---------------- the sharp text layer ----------------
+       The plate is 807 px wide and cannot be made sharper, so at zoom the words are
+       drawn again as text in the same line breaks, over the plate's own text area.
+       Same Uthmanic Hafs font, vector edges at any zoom, ornament untouched. */
+    var LINES = window.MIH_LINES_CHUNK || (window.MIH_LINES_CHUNK = {});
+    var LINEP = {};
+    function linesChunk(p) { return Math.floor((p - 1) / 40); }
+    function loadLines(p, cb) {
+      var c = linesChunk(p);
+      if (LINES[c]) { cb && cb(); return; }
+      if (LINEP[c]) { if (cb) LINEP[c].push(cb); return; }
+      LINEP[c] = cb ? [cb] : [];
+      var s = document.createElement('script');
+      s.src = 'data/mushaf-lines-c' + c + '.js?v=1';
+      s.onload = s.onerror = function () {
+        var q = LINEP[c] || []; delete LINEP[c];
+        for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { } }
+        paintTx();
+      };
+      document.head.appendChild(s);
+    }
+    function pageLines(p) {
+      var c = LINES[linesChunk(p)];
+      return c ? (c[p] || c[String(p)] || null) : null;
+    }
+    /* the plate's text area, measured from the artwork itself (807x1205 pages) */
+    var TX = { x0: 48 / 807, x1: 757 / 807, y0: 143 / 1205, y1: 1131 / 1205, lines: 15, fs: 34 / 807 };
+    function buildTx() {
+      var fit = q('mvi-fit');
+      if (!fit || q('mvi-tx')) return;
+      var d = document.createElement('div');
+      d.id = 'mvi-tx';
+      d.setAttribute('aria-hidden', 'true');
+      fit.appendChild(d);
+    }
+    function paintTx() {
+      /* OFF until the plate's own line breaks are known: the layout sources publish 15
+         lines and this plate has 16, so the layer lands on the wrong line. Nothing here
+         may draw until that is solved. */
+      return;
+      var d = q('mvi-tx'), stage = q('mvi-stage'), img = visiblePlate();
+      if (!d || !stage || !img) return;
+      var on = st().mode === 'page' && (st().plateZoom || 0) > 1.04;
+      if (!on) { d.style.display = 'none'; d.__p = 0; return; }
+      var p = page();
+      var rows = pageLines(p);
+      if (!rows) { loadLines(p); d.style.display = 'none'; return; }
+      if (d.__p !== p) {
+        d.__p = p;
+        d.innerHTML = rows.map(function (ln) {
+          return '<div class="txl">' + ln.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>';
+        }).join('');
+      }
+      /* sit exactly on the plate: same box, same transform, so pan and zoom carry it */
+      var cell = img.parentNode;
+      if (!cell) return;
+      if (d.parentNode !== cell) cell.appendChild(d);
+      var ow = img.offsetWidth || img.clientWidth, oh = img.offsetHeight || img.clientHeight;
+      if (!ow || !oh) return;
+      var cs = window.getComputedStyle(img);
+      d.style.display = 'block';
+      d.style.left = (img.offsetLeft + TX.x0 * ow) + 'px';
+      d.style.top = (img.offsetTop + TX.y0 * oh) + 'px';
+      d.style.width = ((TX.x1 - TX.x0) * ow) + 'px';
+      d.style.height = ((TX.y1 - TX.y0) * oh) + 'px';
+      d.style.transform = cs.transform && cs.transform !== 'none' ? cs.transform : '';
+      d.style.transformOrigin = '50% 50%';
+      d.style.fontSize = (ow * TX.fs) + 'px';
+      d.style.lineHeight = (((TX.y1 - TX.y0) * oh) / TX.lines) + 'px';
+    }
+
     /* ---------------- the stage: vertical flow ---------------- */
     function flowHTML() {
       var out = '';
