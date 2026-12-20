@@ -3385,6 +3385,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return base + 'p/' + pad3(p) + '.jpg';
   }
   function plateStart() {
+    var mv0 = (MIH.state && MIH.state.mvi) || {};
+    if (mv0.mode === 'flow') return;   /* the flow moves itself; no window over it */
     var st = plateStage(); if (!st) return;
     var cur = document.getElementById('mvi-img'); if (!cur) return;
     var cell = cur.closest ? (cur.closest('.mvi-cell') || cur.parentNode) : cur.parentNode;
@@ -3437,6 +3439,22 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     platePos = 0;
   }
   function plateScroll(dt) {
+    /* vertical (flow) mode: the column is the reader, so the column moves. The old window over the
+       page-mode plate drew the same page twice - once sliding in the window, once in the list behind
+       it - which is the repeat he saw. One page, one motion: scroll the flow itself. */
+    var mv = (MIH.state && MIH.state.mvi) || {};
+    if (mv.mode === 'flow') {
+      var fw = document.getElementById('mvi-flowwrap');
+      if (!fw) return;
+      var blk0 = fw.querySelector('.mvi-blk');
+      var bh = blk0 ? blk0.getBoundingClientRect().height : 0;
+      if (!bh) return;
+      var fmax = fw.scrollHeight - fw.clientHeight;
+      if (fmax > 4 && fw.scrollTop >= fmax - 2) { finish(); return; }
+      var step = (bh / Math.max(1, pageDur)) * dt;
+      fw.scrollTop = fw.scrollTop + step;
+      return;
+    }
     if (!plateOverlay) plateStart();
     if (!plateOverlay) {
       /* never look dead: if the page cannot be taken over, say it in the bar instead of doing nothing */
@@ -3716,6 +3734,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       return;
     }
     MIH._abOn = true; MIH._abPaused = false;
+    /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
+    try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
+    try {
+      var sh = document.getElementById('mp-ayah-sheet'); if (sh) sh.hidden = true;
+      var ac = document.querySelector('.aycard'); if (ac && ac.parentNode) ac.parentNode.removeChild(ac);
+      var mc = document.querySelector('#mvi .mvi-card.on'); if (mc) mc.classList.remove('on');
+    } catch (eCard) { }
     try { resetPage(false); startLoop(); }
     catch (eStart) {
       /* if the loop itself refuses to start, say that and nothing more */
