@@ -23825,25 +23825,30 @@ window.mihTapOk = function (btn, on) {
   }
 
   /* vertical mode: scroll the column at a steady pace, then hand over to the printed page */
-  var raf = null, lastT = 0, pos = 0, scrollKey = '';
+  var raf = null, lastT = 0, pos = 0, scrollKey = '', vel = 0;
   function autoScroll(ts) {
     raf = requestAnimationFrame(autoScroll);
     var st = stage();
     var on = false;
     try { on = !!(MIH.abRunning && MIH.abRunning()) && !(MIH.abPaused && MIH.abPaused()); } catch (e) { }
-    if (!st || layout() !== 'v' || !on) { lastT = 0; return; }
+    if (!st || layout() !== 'v' || !on) { lastT = 0; vel = 0; return; }
     try { if (MIH._abAnim) { MIH._abAnim.cancel(); } } catch (e) { }
     var now = ts || performance.now();
     if (!lastT) { lastT = now; return; }
-    var dt = Math.min(120, now - lastT); lastT = now;
+    var dt = Math.min(50, now - lastT); lastT = now;
     var max = st.scrollHeight - st.clientHeight;
     var key = location.hash + '|' + max;
-    if (key !== scrollKey) { scrollKey = key; pos = st.scrollTop; }
+    if (key !== scrollKey) { scrollKey = key; pos = st.scrollTop; vel = 0; }
     if (st.scrollTop > pos) pos = st.scrollTop;
     if (max > 4 && pos >= max - 2) { lastT = 0; pos = 0; setLayout('h'); return; }
     var mins = 30; try { mins = MIH.abMinutes(); } catch (e) { }
     var perPage = Math.max(1, mins * 3) * 1000;
-    pos += ((max > 0 ? max : 1) / perPage) * dt;
+    /* gimbal (Ahmed, 20 Dec 18:49): one loop, clamped deltaTime, and the speed eased into and out
+       of instead of snapped - start, a speed change and stop feel held rather than stepped. The
+       fraction of a pixel stays in pos and is carried to the next frame. */
+    var target = (max > 0 ? max : 1) / perPage;   /* pixels per millisecond */
+    vel += (target - vel) * (1 - Math.exp(-dt / 160));
+    pos += vel * dt;
     if (pos > max) pos = max;
     st.scrollTop = Math.round(pos);
   }
