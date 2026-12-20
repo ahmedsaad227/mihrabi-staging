@@ -1607,7 +1607,7 @@
         case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
         case 'd-flip-custom': break;
         case 'd-flip': {
-          var _sc = parseInt(el.getAttribute('data-s'), 10) || 0;
+          var _sc = parseInt(b.getAttribute('data-s'), 10) || 0;
           st().flipSec = _sc ? _sc : 0;
           save();
           if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
