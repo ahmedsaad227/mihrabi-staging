@@ -744,7 +744,37 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(function () { toast(T('نُسخت الآية', 'Ayah copied')); }).catch(function () { toast(T('تعذّر النسخ', 'Could not copy')); });
       else toast(T('تعذّر النسخ', 'Could not copy'));
     }
+    /* where the finger landed, so the ayah card can point back at it */
+    var TAPX = null, TAPY = null;
+    function tapAnchor() {
+      var anc = document.getElementById('mvi-tap-anchor');
+      if (!anc) {
+        anc = document.createElement('div');
+        anc.id = 'mvi-tap-anchor';
+        anc.style.cssText = 'position:fixed;width:2px;height:2px;pointer-events:none;left:0;top:0';
+        document.body.appendChild(anc);
+      }
+      anc.style.left = Math.round(TAPX || window.innerWidth / 2) + 'px';
+      anc.style.top = Math.round(TAPY || window.innerHeight / 2) + 'px';
+      return anc;
+    }
+    /* the ayah menu is the app's own card, the one the mushaf had before the paper pages:
+       same rows, same order, same wording. Nothing new is designed here. */
     function openCard(s, a, p) {
+      if (MIH.mpSheetOpen && MIH.mpSheet) {
+        var wrap = document.getElementById('mp-ayah-sheet');
+        if (!wrap) {
+          var d = document.createElement('div');
+          d.innerHTML = MIH.mpSheet();
+          wrap = d.firstElementChild;
+          if (wrap) document.body.appendChild(wrap);
+        }
+        if (wrap) {
+          var anc = tapAnchor();
+          try { MIH.mpSheetOpen(s, a, anc, { x: TAPX, y: TAPY }); } catch (e) { }
+          return;
+        }
+      }
       if (CARD && CARD.s === s && CARD.a === a) { closeCard(); return; }
       CARD = { s: s, a: a, p: p || page() };
       paintMenu();
@@ -1315,6 +1345,7 @@
         if (h.rosette) {
           if (!isFav(h.s, h.a)) { toggleFav(h.s, h.a); S.lastRead = {s:h.s,a:h.a,at:Date.now()}; save(); }
         }
+        TAPX = t.clientX; TAPY = t.clientY;
         openCard(h.s, h.a, h.p);
       }, { passive: true });
       stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
