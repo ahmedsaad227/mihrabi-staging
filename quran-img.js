@@ -1334,7 +1334,7 @@
         var p = firstPageOfSurah(s);
         html += '<button data-mvi="go" data-p="' + p + '"><span>' + esc(surahName(s)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
       }
-      sheet2(T('الفهرس', 'Index'), html + '</div>');
+      sheet2(T('الفهرس', 'Index'), html + '</div>', 'mvi-idx');
     }
     function sheetJuz() {
       var html = '<div class="mvi-list">';

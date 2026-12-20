@@ -1135,6 +1135,10 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
   font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important}
 #mvi .mvi-list button span{color:#FFFFFF !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important;line-height:1.5 !important}
 #mvi .mvi-list button i{color:rgba(255,255,255,.66) !important;opacity:1 !important;font-size:12.5px !important;letter-spacing:0 !important;font-weight:400 !important}
+/* his words (21 Dec): the surah names carry U+06E1 and the system stack drew tofu for it.
+   The index takes the font the Quran tab already renders those names in; nothing outside
+   the index changes. */
+#mvi .mvi-idx .mvi-list button span{font-family:'Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}
 #mvi .mvi-list button.on{border-color:#D7B47A !important;background:rgba(215,180,122,.16) !important}
 #mvi .mvi-go input{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.16) !important;color:#FFFFFF !important}
 #mvi .mvi-hint{color:rgba(255,255,255,.6) !important}
