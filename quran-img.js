@@ -1619,6 +1619,8 @@
           var _sc = parseInt(b.getAttribute('data-s'), 10) || 0;
           st().flipSec = _sc ? _sc : 0;
           save();
+          /* a flip interval is the page view's turn: choosing one brings that view forward */
+          if (st().mode !== 'page') { st().mode = 'page'; save(); closeCard(); setMode(); paint(); }
           if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
           drawDrawer();
           break;
