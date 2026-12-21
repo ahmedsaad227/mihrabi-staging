@@ -1137,6 +1137,10 @@
       root.style.setProperty('--mv-ink', TINT_INK[t]);
       var parts = root.querySelectorAll('.mvi-top,.mvi-bars,.mvi-dw');
       for (var i = 0; i < parts.length; i++) parts[i].style.setProperty('background', TINT_CHROME[t], 'important');
+      /* his rule (21 Dec 08:00): the drawer's ink follows the drawer's own ground - navy on
+         ivory, ivory on navy - so no label can come out white on a light panel. */
+      var GROUND = { navy: 'dark', white: 'light', grey: 'light', sand: 'light', none: 'light' };
+      root.setAttribute('data-ground', GROUND[t] || 'light');
     }
     function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
 

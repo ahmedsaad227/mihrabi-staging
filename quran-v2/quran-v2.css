@@ -1256,3 +1256,30 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
 #mvi[data-tint="sand"] .mvi-cell{background:#F3EAD8 !important}
 #mvi[data-tint="white"] .mvi-cell img,
 #mvi[data-tint="grey"] .mvi-cell img,#mvi[data-tint="sand"] .mvi-cell img{mix-blend-mode:multiply}
+
+/* ---- his rule (21 Dec 08:00): the text follows its own surface ----
+   In light mode the drawer is ivory, so its rows, section headers, switch labels, the back
+   arrow, the X and the caption are navy; in dark mode the drawer is navy and the same things
+   are ivory. One pair of variables, so a row added later cannot come out white on ivory.
+   The pop-ups keep their navy ground in both modes, so their ink is always ivory. */
+#mvi[data-ground="light"]{--dw-bg:#F7EFE6;--dw-ink:#122234;--dw-soft:rgba(18,34,52,.10);--dw-line:rgba(18,34,52,.16);--dw-gold:#8A6A3E;--dw-on-ink:#FFFDFA}
+#mvi[data-ground="dark"]{--dw-bg:#122234;--dw-ink:#F5F0E6;--dw-soft:rgba(255,255,255,.07);--dw-line:rgba(255,255,255,.12);--dw-gold:#D7B47A;--dw-on-ink:#122234}
+#mvi .mvi-dw{background:var(--dw-bg) !important;color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-row{color:var(--dw-ink) !important;border-bottom-color:var(--dw-line) !important}
+#mvi .mvi-dw .dw2-row span{color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-sec{color:var(--dw-gold) !important;background:var(--dw-soft) !important}
+#mvi .mvi-dw .dw2-title{color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-x,#mvi .mvi-dw .dw2-back,#mvi .mvi-dw .dw2-ico{color:var(--dw-gold) !important}
+#mvi .mvi-dw .dw2-switch{border-color:var(--dw-line) !important;background:var(--dw-soft) !important}
+#mvi .mvi-dw .dw2-switch button{color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-switch button.on{background:var(--dw-gold) !important;color:var(--dw-on-ink) !important}
+#mvi .mvi-dw .dw2-chips button{border-color:var(--dw-line) !important;color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-chips button.on{background:var(--dw-gold) !important;color:var(--dw-on-ink) !important;border-color:var(--dw-gold) !important}
+#mvi .mvi-dw .dw2-custom input{border-color:var(--dw-line) !important;background:var(--dw-soft) !important;color:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-custom input::placeholder{color:var(--dw-ink) !important;opacity:.55}
+#mvi .mvi-dw .dw2-sw .dw2-tg{background:var(--dw-line) !important}
+#mvi .mvi-dw .dw2-sw .dw2-tg:after{background:var(--dw-ink) !important}
+#mvi .mvi-dw .dw2-sw .dw2-tg.on{background:var(--dw-gold) !important}
+#mvi .mvi-dw .dw2-sw .dw2-tg.on:after{background:var(--dw-on-ink) !important}
+#mvi .mvi-dw .dw2-sw-dot.on{box-shadow:0 0 0 2px var(--dw-bg) inset !important}
+#mvi .mvi-sheet,#mvi .mvi-card,#mvi .mvi-toast{--mv-ink:#F5F0E6;color:#F5F0E6}
