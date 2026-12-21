@@ -1244,11 +1244,11 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
    with the page and with the zoom instead of sitting over the text. */
 #mvi[data-mode="flow"] .mvi-blk{position:relative}
 #mvi[data-mode="flow"] .mvi-blk::before{content:'';position:absolute;top:0;left:0;right:0;height:var(--mvi-pl-h,100%);
-  border-left:1px solid rgba(156,122,91,.55);border-right:1px solid rgba(156,122,91,.55);pointer-events:none;z-index:2}
-#mvi[data-mode="page"] .mvi-cell::after{content:'';position:absolute;inset:0;border-left:1px solid rgba(156,122,91,.45);
-  border-right:1px solid rgba(156,122,91,.45);pointer-events:none;z-index:2}
+  border-left:1px solid rgba(40,40,40,.55);border-right:1px solid rgba(40,40,40,.55);pointer-events:none;z-index:2}
+#mvi[data-mode="page"] .mvi-cell::after{content:'';position:absolute;inset:0;border-left:1px solid rgba(40,40,40,.55);
+  border-right:1px solid rgba(40,40,40,.55);pointer-events:none;z-index:2}
 :root[data-theme="dark"] #mvi[data-mode="flow"] .mvi-blk::before,
-:root[data-theme="dark"] #mvi[data-mode="page"] .mvi-cell::after{border-left-color:rgba(215,180,122,.42);border-right-color:rgba(215,180,122,.42)}
+:root[data-theme="dark"] #mvi[data-mode="page"] .mvi-cell::after{border-left-color:rgba(235,226,206,.55);border-right-color:rgba(235,226,206,.55)}
 
 /* the colour he picks paints the paper under the plate; the ink is laid over it untouched */
 #mvi .mvi-pl{background:transparent}

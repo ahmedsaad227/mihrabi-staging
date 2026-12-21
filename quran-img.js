@@ -768,7 +768,7 @@
          outside it and leaves every glyph about 24 plate px inside the screen edge. The height
          cap keeps the page whole: if filling the width would run past the screen, the page fits
          by height instead. */
-      var INNER = 0.815;
+      var INNER = 0.858;
       var fit = Math.min(sw / (PLATE_W * INNER), sh / PLATE_H);
       if (z <= 1.001) {
         /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
