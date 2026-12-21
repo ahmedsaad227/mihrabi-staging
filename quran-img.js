@@ -574,10 +574,11 @@
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
     /* ---------------- the one plate size for the page view ----------------
-       his words (21 Dec 22:53): «في الافقي قصلي الفراغ الابيض اللي فوق واللي تحت» - in the page
-       view the plate covers the whole screen height, no white band above or below, the width
-       follows the plate's own ratio (never stretched) and the sides are cut equally. The vertical
-       view keeps its own size and is not touched. One rule, one number: this function writes
+       his words (22 Dec 00:36): the printed frame takes the largest size the screen allows with no
+       cut on any side - the whole frame visible, the plate never stretched - and whatever is left
+       around it is the app's own paper, not white. The plates carry no margin outside the frame,
+       so the frame is the whole image and fitting the image is fitting the frame. The vertical view
+       keeps its own size and is not touched. One rule, one number: this function writes
        --mvi-pagew and app.js keeps no copy. */
     function pageFit(stage, img) {
       stage = stage || q('mvi-stage');
@@ -587,9 +588,9 @@
       if (!n) { var cur = q('mvi-img'); if (cur && cur.naturalWidth) n = { w: cur.naturalWidth, h: cur.naturalHeight }; }
       if (!n) n = natSize(page());
       var sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
-      var h = sh;
-      var w = h * n.w / n.h;
-      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: 0, n: n };
+      var w = Math.min(sw, sh * n.w / n.h);
+      var h = w * n.h / n.w;
+      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), n: n };
     }
     function pageSize(stage, p) { return pageFit(stage, q('mvi-img')) || { w: 0, h: 0, x: 0, y: 0 }; }
     function fitImg(img, p) {

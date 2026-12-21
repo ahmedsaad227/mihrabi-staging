@@ -26372,8 +26372,17 @@ window.MP_NOFIT = 1;
     var top = document.querySelector('.mvi-top');
     if (top) top.style.setProperty('background', 'transparent', 'important');
     var st2 = document.getElementById('mvi-stage');
-    /* page mode: the surround is the plate's own paper, so the page reads as a page on a page */
-    if (st2) { st2.style.setProperty('background', '#FFFFFF', 'important'); }
+    /* page mode: the surround is the app's paper, never white - and in the dark theme it is the
+       dark screen itself, not a lit sheet around a dark page (his word, 22 Dec 00:36) */
+    if (st2) {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var paper = dark ? '#0B1622' : PAPER;
+      st2.style.setProperty('background', paper, 'important');
+      /* the cell must not paint its own sheet: with the paper around it, a white cell would either
+         show as white or (multiplied) swallow a white page in the dark theme */
+      var cell0 = document.querySelector('#mvi .mvi-cell');
+      if (cell0) cell0.style.setProperty('background', 'transparent', 'important');
+    }
     /* one plate width everywhere: exactly the width the page view gives the plate,
        min(stage width, stage height x 843/1140). vertical mode reads the same number. */
     if (st2 && root) {
