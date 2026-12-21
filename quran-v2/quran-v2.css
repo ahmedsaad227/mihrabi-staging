@@ -780,7 +780,9 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 
 /* stage: page mode and vertical mode live side by side in the same box, so a
    mode switch is a visibility change, never a rebuild */
-#mvi .mvi-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;padding:6px;touch-action:manipulation}
+/* his word (21 Dec 07:56) «وشيل التكبير و التصغير للصفحه»: two fingers do nothing on the printed page.
+   manipulation still allowed the browser's own pinch-zoom; pan-y does not. */
+#mvi .mvi-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;padding:6px;touch-action:pan-y!important}
 #mvi .mvi-fit{position:relative;width:100%;height:100%;overflow:hidden}
 #mvi .mvi-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0;
   opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .16s linear;will-change:transform}
