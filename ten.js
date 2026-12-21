@@ -306,13 +306,8 @@
     var h = _more.apply(this, arguments);
     try {
       var box = '<div class="ten-keep" style="margin:0 0 12px"><input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('دوّر على شاشة…', 'Find a screen…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit"></div>' +
-        '<div id="ten-more-res" class="ten-keep" style="display:none"></div>';
-      var t = h.indexOf('المزيد');
-      var i = t >= 0 ? h.indexOf('</div>', t) : -1;
-      if (i < 0) i = h.indexOf('>');
-      i = h.indexOf('>', i) + 1;
-      if (i <= 0) return h;
-      return h.slice(0, i) + box + h.slice(i);
+        '<div id="ten-more-res" style="display:none"></div></div>';
+      return underHead(h, 'ten-more-slot', box);
     } catch (e) { return h; }
   };
   document.addEventListener('input', function (e) {
