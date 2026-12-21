@@ -26185,7 +26185,7 @@ window.MP_NOFIT = 1;
          own printed frame rule closing the page on the left and right. Same fill as the vertical
          view (0.858 of the screen width), capped by the stage height so a wide screen still
          shows the whole plate. */
-      var pwp = Math.min(document.documentElement.clientWidth / 0.858, st2.clientHeight * nw0 / nh0);
+      var pwp = Math.min(st2.clientWidth / 0.858, st2.clientHeight * nw0 / nh0);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
