@@ -20097,18 +20097,45 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
         } catch (e) { }
       }, 3000);
     });
+      /* a worker left by an older build can keep serving the old page: ask it to update for as long
+         as this tab is open, and if it will not, offer the one URL it cannot answer from its cache -
+         index.html?hb=... goes straight to the network, so the current app.js always lands */
+      function controllerBuild() {
+        var u = (navigator.serviceWorker.controller || {}).scriptURL || '';
+        return (String(u).match(/[?&]v=([0-9a-f]{8})/) || [])[1] || '';
+      }
+      var seen = controllerBuild();
+      if (seen && MIH_BUILD && seen !== MIH_BUILD) {
+        var tries2 = 0;
+        (function again() {
+          try {
+            sw.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { try { return r.update(); } catch (e) { return null; } }));
+            }).catch(function () { });
+          } catch (e) { }
+          if (controllerBuild() !== MIH_BUILD) MIH.showRepairBar();
+          if (controllerBuild() !== MIH_BUILD) setTimeout(again, 20000);
+        })();
+      }
+
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       /* a new worker has taken over: reload once, so the page, app.js and the
          reader are all the new build without him clearing anything */
-      try {
-        if (navigator.serviceWorker.controller && !sessionStorage.getItem('mih.reloaded')) {
-          sessionStorage.setItem('mih.reloaded', '1');
-          setTimeout(function () { location.reload(); }, 80);
-        }
-      } catch (e) { }
+      /* a new worker has taken over: let it, and let the next navigation use it. Never reload the
+         page under him mid-read - a surprise reload on a mushaf page is worse than one more load. */
       if (MIH.updateReady) MIH.showUpdateBar();
     });
   }
+  /* the same bar, but its button goes to the URL the stale worker has to pass to the network */
+  MIH.showRepairBar = function () {
+    if (document.getElementById('repair-bar') || document.getElementById('update-bar')) return;
+    var el = document.createElement('div');
+    el.id = 'repair-bar';
+    el.className = 'update-bar';
+    el.innerHTML = '<span>' + MIH.esc(MIH.t('updateReady')) + '</span>' +
+      '<a class="btn btn-sm" href="' + MIH.esc(new URL('index.html?hb=' + Date.now(), location.href).href) + '">' + MIH.esc(MIH.t('updateNow')) + '</a>';
+    document.body.appendChild(el);
+  };
   MIH.showUpdateBar = function () {
     if (document.getElementById('update-bar')) return;
     var el = document.createElement('div');
