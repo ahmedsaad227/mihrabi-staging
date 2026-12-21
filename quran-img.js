@@ -1202,6 +1202,10 @@
       var bmN = (S.bookmarks || []).length;
       var autoOn = !!v.auto;
       d.innerHTML =
+        /* his words (21 Dec 07:02): a small logo at the top of the drawer that takes him home.
+           The asset is the app's own, untouched; the whole area is the button. */
+        '<div class="mvi-dhome"><button data-mvi="d-home" aria-label="' + esc(T('الرئيسية', 'Home')) + '">' +
+        '<img src="icon-512.png" alt="" width="512" height="512" decoding="async"></button></div>' +
         '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('العرض', 'View')) + '</h4>' +
@@ -1615,7 +1619,17 @@
         case 'a-next': autoAdvance(1); break;
         case 'a-minus': autoMin(-1); break;
         case 'a-plus': autoMin(1); break;
-        case 'd-index': sheetIndex(); break;
+        case 'd-index':
+          /* his words (21 Dec 07:02): the drawer's index is the app's own index view, and a
+             surah chosen there comes back to this page, in this view. */
+          MIH._mviIdx = { mode: st().mode, page: page() };
+          closeDrawer();
+          if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
+          break;
+        case 'd-home':
+          closeDrawer();
+          if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
+          break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
@@ -2055,6 +2069,25 @@
       } catch (e) { }
     };
     MIH.mushafAutoStop = function () { try { autoPause(); } catch (eSt) { } };
+    /* coming back from the app's own index: the surah he picked opens on the plate, in the
+       view he was reading in, not on the home screen */
+    document.addEventListener('click', function (e) {
+      var ret = MIH._mviIdx; if (!ret) return;
+      var t = e.target && e.target.closest ? e.target.closest('[data-to]') : null; if (!t) return;
+      var to = t.getAttribute('data-to') || '', pg = 0;
+      var m = to.match(/^#\/quran\/(\d+)(?:\/(\d+))?$/);
+      if (m) {
+        var sq = parseInt(m[1], 10) || 1;
+        pg = m[2] ? pageForAyah(sq, parseInt(m[2], 10) || 1) : firstPageOfSurah(sq);
+      } else {
+        var mf = to.match(/^#\/mushaf\/(\d+)$/); if (mf) pg = parseInt(mf[1], 10) || 0;
+      }
+      if (!pg) return;
+      e.preventDefault(); e.stopPropagation();
+      MIH._mviIdx = null;
+      var v = st(); v.mode = ret.mode === 'flow' ? 'flow' : 'page'; v.page = pg; S.mushafImgPage = pg; save();
+      if (window.MIH && MIH.go) MIH.go('#/mushaf-img'); else location.hash = '#/mushaf-img';
+    }, true);
     /* where an ayah's words actually sit on screen: the card is anchored to the ayah's
        last line, right-aligned to it, and never to the whole page box */
     MIH.ayahScreenBox = function (s, a, p) {

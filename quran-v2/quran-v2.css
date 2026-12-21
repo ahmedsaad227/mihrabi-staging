@@ -838,6 +838,11 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 /* sheets inside the reader */
 #mvi .mvi-sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:#122234;border-top:1px solid var(--mv-gold);border-radius:16px 16px 0 0;z-index:30;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .18s ease}
 #mvi .mvi-sheet.on{transform:none}
+/* the drawer's logo: the app's own asset, small, the whole area tappable (his words 21 Dec 07:02) */
+#mvi .mvi-dhome{display:flex;justify-content:center;padding:10px 0 0}
+#mvi .mvi-dhome button{background:transparent;border:0;padding:8px 26px;border-radius:16px;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent}
+#mvi .mvi-dhome img{width:46px;height:46px;display:block;border-radius:12px}
+#mvi .mvi-dhome button:active{background:rgba(215,180,122,.12)}
 #mvi .mvi-sh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid rgba(215,180,122,.18);flex:0 0 auto}
 #mvi .mvi-sh b{font-size:15px}
 #mvi .mvi-sb{overflow-y:auto;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
