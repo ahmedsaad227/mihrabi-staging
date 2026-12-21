@@ -1243,12 +1243,8 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
    text column and a thin line runs down each edge, drawn as part of the page so it moves
    with the page and with the zoom instead of sitting over the text. */
 #mvi[data-mode="flow"] .mvi-blk{position:relative}
-#mvi[data-mode="flow"] .mvi-blk::before{content:'';position:absolute;top:0;left:0;right:0;height:var(--mvi-pl-h,100%);
-  border-left:1px solid rgba(40,40,40,.55);border-right:1px solid rgba(40,40,40,.55);pointer-events:none;z-index:2}
-#mvi[data-mode="page"] .mvi-cell::after{content:'';position:absolute;inset:0;border-left:1px solid rgba(40,40,40,.55);
-  border-right:1px solid rgba(40,40,40,.55);pointer-events:none;z-index:2}
-:root[data-theme="dark"] #mvi[data-mode="flow"] .mvi-blk::before,
-:root[data-theme="dark"] #mvi[data-mode="page"] .mvi-cell::after{border-left-color:rgba(235,226,206,.55);border-right-color:rgba(235,226,206,.55)}
+/* his words (21 Dec 07:47): «الفرام البسيط الجانبي» — the plate's own printed frame rule sits at the
+   page edge at this fill in both views, and it joins the top and bottom bands by itself. No drawn line. */
 
 /* the colour he picks paints the paper under the plate; the ink is laid over it untouched */
 #mvi .mvi-pl{background:transparent}
