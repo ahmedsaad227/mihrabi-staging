@@ -1126,11 +1126,7 @@
         '<div class="dw2-list">' +
         row('d-marks', T('العلامات المرجعية', 'Bookmarks'), I.mark) +
         sw('d-markcolor', T('تلوين العلامات المرجعية', 'Colour the bookmarks'), !!v.marks, I.brush) +
-        '</div>' +
-        /* staging only: one plain row that opens the diagnostic sheet, so what the app
-           actually carries can be read on the phone instead of guessed at */
-        '<div class="dw2-sec">' + esc(T('تشخيص', 'Diagnostic')) + '</div>' +
-        '<div class="dw2-list">' + row('d-diag', T('تشخيص التطبيق', 'App diagnostic'), I.rows) + '</div>';
+        '</div>';
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { none: T('كما هو', 'As printed'), navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
