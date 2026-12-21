@@ -2492,6 +2492,10 @@ html:root:root .sp3-by,html:root:root .sp3-by *{background:transparent!important
 #splash .sp3-logo{width:min(44vw,190px)!important}
 #splash .sp3-name{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.25;margin-top:18px;color:#0F4A38;opacity:0;animation:sp3Fade 1s .7s ease forwards}
 #splash .sp3-en{font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;margin-top:2px;padding-left:.42em;color:#8A6A1A;opacity:0;animation:sp3Fade 1s .9s ease forwards}
+/* splash v125 (his words 21 Dec 06:59): the logo and the name only, and it is over in under a second */
+#splash{transition:opacity .3s ease}
+#splash .sp3-logo{animation:sp3In .34s .04s cubic-bezier(.2,.8,.2,1) forwards}
+#splash .sp3-name{animation:sp3Fade .3s .16s ease forwards}
 #splash .sp3-by{font-weight:700!important;font-size:19px!important;bottom:8vh!important}
 html:root:root #splash .sp3-by,html:root:root #splash .sp3-by *{color:#3F3008!important}
 html:root:root #splash .sp3-by i{background:#B8902F!important}
@@ -2986,8 +2990,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="e29d0158">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=e29d0158">
+<script src="data/rub.js"></script><meta name="mih-build" content="3053e6ad">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=3053e6ad">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3155,10 +3159,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=e29d0158" defer></script>
+<script src="app.js?v=3053e6ad" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=e29d0158" defer></script>
+<script src="quran-v2/quran-v2.js?v=3053e6ad" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3814,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=e29d0158"></script>
+<script src="quran-img.js?v=3053e6ad"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=e29d0158"></script>
+<script src="tajweed-check.js?v=3053e6ad"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.

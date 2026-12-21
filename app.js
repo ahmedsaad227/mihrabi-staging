@@ -15695,15 +15695,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     if (document.getElementById('splash') || !document.body) return;
     var d = document.createElement('div'); d.id = 'splash'; d.setAttribute('role', 'presentation');
     var B = (window.MIH && MIH.BRAND) || { ar: 'محرابي', en: 'MIHRABI', by: '' };
+    /* his words (21 Dec, 06:59): «عدل الدخله خليها الشعار والاسم بس» — the logo and the
+       app's name, nothing else: no latin wordmark, no byline. */
     d.innerHTML = '<img class="sp3-logo" src="icon-512.png" alt="' + B.en + '" width="512" height="512" decoding="async">' +
-      '<div class="sp3-name" lang="ar">' + B.ar + '</div><div class="sp3-en">' + B.en + '</div>' +
-      (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '');
+      '<div class="sp3-name" lang="ar">' + B.ar + '</div>';
     document.body.appendChild(d);
     var gone = false;
-    function out() { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 600); }
+    function out() { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); }
     d.addEventListener('click', out);
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(out, rm ? 1800 : 3200); /* a gentle entrance, then it fades; tap anywhere to skip */
+    setTimeout(out, rm ? 650 : 820); /* his words: under a second, then the app; tap anywhere to skip */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
