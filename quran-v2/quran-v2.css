@@ -1283,3 +1283,15 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
 #mvi .mvi-dw .dw2-sw .dw2-tg.on:after{background:var(--dw-on-ink) !important}
 #mvi .mvi-dw .dw2-sw-dot.on{box-shadow:0 0 0 2px var(--dw-bg) inset !important}
 #mvi .mvi-sheet,#mvi .mvi-card,#mvi .mvi-toast{--mv-ink:#F5F0E6;color:#F5F0E6}
+
+/* ---- كحلي night mode: ink, paper and ornament set separately (21 Dec 08:06) ----
+   His words: the paper goes navy, the ink goes ivory, and the ornament stays the gold he knows
+   with its fine lines and small marks still reading as ornament. So the plate is not flipped as
+   one picture. The plate itself is turned over for the ground and the ink (invert), and a second
+   copy of the same plate is laid over it with hue and saturation only - mix-blend-mode: color -
+   so the ornament keeps its own warm hue and the inverted plate keeps the structure. */
+#mvi[data-tint="navy"] .mvi-pl,#mvi[data-tint="navy"] .mvi-cell{position:relative;isolation:isolate}
+#mvi[data-tint="navy"] .mvi-pl img,#mvi[data-tint="navy"] .mvi-cell img{filter:invert(1) brightness(1.05) contrast(1.03);mix-blend-mode:normal}
+#mvi[data-tint="navy"] .mvi-pl::after,#mvi[data-tint="navy"] .mvi-cell::after{content:'';position:absolute;inset:0;
+  background-image:var(--nv-plate);background-size:contain;background-position:center;background-repeat:no-repeat;
+  filter:saturate(3);mix-blend-mode:color;pointer-events:none;z-index:2}

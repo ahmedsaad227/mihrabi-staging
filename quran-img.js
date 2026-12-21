@@ -246,6 +246,7 @@
     }
     function putImg(el, p) {
       getURL(p).then(function (u) { setPlate(el, p, u); });
+      try { if (st().tint === 'navy') nightPlates(); } catch (eN) { }
     }
 
     /* ---------------- the download queue (same shape as the audio one) ------- */
@@ -1143,7 +1144,19 @@
       var GROUND = { navy: 'dark', white: 'light', grey: 'light', sand: 'light', none: 'light' };
       root.setAttribute('data-ground', GROUND[t] || 'light');
     }
-    function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
+    /* كحلي needs a second copy of each plate to keep the ornament warm: the copy is the same
+       file, named per plate, so nothing is redrawn or re-encoded. */
+    function nightPlates() {
+      var navy = st().tint === 'navy';
+      var els = document.querySelectorAll('#mvi .mvi-pl, #mvi .mvi-cell');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i], im = el.querySelector('img');
+        if (!navy) { try { el.style.removeProperty('--nv-plate'); } catch (e0) { } continue; }
+        var src = im && (im.getAttribute('src') || '');
+        if (src) { try { el.style.setProperty('--nv-plate', 'url("' + src + '")'); } catch (e1) { } }
+      }
+    }
+    function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); try { nightPlates(); } catch (eN) { } }
 
     /* ---------------- sheets inside the reader ---------------- */
     function sheetDiag() {
