@@ -573,25 +573,41 @@
       PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
-    function pageSize(stage, p) {
-      var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
-      var fitHeight = h / n.h;
-      /* his words (21 Dec 07:25): أفقي sits exactly like رأسي - the page fills to its text
-         column, the ornamental sides are out and the plate's own frame rule closes each edge.
-         Same fraction as the vertical fill, so the two views sit at the same width. */
-      /* his words (21 Dec 17:11): no empty band above or below in أفقي. When filling the width
-         would leave the plate shorter than the screen, fill the height instead and let the
-         ornamental sides go off-screen; a screen wider than the page keeps the whole plate. */
-      var wfit = w / (n.w * 0.858);
-      var fitWhole = ((wfit * n.h) <= h) ? fitHeight : Math.min(wfit, fitHeight);
-      var iw = n.w * fitWhole, ih = n.h * fitWhole;
-      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2)};
+    /* ---------------- the one plate size for the page view ----------------
+       his words (21 Dec 22:31): «الصفحه كبيره جدا مش زي الاول» - the plate had gone full-bleed
+       and the header sat on top of the page. It is drawn as tall as the stage less a 64px band
+       above and below, the width follows the plate's own ratio, and the cell centres it: the page
+       sits inside its frame with the band above it for the surah name, the page number and the
+       menu. One rule, one number: this function writes --mvi-pagew, and app.js keeps no copy. */
+    var PAGE_BAND = 64;
+    function pageFit(stage, img) {
+      stage = stage || q('mvi-stage');
+      if (!stage) return null;
+      var n = null;
+      if (img && img.naturalWidth) n = { w: img.naturalWidth, h: img.naturalHeight };
+      if (!n) { var cur = q('mvi-img'); if (cur && cur.naturalWidth) n = { w: cur.naturalWidth, h: cur.naturalHeight }; }
+      if (!n) n = natSize(page());
+      var sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
+      /* the app draws inside its own root zoom (a scrollbar-free fit), so the 64px band he sees
+         is taken back into layout pixels here */
+      var sr = stage.getBoundingClientRect();
+      var zf = (sr.width && sw) ? (sr.width / sw) : 1;
+      var band = PAGE_BAND / zf;
+      var h = Math.max(0, sh - band * 2);
+      var w = h * n.w / n.h;
+      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), band: band, zoom: zf, n: n };
     }
+    function pageSize(stage, p) { return pageFit(stage, q('mvi-img')) || { w: 0, h: 0, x: 0, y: 0 }; }
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      var box = pageSize(stage,p);
-      img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
+      var box = pageFit(stage, img);
+      if (!box || !box.w) return;
+      /* the number lives in one custom property: the page CSS applies it, so the plate cannot be
+         sized by two different rules again */
+      var root = q('mvi');
+      if (root) root.style.setProperty('--mvi-pagew', box.w.toFixed(1) + 'px');
+      img.style.width = box.w.toFixed(1) + 'px'; img.style.height = box.h.toFixed(1) + 'px';
       img.style.transform = '';
     }
     function applyFit() {
@@ -1872,6 +1888,8 @@
     /* the menu in app.js asks for a repaint when it opens and closes, so the highlight
        follows the selection without the reader knowing anything about the card */
     MIH.mviRepaint = function () { try { paintMarks(); } catch (e) { } };
+    /* the one plate fit: app.js asks for it instead of computing a width of its own */
+    MIH.mviPageFit = function () { try { applyFit(); } catch (e) { } };
     /* the auto-scroll run needs to change view by itself: page -> continuous and back */
     MIH.mushafImgMode = function (m) {
       try {
