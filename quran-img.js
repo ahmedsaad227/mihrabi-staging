@@ -324,6 +324,8 @@
         '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
+        '<div class="mvi-mtop" id="mvi-mtop" aria-hidden="true"></div>' +
+        '<div class="mvi-mfoot" id="mvi-mfoot" aria-hidden="true"></div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
         '<button class="mvi-seg" data-mvi="seg" data-seg="surah"><span></span></button>' +
@@ -375,6 +377,13 @@
       root.setAttribute('data-mode', v.mode);
       root.setAttribute('data-tint', v.tint);
       applyTint(root, v.tint);
+      /* the paper margins carry the page's own labels - surah and juz above, the page number below -
+         so the space around the frame reads as a mushaf margin, not as empty space (22 Dec 01:02) */
+      var mt = q('mvi-mtop'), mf = q('mvi-mfoot');
+      if (mt) mt.textContent = surahName(inf.s) + ' \u00b7 ' + juzName(inf.j);
+      if (mf) mf.textContent = ar(p);
+      if (lastPainted && lastPainted !== p) zReset();
+      lastPainted = p;
       var su = q('mvi-sura'), sub = q('mvi-sub');
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
@@ -462,6 +471,7 @@
       stopFlowAuto(); cancelPageTurn();
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
+      if (v.mode !== 'page') zReset();
       if (v.mode === 'flow') {
         ensureFlow();
         var f = flowBox();
@@ -603,7 +613,9 @@
       var root = q('mvi');
       if (root) root.style.setProperty('--mvi-pagew', box.w.toFixed(1) + 'px');
       img.style.width = box.w.toFixed(1) + 'px'; img.style.height = box.h.toFixed(1) + 'px';
-      img.style.transform = '';
+      /* the fit owns the size, the zoom owns the transform: a fit that runs while he is zoomed
+         (the 700ms refresh in app.js) must not throw his zoom away */
+      if (img === q('mvi-img') && Z.s > 1) zApply(); else img.style.transform = '';
     }
     function applyFit() {
       var a = q('mvi-img'), b = q('mvi-img2');
@@ -1576,12 +1588,56 @@
     /* ---------------- touch: swipe and tap ----------------
        His word (21 Dec 07:56): the page does not zoom, so there is no pinch, no two-finger drag
        and no double tap to come back from a zoom. One finger scrolls and swipes, one tap acts. */
+    /* ---------------- pinch zoom, page view only ----------------
+       his word (22 Dec 01:02): two fingers zoom and pan the page, and the zoom must never break the
+       turn or the menu - so at 1x one finger still swipes and taps, and a second finger is what
+       turns a gesture into a zoom. The plate keeps its fitted width; only a transform moves it. */
+    var Z = { s: 1, x: 0, y: 0 }, PZ = null, PAN = null, lastPainted = 0;
+    function zImg() { return q('mvi-img'); }
+    function zStage() { return q('mvi-stage'); }
+    function zClamp() {
+      var im = zImg(), stg = zStage(); if (!im || !stg) return;
+      var mx = Math.max(0, (im.offsetWidth * Z.s - stg.clientWidth) / 2);
+      var my = Math.max(0, (im.offsetHeight * Z.s - stg.clientHeight) / 2);
+      Z.x = Math.min(mx, Math.max(-mx, Z.x));
+      Z.y = Math.min(my, Math.max(-my, Z.y));
+    }
+    function zApply() {
+      var im = zImg(); if (!im) return;
+      if (Z.s <= 1.01) { Z.s = 1; Z.x = 0; Z.y = 0; }
+      var root = q('mvi'); if (root) root.setAttribute('data-zoomed', Z.s > 1 ? '1' : '0');
+      if (Z.s === 1) { im.style.transform = ''; im.style.transformOrigin = ''; return; }
+      zClamp();
+      im.style.transformOrigin = 'center center';
+      im.style.transform = 'translate3d(' + Z.x.toFixed(1) + 'px,' + Z.y.toFixed(1) + 'px,0) scale(' + Z.s.toFixed(3) + ')';
+    }
+    function zReset() { PZ = null; PAN = null; Z.s = 1; Z.x = 0; Z.y = 0; zApply(); }
+    function pinchStart(e) {
+      if (e.touches.length < 2) return;
+      var a = e.touches[0], b = e.touches[1];
+      PZ = { d: Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)), s: Z.s };
+    }
+    function pinchMove(e) {
+      if (!PZ || !PZ.d || e.touches.length < 2) return;
+      var a = e.touches[0], b = e.touches[1];
+      var d = Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2));
+      Z.s = Math.min(4, Math.max(1, PZ.s * d / PZ.d));
+      zApply();
+    }
+    function panStart(e) { var t = e.touches[0]; PAN = { x: t.clientX, y: t.clientY, ox: Z.x, oy: Z.y }; }
+    function panMove(e) {
+      if (!PAN || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      Z.x = PAN.ox + (t.clientX - PAN.x); Z.y = PAN.oy + (t.clientY - PAN.y);
+      zApply();
+    }
     function bindTouch(stage) {
       var x0 = null, y0 = null, moved = false, axis = '', interruptedFlow = false, pausedThisTouch = false;
       stage.addEventListener('touchstart', function (e) {
         pausedThisTouch = false;
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); return; }
+        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode === 'page') pinchStart(e); if (st().mode==='flow' && st().autoRun) autoPause(); return; }
+        if (st().mode === 'page' && Z.s > 1) { x0 = null; panStart(e); return; }
         /* his rule: the turn stops the instant he touches the page, and it stays stopped -
            the finger that stopped it must not toggle it straight back on when it lifts */
         pausedThisTouch = !!st().autoRun;
@@ -1591,6 +1647,8 @@
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
+        if (st().mode === 'page' && e.touches.length === 2) { pinchMove(e); return; }
+        if (st().mode === 'page' && Z.s > 1 && e.touches.length === 1) { panMove(e); return; }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
@@ -1601,7 +1659,8 @@
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
-        if (e.touches.length) return;
+        if (e.touches.length) { return; }
+        if (st().mode === 'page' && (PZ || Z.s > 1)) { PZ = null; PAN = null; zApply(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;

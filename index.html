@@ -2990,8 +2990,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="e76c2a1a">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=e76c2a1a">
+<script src="data/rub.js"></script><meta name="mih-build" content="fd87628a">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=fd87628a">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3170,10 +3170,10 @@ Promise.all(jobs).then(go,go);
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=e76c2a1a" defer></script>
+<script src="app.js?v=fd87628a" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=e76c2a1a" defer></script>
+<script src="quran-v2/quran-v2.js?v=fd87628a" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3825,10 +3825,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=e76c2a1a"></script>
+<script src="quran-img.js?v=fd87628a"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=e76c2a1a"></script>
+<script src="tajweed-check.js?v=fd87628a"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4232,6 +4232,17 @@ body:has(#mvi[data-mode="page"]) #mih-ab-mini{bottom:calc(env(safe-area-inset-bo
    dark theme it is the dark screen, not a lit sheet around a dark page (his word, 22 Dec 00:36) */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#F7F1E4 !important}
 html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#0B1622 !important}
+/* the paper margins carry the page's own labels, so the space reads as a mushaf margin */
+#mvi[data-mode="page"] .mvi-mtop,#mvi[data-mode="page"] .mvi-mfoot{position:absolute;left:0;right:0;
+  text-align:center;pointer-events:none;z-index:3;font:600 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.2px;color:#244B69}
+#mvi[data-mode="page"] .mvi-mtop{top:10px}
+#mvi[data-mode="page"] .mvi-mfoot{bottom:10px;color:#B08D4F;font-size:12.5px}
+html[data-theme="dark"] #mvi[data-mode="page"] .mvi-mtop{color:#E8C888}
+html[data-theme="dark"] #mvi[data-mode="page"] .mvi-mfoot{color:#D7B47A}
+#mvi[data-mode="flow"] .mvi-mtop,#mvi[data-mode="flow"] .mvi-mfoot{display:none !important}
+/* zoomed, there is no margin to label: the plate is what he is looking at */
+#mvi[data-zoomed="1"] .mvi-mtop,#mvi[data-zoomed="1"] .mvi-mfoot{opacity:0 !important;transition:opacity .15s linear}
 /* the cell is the plate's own box: it never paints a sheet of its own, and the plate is never
    multiplied into it, so a white page stays a white page on either ground */
 #mvi[data-mode="page"] .mvi-cell{background:transparent !important}
@@ -4365,8 +4376,8 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   else start();
 })();
 </script>
-<script src="ten.js?v=e76c2a1a" defer></script>
-<script src="ten2.js?v=e76c2a1a" defer></script>
+<script src="ten.js?v=fd87628a" defer></script>
+<script src="ten2.js?v=fd87628a" defer></script>
 </body>
 
 
