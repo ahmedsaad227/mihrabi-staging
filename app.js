@@ -20058,7 +20058,10 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
             /* only a worker from a different build is an update: the same build reinstalling
                itself must not raise the "new version" bar */
             var cur = (navigator.serviceWorker.controller || {}).scriptURL || '';
-            if (nw.state === 'installed' && cur && nw.scriptURL && nw.scriptURL !== cur) MIH.updateReady = true;
+            /* the worker carries the build it belongs to; a worker of the build this page is
+               already running is not news, so no bar for it */
+            var nb = (String(nw.scriptURL || '').match(/[?&]v=([0-9a-f]{8})/) || [])[1] || '';
+            if (nw.state === 'installed' && cur && nw.scriptURL && nw.scriptURL !== cur && nb && nb !== MIH_BUILD) MIH.updateReady = true;
           });
         });
       }).catch(retry);
