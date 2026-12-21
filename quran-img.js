@@ -1551,11 +1551,15 @@
        His word (21 Dec 07:56): the page does not zoom, so there is no pinch, no two-finger drag
        and no double tap to come back from a zoom. One finger scrolls and swipes, one tap acts. */
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, axis = '', interruptedFlow = false;
+      var x0 = null, y0 = null, moved = false, axis = '', interruptedFlow = false, pausedThisTouch = false;
       stage.addEventListener('touchstart', function (e) {
+        pausedThisTouch = false;
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
         if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); return; }
-        if (st().autoRun) autoPause();          /* his rule: the turn stops the instant he touches the page */
+        /* his rule: the turn stops the instant he touches the page, and it stays stopped -
+           the finger that stopped it must not toggle it straight back on when it lifts */
+        pausedThisTouch = !!st().autoRun;
+        if (pausedThisTouch) autoPause();
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
@@ -1581,6 +1585,7 @@
           }
           return;
         }
+        if (pausedThisTouch) { pausedThisTouch = false; return; }
         if (interruptedFlow) return;
         tapAt(t);
       }, { passive: true });
@@ -1626,7 +1631,7 @@
           openCard(h.s, h.a, h.p);
           return true;
       }
-      stage.addEventListener('touchcancel', function () { x0 = null; }, { passive: true });
+      stage.addEventListener('touchcancel', function () { x0 = null; pausedThisTouch = false; }, { passive: true });
     }
 
     /* ---------------- auto page turn ----------------
