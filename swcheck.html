@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>swcheck</title>
+<pre id="out">running</pre>
+<script>
+(async function(){
+  var o=[];
+  try{
+    var rs = await navigator.serviceWorker.getRegistrations();
+    o.push('registrations=' + rs.length);
+    rs.forEach(function(r,i){ var w=r.active||r.waiting||r.installing; o.push('reg'+i+' scope='+r.scope+' script='+((w||{}).scriptURL||'none')+' state='+((w||{}).state||'-')); });
+    o.push('controller=' + ((navigator.serviceWorker.controller||{}).scriptURL||'none'));
+  }catch(e){ o.push('reg-error='+e); }
+  try{ var ks = await caches.keys(); o.push('caches=' + ks.join(',')); }catch(e){ o.push('cache-error='+e); }
+  try{ var j = await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json(); o.push('server_build='+j.build); }catch(e){}
+  document.getElementById('out').textContent = 'SWCHECK ' + o.join(' | ');
+})();
+</script>
