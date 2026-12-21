@@ -144,6 +144,106 @@
     }
   });
 
+
+  /* ---- the last few searches, as chips under the box ---- */
+  function searches() {
+    var a = MIH.state.tenSearches;
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x; }) : [];
+  }
+  function remember(q) {
+    q = String(q || '').trim();
+    if (q.length < 2) return;
+    var a = searches().filter(function (x) { return x !== q; });
+    a.unshift(q);
+    MIH.state.tenSearches = a.slice(0, 5);
+    try { MIH.save(); } catch (e) { }
+  }
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'gs-q') return;
+    clearTimeout(window.__tenQ);
+    var v = e.target.value;
+    window.__tenQ = setTimeout(function () { if (String(v).trim().length >= 3) remember(v); }, 900);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'gs-q' && e.key === 'Enter') remember(e.target.value);
+  });
+  var _gs = MIH.views.gsearch;
+  MIH.views.gsearch = function () {
+    var h = _gs.apply(this, arguments);
+    try {
+      var a = searches();
+      if (!a.length) return h;
+      var chips = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        a.map(function (q) {
+          return '<button data-ten="again" data-q="' + esc(q).replace(/"/g, '&quot;') + '" class="chip" style="padding:7px 12px;border-radius:99px;border:1px solid rgba(18,34,52,.14);background:transparent;color:inherit;font:inherit;font-size:.92em">' + esc(q) + '</button>';
+        }).join('') + '</div>';
+      var at = h.indexOf('<div id="gs-res"');
+      if (at < 0) return h;
+      return h.slice(0, at) + chips + h.slice(at);
+    } catch (e) { return h; }
+  };
+
+  /* ---- how long is left until the next prayer, on the prayer screen ---- */
+  function pmin(v) {
+    if (typeof v === 'number') return v < 24 ? Math.round(v * 60) : v;
+    var p = String(v || '0:0').split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+  function nextLeft() {
+    try {
+      var now = MIH.cityNow ? MIH.cityNow() : new Date();
+      var t = MIH.times(now);
+      if (!t) return null;
+      var cur = (now.h || 0) * 60 + (now.mi || 0);
+      var list = [
+        ['الفجر', 'Fajr', t.fajr], ['الشروق', 'Sunrise', t.sunrise], ['الظهر', 'Dhuhr', t.dhuhr],
+        ['العصر', 'Asr', t.asr], ['المغرب', 'Maghrib', t.maghrib], ['العشاء', 'Isha', t.isha]
+      ].map(function (x) { return { ar: x[0], en: x[1], at: pmin(x[2]) }; }).filter(function (x) { return x.at > 0; });
+      for (var i = 0; i < list.length; i++) { if (list[i].at > cur) return { name: T(list[i].ar, list[i].en), left: list[i].at - cur }; }
+      if (list.length) return { name: T(list[0].ar, list[0].en), left: 1440 - cur + list[0].at };
+    } catch (e) { }
+    return null;
+  }
+  function leftText(m) {
+    var hh = Math.floor(m / 60), mm = m % 60;
+    if (hh <= 0) return num(mm) + ' ' + T('دقيقة', 'min');
+    return num(hh) + ' ' + T('ساعة', 'h') + (mm ? ' و' + num(mm) + ' ' + T('دقيقة', 'min') : '');
+  }
+  var _prayer = MIH.views.prayer;
+  MIH.views.prayer = function () {
+    var h = _prayer.apply(this, arguments);
+    try {
+      var n = nextLeft();
+      if (!n) return h;
+      var card = '<div class="card" id="ten-left" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px">' +
+        '<b>' + T('باقي على', 'Time left until') + ' ' + esc(n.name) + '</b>' +
+        '<span class="num" style="opacity:.85">' + leftText(n.left) + '</span></div>';
+      var i = h.indexOf('>');
+      if (i < 0) return h;
+      return h.slice(0, i + 1) + card + h.slice(i + 1);
+    } catch (e) { return h; }
+  };
+  setInterval(function () {
+    try {
+      var el = document.getElementById('ten-left');
+      if (!el) return;
+      var n = nextLeft(); if (!n) return;
+      var sp = el.querySelector('.num');
+      if (sp) sp.textContent = leftText(n.left);
+    } catch (e) { }
+  }, 30000);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ten="again"]');
+    if (!b) return;
+    var q = b.getAttribute('data-q') || '';
+    var inp = document.getElementById('gs-q');
+    if (!inp) return;
+    inp.value = q;
+    inp.focus();
+    try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (er) { }
+  });
+
   /* ---- 2. a set of adhkar that is finished today wears a tick ---- */
   function doneSets() {
     var out = [];
