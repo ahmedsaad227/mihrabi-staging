@@ -601,7 +601,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   var DEFAULTS = {
     lang: 'ar',
-    theme: 'dark',
+    theme: 'light',
     city: { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', auto: false },
     method: 'Egypt',
     madhab: 'shafi',
@@ -16842,7 +16842,15 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     });
     if (hit) { try { MIH.save(); } catch (e) { } }
   })();
-  if (!MIH.state.themeV3) { if (MIH.state.theme === 'auto') MIH.state.theme = 'dark'; MIH.state.themeV3 = true; MIH.save(); }
+  if (!MIH.state.themeV3) { MIH.state.themeV3 = true; MIH.save(); }
+  /* His rule (21 Dec 08:01): «خلي لون صفحه المصحف ابيض ثابت او ليلي لما تختار الكحلي» - the app
+     and the mushaf open white, and navy is only ever his own pick. So the theme the app used to
+     choose for him is corrected once, and a theme he chose himself is never touched again. */
+  if (!MIH.state.themeWhiteV4) {
+    if (!MIH.state.themeChosen) MIH.state.theme = 'light';
+    MIH.state.themeWhiteV4 = true;
+    MIH.save();
+  }
   MIH.exactAlarm = function () {
     try {
       if (window.MihrabiNative && window.MihrabiNative.exactAlarmState) {
@@ -17894,10 +17902,10 @@ MIH.render = render;
       return;
     }
     if (a === 'lang') { MIH.closeSheet(); MIH.state.lang = el.getAttribute('data-v'); MIH.state._prayerTab = MIH.state._prayerTab; saveAndRender(); return; }
-    if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); saveAndRender(); return; }
+    if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); MIH.state.themeChosen = true; saveAndRender(); return; }
     if (a === 'toggle-theme') {
       var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      MIH.state.theme = isDark ? 'light' : 'dark'; saveAndRender(); return;
+      MIH.state.theme = isDark ? 'light' : 'dark'; MIH.state.themeChosen = true; saveAndRender(); return;
     }
     if (a === 'toggle-translation') { MIH.state.showTranslation = !MIH.state.showTranslation; saveAndRender(); return; }
     if (a === 'font') {
