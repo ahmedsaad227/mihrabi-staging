@@ -16728,8 +16728,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       '<div class="md-row"><span>طول الليل</span><b class="num">' + dur(night) + '</b></div>' +
       '<div class="sub" style="margin-top:8px">الليل هنا من المغرب إلى فجر الغد، والثلث الأخير يبدأ بعد ثلثي الليل. حساب فلكي من أوقات الصلاة نفسها، لا حكم شرعي.</div>';
     var body = sec('today', 'اليوم: الإمساك والإفطار', todayBody, true) +
-      (MIH.ramTable ? sec('month', 'جدول الشهر كامل', MIH.ramTable() +
-        '<div style="margin-top:10px"><button class="btn btn-sm" data-mihcopy="imsak">نسخ الجدول كامل</button></div>', false) : '') +
+      (MIH.ramTable ? sec('month', 'جدول الشهر كامل', MIH.ramTable(), false) : '') +
       sec('dur', 'مدة الصيام', durBody, false) +
       sec('third', 'الثلث الأخير والقيام', thirdBody, false) +
       (MIH.ramBlocks ? sec('more', 'التذكيرات والعبادات والختمة', MIH.ramBlocks(), false) : '');
@@ -21588,20 +21587,6 @@ document.addEventListener('click', function (e) {
       '<span><b style="display:block">' + T('مراجعة الحفظ', 'Memorisation review') + '</b>' +
       '<span class="row-sub">' + T('عندك ' + n + ' سورة مستحقة اليوم', n + ' surahs due today') + '</span></span><span>›</span></a>';
   };
-  /* 21 Dec: copy today's prayer times as plain text */
-  var _prayerC = MIH.views.prayer;
-  MIH.views.prayer = function () {
-    var h = _prayerC.apply(this, arguments);
-    try {
-      var card = '<div class="card" style="margin:0 0 12px"><div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
-        '<span><b style="display:block">' + T('مواقيت اليوم في رسالة', 'Today\'s times as a message') + '</b>' +
-        '<span class="row-sub">' + T('انسخ المواقيت كلها نصا وابعتهم لأي حد', 'Copy all the times as text and send them to anyone') + '</span></span>' +
-        '<button class="btn btn-sm" data-mihcopy="prayer">' + T('نسخ', 'Copy') + '</button></div></div>';
-      var i = h.indexOf('>');
-      return h.slice(0, i + 1) + card + h.slice(i + 1);
-    } catch (e) { return h; }
-  };
-
   var _home = MIH.views.home;
   MIH.views.home = function () {
     var html = _home.apply(this, arguments);
@@ -26501,19 +26486,251 @@ window.MP_NOFIT = 1;
       } catch (e) { return h; }
     };
   }
-  if (MIH.settingsHub || MIH.views.settings) {
-    var _st = MIH.settingsHub || MIH.views.settings;
-    var _wrapped = function () {
-      var h = _st.apply(this, arguments);
+})();
+
+/* ---- 21 Dec additions: live progress under the hero, a daily ayah card on home, a quiet fade
+   between screens, and a pulse on the tasbih counter. Each is additive and does not touch the
+   mushaf or any approved layout. ---- */
+(function () {
+  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__add21) return; MIH.__add21 = 1;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
+
+  /* 1. a thin live bar under the hero: how far we are between the last prayer and the next */
+  function nextPrev() {
+    var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
+    var order = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var mins = function (h) { return Math.round(h * 60); };
+    var cur = now.getHours() * 60 + now.getMinutes();
+    var prev = null, next = null;
+    order.forEach(function (k) {
+      var m = mins(tm[k]);
+      if (m <= cur) prev = { k: k, m: m }; else if (!next) next = { k: k, m: m };
+    });
+    if (!next) { next = { k: 'fajr', m: mins(tm.fajr) + 1440 }; }
+    if (!prev) { prev = { k: 'isha', m: mins(tm.isha) - 1440 }; }
+    return { prev: prev, next: next, cur: cur };
+  }
+  function paintHeroBar() {
+    var host = document.getElementById('mih-herobar'); if (!host) return;
+    var d = nextPrev();
+    var span = Math.max(1, d.next.m - d.prev.m), done = Math.min(span, Math.max(0, d.cur - d.prev.m));
+    var pct = Math.round((done / span) * 100);
+    var fill = host.querySelector('.mih-hb-fill'), lab = host.querySelector('.mih-hb-lab');
+    if (fill) fill.style.width = pct + '%';
+    if (lab) lab.textContent = T('مضى ' + pct + '% من الوقت', pct + '% of the way') ;
+  }
+  var _home = MIH.views.home;
+  MIH.views.home = function () {
+    var h = _home.apply(this, arguments);
+    try {
+      /* 2. the daily ayah: one ayah per day, stable through the day, opens in the mushaf */
+      var ay = null;
       try {
-        var card = '<div class="card" style="margin:0 0 12px"><div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
-          '<span><b style="display:block">' + T('معلومات النسخة', 'Version details') + '</b>' +
-          '<span class="row-sub">' + T('انسخها لو احتجت تسأل عن مشكلة', 'Copy these if you need to ask about a problem') + '</span></span>' +
-          '<button class="btn btn-sm" data-mihcopy="version">' + T('نسخ', 'Copy') + '</button></div></div>';
+        var n = MIH.quran && MIH.quran.a ? MIH.quran.a.length : 0;
+        if (n) {
+          var day = Math.floor(Date.now() / 86400000);
+          var idx = (day * 17) % n;
+          ay = MIH.quran.a[idx];
+        }
+      } catch (e) { }
+      var bar = '<div id="mih-herobar" style="margin:10px 2px 0">' +
+        '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden">' +
+        '<div class="mih-hb-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>' +
+        '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div></div>';
+      var ayahCard = ay ? '<div class="card" id="mih-day-ayah" style="margin:0 0 12px">' +
+        '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('آية اليوم', 'Ayah of the day') + '</b>' +
+        '<a class="row-sub" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[0], ay[1]) : 1) + '" style="text-decoration:none">' + T('افتح في المصحف ›', 'Open in the mushaf ›') + '</a></div>' +
+        '<p style="margin:8px 0 4px;font-size:1.02em;line-height:1.9">' + esc(ay[2] || '') + '</p>' +
+        '<div class="row-sub num">' + esc((MIH.surahName ? MIH.surahName(ay[0]) : ay[0]) + ' · ' + ay[0] + ':' + ay[1]) + '</div></div>' : '';
+      var i = h.indexOf('>');
+      return h.slice(0, i + 1) + ayahCard + h.slice(i + 1);
+    } catch (e) { return h; }
+  };
+  /* put the live bar under the hero and keep it moving */
+  function after() {
+    try {
+      if (!document.getElementById('mih-herobar')) {
+        var hero = document.querySelector('.hero');
+        if (hero && hero.parentNode) {
+          var d = document.createElement('div');
+          d.id = 'mih-herobar'; d.style.cssText = 'margin:10px 2px 0';
+          d.innerHTML = '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden">' +
+            '<div class="mih-hb-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>' +
+            '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div>';
+          hero.parentNode.insertBefore(d, hero.nextSibling);
+        }
+      }
+      paintHeroBar();
+    } catch (e) { }
+  }
+  setInterval(function () { try { if (document.getElementById('mih-herobar')) paintHeroBar(); } catch (e) { } }, 30000);
+  window.addEventListener('hashchange', function () { setTimeout(after, 120); });
+  setTimeout(after, 800);
+  setInterval(after, 4000);
+
+  /* 3. a quiet fade between screens: only if the reader has not asked for reduced motion */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '@keyframes mihFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '@media (prefers-reduced-motion: no-preference){#app .view{animation:mihFade .18s ease-out}}' +
+      '@keyframes mihPulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}' +
+      '.mih-pulse{animation:mihPulse .35s ease-out}';
+    document.head.appendChild(st);
+  } catch (e) { }
+
+  /* 4. tasbih: the number pulses when it changes, so a tap feels like it landed */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#app .view [data-action="tasbih-tap"], #app .view .tb-btn, #app .view [data-tasbih]') : null;
+    if (!b) return;
+    var num = document.querySelector('#app .view .tb-count, #app .view #tb-n, #app .view .num');
+    if (num) { num.classList.remove('mih-pulse'); void num.offsetWidth; num.classList.add('mih-pulse'); }
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) { }
+  }, true);
+})();
+
+/* ---- 21 Dec additions, batch 2: a khatma ring, a dhikr-of-the-day card, a live line on the
+   prayer screen, a fasting arc on imsakiyya, and a most-used row on المزيد. ---- */
+(function () {
+  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__add21b) return; MIH.__add21b = 1;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
+  function card(inner, id) { return '<div class="card"' + (id ? ' id="' + id + '"' : '') + ' style="margin:0 0 12px">' + inner + '</div>'; }
+  function ring(pct, label, sub) {
+    var p = Math.max(0, Math.min(100, Math.round(pct)));
+    var r = 34, c = 2 * Math.PI * r, off = c * (1 - p / 100);
+    return '<div style="display:flex;align-items:center;gap:14px">' +
+      '<svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true" style="flex:0 0 auto">' +
+      '<circle cx="43" cy="43" r="' + r + '" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="8"/>' +
+      '<circle cx="43" cy="43" r="' + r + '" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round" ' +
+      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 43 43)" ' +
+      'style="transition:stroke-dashoffset .6s ease"/></svg>' +
+      '<div><b style="display:block;font-size:1.1em">' + esc(label) + '</b><span class="row-sub">' + esc(sub) + '</span></div></div>';
+  }
+
+  /* 6. khatma: a ring for the 30 juz */
+  if (MIH.views.khatma) {
+    var _kh = MIH.views.khatma;
+    MIH.views.khatma = function () {
+      var h = _kh.apply(this, arguments);
+      try {
+        var st = MIH.state.khatma || {}, done = 0;
+        try { done = Object.keys(st.juz || st.parts || {}).filter(function (k) { return (st.juz || st.parts)[k]; }).length; } catch (e) { }
+        var c2 = card('<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('تقدّم الختمة', 'Khatma progress') + '</b><span class="row-sub num">' + done + ' / 30</span></div>' +
+          '<div style="margin-top:10px">' + ring((done / 30) * 100, T(done + ' جزء', done + ' juz'), T('من ٣٠', 'of 30')) + '</div>', 'mih-khatma-ring');
         var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card + h.slice(i + 1);
+        return h.slice(0, i + 1) + c2 + h.slice(i + 1);
       } catch (e) { return h; }
     };
-    if (MIH.settingsHub) MIH.settingsHub = _wrapped; else MIH.views.settings = _wrapped;
+  }
+
+  /* 7. azkar: a dhikr of the day with a counter that survives leaving the screen */
+  if (MIH.views.azkar) {
+    var _az = MIH.views.azkar;
+    MIH.views.azkar = function () {
+      var h = _az.apply(this, arguments);
+      try {
+        var list = MIH.azkar || [];
+        if (!list.length) return h;
+        var day = Math.floor(Date.now() / 86400000), z = list[day % list.length];
+        var txt = z[0] || z.text || '', cnt = z[1] || 1;
+        var st = MIH.state.dhikrDay || {};
+        var key = new Date().toISOString().slice(0, 10);
+        var got = (st.day === key ? (st.n || 0) : 0);
+        var inner = '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('ذكر اليوم', 'Dhikr of the day') + '</b>' +
+          '<span class="row-sub num" id="mih-dhikr-n">' + got + ' / ' + cnt + '</span></div>' +
+          '<p style="margin:8px 0 10px;line-height:1.9">' + esc(txt) + '</p>' +
+          '<button class="btn btn-sm" data-mihdhikr="1" style="width:100%">' + T('سبّحت', 'Count one') + '</button>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card(inner, 'mih-dhikr-day') + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-mihdhikr]') : null; if (!b) return;
+      try {
+        var key = new Date().toISOString().slice(0, 10);
+        var st = MIH.state.dhikrDay || (MIH.state.dhikrDay = {});
+        if (st.day !== key) { st.day = key; st.n = 0; }
+        st.n = (st.n || 0) + 1; MIH.save();
+        var el = document.getElementById('mih-dhikr-n');
+        var list = MIH.azkar || [], z = list[Math.floor(Date.now() / 86400000) % list.length], cnt = z ? (z[1] || 1) : 1;
+        if (el) el.textContent = st.n + ' / ' + cnt;
+        if (navigator.vibrate) navigator.vibrate(10);
+      } catch (x) { }
+    });
+  }
+
+  /* 8. prayer: the same live line, on the prayer screen */
+  if (MIH.views.prayer) {
+    var _pr = MIH.views.prayer;
+    MIH.views.prayer = function () {
+      var h = _pr.apply(this, arguments);
+      try {
+        var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
+        var order = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        var cur = now.getHours() * 60 + now.getMinutes(), prev = null, next = null;
+        order.forEach(function (k) { var m = Math.round(tm[k] * 60); if (m <= cur) prev = { k: k, m: m }; else if (!next) next = { k: k, m: m }; });
+        if (!next) next = { k: 'fajr', m: Math.round(tm.fajr * 60) + 1440 };
+        if (!prev) prev = { k: 'isha', m: Math.round(tm.isha * 60) - 1440 };
+        var span = Math.max(1, next.m - prev.m), done = Math.min(span, Math.max(0, cur - prev.m));
+        var pct = Math.round((done / span) * 100);
+        var inner = '<div class="rowflex" style="justify-content:space-between"><b>' + T('بين الصلاتين', 'Between prayers') + '</b><span class="row-sub num">' + pct + '%</span></div>' +
+          '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:8px">' +
+          '<div style="height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card(inner, 'mih-prayer-line') + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
+  }
+
+  /* 9. imsakiyya: how much of the fast is behind us */
+  if (MIH.views.imsakiyya) {
+    var _im = MIH.views.imsakiyya;
+    MIH.views.imsakiyya = function () {
+      var h = _im.apply(this, arguments);
+      try {
+        var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
+        var imsak = Math.round(tm.fajr * 60) - 10, maghrib = Math.round(tm.maghrib * 60), cur = now.getHours() * 60 + now.getMinutes();
+        var span = Math.max(1, maghrib - imsak), pct = Math.max(0, Math.min(100, ((cur - imsak) / span) * 100));
+        var left = maghrib - cur;
+        var sub = left > 0 ? T('باقي ' + Math.floor(left / 60) + ' س ' + (left % 60) + ' د على الإفطار', Math.floor(left / 60) + 'h ' + (left % 60) + 'm to iftar')
+          : T('انتهى وقت الصيام لليوم', 'The fast is over for today');
+        var inner = '<div class="rowflex" style="justify-content:space-between"><b>' + T('مضى من الصيام', 'Fast progress') + '</b><span class="row-sub num">' + Math.round(pct) + '%</span></div>' +
+          '<div style="margin-top:10px">' + ring(pct, Math.round(pct) + '%', sub) + '</div>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card(inner, 'mih-fast-ring') + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
+  }
+
+  /* 10. المزيد: the screens he actually opens, counted on this device */
+  var NAMES = { '/home': ['الرئيسية', 'Home'], '/prayer': ['الصلاة', 'Prayer'], '/quran/index': ['فهرس القرآن', 'Quran index'], '/azkar': ['الأذكار', 'Azkar'], '/mushaf-img': ['المصحف', 'Mushaf'], '/zakat': ['الزكاة', 'Zakat'], '/mawarith': ['المواريث', 'Inheritance'], '/imsakiyya': ['الإمساكية', 'Imsakiyya'], '/khatma': ['الختمة', 'Khatma'], '/qibla': ['القبلة', 'Qibla'], '/tasbih': ['السبحة', 'Tasbih'], '/reminder': ['الذكر الآلي', 'Auto dhikr'], '/hajj': ['الحج والعمرة', 'Hajj & Umrah'] };
+  function bump() {
+    try {
+      var h = (location.hash || '#/home').replace(/^#/, '').split('/').slice(0, 2).join('/');
+      var k = '/' + h.replace(/^\//, '').replace(/\/\d+$/, '');
+      if (!NAMES[k]) return;
+      var c = JSON.parse(localStorage.getItem('mih.use') || '{}');
+      c[k] = (c[k] || 0) + 1;
+      localStorage.setItem('mih.use', JSON.stringify(c));
+    } catch (e) { }
+  }
+  window.addEventListener('hashchange', bump); setTimeout(bump, 1500);
+  if (MIH.views.more) {
+    var _mo = MIH.views.more;
+    MIH.views.more = function () {
+      var h = _mo.apply(this, arguments);
+      try {
+        var c = JSON.parse(localStorage.getItem('mih.use') || '{}');
+        var top = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 4).filter(function (k) { return NAMES[k]; });
+        if (!top.length) return h;
+        var inner = '<b style="display:block;margin-bottom:8px">' + T('الأكثر استخداما', 'Most used') + '</b>' +
+          '<div class="rowflex" style="flex-wrap:wrap;gap:8px">' + top.map(function (k) {
+            return '<a class="btn btn-sm" href="#' + k + '" style="text-decoration:none">' + esc(T(NAMES[k][0], NAMES[k][1])) + ' <span class="row-sub num">' + c[k] + '</span></a>';
+          }).join('') + '</div>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card(inner, 'mih-most-used') + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
   }
 })();
