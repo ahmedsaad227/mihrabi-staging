@@ -26542,7 +26542,7 @@ window.MP_NOFIT = 1;
         '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('آية اليوم', 'Ayah of the day') + '</b>' +
         '<a class="row-sub" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[0], ay[1]) : 1) + '" style="text-decoration:none">' + T('افتح في المصحف ›', 'Open in the mushaf ›') + '</a></div>' +
         '<p style="margin:8px 0 4px;font-size:1.02em;line-height:1.9">' + esc(ay[2] || '') + '</p>' +
-        '<div class="row-sub num">' + esc((MIH.surahName ? MIH.surahName(ay[0]) : ay[0]) + ' · ' + ay[0] + ':' + ay[1]) + '</div></div>' : '';
+        '<div class="row-sub num">' + esc('سورة ' + (MIH.surahName && typeof MIH.surahName(ay[0]) === 'string' ? MIH.surahName(ay[0]) : ay[0]) + ' · آية ' + ay[1]) + '</div></div>' : '';
       var i = h.indexOf('>');
       return h.slice(0, i + 1) + ayahCard + h.slice(i + 1);
     } catch (e) { return h; }
