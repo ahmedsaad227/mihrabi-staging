@@ -91,9 +91,13 @@
         '<span><b style="display:block">' + T('نسخة احتياطية الآن', 'Back up now') + '</b>' +
         '<span class="row-sub">' + T('بينزّل ملف واحد فيه إعداداتك وأذكارك ووردك', 'Downloads one file with your settings, adhkar and portion') + '</span></span>' +
         '<button class="btn btn-sm btn-primary" data-ten="backup" style="flex:0 0 auto">' + T('نزّل', 'Download') + '</button></div>';
-      var i = h.indexOf('>');
+      /* under the screen's own title, not above it */
+      var t = h.indexOf('الإعدادات');
+      var i = t >= 0 ? h.indexOf('</div>', t) : -1;
+      if (i < 0) i = h.indexOf('>');
       if (i < 0) return h;
-      return h.slice(0, i + 1) + card + h.slice(i + 1);
+      i = h.indexOf('>', i) + 1;
+      return h.slice(0, i) + card + h.slice(i);
     } catch (e) { return h; }
   }
   if (MIH.settingsHub) {
