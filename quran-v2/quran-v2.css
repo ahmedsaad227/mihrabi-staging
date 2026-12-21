@@ -786,11 +786,6 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
   opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .16s linear;will-change:transform}
 #mvi .mvi-cell.on{opacity:1;z-index:1;pointer-events:auto}
 #mvi .mvi-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:0}
-#mvi .mvi-stage.is-zoom{overflow:auto;touch-action:pan-x pan-y}
-#mvi .mvi-stage.is-zoom .mvi-fit{width:auto;height:auto;max-width:none;max-height:none;overflow:visible}
-#mvi .mvi-stage.is-zoom .mvi-cell{position:static;display:block;opacity:1;transition:none}
-#mvi .mvi-stage.is-zoom .mvi-cell:not(.on){display:none}
-#mvi .mvi-stage.is-zoom .mvi-cell img{max-width:none;max-height:none}
 #mvi .mvi-flowwrap{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:inherit}
 #mvi[data-mode="page"] .mvi-flowwrap{display:none}
 #mvi[data-mode="flow"] .mvi-fit{display:none}
@@ -1193,11 +1188,6 @@ html body #mvi[data-mode="flow"] .mvi-pl img{width:100% !important;height:100% !
    The page is never redrawn or reflowed: the plate image scales, the column becomes as wide
    as the plate, and both axes scroll so every part of the page can be reached. The header,
    the footer and the page column keep their size and place. */
-html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z{overflow-x:auto !important;overflow-y:auto !important;touch-action:none !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-blk{height:var(--mvi-blk-h) !important;align-items:flex-start !important;justify-content:flex-start !important;flex:0 0 auto !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl{width:var(--mvi-pl-w) !important;height:var(--mvi-blk-h) !important;flex:0 0 auto !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-pl img{width:100% !important;height:100% !important;max-height:none !important;object-fit:contain !important;object-position:center !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-med{display:none !important}
 
 /* ---- vertical view: the pages sit close together (20 Dec, 22:17) ----
    the block is the height the plate really draws at plus one small white gap; the plate is

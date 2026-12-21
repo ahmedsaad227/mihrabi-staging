@@ -3,7 +3,7 @@
    The text engine stays untouched and remains the default reader.
 
    Everything here is self-contained: the top bar, the drawer, the ayah card,
-   the player strip, the vertical flow, the zoom and the page download queue.
+   the player strip, the vertical flow and the page download queue.
    Nothing is drawn from memory: the ayah text is the app's Tanzil text, the
    translation is a public-domain one already in the app, and tafsir/word
    meanings are shown as "not available" because no licensed text exists. */
@@ -44,7 +44,10 @@
       var v = S.mvi;
       if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
       if (!v.mode) v.mode = 'page';
-      if (!v.zoom) v.zoom = 1;
+      /* his word (21 Dec 07:56): «وشيل التكبير و التصغير للصفحه» - the page does not zoom,
+         so there is no level to keep. Anything an older build stored is dropped here. */
+      delete v.zoom; delete v.zoomPage; delete v.zoomLast;
+      delete v.plateZoom; delete v.plateX; delete v.plateY;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
       if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'none';
@@ -431,7 +434,7 @@
         '</div>' +
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
-      applyZoom();
+      applyFit();
       setTimeout(warmAround,0);
     }
     /* flow is built the first time he opens it, then kept: switching modes must not
@@ -462,7 +465,7 @@
           if (i0) { i0.setAttribute('data-p', page()); putImg(i0, page()); }
         }
       }
-      applyZoom();
+      applyFit();
       applyFlowZoom();
       paintMarks();
       if (v.mode==='page') setTimeout(warmAround,0);
@@ -557,132 +560,29 @@
       PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
-    function pageSize(stage, p, z) {
+    function pageSize(stage, p) {
       var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
       var fitHeight = h / n.h;
-      /* his words (21 Dec 07:25): أفقي looks exactly like رأسي — the page fills to its text
-         column, the ornamental sides are out and a thin line closes each edge. Same fraction
-         as the vertical fill, so the two views sit at the same width. */
+      /* his words (21 Dec 07:25): أفقي sits exactly like رأسي - the page fills to its text
+         column, the ornamental sides are out and the plate's own frame rule closes each edge.
+         Same fraction as the vertical fill, so the two views sit at the same width. */
       var fitWhole = Math.min(w / (n.w * 0.858), fitHeight);
-      var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
-      var iw = n.w * scale, ih = n.h * scale;
-      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
+      var iw = n.w * fitWhole, ih = n.h * fitWhole;
+      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2)};
     }
-    function viewScale() { return Number(st().plateZoom) || 0; } /* default to the complete framed page */
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      var box = pageSize(stage,p,viewScale());
+      var box = pageSize(stage,p);
       img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
-      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+      img.style.transform = '';
     }
-    /* drag the enlarged plate with two fingers: only plateX/plateY change */
-    function panBy(dx, dy) {
-      var stage = q('mvi-stage'), v = st();
-      if (!stage || v.mode !== 'page') return;
-      var box = pageSize(stage, page(), viewScale());
-      if (!box.x && !box.y) return;
-      if (box.x) v.plateX = clamp((v.plateX || 0) - dx / box.x, -1, 1);
-      if (box.y) v.plateY = clamp((v.plateY || 0) - dy / box.y, -1, 1);
-      fitImg(q('mvi-img'), page());
-      fitImg(q('mvi-img2'), page());
-    }
-    function applyZoom() {
+    function applyFit() {
       var a = q('mvi-img'), b = q('mvi-img2');
       if (a) fitImg(a,+a.getAttribute('data-p'));
       if (b) fitImg(b,+b.getAttribute('data-p'));
       Object.keys(warm).forEach(function (p) { var im=warm[p].img; if (!im.isConnected) fitImg(im,+p); });
     }
-    function zoomTo(z, cx, cy) {
-      var stage = q('mvi-stage'), v = st();
-      if (!stage) return;
-      if (v.mode === 'flow') { zoomFlowTo(z, cx, cy); return; }
-      var img = visiblePlate();
-      if (!img || turning) return;
-      var r = stage.getBoundingClientRect(), ir = img.getBoundingClientRect();
-      if (!r.width || !r.height || !ir.width || !ir.height) return;
-      if (cx == null) cx = r.left + r.width/2;
-      if (cy == null) cy = r.top + r.height/2;
-      var fx = clamp((cx-ir.left)/ir.width,0,1), fy = clamp((cy-ir.top)/ir.height,0,1);
-      var bx = (cx-r.left)/r.width*stage.clientWidth, by = (cy-r.top)/r.height*stage.clientHeight;
-      var next = pageSize(stage,page(),z);
-      v.plateZoom = clamp(z,next.min,3);
-      v.plateX = next.x ? clamp(((stage.clientWidth-next.w)/2+fx*next.w-bx)/next.x,-1,1) : 0;
-      v.plateY = next.y ? clamp(((stage.clientHeight-next.h)/2+fy*next.h-by)/next.y,-1,1) : 0;
-      applyZoom(); paintMarks();
-    }
-
-    /* ---------------- the sharp text layer ----------------
-       The plate is 807 px wide and cannot be made sharper, so at zoom the words are
-       drawn again as text in the same line breaks, over the plate's own text area.
-       Same Uthmanic Hafs font, vector edges at any zoom, ornament untouched. */
-    var LINES = window.MIH_LINES_CHUNK || (window.MIH_LINES_CHUNK = {});
-    var LINEP = {};
-    function linesChunk(p) { return Math.floor((p - 1) / 40); }
-    function loadLines(p, cb) {
-      var c = linesChunk(p);
-      if (LINES[c]) { cb && cb(); return; }
-      if (LINEP[c]) { if (cb) LINEP[c].push(cb); return; }
-      LINEP[c] = cb ? [cb] : [];
-      var s = document.createElement('script');
-      s.src = 'data/mushaf-lines-c' + c + '.js?v=1';
-      s.onload = s.onerror = function () {
-        var q = LINEP[c] || []; delete LINEP[c];
-        for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { } }
-        paintTx();
-      };
-      document.head.appendChild(s);
-    }
-    function pageLines(p) {
-      var c = LINES[linesChunk(p)];
-      return c ? (c[p] || c[String(p)] || null) : null;
-    }
-    /* the plate's text area, measured from the artwork itself (807x1205 pages) */
-    var TX = { x0: 48 / 807, x1: 757 / 807, y0: 143 / 1205, y1: 1131 / 1205, lines: 15, fs: 34 / 807 };
-    function buildTx() {
-      var fit = q('mvi-fit');
-      if (!fit || q('mvi-tx')) return;
-      var d = document.createElement('div');
-      d.id = 'mvi-tx';
-      d.setAttribute('aria-hidden', 'true');
-      fit.appendChild(d);
-    }
-    function paintTx() {
-      /* OFF until the plate's own line breaks are known: the layout sources publish 15
-         lines and this plate has 16, so the layer lands on the wrong line. Nothing here
-         may draw until that is solved. */
-      return;
-      var d = q('mvi-tx'), stage = q('mvi-stage'), img = visiblePlate();
-      if (!d || !stage || !img) return;
-      var on = st().mode === 'page' && (st().plateZoom || 0) > 1.04;
-      if (!on) { d.style.display = 'none'; d.__p = 0; return; }
-      var p = page();
-      var rows = pageLines(p);
-      if (!rows) { loadLines(p); d.style.display = 'none'; return; }
-      if (d.__p !== p) {
-        d.__p = p;
-        d.innerHTML = rows.map(function (ln) {
-          return '<div class="txl">' + ln.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>';
-        }).join('');
-      }
-      /* sit exactly on the plate: same box, same transform, so pan and zoom carry it */
-      var cell = img.parentNode;
-      if (!cell) return;
-      if (d.parentNode !== cell) cell.appendChild(d);
-      var ow = img.offsetWidth || img.clientWidth, oh = img.offsetHeight || img.clientHeight;
-      if (!ow || !oh) return;
-      var cs = window.getComputedStyle(img);
-      d.style.display = 'block';
-      d.style.left = (img.offsetLeft + TX.x0 * ow) + 'px';
-      d.style.top = (img.offsetTop + TX.y0 * oh) + 'px';
-      d.style.width = ((TX.x1 - TX.x0) * ow) + 'px';
-      d.style.height = ((TX.y1 - TX.y0) * oh) + 'px';
-      d.style.transform = cs.transform && cs.transform !== 'none' ? cs.transform : '';
-      d.style.transformOrigin = '50% 50%';
-      d.style.fontSize = (ow * TX.fs) + 'px';
-      d.style.lineHeight = (((TX.y1 - TX.y0) * oh) / TX.lines) + 'px';
-    }
-
     /* ---------------- the stage: vertical flow ---------------- */
     function flowHTML() {
       var out = '';
@@ -712,55 +612,19 @@
       var start = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
       if (start) stage.scrollTop = start.offsetTop;
     }
-    /* ---------------- zoom on the printed plate ----------------
-       His rule (20 Dec): the page itself never changes - same type, same line breaks, same
-       frame, same page number. Two fingers scale the plate as an image, one finger moves
-       inside it, double tap puts it back to the whole page. Only the plate scales; the
-       header, the footer and the page column stay where they are.
-       at fit: one block per screen, the whole page inside it (unchanged since 0.163)
-       zoomed: every block is exactly the scaled plate, the column is as wide as the plate,
-               and both axes scroll, so no part of the page is out of reach */
-    var ZMAX = 2.5, PLATE_W = 807, PLATE_H = 1205, PLATE_GAP = 10;
-    function flowZoomNow() { return clamp(Number(st().zoom) || 1, 1, ZMAX); }
-    /* his rule (21 Dec 07:01): a zoom set on one page is never applied to a page he did not
-       set it on. The page that owns the zoom is recorded when he zooms; any other page is fitted. */
-    function zoomForPage() {
-      var v = st();
-      if (v.zoom > 1.001 && Number(v.zoomPage || 0) !== page()) { v.zoom = 1; save(); }
-    }
-    /* the app is drawn inside a scaled root, so a finger's visual pixel is not a CSS pixel:
-       a scroll value must be divided by this before it is written */
-    function visScale(el) {
-      if (!el) return 1;
-      var r = el.getBoundingClientRect();
-      return (el.clientWidth && r.width) ? (r.width / el.clientWidth) || 1 : 1;
-    }
-    function flowPlateImg() {
-      var flow = q('mvi-flow'); if (!flow) return null;
-      var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
-      return blk ? blk.querySelector('img') : null;
-    }
-    /* the box the picture is actually painted in, not the element: at fit the element is
-       taller than the plate, so the letterbox must not be counted as page */
-    function paintRect(img) {
-      var r = img.getBoundingClientRect();
-      var nw = img.naturalWidth || PLATE_W, nh = img.naturalHeight || PLATE_H;
-      var s = Math.min(r.width / nw, r.height / nh);
-      if (!s || !isFinite(s)) return { left: r.left, top: r.top, width: r.width, height: r.height };
-      var w = nw * s, h = nh * s;
-      return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
-    }
+    /* ---------------- the printed plate in the vertical flow ----------------
+       His word (21 Dec 07:56): «وشيل التكبير و التصغير للصفحه» - the page does not zoom. It is
+       drawn at one fitted size and stays there: one block per screen, the whole page inside it. */
+    var PLATE_W = 807, PLATE_H = 1205, PLATE_GAP = 10;
     function applyFlowZoom() {
-      var flow = q('mvi-flow'), stage = flowBox(), v = st();
+      var flow = q('mvi-flow'), stage = flowBox();
       if (!flow || !stage) return;
       /* the fit must measure the box that actually scrolls. stage is the flow element, whose
          width this function sets itself: measuring it fed its own last value back in and left
          the plate wider than the screen (the frame cut on both sides, his 07:01 report). */
       var box = (stage.closest && stage.closest('.mvi-flowwrap')) || stage;
-      zoomForPage();
       var sw = Math.round(box.clientWidth), sh = Math.round(box.clientHeight);
       if (!sw || !sh) return;
-      var z = flowZoomNow();
       /* his words (21 Dec 07:09): in the vertical view the text column fills the width and the
          ornamental border is trimmed at the two outer edges, with nothing cut vertically. The
          frame's inner rule sits 7.1% in from each edge of the plate (measured on the plates:
@@ -770,61 +634,16 @@
          by height instead. */
       var INNER = 0.858;
       var fit = Math.min(sw / (PLATE_W * INNER), sh / PLATE_H);
-      if (z <= 1.001) {
-        /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
-           is exactly the height the plate draws at, plus one small white gap so two pages can be
-           told apart. The whole page stays visible; nothing is cropped. */
-        stage.classList.remove('is-z');
-        flow.style.width = sw + 'px';
-        var pwFit = Math.round(PLATE_W * fit), phFit = Math.round(PLATE_H * fit);
-        try {
-          flow.style.setProperty('--mvi-blk-h', (phFit + PLATE_GAP) + 'px');
-          flow.style.setProperty('--mvi-pl-h', phFit + 'px');
-          flow.style.setProperty('--mvi-pl-w', pwFit + 'px');
-        } catch (eH) { }
-        return;
-      }
-      var pw = Math.round(PLATE_W * fit * z), ph = Math.round(PLATE_H * fit * z);
-      flow.style.width = pw + 'px';
-      try { flow.style.setProperty('--mvi-blk-h', ph + 'px'); flow.style.setProperty('--mvi-pl-w', pw + 'px'); } catch (eZ) { }
-      stage.classList.add('is-z');
-    }
-    /* change the zoom and keep the point under the fingers where it is */
-    function zoomFlowTo(z, cx, cy) {
-      var stage = flowBox(), v = st();
-      if (!stage) return;
-      var sr = stage.getBoundingClientRect();
-      if (cx == null) cx = sr.left + sr.width / 2;
-      if (cy == null) cy = sr.top + sr.height / 2;
-      var img = flowPlateImg(), fx = 0.5, fy = 0.5;
-      if (img) {
-        var r = paintRect(img);
-        if (r.width) fx = clamp((cx - r.left) / r.width, 0, 1);
-        if (r.height) fy = clamp((cy - r.top) / r.height, 0, 1);
-      }
-      var z2 = clamp(z, 1, ZMAX);
-      if (Math.abs(z2 - flowZoomNow()) < 0.001) return;
-      v.zoom = z2;
-      v.zoomPage = page();
-      if (z2 > 1.001) v.zoomLast = z2;
-      save(); applyFlowZoom();
-      var img2 = flowPlateImg();
-      if (img2) {
-        var r2 = paintRect(img2), k = visScale(stage);
-        stage.scrollTop += ((r2.top + fy * r2.height) - cy) / k;
-        stage.scrollLeft += ((r2.left + fx * r2.width) - cx) / k;
-      }
-      paintMarks();
-    }
-    /* double tap: back to the whole page, on the page he was reading */
-    function flowFit() {
-      var stage = flowBox(), flow = q('mvi-flow'), v = st();
-      if (!stage || !flow) return;
-      var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
-      v.zoom = 1; save(); applyFlowZoom();
-      if (blk) stage.scrollTop = blk.offsetTop;
-      stage.scrollLeft = 0;
-      paintMarks();
+      /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
+         is exactly the height the plate draws at, plus one small white gap so two pages can be
+         told apart. The whole page stays visible; nothing is cropped. */
+      flow.style.width = sw + 'px';
+      var pwFit = Math.round(PLATE_W * fit), phFit = Math.round(PLATE_H * fit);
+      try {
+        flow.style.setProperty('--mvi-blk-h', (phFit + PLATE_GAP) + 'px');
+        flow.style.setProperty('--mvi-pl-h', phFit + 'px');
+        flow.style.setProperty('--mvi-pl-w', pwFit + 'px');
+      } catch (eH) { }
     }
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
@@ -832,10 +651,7 @@
       var y = stage.scrollTop + Math.round(stage.clientHeight * 0.4), blk = flow.querySelectorAll('.mvi-blk');
       var best = null;
       for (var i = 0; i < blk.length; i++) { if (blk[i].offsetTop <= y) best = blk[i]; else break; }
-      if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly();
-        /* he scrolled off the page he had zoomed: that page comes fitted, not cropped */
-        if (st().zoom > 1.001) { st().zoom = 1; save(); applyFlowZoom(); }
-      } }
+      if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly(); } }
       /* load a couple of pages either side of the visible one */
       for (var k = -1; k <= 1; k++) { var el = flow.querySelector('.mvi-blk[data-p="' + (page() + k) + '"]'); if (el && !el.__got) { el.__got = 1; var im = el.querySelector('img'); if (im) putImg(im, page() + k); } }
     }
@@ -1337,7 +1153,7 @@
         'map: ' + geo + ' pages · ayah text: ' + ay + ' pages<br>' +
         'plates: ' + (window.MIH_PAGES_BUNDLED ? 'bundled' : 'remote') + ' · ext ' + (window.MIH_PLATE_EXT || 'jpg') + '<br>' +
         'base: ' + esc((window.MIH_PAGE_BASE || '').slice(0, 46)) + '<br>' +
-        'mode: ' + esc(st().mode) + ' · page ' + ar(page()) + ' · zoom ' + (st().zoom || 1) + '<br>' +
+        'mode: ' + esc(st().mode) + ' · page ' + ar(page()) + '<br>' +
         'bookmarks: ' + ((S.bookmarks || []).length) + '<br><br>' +
         '<b>' + esc(T('آخر اللمسات', 'Last taps')) + '</b><br>' +
         (logs.length ? logs.map(function (l) { return esc(l); }).join('<br>') : esc(T('لا لمسات بعد', 'No taps yet'))) +
@@ -1712,40 +1528,20 @@
       }
     }
 
-    /* ---------------- touch: swipe, pinch, tap ---------------- */
-    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    /* ---------------- touch: swipe and tap ----------------
+       His word (21 Dec 07:56): the page does not zoom, so there is no pinch, no two-finger drag
+       and no double tap to come back from a zoom. One finger scrolls and swipes, one tap acts. */
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null, pan = null;
+      var x0 = null, y0 = null, moved = false, axis = '', interruptedFlow = false;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; pan = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); return; }
         if (st().autoRun) autoPause();          /* his rule: the turn stops the instant he touches the page */
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
-        /* a zoomed page is moved by the finger itself: the scroller is not asked to pan */
-        pan = null;
-        if (st().mode === 'flow' && flowZoomNow() > 1.001) {
-          var fw0 = flowBox();
-          if (fw0) pan = { x: t.clientX, y: t.clientY, top: fw0.scrollTop, left: fw0.scrollLeft, k: visScale(fw0) };
-        }
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
-        if (e.touches.length === 2 && pinch) {
-          var d = dist(e.touches), r = d / pinch;
-          var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-          if (Math.abs(r - 1) > 0.02) {
-            if (e.cancelable) e.preventDefault();
-            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, mx, my);
-            pinch = d;
-          } else if (pinchMid && viewScale() > (pageSize(stage,page(),0).min || 1) + 0.02) {
-            /* two fingers also drag the enlarged page: transform only, no relayout */
-            if (e.cancelable) e.preventDefault();
-            panBy(mx - pinchMid.x, my - pinchMid.y);
-          }
-          pinchMid = { x: mx, y: my };
-          return;
-        }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
@@ -1753,22 +1549,13 @@
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
             if (st().mode==='flow' && st().autoRun) autoPause();
           }
-          if (pan) {
-            var fwp = flowBox();
-            if (fwp) {
-              if (e.cancelable) e.preventDefault();
-              fwp.scrollTop = pan.top - dy / (pan.k || 1);
-              fwp.scrollLeft = pan.left - dx / (pan.k || 1);
-            }
-          }
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (e.touches.length) return;
-        if (pinch) { pinch = 0; pinchMid = null; x0 = null; pan = null; save(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-        x0 = null; pan = null;
+        x0 = null;
         if (moved) {
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
@@ -1776,44 +1563,6 @@
           return;
         }
         if (interruptedFlow) return;
-        /* double tap anywhere on the page: back to the whole framed page from any zoom */
-        var nowT = Date.now();
-        if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
-          if (nowT - (stage.__lastTap || 0) < 320) {
-            stage.__lastTap = 0;
-            var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
-            applyZoom(); paintMarks();
-            return;
-          }
-          stage.__lastTap = nowT;
-        }
-        /* zoomed vertical page: two taps inside 320 ms put the whole page back; one tap
-           still opens the ayah it landed on, so a zoomed page never reads as dead */
-        if (st().mode === 'flow' && flowZoomNow() > 1.001) {
-          var nowF = Date.now();
-          if (nowF - (stage.__lastTapF || 0) < 320) {
-            stage.__lastTapF = 0;
-            stage.__tapTok = (stage.__tapTok || 0) + 1;
-            flowFit();
-            return;
-          }
-          stage.__lastTapF = nowF;
-          var tok = (stage.__tapTok = (stage.__tapTok || 0) + 1);
-          setTimeout(function () { if (stage.__tapTok !== tok || !stage.isConnected) return; tapAt(t); }, 230);
-          return;
-        }
-        /* at the whole page: a tap on the words acts at once, and a tap on bare paper followed
-           by a second one goes back to the level he last chose */
-        if (st().mode === 'flow' && flowZoomNow() <= 1.001) {
-          var memZ = Number(st().zoomLast) || 1;
-          var acted = tapAt(t);
-          if (!acted && memZ > 1.001) {
-            var nowM = Date.now();
-            if (nowM - (stage.__lastTapM || 0) < 340) { stage.__lastTapM = 0; zoomFlowTo(memZ, t.clientX, t.clientY); }
-            else stage.__lastTapM = nowM;
-          }
-          return;
-        }
         tapAt(t);
       }, { passive: true });
       /* one tap on the plate: resolve the ayah under the finger.
@@ -1858,7 +1607,7 @@
           openCard(h.s, h.a, h.p);
           return true;
       }
-      stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
+      stage.addEventListener('touchcancel', function () { x0 = null; }, { passive: true });
     }
 
     /* ---------------- auto page turn ----------------
@@ -2056,17 +1805,12 @@
       if (!root) { mounted = 0; return; }
       if (root.__mvi) return;
       root.__mvi = 1; mounted = 1;
-      /* his rule (20 Dec, via main): a fresh open starts at the whole page, even if he left the
-         app zoomed - opening onto a cropped page reads as a broken page. The level he chose is
-         kept in zoomLast, and a double tap on the paper goes straight back to it. */
-      var vOpen = st();
-      if (Number(vOpen.zoom) > 1.001) { vOpen.zoomLast = Number(vOpen.zoom); vOpen.zoom = 1; save(); }
       cancelPageTurn(); curCell=0;
       buildStage();
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); applyFlowZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
+      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyFit(); applyFlowZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();
@@ -2145,8 +1889,7 @@
       geometry: function () { return !!GEO; },
       page: function () { return page(); },
       state: function () { return st(); },
-      hit: function (x, y) { return hitTest(x, y); },
-      zoom: function (z, x, y) { zoomTo(z, x, y); return st().mode === 'page' ? viewScale() : st().zoom; }
+      hit: function (x, y) { return hitTest(x, y); }
     };
     try {
       if (location.hash.indexOf('#/mushaf-img') === 0 && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 60);
