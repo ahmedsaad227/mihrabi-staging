@@ -579,7 +579,11 @@
       /* his words (21 Dec 07:25): أفقي sits exactly like رأسي - the page fills to its text
          column, the ornamental sides are out and the plate's own frame rule closes each edge.
          Same fraction as the vertical fill, so the two views sit at the same width. */
-      var fitWhole = Math.min(w / (n.w * 0.858), fitHeight);
+      /* his words (21 Dec 17:11): no empty band above or below in أفقي. When filling the width
+         would leave the plate shorter than the screen, fill the height instead and let the
+         ornamental sides go off-screen; a screen wider than the page keeps the whole plate. */
+      var wfit = w / (n.w * 0.858);
+      var fitWhole = ((wfit * n.h) <= h) ? fitHeight : Math.min(wfit, fitHeight);
       var iw = n.w * fitWhole, ih = n.h * fitWhole;
       return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2)};
     }

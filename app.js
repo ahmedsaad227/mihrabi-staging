@@ -26285,7 +26285,13 @@ window.MP_NOFIT = 1;
          own printed frame rule closing the page on the left and right. Same fill as the vertical
          view (0.858 of the screen width), capped by the stage height so a wide screen still
          shows the whole plate. */
-      var pwp = Math.min(st2.clientWidth / 0.858, st2.clientHeight * nw0 / nh0);
+      var wfit = st2.clientWidth / 0.858;
+      var hfit = st2.clientHeight * nw0 / nh0;
+      /* his words (21 Dec 17:11): no empty band above or below in أفقي. When filling the width
+         would leave the plate shorter than the screen, fill the height instead and let the
+         ornamental sides go off-screen - the top and bottom frame and the page number stay whole.
+         On a screen wider than the page this never triggers, so a tablet keeps the whole plate. */
+      var pwp = ((wfit * nh0 / nw0) <= st2.clientHeight) ? hfit : Math.min(wfit, hfit);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
