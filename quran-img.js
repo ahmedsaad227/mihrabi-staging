@@ -50,7 +50,8 @@
       delete v.plateZoom; delete v.plateX; delete v.plateY;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
-      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'none';
+      /* his word (21 Dec, «ايوه»): a fresh state opens on كحلي, not on the printed paper. */
+      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'navy';
       if (typeof v.marks !== 'boolean') v.marks = true;
       if (!v.tr) v.tr = 'yusufali';
       return v;
@@ -1120,12 +1121,12 @@
     }
     /* The plate is a printed image and is never recoloured; the colour he picks
        tints the surround and the chrome around it, and is kept in his settings. */
-    /* his words (21 Dec 07:23): the colour must change the page itself and stay chosen.
-       The plate is a printed image, so the paper is painted under it and the ink laid over
-       it with multiply: the paper takes the colour, every letter stays as printed. Navy as a
-       paper was too dark to carry black text, so its paper version is a light blue-grey; the
-       dark navy stays the chrome colour around the page. */
-    var PAPER = { none: '#F7F2E4', navy: '#D9E4EF', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
+    /* his words (21 Dec 07:23 and the «ايوه» on the ink rule): the colour changes the page
+       itself and stays chosen. On the light papers the printed ink already reads, so the paper
+       is painted under the plate and laid over it with multiply. On كحلي the printed ink would
+       vanish, so that one colour turns the plate over - the cream paper becomes navy and the
+       black ink becomes white - and the ink is chosen from the background, never fixed. */
+    var PAPER = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_BG = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_CHROME = { navy: '#122234', white: '#F4F2EC', grey: '#DFDFDB', sand: '#EBDFC6' };
     var TINT_INK = { navy: '#F4E9CC', white: '#1B2430', grey: '#1F2A33', sand: '#3A2C18' };
