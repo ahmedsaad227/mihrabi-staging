@@ -17126,17 +17126,34 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     try {
       var _h = (window.location.hash || '').replace(/^#\/?/, '');
       var _p = _h.split('/').filter(Boolean);
-      if (_p[0] === 'mushaf' || _p[0] === 'mushaf-flow') {
+      if (_p[0] === 'mushaf' || _p[0] === 'mushaf-flow' || (_p[0] === 'mushaf-img' && !_p[1])) {
         var _want = 0;
         if (_p[0] === 'mushaf' && _p[1]) _want = parseInt(_p[1], 10) || 0;
         if (_p[0] === 'mushaf-flow' && _p[1] && _p[2] && MIH.pageForAyah) _want = MIH.pageForAyah(parseInt(_p[1], 10) || 1, parseInt(_p[2], 10) || 1) || 0;
-        if (_want) { if (!MIH.state.mvi) MIH.state.mvi = {}; MIH.state.mvi.page = _want; try { MIH.save(); } catch (e2) { } }
-        window.location.replace('#/mushaf-img');
+        /* his ask (21 Dec 20:50): opening the mushaf with no page named opens the page he was
+           reading, not the index. The page he read is the printed reader's own saved page. */
+        if (!_want) _want = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 0;
+        if (!_want && MIH.state && MIH.state.lastRead && MIH.pageForAyah) _want = MIH.pageForAyah(MIH.state.lastRead.s || 1, MIH.state.lastRead.a || 1) || 0;
+        if (!_want) _want = 1;
+        var _maxp = (MIH.mushafPageCount && MIH.mushafPageCount()) || 604;
+        _want = Math.max(1, Math.min(_maxp, _want));
+        if (!MIH.state.mvi) MIH.state.mvi = {};
+        MIH.state.mvi.page = _want; try { MIH.save(); } catch (e2) { }
+        window.location.replace('#/mushaf-img/' + _want);
         return '';
+      }
+      /* a link that names the page is honoured as it stands: the printed reader reads the page
+         from its own state, so the state has to carry the number the link asked for */
+      if (_p[0] === 'mushaf-img' && _p[1]) {
+        var _pn = parseInt(_p[1], 10) || 1;
+        var _mx = (MIH.mushafPageCount && MIH.mushafPageCount()) || 604;
+        _pn = Math.max(1, Math.min(_mx, _pn));
+        if (!MIH.state.mvi) MIH.state.mvi = {};
+        if (MIH.state.mvi.page !== _pn) { MIH.state.mvi.page = _pn; try { MIH.save(); } catch (e3) { } }
       }
       /* a bare Quran route - the bottom tab, or any old link - opens the index instead of a
          mushaf page with no page number, which rendered nothing at all */
-      if ((_p[0] === 'quran' || _p[0] === 'mushaf-img') && !_p[1]) { window.location.replace('#/quran/index'); return ''; }
+      if (_p[0] === 'quran' && !_p[1]) { window.location.replace('#/quran/index'); return ''; }
     } catch (e0) { }
     MIH.applyChrome();
     if (MIH.mushafZoomApply) MIH.mushafZoomApply();
@@ -17243,7 +17260,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'mushaf-img') {
       /* his ask: the mushaf opens as text, the same page the app already draws, with a simple frame */
       view = 'mushafImg';
-      var _pg = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
+      var _pg = parseInt(parts[1], 10) || (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
+      if (MIH.state.mvi) MIH.state.mvi.page = _pg;
       /* the paper mushaf is the mushaf: the typeset page is kept in the repo but only
          reached when it is asked for by name, so the entry always opens the printed page */
       if (MIH.views.mushafV2 && window.MIH_DRAWN_ENTRY === true) {
@@ -17412,8 +17430,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     { g: 'MIH_DUA', f: 'data/dua.js', sec: 'الأدعية', route: '#/dua' },
     { g: 'MIH_HADITH', f: 'data/hadith.js', sec: 'الحديث', route: '#/hadith' },
     { g: 'MIH_MINHAJ', f: 'data/minhaj.js', sec: 'الفقه', route: '#/fiqh' },
-    { g: 'MIH_STORIES', f: 'data/stories.js', sec: 'القصص', route: '#/stories' },
-    { g: 'MIH_HAJJ', f: 'data/hajj.js', sec: 'الحج والعمرة', route: '#/hajj' }
+    { g: 'MIH_STORIES', f: 'data/stories.js', sec: 'القصص', route: '#/stories' }
   ];
   var DOCS = null, TOK = null, KEYS = null, BUILDING = null, TR_EN = null;
 
