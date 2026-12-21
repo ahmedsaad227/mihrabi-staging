@@ -23,6 +23,15 @@
     '@keyframes mih-in{from{opacity:0;transform:translateY(6px)}}' +
     '@media (prefers-reduced-motion:reduce){.mih-bar>i,.mih-done .mih-tick{animation:none}}';
 
+  function afterTitle(h, word) {
+    try {
+      var t = h.indexOf(word);
+      if (t < 0) return -1;
+      var i = h.indexOf('</div>', t);
+      if (i < 0) return -1;
+      return h.indexOf('>', i) + 1;
+    } catch (e) { return -1; }
+  }
   function style() {
     try {
       if (document.getElementById('mih-ten-css')) return;
@@ -127,9 +136,10 @@
         '<span class="num" style="opacity:.65">' + num(it.n) + '</span></div>' +
         '<div style="margin-top:8px;line-height:1.95">' + esc(short) + '</div>' +
         '<div class="row-sub" style="margin-top:8px">' + T('من الأربعين النووية والأحاديث القدسية', 'From the Forty and the Qudsi hadiths') + '</div></div>';
-      var i = h.indexOf('>');
-      if (i < 0) return h;
-      return h.slice(0, i + 1) + card + h.slice(i + 1);
+      var i = afterTitle(h, 'الحديث النبوي');
+      if (i < 0) i = h.indexOf('>') + 1;
+      if (i <= 0) return h;
+      return h.slice(0, i) + card + h.slice(i);
     } catch (e) { return h; }
   };
 
@@ -354,7 +364,9 @@
       var strip = '<div class="card mih-done"><span class="mih-tick" aria-hidden="true">✓</span>' +
         '<span><b style="display:block">' + T('تم اليوم', 'Done today') + '</b>' +
         '<span class="row-sub">' + esc(names.join(' · ')) + '</span></span></div>';
-      return strip + h;
+      var i = afterTitle(h, 'الأذكار');
+      if (i < 0) return strip + h;
+      return h.slice(0, i) + strip + h.slice(i);
     } catch (e) { return h; }
   };
 })();
