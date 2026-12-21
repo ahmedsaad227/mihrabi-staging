@@ -1270,7 +1270,7 @@
       d.innerHTML = head + title + modeSw +
         '<div class="dw2-list">' +
         row('d-now', T('المصحف', 'Mushaf'), I.book) +
-        row('d-auto', T('التصفح التلقائي', 'Auto-scroll'), I.clock) +
+        row('d-auto-open', T('التصفح التلقائي', 'Auto-scroll'), I.clock) +
         row('d-index', T('الفهرس', 'Index'), I.list) +
         row('d-search', T('البحث', 'Search'), I.search) +
         '</div>' +
@@ -1649,7 +1649,7 @@
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
           break;
-        case 'd-auto': d.__auto = 1; drawDrawer(); break;
+        case 'd-auto-open': d.__auto = 1; drawDrawer(); break;
         case 'd-auto-back': d.__auto = 0; drawDrawer(); break;
         case 'd-home':
           closeDrawer(true);
