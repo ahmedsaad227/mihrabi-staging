@@ -23,7 +23,10 @@
   function start(MIH) {
     /* the installed app carries all 604 plates inside itself. There the page is served from
        /bundled/assets/www/, so the plates sit right next to it and nothing is fetched. */
-    var BUNDLED = /\/bundled\/assets\/www\//.test(location.pathname);
+    /* the packaged app: iOS serves it from /bundled/assets/www/, Android from
+       file:///android_asset/www/. Both must read the plates next to the page, never the network. */
+    var BUNDLED = /\/bundled\/assets\/www\//.test(location.pathname) ||
+      location.protocol === 'file:' || /\/android_asset\//.test(location.pathname);
     var BASE = BUNDLED ? 'mushaf-plates/' : 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
     try { window.MIH_PAGE_BASE = BASE; window.MIH_PAGES_BUNDLED = BUNDLED; } catch (eB) { }
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
@@ -34,8 +37,12 @@
 
     function pad(n) { return ('000' + n).slice(-3); }
     /* the bundled set can be the same plates as WebP: the packer says which one it put in */
-    var EXT = (window.MIH_PLATE_EXT || 'jpg');
+    /* the Android pack carries WebP plates; the site and the iOS pack are jpg. The packer can
+       still say which one it shipped with MIH_PLATE_EXT. */
+    var ANDROID = location.protocol === 'file:' || /\/android_asset\//.test(location.pathname);
+    var EXT = (window.MIH_PLATE_EXT || (ANDROID ? 'webp' : 'jpg'));
     function src(n) { return BASE + 'p/' + pad(n) + '.' + EXT; }
+    function srcAlt(n) { return BASE + 'p/' + pad(n) + '.' + (EXT === 'webp' ? 'jpg' : 'webp'); }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -229,6 +236,9 @@
         clearTimeout(timer);
         if (!valid() || !el.isConnected || el.naturalWidth) return;
         if (tries++ === 0) { el.src = src(p) + '?retry=' + Date.now(); timer = setTimeout(failed, 10000); }
+        /* the packaged set and the extension can disagree (that is what broke the mushaf once
+           before): try the other one once before calling the page dead */
+        else if (tries === 2 && !el.__alt) { el.__alt = 1; el.src = srcAlt(p); timer = setTimeout(failed, 10000); }
         else showPlateFailure(el, p);
       }
       el.onerror = failed;
