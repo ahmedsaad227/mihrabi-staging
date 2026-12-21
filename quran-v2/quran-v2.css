@@ -1258,3 +1258,12 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
 #mvi[data-tint="sand"] .mvi-pl{background:#F3EAD8 !important}
 #mvi[data-tint="navy"] .mvi-pl img,#mvi[data-tint="white"] .mvi-pl img,
 #mvi[data-tint="grey"] .mvi-pl img,#mvi[data-tint="sand"] .mvi-pl img{mix-blend-mode:multiply}
+
+/* the page view holds the plate as a bare image inside the cell, so the same paper tint
+   and the same ink-over-paper blend have to be written for the cell as well */
+#mvi[data-tint="navy"] .mvi-cell{background:#D9E4EF !important}
+#mvi[data-tint="white"] .mvi-cell{background:#FFFFFF !important}
+#mvi[data-tint="grey"] .mvi-cell{background:#E9E9E6 !important}
+#mvi[data-tint="sand"] .mvi-cell{background:#F3EAD8 !important}
+#mvi[data-tint="navy"] .mvi-cell img,#mvi[data-tint="white"] .mvi-cell img,
+#mvi[data-tint="grey"] .mvi-cell img,#mvi[data-tint="sand"] .mvi-cell img{mix-blend-mode:multiply}
