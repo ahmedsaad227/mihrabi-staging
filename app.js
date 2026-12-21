@@ -19989,32 +19989,52 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     });
   }
 
+  /* ---- the app has to be able to take a new build on its own ----
+     His phone sat on an old build because the worker script was fetched while the host was still
+     publishing: GitHub Pages answers 404 for a few seconds on every deploy, and Chrome then shows
+     its own "Failed to update a ServiceWorker ... could not fetch the script" banner over the app.
+     So: ask for the script ourselves first and only hand Chrome a URL that answers 200 with
+     JavaScript; put the build in the script URL so every build is a new worker; and when the page
+     and the server disagree about the build, drop the worker and the app caches and reload once,
+     without him clearing anything. */
   if (navigator.serviceWorker && location.protocol.indexOf('http') === 0) {
+    var MIH_BUILD = (function () { try { var m = document.querySelector('meta[name="mih-build"]'); return m ? m.getAttribute('content') : ''; } catch (e) { return ''; } })();
+    var SW_VER = MIH_BUILD || 'v1';
     window.addEventListener('load', function () {
       var scope = new URL('./', location.href).href;
-      var original = new URL('sw.js', scope).href;
       var sw = navigator.serviceWorker;
-      sw.getRegistration(scope).then(function (prior) {
-        var old = prior && (prior.active || prior.waiting || prior.installing);
-        if (prior && prior.scope === scope && old && old.scriptURL === original) {
-          return prior.update().then(function () { return null; });
-        }
-        return sw.register('sw-recovered.js', { scope: scope, updateViaCache: 'none' });
-      }).then(function (reg) {
-        if (!reg) return;
-        MIH.writePlan();
-        /* look for a new build now and again, and say so when one is waiting */
+      var swUrl = new URL('sw-recovered.js?v=' + encodeURIComponent(SW_VER), scope).href;
+      var tries = 0;
+
+      /* a worker left behind by another build is not this build's worker */
+      function dropOthers() {
+        return sw.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) {
+            var u = ((r.active || r.waiting || r.installing) || {}).scriptURL || '';
+            if (u === swUrl) return null;
+            try { return r.unregister(); } catch (e) { return null; }
+          }));
+        }).catch(function () { });
+      }
+      /* the host goes 404 for a few seconds on every deploy: look at the script before Chrome does */
+      function scriptReady() {
+        return fetch(swUrl, { cache: 'no-store' }).then(function (r) {
+          var ct = r.headers.get('content-type') || '';
+          if (!r.ok || ct.indexOf('javascript') < 0) return false;
+          return r.text();
+        }).then(function (t) { return !!(t && t.indexOf('addEventListener') >= 0); }).catch(function () { return false; });
+      }
+      function register() {
+        return scriptReady().then(function (ok) {
+          if (!ok) throw new Error('the worker script is not being served yet');
+          return sw.register(swUrl, { scope: scope, updateViaCache: 'none' });
+        });
+      }
+      function retry() { if (tries++ < 8) setTimeout(function () { register().catch(retry); }, 30000); }
+
+      dropOthers().then(register).then(function (reg) {
+        try { MIH.writePlan(); } catch (e) { }
         try { reg.update(); } catch (e) { }
-        /* second opinion that does not depend on the worker: ask the server which version is live; if it is newer than this page, say so */
-        setTimeout(function () {
-          try {
-            fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-              var m = /CACHE = 'mihrabi-(v\d+)'/.exec(t);
-              if (m && MIH.VERSION && m[1] !== MIH.VERSION && Number(m[1].slice(1)) > Number(String(MIH.VERSION).slice(1))) { try { reg.update(); } catch (e) { } MIH.showUpdateBar(); }
-            }).catch(function () { });
-          } catch (e) { }
-        }, 5000);
-        setInterval(function () { try { reg.update(); } catch (e) { } }, 30 * 60 * 1000);
         reg.addEventListener('updatefound', function () {
           var nw = reg.installing;
           if (!nw) return;
@@ -20022,7 +20042,30 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
             if (nw.state === 'installed' && navigator.serviceWorker.controller) MIH.updateReady = true;
           });
         });
-      }).catch(function () { });
+      }).catch(retry);
+
+      /* the page and the server disagree: this tab is on an old build, take the new one now */
+      setTimeout(function () {
+        try {
+          fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+            if (!j || !j.build || !MIH_BUILD || j.build === MIH_BUILD) return;
+            var n = 0;
+            try { n = Number(sessionStorage.getItem('mih.heal') || 0); } catch (e) { }
+            if (n >= 2) return;
+            try { sessionStorage.setItem('mih.heal', String(n + 1)); } catch (e) { }
+            sw.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { try { return r.unregister(); } catch (e) { return null; } }));
+            }).then(function () {
+              return caches.keys().then(function (ks) {
+                return Promise.all(ks.filter(function (k) { return k.indexOf('mihrabi-') === 0 && k.indexOf('audio') < 0; })
+                  .map(function (k) { return caches.delete(k); }));
+              });
+            }).then(function () {
+              var u = new URL(location.href); u.searchParams.set('b', j.build); location.replace(u.href);
+            }).catch(function () { });
+          }).catch(function () { });
+        } catch (e) { }
+      }, 3000);
     });
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       /* a new worker has taken over: reload once, so the page, app.js and the

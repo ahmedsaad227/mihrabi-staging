@@ -2990,21 +2990,27 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="b0d72158">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=b0d72158">
+<script src="data/rub.js"></script><meta name="mih-build" content="53572a73">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=53572a73">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
 var meta=document.querySelector('meta[name="mih-build"]');if(!meta)return;
-var scope=new URL('./',location.href).href;
 fetch('index.html?hb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/mih-build" content="([a-z0-9]+)/.exec(t);
 if(!m||m[1]===meta.content)return;
-sessionStorage.setItem('mih-heal','1');
-var done=function(){location.reload()};
-var sw=navigator.serviceWorker;
-if(!sw)return done();
-sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():null;}).then(done,done);
+/* the server has a newer build than this page. The old path asked the worker to update and
+   then reloaded, and the same kept shell answered the reload, so the phone stayed on the old
+   build. Drop the worker and the app caches, then take the page from the network: once or
+   twice per session, never in a loop, and without him clearing anything. */
+var n=0;try{n=Number(sessionStorage.getItem('mih-heal-n')||0)}catch(e){}
+if(n>=2)return;
+try{sessionStorage.setItem('mih-heal-n',String(n+1));sessionStorage.setItem('mih-heal','1')}catch(e){}
+var go=function(){var u=new URL(location.href);u.searchParams.set('hb',Date.now().toString(36));location.replace(u.href)};
+var jobs=[];
+try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){try{return r.unregister()}catch(e){}}))}))}catch(e){}
+try{if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mihrabi-')===0&&k.indexOf('audio')<0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
+Promise.all(jobs).then(go,go);
 }).catch(function(){});
 }catch(e){}})();
 </script>
@@ -3164,10 +3170,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=b0d72158" defer></script>
+<script src="app.js?v=53572a73" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=b0d72158" defer></script>
+<script src="quran-v2/quran-v2.js?v=53572a73" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3819,10 +3825,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=b0d72158"></script>
+<script src="quran-img.js?v=53572a73"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=b0d72158"></script>
+<script src="tajweed-check.js?v=53572a73"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
