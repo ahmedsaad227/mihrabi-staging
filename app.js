@@ -20055,7 +20055,10 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
           var nw = reg.installing;
           if (!nw) return;
           nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) MIH.updateReady = true;
+            /* only a worker from a different build is an update: the same build reinstalling
+               itself must not raise the "new version" bar */
+            var cur = (navigator.serviceWorker.controller || {}).scriptURL || '';
+            if (nw.state === 'installed' && cur && nw.scriptURL && nw.scriptURL !== cur) MIH.updateReady = true;
           });
         });
       }).catch(retry);
@@ -26316,7 +26319,11 @@ window.MP_NOFIT = 1;
     el.id = 'mih-back';
     el.type = 'button';
     el.setAttribute('aria-label', (MIH.isAr && MIH.isAr()) ? 'رجوع' : 'Back');
-    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    var place = function () { try { el.style.top = (window.scrollY + 10) + 'px'; } catch (e) { } };
+    el.__place = place;
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
     el.addEventListener('click', function () {
       var a = readStack();
       if (a.length > 1) { try { history.back(); return; } catch (e) { } }
@@ -26331,6 +26338,7 @@ window.MP_NOFIT = 1;
     sync(h);
     var b = ensure();
     b.hidden = !!home;
+    if (!home && b.__place) b.__place();
     document.body.classList.toggle('mih-hasback', !home);
   };
   window.addEventListener('hashchange', function () { try { MIH.updateBack(); } catch (e) { } });
