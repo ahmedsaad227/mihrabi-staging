@@ -559,7 +559,11 @@
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
     function pageSize(stage, p, z) {
       var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
-      var fitHeight = h / n.h, fitWhole = Math.min(w / n.w, fitHeight);
+      var fitHeight = h / n.h;
+      /* his words (21 Dec 07:25): أفقي looks exactly like رأسي — the page fills to its text
+         column, the ornamental sides are out and a thin line closes each edge. Same fraction
+         as the vertical fill, so the two views sit at the same width. */
+      var fitWhole = Math.min(w / (n.w * 0.815), fitHeight);
       var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
       var iw = n.w * scale, ih = n.h * scale;
       return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
