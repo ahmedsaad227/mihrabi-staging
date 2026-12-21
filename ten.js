@@ -50,12 +50,16 @@
   MIH.views.home = function () {
     var h = _home.apply(this, arguments);
     try {
-      var mark = '<div class="quick" id="home-quick">';
-      var i = h.indexOf(mark);
+      var at = h.indexOf('id="home-quick"');
+      if (at < 0) return h;
+      var i = h.lastIndexOf('<', at);
       if (i < 0) return h;
       return h.slice(0, i) + wirdBlock() + h.slice(i);
     } catch (e) { return h; }
   };
+
+  /* the shell may already have painted home before this file ran */
+  setTimeout(function () { try { if (document.querySelector('.mih-ten') || (location.hash || '').indexOf('#/home') < 0) return; MIH.render(); } catch (e) { } }, 60);
 
   /* ---- 2. a set of adhkar that is finished today wears a tick ---- */
   function doneSets() {
