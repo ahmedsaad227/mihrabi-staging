@@ -6076,12 +6076,17 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     /* mih-zakat-208: both nisabs are always shown with their weight, and the one the verdict
        uses is named. The app starts on the lower of the two and says so; he can switch. */
     var pickO = zz.nisabOn || 'lower';
+    /* a nisab whose price is not known yet is left blank rather than shown as zero, and the basis
+       line names the nisab actually used: the lower of the two only when both are known */
+    var haveG = !!r.nisabGold, haveS = !!r.nisabSilver;
     var pickName = pickO === 'gold' ? (isArO ? 'الذهب ٨٥ جم' : 'gold 85g')
       : pickO === 'silver' ? (isArO ? 'الفضة ٥٩٥ جم' : 'silver 595g')
-        : (isArO ? 'الأقل من النصابين' : 'the lower of the two');
+        : (haveG && haveS) ? (isArO ? 'الأقل من النصابين' : 'the lower of the two')
+          : (haveG ? (isArO ? 'نصاب الذهب ٨٥ جم' : 'the gold nisab, 85g')
+            : (isArO ? 'نصاب الفضة ٥٩٥ جم' : 'the silver nisab, 595g'));
     var html = line(tx('zakNet'), f(r.wealth)) +
-      line(isArO ? 'نصاب الذهب (٨٥ جم)' : 'Gold nisab (85g)', f(r.nisabGold)) +
-      line(isArO ? 'نصاب الفضة (٥٩٥ جم)' : 'Silver nisab (595g)', f(r.nisabSilver)) +
+      line(isArO ? 'نصاب الذهب (٨٥ جم)' : 'Gold nisab (85g)', haveG ? f(r.nisabGold) : '') +
+      line(isArO ? 'نصاب الفضة (٥٩٥ جم)' : 'Silver nisab (595g)', haveS ? f(r.nisabSilver) : '') +
       line(isArO ? 'النصاب المعتمد' : 'Nisab used', f(r.nisab)) +
       '<p class="sub" style="margin:2px 0 6px">' + esc((isArO ? 'الأساس: ' : 'Basis: ') + pickName) + '</p>' +
       line(tx('zakDue'), f(r.due), true);
