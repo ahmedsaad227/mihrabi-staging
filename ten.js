@@ -19,6 +19,7 @@
     '.mih-done.card{margin-bottom:12px;display:flex;align-items:center;gap:10px}' +
     '.mih-done .mih-tick{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green-700,#244b69);color:#fff;font-size:15px;animation:mih-land .45s cubic-bezier(.2,1.4,.4,1) both}' +
     '@keyframes mih-land{from{opacity:0;transform:scale(.4) translateY(-6px)}}' +
+    '@keyframes mih-in{from{opacity:0;transform:translateY(6px)}}' +
     '@media (prefers-reduced-motion:reduce){.mih-bar>i,.mih-done .mih-tick{animation:none}}';
 
   function style() {
@@ -42,6 +43,7 @@
       '<span class="num" style="opacity:.8">' + num(done) + ' ' + T('آية من', 'verses of') + ' ' + num(target) + '</span></div>' +
       '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:12px 0 0;overflow:hidden">' +
       '<span style="display:block;height:6px;border-radius:99px;background:#244b69;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div>' +
+      listenRow() +
       '<a class="mih-adddua" href="#/dua-journal" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(18,34,52,.10);text-decoration:none;color:inherit">' +
       '<span><b style="display:block">' + T('أضف دعوة', 'Add a dua') + '</b>' +
       '<span class="row-sub">' + T('يفتح دفتر الدعاء جاهز للكتابة', 'Opens the dua journal ready to type') + '</span></span><span aria-hidden="true">›</span></a>' +
@@ -61,6 +63,80 @@
 
   /* the shell may already have painted home before this file ran */
   setTimeout(function () { try { if (document.querySelector('.mih-ten') || (location.hash || '').indexOf('#/home') < 0) return; MIH.render(); } catch (e) { } }, 60);
+
+
+  /* the last place he listened, straight from the reader's own record */
+  function listenRow() {
+    try {
+      var p = (MIH.state.rdrAudio || {}).pos;
+      if (!p || !p.n) return '';
+      var n = parseInt(p.n, 10) || 0; if (!n) return '';
+      var t = parseInt(p.t, 10) || 0;
+      var mm = Math.floor(t / 60), ss = t % 60;
+      var at = mm + ':' + (ss < 10 ? '0' : '') + ss;
+      var name = '';
+      try { name = MIH.surahName ? MIH.surahName(n) : ''; } catch (e) { name = ''; }
+      if (!name) name = T('سورة', 'Surah') + ' ' + num(n);
+      return '<button data-ten="listen" data-n="' + n + '" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border:0;border-top:1px solid rgba(18,34,52,.10);background:transparent;color:inherit;font:inherit;text-align:start;animation:mih-in .5s ease-out both">' +
+        '<span><b style="display:block">' + T('متابعة الاستماع', 'Carry on listening') + '</b>' +
+        '<span class="row-sub">' + esc(name) + ' · ' + T('من', 'from') + ' ' + esc(at) + '</span></span><span aria-hidden="true">›</span></button>';
+    } catch (e) { return ''; }
+  }
+
+  /* one tap from the settings screen: the app's own backup file */
+  var _settings = MIH.views.settings;
+  MIH.views.settings = function () {
+    var h = _settings.apply(this, arguments);
+    try {
+      var card = '<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+        '<span><b style="display:block">' + T('نسخة احتياطية الآن', 'Back up now') + '</b>' +
+        '<span class="row-sub">' + T('بينزّل ملف واحد فيه إعداداتك وأذكارك ووردك', 'Downloads one file with your settings, adhkar and portion') + '</span></span>' +
+        '<button class="btn btn-sm btn-primary" data-ten="backup" style="flex:0 0 auto">' + T('نزّل', 'Download') + '</button></div>';
+      var i = h.indexOf('>');
+      if (i < 0) return h;
+      return h.slice(0, i + 1) + card + h.slice(i + 1);
+    } catch (e) { return h; }
+  };
+
+  /* a hadith for today, from the collections the screen already carries */
+  var _hadith = MIH.views.hadith;
+  MIH.views.hadith = function () {
+    var h = _hadith.apply(this, arguments);
+    try {
+      var H = window.MIH_HADITH || {};
+      var all = (H.nawawi || []).concat(H.qudsi || []);
+      if (!all.length) return h;
+      var d = new Date();
+      var doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+      var it = all[doy % all.length];
+      var body = String(it.ar || '');
+      var short = body.length > 220 ? body.slice(0, 220) + '…' : body;
+      var card = '<div class="card" style="margin-bottom:12px">' +
+        '<div class="rowflex" style="justify-content:space-between;align-items:baseline"><b>' + T('حديث اليوم', 'Hadith of the day') + '</b>' +
+        '<span class="num" style="opacity:.65">' + num(it.n) + '</span></div>' +
+        '<div style="margin-top:8px;line-height:1.95">' + esc(short) + '</div>' +
+        '<div class="row-sub" style="margin-top:8px">' + T('من الأربعين النووية والأحاديث القدسية', 'From the Forty and the Qudsi hadiths') + '</div></div>';
+      var i = h.indexOf('>');
+      if (i < 0) return h;
+      return h.slice(0, i + 1) + card + h.slice(i + 1);
+    } catch (e) { return h; }
+  };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ten]');
+    if (!b) return;
+    var a = b.getAttribute('data-ten');
+    if (a === 'listen') {
+      var n = parseInt(b.getAttribute('data-n'), 10) || 1;
+      try { MIH.rdrBar.open(n); } catch (er) { try { MIH.toast(T('الصوت مش متاح دلوقتي', 'Audio is not available right now')); } catch (e2) { } }
+    }
+    if (a === 'backup') {
+      try {
+        var ok = MIH.backupExport();
+        try { MIH.toast(ok ? T('اتنزّل ملف النسخة', 'The backup file downloaded') : T('تعذر تنزيل النسخة', 'Could not download the backup')); } catch (e3) { }
+      } catch (er2) { }
+    }
+  });
 
   /* ---- 2. a set of adhkar that is finished today wears a tick ---- */
   function doneSets() {
