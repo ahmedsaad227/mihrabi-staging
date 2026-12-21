@@ -305,7 +305,7 @@
   MIH.views.more = function () {
     var h = _more.apply(this, arguments);
     try {
-      var box = '<div class="ten-keep" style="margin:0 0 12px"><input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('دوّر على شاشة…', 'Find a screen…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit"></div>' +
+      var box = '<div class="ten-keep" style="margin:0 0 12px"><input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('دوّر على شاشة…', 'Find a screen…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit">' +
         '<div id="ten-more-res" style="display:none"></div></div>';
       return underHead(h, 'ten-more-slot', box);
     } catch (e) { return h; }
