@@ -1639,7 +1639,11 @@
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
           break;
-        case 'd-search': closeDrawer(); location.hash = '#/search'; break;
+        case 'd-search':
+          /* closeDrawer(false) would history.back() over the route we are about to set */
+          closeDrawer(true);
+          if (window.MIH && MIH.go) MIH.go('#/search'); else location.hash = '#/search';
+          break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
         case 'd-maani': closeDrawer(); if (CARD) { var cD = CARD; sheetMaani(cD.s, cD.a); } else sheetMaani(); break;
