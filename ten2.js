@@ -16,6 +16,8 @@
 
   var CSS = '' +
     '.t2-card{margin-bottom:12px}' +
+    '.t2-lbl{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600;line-height:1.2}' +
+    '.t2-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto}' +
     '.t2-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px}' +
     '.t2-bar{display:block!important;height:6px!important;min-height:6px;border-radius:99px;background:rgba(18,34,52,.14)!important;margin:10px 0 2px;overflow:hidden}' +
     '.t2-bar>i{display:block!important;height:6px!important;border-radius:99px;background:#244b69!important;animation:t2-fill .9s cubic-bezier(.2,.7,.2,1) both}' +
@@ -76,6 +78,18 @@
           '<div class="row-sub" style="margin-top:6px">' + esc(total === 0 ? T('ما عليك فوائت مسجلة', 'No missed prayers on record') : (made >= total ? T('ما عليك فوائت مسجلة', 'No missed prayers left on record') : T('الباقي ' + num(Math.max(0, total - made)) + ' صلاة', num(Math.max(0, total - made)) + ' prayers left'))) + '</div></div>';
         var old = document.getElementById('t2-qada'); if (old) old.remove();
         after(head, card);
+        for (var r = 0; r < rows.length; r++) {
+          var madeG = rows[r].querySelector('.qada-made');
+          if (madeG && !madeG.parentNode.classList.contains('t2-wrap')) {
+            var wrap = document.createElement('div');
+            wrap.className = 't2-wrap';
+            madeG.parentNode.insertBefore(wrap, madeG);
+            wrap.appendChild(madeG);
+            wrap.insertAdjacentHTML('beforeend', '<span class="t2-lbl">' + esc(T('قضيت', 'Made up')) + '</span>');
+          }
+          var nameG = rows[r].querySelector('.qada-name');
+          if (nameG && !nameG.querySelector('.t2-lbl')) nameG.insertAdjacentHTML('beforeend', '<span class="t2-lbl">' + esc(T('فائتة', 'Missed')) + '</span>');
+        }
       } catch (e) { }
     }, 0);
     return h;
