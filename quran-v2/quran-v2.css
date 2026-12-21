@@ -1203,5 +1203,5 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-med{display:none !impor
    the block is the height the plate really draws at plus one small white gap; the plate is
    not letterboxed inside a taller block, so no dead band above and below each page */
 html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-blk{align-items:flex-start !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl{width:var(--mvi-pl-w,100%) !important;height:var(--mvi-pl-h,100%) !important;max-height:var(--mvi-pl-h,100%) !important}
+html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl{width:var(--mvi-pl-w,100%) !important;height:var(--mvi-pl-h,100%) !important;max-height:var(--mvi-pl-h,100%) !important;flex:0 0 auto !important}
 html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important}
