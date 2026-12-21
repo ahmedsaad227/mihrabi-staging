@@ -244,6 +244,35 @@
     try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (er) { }
   });
 
+
+  /* ---- the tasbih: how far today's dhikr has got, as a bar under the counter ---- */
+  var _tasbih = MIH.views.tasbih;
+  MIH.views.tasbih = function () {
+    var h = _tasbih.apply(this, arguments);
+    try {
+      var tb = MIH.state.tasbih || {};
+      var sel = tb.sel;
+      if (!sel) return h;
+      var n = 0;
+      try { n = MIH.tasbihToday ? (MIH.tasbihToday(sel) || 0) : 0; } catch (e) { n = 0; }
+      var target = 0;
+      try {
+        (MIH.tasbihChoices ? MIH.tasbihChoices() : []).forEach(function (c) { if (c && c.k === sel) target = parseInt(c.n, 10) || 0; });
+      } catch (e) { target = 0; }
+      if (!target) return h;
+      var pct = Math.max(0, Math.min(100, Math.round(n / target * 100)));
+      var block = '<div class="ten-ts" style="margin:10px 2px 2px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
+        '<span class="row-sub">' + T('النهاردة', 'Today') + '</span>' +
+        '<span class="row-sub num">' + num(n) + ' / ' + num(target) + '</span></div>' +
+        '<div style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:8px 0 0;overflow:hidden">' +
+        '<span style="display:block;height:6px;border-radius:99px;background:#244b69;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div></div>';
+      var at = h.indexOf('<div class="ts-tabs"');
+      if (at < 0) return h;
+      return h.slice(0, at) + block + h.slice(at);
+    } catch (e) { return h; }
+  };
+
   /* ---- 2. a set of adhkar that is finished today wears a tick ---- */
   function doneSets() {
     var out = [];
