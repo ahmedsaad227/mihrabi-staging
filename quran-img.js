@@ -574,12 +574,13 @@
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
     /* ---------------- the one plate size for the page view ----------------
-       his words (21 Dec 22:31): «الصفحه كبيره جدا مش زي الاول» - the plate had gone full-bleed
-       and the header sat on top of the page. It is drawn as tall as the stage less a 64px band
-       above and below, the width follows the plate's own ratio, and the cell centres it: the page
-       sits inside its frame with the band above it for the surah name, the page number and the
-       menu. One rule, one number: this function writes --mvi-pagew, and app.js keeps no copy. */
-    var PAGE_BAND = 64;
+       his words (21 Dec 22:47): «احنا قلنا نخليها زي الراسي» - the page view must be drawn at
+       exactly the size the vertical view draws the same plate, so the page looks the same in both
+       and only the way it moves differs. The vertical view draws the plate at the width that puts
+       the printed text column on the screen edge (0.858 of the plate width), so that is the one
+       rule here too, capped by the stage height. One rule, one number: this function writes
+       --mvi-pagew and app.js keeps no copy. */
+    var PAGE_INNER = 0.858;
     function pageFit(stage, img) {
       stage = stage || q('mvi-stage');
       if (!stage) return null;
@@ -588,14 +589,9 @@
       if (!n) { var cur = q('mvi-img'); if (cur && cur.naturalWidth) n = { w: cur.naturalWidth, h: cur.naturalHeight }; }
       if (!n) n = natSize(page());
       var sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
-      /* the app draws inside its own root zoom (a scrollbar-free fit), so the 64px band he sees
-         is taken back into layout pixels here */
-      var sr = stage.getBoundingClientRect();
-      var zf = (sr.width && sw) ? (sr.width / sw) : 1;
-      var band = PAGE_BAND / zf;
-      var h = Math.max(0, sh - band * 2);
-      var w = h * n.w / n.h;
-      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), band: band, zoom: zf, n: n };
+      var w = Math.min(sw / PAGE_INNER, sh * n.w / n.h);
+      var h = w * n.h / n.w;
+      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), n: n };
     }
     function pageSize(stage, p) { return pageFit(stage, q('mvi-img')) || { w: 0, h: 0, x: 0, y: 0 }; }
     function fitImg(img, p) {
