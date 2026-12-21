@@ -1,16 +1,18 @@
 <!doctype html><meta charset="utf-8"><title>swcheck</title>
-<pre id="out">running</pre>
+<pre id="out">SWCHECK start</pre>
 <script>
-(async function(){
-  var o=[];
+(function(){
+  var out=document.getElementById('out'), rows=['SWCHECK'];
+  function add(s){ rows.push(s); out.textContent = rows.join(' | '); }
   try{
-    var rs = await navigator.serviceWorker.getRegistrations();
-    o.push('registrations=' + rs.length);
-    rs.forEach(function(r,i){ var w=r.active||r.waiting||r.installing; o.push('reg'+i+' scope='+r.scope+' script='+((w||{}).scriptURL||'none')+' state='+((w||{}).state||'-')); });
-    o.push('controller=' + ((navigator.serviceWorker.controller||{}).scriptURL||'none'));
-  }catch(e){ o.push('reg-error='+e); }
-  try{ var ks = await caches.keys(); o.push('caches=' + ks.join(',')); }catch(e){ o.push('cache-error='+e); }
-  try{ var j = await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json(); o.push('server_build='+j.build); }catch(e){}
-  document.getElementById('out').textContent = 'SWCHECK ' + o.join(' | ');
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      add('registrations='+rs.length);
+      rs.forEach(function(r,i){ var w=r.active||r.waiting||r.installing; add('reg'+i+'='+((w||{}).scriptURL||'none')+'/'+((w||{}).state||'-')); });
+      add('controller='+((navigator.serviceWorker.controller||{}).scriptURL||'none'));
+    }).catch(function(e){ add('reg-error='+e); });
+  }catch(e){ add('reg-throw='+e); }
+  caches.keys().then(function(ks){ add('caches='+ks.join(',')); }).catch(function(e){ add('cache-error='+e); });
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ add('server_build='+j.build); }).catch(function(){});
+  setTimeout(function(){ add('done'); }, 4000);
 })();
 </script>
