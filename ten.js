@@ -184,30 +184,37 @@
     MIH.state.tenSearches = a.slice(0, 5);
     try { MIH.save(); } catch (e) { }
   }
+  function searchInput() { return document.getElementById('mx-q') || document.getElementById('gs-q'); }
   document.addEventListener('input', function (e) {
-    if (!e.target || e.target.id !== 'gs-q') return;
+    if (!e.target || (e.target.id !== 'gs-q' && e.target.id !== 'mx-q')) return;
     clearTimeout(window.__tenQ);
     var v = e.target.value;
     window.__tenQ = setTimeout(function () { if (String(v).trim().length >= 3) remember(v); }, 900);
   });
   document.addEventListener('keydown', function (e) {
-    if (e.target && e.target.id === 'gs-q' && e.key === 'Enter') remember(e.target.value);
+    if (e.target && (e.target.id === 'gs-q' || e.target.id === 'mx-q') && e.key === 'Enter') remember(e.target.value);
   });
-  var _gs = MIH.views.gsearch;
-  MIH.views.gsearch = function () {
-    var h = _gs.apply(this, arguments);
+  function chipsHtml() {
+    var a = searches();
+    if (!a.length) return '';
+    return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      a.map(function (q) {
+        return '<button data-ten="again" data-q="' + esc(q).replace(/"/g, '&quot;') + '" class="chip" style="padding:7px 12px;border-radius:99px;border:1px solid rgba(18,34,52,.14);background:transparent;color:inherit;font:inherit;font-size:.92em">' + esc(q) + '</button>';
+      }).join('') + '</div>';
+  }
+  function withChips(h, anchor) {
     try {
-      var a = searches();
-      if (!a.length) return h;
-      var chips = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-        a.map(function (q) {
-          return '<button data-ten="again" data-q="' + esc(q).replace(/"/g, '&quot;') + '" class="chip" style="padding:7px 12px;border-radius:99px;border:1px solid rgba(18,34,52,.14);background:transparent;color:inherit;font:inherit;font-size:.92em">' + esc(q) + '</button>';
-        }).join('') + '</div>';
-      var at = h.indexOf('<div id="gs-res"');
+      var c = chipsHtml();
+      if (!c) return h;
+      var at = h.indexOf(anchor);
       if (at < 0) return h;
-      return h.slice(0, at) + chips + h.slice(at);
+      return h.slice(0, at) + c + h.slice(at);
     } catch (e) { return h; }
-  };
+  }
+  var _mx = MIH.views.mxSearch;
+  if (_mx) MIH.views.mxSearch = function () { return withChips(_mx.apply(this, arguments), '<div id="mx-sres"'); };
+  var _gs = MIH.views.gsearch;
+  if (_gs) MIH.views.gsearch = function () { return withChips(_gs.apply(this, arguments), '<div id="gs-res"'); };
 
   /* ---- how long is left until the next prayer, on the prayer screen ---- */
   function pmin(v) {
@@ -263,7 +270,7 @@
     var b = e.target.closest && e.target.closest('[data-ten="again"]');
     if (!b) return;
     var q = b.getAttribute('data-q') || '';
-    var inp = document.getElementById('gs-q');
+    var inp = document.getElementById('mx-q') || document.getElementById('gs-q');
     if (!inp) return;
     inp.value = q;
     inp.focus();
