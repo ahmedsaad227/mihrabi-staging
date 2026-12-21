@@ -243,10 +243,10 @@
       timer = setTimeout(failed, 10000);
       try { var pl0 = el.closest && el.closest('.mvi-pl'); if (pl0 && !el.complete) pl0.setAttribute('data-loading', '1'); } catch (eL0) { }
       el.src = url;
+      try { if (st().tint === 'navy') nightPlates(); } catch (eN) { }
     }
     function putImg(el, p) {
       getURL(p).then(function (u) { setPlate(el, p, u); });
-      try { if (st().tint === 'navy') nightPlates(); } catch (eN) { }
     }
 
     /* ---------------- the download queue (same shape as the audio one) ------- */
