@@ -267,6 +267,16 @@
   }, 30000);
 
   document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('#ten-more-x');
+    if (!x) return;
+    var i2 = document.getElementById('ten-more-q');
+    if (!i2) return;
+    i2.value = '';
+    i2.dispatchEvent(new Event('input', { bubbles: true }));
+    i2.focus();
+  });
+
+  document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ten="again"]');
     if (!b) return;
     var q = b.getAttribute('data-q') || '';
@@ -312,7 +322,13 @@
   MIH.views.more = function () {
     var h = _more.apply(this, arguments);
     try {
-      var box = '<div class="ten-keep" style="margin:0 0 12px"><input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('دوّر على شاشة…', 'Find a screen…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit">' +
+      var box = '<div class="ten-keep" style="margin:0 0 12px">' +
+        '<div class="row-sub" style="margin:0 2px 6px">' + T('دوّر على شاشة', 'Find a screen') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid rgba(18,34,52,.22);border-radius:14px;background:var(--surface,#fff);box-shadow:inset 0 1px 2px rgba(0,0,0,.04)">' +
+        '<svg width="16" height="16" aria-hidden="true" style="flex:0 0 auto;opacity:.5"><use href="#i-search"/></svg>' +
+        '<input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('اسم الشاشة…', 'Screen name…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="flex:1;min-width:0;border:0;outline:0;background:transparent;padding:12px 0;font:inherit;color:inherit">' +
+        '<button id="ten-more-x" type="button" aria-label="' + T('امسح الكتابة', 'Clear') + '" style="display:none;flex:0 0 auto;border:0;background:transparent;color:inherit;opacity:.55;font:inherit;padding:6px;line-height:1">\u2715</button>' +
+        '</div>' +
         '<div id="ten-more-res" style="display:none"></div></div>';
       return underHead(h, 'ten-more-slot', box);
     } catch (e) { return h; }
@@ -324,6 +340,8 @@
       var view = document.querySelector('.view');
       var res = document.getElementById('ten-more-res');
       if (!view || !res) return;
+      var xb = document.getElementById('ten-more-x');
+      if (xb) xb.style.display = q ? 'block' : 'none';
       if (!q) {
         view.classList.remove('ten-filtering');
         res.style.display = 'none'; res.innerHTML = '';
