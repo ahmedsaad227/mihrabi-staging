@@ -21139,7 +21139,12 @@ document.addEventListener('click', function (e) {
       if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('إعادة من الصفر', 'Start over'); }, 3500); return; }
       return counterTap(b.getAttribute('data-kind'), 'reset');
     }
-    if (a === 'done') { var id = b.getAttribute('data-id'); if (h.done[id]) delete h.done[id]; else h.done[id] = Date.now(); save(); return keepScroll(MIH.render); }
+    if (a === 'done') {
+      var id = b.getAttribute('data-id'), at = h.done[id];
+      if (at) { if (Date.now() - (at === true ? 0 : at) < 1000) return; delete h.done[id]; }
+      else h.done[id] = Date.now();
+      save(); return keepScroll(MIH.render);
+    }
     if (a === 'check') { var k = b.getAttribute('data-id'); h.check[k] = !h.check[k]; save(); return keepScroll(MIH.render); }
     if (a === 'trip') { h.trip = b.getAttribute('data-v'); save(); return keepScroll(MIH.render); }
     if (a === 'add-custom') { var inp = document.getElementById('hj-new'); var v = inp && inp.value.trim(); if (!v) return; h.custom.push(v.slice(0, 60)); save(); return keepScroll(MIH.render); }
