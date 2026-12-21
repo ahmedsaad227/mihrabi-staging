@@ -26540,9 +26540,9 @@ window.MP_NOFIT = 1;
         '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div></div>';
       var ayahCard = ay ? '<div class="card" id="mih-day-ayah" style="margin:0 0 12px">' +
         '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('آية اليوم', 'Ayah of the day') + '</b>' +
-        '<a class="row-sub" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[0], ay[1]) : 1) + '" style="text-decoration:none">' + T('افتح في المصحف ›', 'Open in the mushaf ›') + '</a></div>' +
-        '<p style="margin:8px 0 4px;font-size:1.02em;line-height:1.9">' + esc(ay[2] || '') + '</p>' +
-        '<div class="row-sub num">' + esc('آية ' + (MIH.arNum ? MIH.arNum(ay[1]) : ay[1]) + ' · سورة ' + (MIH.arNum ? MIH.arNum(ay[0]) : ay[0])) + '</div></div>' : '';
+        '<a class="row-sub" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[1], ay[2]) : 1) + '" style="text-decoration:none">' + T('افتح في المصحف ›', 'Open in the mushaf ›') + '</a></div>' +
+        '<p style="margin:8px 0 6px;font-size:1.02em;line-height:1.95">' + esc(ay[0] || '') + '</p>' +
+        '<div class="row-sub num">' + esc(T('سورة ', 'Surah ') + ay[1]) + ' \u00b7 ' + esc(T('آية ', 'ayah ') + ay[2]) + '</div></div>' : '';
       var i = h.indexOf('>');
       return h.slice(0, i + 1) + ayahCard + h.slice(i + 1);
     } catch (e) { return h; }
