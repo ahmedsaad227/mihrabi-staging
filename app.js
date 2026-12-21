@@ -17025,6 +17025,16 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   };
 
   function render() {
+    /* his ask (21 Dec 08:02): the app opens on the screen he left, not on home. Only when the
+       entry names no route of its own - a tap on the logo, a link or the hardware back always
+       wins over the remembered screen. */
+    try {
+      var _raw = window.location.hash || '';
+      if (!_raw || _raw === '#' || _raw === '#/') {
+        var _lr = (MIH.state && MIH.state.lastRoute) || '';
+        if (/^#\/[a-z0-9-]+/i.test(_lr) && _lr.indexOf('#/home') !== 0) { window.location.replace(_lr); return ''; }
+      }
+    } catch (eR0) { }
     /* The printed-page reader is THE mushaf now. Every older way in - the tab, the
        home tile, a saved position, an ayah link - is sent here, and the page it
        asked for is kept. The text engine is untouched and still lives at its own
@@ -17197,6 +17207,11 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else { view = 'home'; html = MIH.views.home(); }
 
     currentRoute = view;
+    /* remember the screen he is on, so the next open lands back here */
+    try {
+      var _hs = window.location.hash || '';
+      if (/^#\/[a-z0-9-]+/i.test(_hs) && _hs.indexOf('#/splash') !== 0) { MIH.state.lastRoute = _hs; MIH.save(); }
+    } catch (eLR) { }
     if (view === 'home' || view === 'prayer') { try { html = MIH.homeSlim(view, html); } catch (e) { } }
     app.innerHTML = topbar(view === 'home') + html;
     /* accessibility pass: every control gets a name; decorative backdrops are hidden from screen readers */
@@ -17211,6 +17226,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       app.querySelectorAll('.aycard-back').forEach(function (d) { d.setAttribute('aria-hidden', 'true'); });
     } catch (e) {}
     renderNav(view);
+    try { if (MIH.updateBack) MIH.updateBack(); } catch (eBK) { }
     /* the whole mushaf reading screen takes the page colour: white + black letters, or night + white letters */
     (function () {
       var mp = (view === 'mushaf' || view === 'mushaf-flow' || /^mushaf/.test(view));
@@ -26277,3 +26293,46 @@ window.MP_NOFIT = 1;
   window.addEventListener('load', function () { setTimeout(paint, 1200); });
 })();
 
+
+
+/* ---- his ask (21 Dec 08:02): a back arrow on every screen, one step at a time, to home ----
+   One element in one place, not one per screen. It walks a route stack kept beside it, so the
+   arrow and the phone's own back key take the same step and land on the same screen. */
+(function () {
+  var MIH = window.MIH; if (!MIH || MIH._backWired) return; MIH._backWired = 1;
+  var el = null;
+  function readStack() { try { var a = JSON.parse(sessionStorage.getItem('mih.routeStack') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function writeStack(a) { try { sessionStorage.setItem('mih.routeStack', JSON.stringify(a.slice(-40))); } catch (e) { } }
+  function sync(h) {
+    var a = readStack();
+    if (a.length > 1 && a[a.length - 2] === h) a.pop();          /* the phone's back key went back */
+    else if (a[a.length - 1] !== h) a.push(h);                    /* a new screen */
+    writeStack(a);
+    return a;
+  }
+  function ensure() {
+    if (el && el.isConnected) return el;
+    el = document.createElement('button');
+    el.id = 'mih-back';
+    el.type = 'button';
+    el.setAttribute('aria-label', (MIH.isAr && MIH.isAr()) ? 'رجوع' : 'Back');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    el.addEventListener('click', function () {
+      var a = readStack();
+      if (a.length > 1) { try { history.back(); return; } catch (e) { } }
+      if (MIH.go) MIH.go('#/home'); else window.location.hash = '#/home';
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  MIH.updateBack = function () {
+    var h = window.location.hash || '';
+    var home = (!h || h === '#' || h === '#/' || h.indexOf('#/home') === 0);
+    sync(h);
+    var b = ensure();
+    b.hidden = !!home;
+    document.body.classList.toggle('mih-hasback', !home);
+  };
+  window.addEventListener('hashchange', function () { try { MIH.updateBack(); } catch (e) { } });
+  if (document.readyState !== 'loading') setTimeout(function () { try { MIH.updateBack(); } catch (e) { } }, 60);
+})();
