@@ -26181,9 +26181,11 @@ window.MP_NOFIT = 1;
       var nw0 = (im0 && im0.naturalWidth) || 843, nh0 = (im0 && im0.naturalHeight) || 1140;
       var pw = Math.min(st2.clientWidth, Math.round(st2.clientHeight * nw0 / nh0));
       if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
-      /* page view: 10% of the plate's width off each side, the rest of the height filled.
-         capped by the stage height so a wide screen still shows the whole plate. */
-      var pwp = Math.min(st2.clientWidth * 1.25, st2.clientHeight * nw0 / nh0);
+      /* his words (21 Dec 07:45-07:47): أفقي must sit at the same size as رأسي, with the plate's
+         own printed frame rule closing the page on the left and right. Same fill as the vertical
+         view (0.858 of the screen width), capped by the stage height so a wide screen still
+         shows the whole plate. */
+      var pwp = Math.min(document.documentElement.clientWidth / 0.858, st2.clientHeight * nw0 / nh0);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
