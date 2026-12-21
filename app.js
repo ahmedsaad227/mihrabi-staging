@@ -26538,11 +26538,14 @@ window.MP_NOFIT = 1;
         '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden">' +
         '<div class="mih-hb-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>' +
         '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div></div>';
-      var ayahCard = ay ? '<div class="card" id="mih-day-ayah" style="margin:0 0 12px">' +
-        '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('آية اليوم', 'Ayah of the day') + '</b>' +
-        '<a class="row-sub" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[1], ay[2]) : 1) + '" style="text-decoration:none">' + T('افتح في المصحف ›', 'Open in the mushaf ›') + '</a></div>' +
-        '<p style="margin:8px 0 6px;font-size:1.02em;line-height:1.95">' + esc(ay[0] || '') + '</p>' +
-        '<div class="row-sub num">' + esc(T('سورة ', 'Surah ') + ay[1]) + ' \u00b7 ' + esc(T('آية ', 'ayah ') + ay[2]) + '</div></div>' : '';
+      /* one slim line only: it must not add height to the home */
+      var short = (ay ? String(ay[0] || '') : '').replace(/\s+/g, ' ').trim();
+      if (short.length > 58) short = short.slice(0, 58).replace(/\s+\S*$/, '') + ' …';
+      var ayahCard = ay ? '<a id="mih-day-ayah" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[1], ay[2]) : 1) + '" ' +
+        'style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25)">' +
+        '<b style="flex:0 0 auto;font-size:.86em;opacity:.9">' + T('آية اليوم', 'Ayah of the day') + '</b>' +
+        '<span style="flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em;opacity:.85">' + esc(short) + '</span>' +
+        '<span style="flex:0 0 auto;opacity:.6">›</span></a>' : '';
       var i = h.indexOf('>');
       return h.slice(0, i + 1) + ayahCard + h.slice(i + 1);
     } catch (e) { return h; }
@@ -26632,8 +26635,9 @@ window.MP_NOFIT = 1;
       try {
         var list = MIH.azkar || [];
         if (!list.length) return h;
-        var day = Math.floor(Date.now() / 86400000), z = list[day % list.length];
-        var txt = z[0] || z.text || '', cnt = z[1] || 1;
+        var day = Math.floor(Date.now() / 86400000), cat = list[day % list.length];
+        var first = (cat && cat.i && cat.i[0]) || {};
+        var txt = first.t || first.text || '', cnt = first.c || first.count || 1;
         var st = MIH.state.dhikrDay || {};
         var key = new Date().toISOString().slice(0, 10);
         var got = (st.day === key ? (st.n || 0) : 0);
@@ -26653,7 +26657,8 @@ window.MP_NOFIT = 1;
         if (st.day !== key) { st.day = key; st.n = 0; }
         st.n = (st.n || 0) + 1; MIH.save();
         var el = document.getElementById('mih-dhikr-n');
-        var list = MIH.azkar || [], z = list[Math.floor(Date.now() / 86400000) % list.length], cnt = z ? (z[1] || 1) : 1;
+        var list = MIH.azkar || [], cat2 = list[Math.floor(Date.now() / 86400000) % list.length];
+        var f2 = (cat2 && cat2.i && cat2.i[0]) || {}, cnt = f2.c || f2.count || 1;
         if (el) el.textContent = st.n + ' / ' + cnt;
         if (navigator.vibrate) navigator.vibrate(10);
       } catch (x) { }
