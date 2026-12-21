@@ -1170,6 +1170,7 @@
       var html = '<div class="mvi-hint" style="line-height:2;text-align:right">' +
         'build: ' + esc(build) + '<br>' +
         'map: ' + geo + ' pages · ayah text: ' + ay + ' pages<br>' +
+        'file: ' + esc(location.protocol) + ' · map carried in the page: ' + ((window.MIH_GEO_A1 && window.MIH_GEO_A1.pages) ? Object.keys(window.MIH_GEO_A1.pages).length : 0) + ' pages<br>' +
         'plates: ' + (window.MIH_PAGES_BUNDLED ? 'bundled' : 'remote') + ' · ext ' + (window.MIH_PLATE_EXT || 'jpg') + '<br>' +
         'base: ' + esc((window.MIH_PAGE_BASE || '').slice(0, 46)) + '<br>' +
         'mode: ' + esc(st().mode) + ' · page ' + ar(page()) + '<br>' +
