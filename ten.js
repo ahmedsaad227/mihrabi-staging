@@ -17,7 +17,7 @@
     '@keyframes mih-fill{from{width:0}}' +
     '.mih-ten .mih-adddua{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;text-decoration:none;color:inherit}' +
     '.mih-done.card{margin-bottom:12px;display:flex;align-items:center;gap:10px}' +
-    '.mih-done .mih-tick{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green-700,#244b69);color:#fff;font-size:15px;animation:mih-land .45s cubic-bezier(.2,1.4,.4,1) both}' +
+    '.mih-done .mih-tick{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#b08a3e;color:#fff;font-size:15px;animation:mih-land .45s cubic-bezier(.2,1.4,.4,1) both}' +
     '@keyframes mih-land{from{opacity:0;transform:scale(.4) translateY(-6px)}}' +
     '@keyframes mih-in{from{opacity:0;transform:translateY(6px)}}' +
     '@media (prefers-reduced-motion:reduce){.mih-bar>i,.mih-done .mih-tick{animation:none}}';
@@ -41,8 +41,8 @@
     return '<div class="card mih-ten">' +
       '<div class="mih-line"><b>' + T('ورد اليوم', 'Today’s portion') + '</b>' +
       '<span class="num" style="opacity:.8">' + num(done) + ' ' + T('آية من', 'verses of') + ' ' + num(target) + '</span></div>' +
-      '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:12px 0 0;overflow:hidden">' +
-      '<span style="display:block;height:6px;border-radius:99px;background:#244b69;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div>' +
+      '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="display:block;position:static;height:6px;border-radius:99px;background:rgba(128,128,128,.28);margin:12px 0 0;overflow:hidden">' +
+      '<span style="display:block;height:6px;border-radius:99px;background:currentColor;opacity:.55;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div>' +
       listenRow() +
       '<a class="mih-adddua" href="#/dua-journal" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(18,34,52,.10);text-decoration:none;color:inherit">' +
       '<span><b style="display:block">' + T('أضف دعوة', 'Add a dua') + '</b>' +
@@ -269,8 +269,8 @@
         '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
         '<span class="row-sub">' + T('النهاردة', 'Today') + '</span>' +
         '<span class="row-sub num">' + num(n) + ' / ' + num(target) + '</span></div>' +
-        '<div style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:8px 0 0;overflow:hidden">' +
-        '<span style="display:block;height:6px;border-radius:99px;background:#244b69;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div></div>';
+        '<div style="display:block;position:static;height:6px;border-radius:99px;background:rgba(128,128,128,.28);margin:8px 0 0;overflow:hidden">' +
+        '<span style="display:block;height:6px;border-radius:99px;background:currentColor;opacity:.55;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div></div>';
       var at = h.indexOf('<div class="ts-tabs"');
       if (at < 0) return h;
       return h.slice(0, at) + block + h.slice(at);
@@ -306,9 +306,7 @@
       var strip = '<div class="card mih-done"><span class="mih-tick" aria-hidden="true">✓</span>' +
         '<span><b style="display:block">' + T('تم اليوم', 'Done today') + '</b>' +
         '<span class="row-sub">' + esc(names.join(' · ')) + '</span></span></div>';
-      var i = h.indexOf('>');
-      if (i < 0) return h;
-      return h.slice(0, i + 1) + strip + h.slice(i + 1);
+      return strip + h;
     } catch (e) { return h; }
   };
 })();
