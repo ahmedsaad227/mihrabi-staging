@@ -1649,8 +1649,8 @@
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
           break;
-        case 'd-auto-open': d.__auto = 1; drawDrawer(); break;
-        case 'd-auto-back': d.__auto = 0; drawDrawer(); break;
+        case 'd-auto-open': var _dwA = dw(); if (_dwA) _dwA.__auto = 1; drawDrawer(); break;
+        case 'd-auto-back': var _dwB = dw(); if (_dwB) _dwB.__auto = 0; drawDrawer(); break;
         case 'd-home':
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
