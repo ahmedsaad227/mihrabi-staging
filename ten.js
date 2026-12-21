@@ -84,9 +84,8 @@
   }
 
   /* one tap from the settings screen: the app's own backup file */
-  var _settings = MIH.views.settings;
-  MIH.views.settings = function () {
-    var h = _settings.apply(this, arguments);
+  /* the settings screen is rendered by settingsHub, not by views.settings */
+  function withBackup(h) {
     try {
       var card = '<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">' +
         '<span><b style="display:block">' + T('نسخة احتياطية الآن', 'Back up now') + '</b>' +
@@ -96,7 +95,14 @@
       if (i < 0) return h;
       return h.slice(0, i + 1) + card + h.slice(i + 1);
     } catch (e) { return h; }
-  };
+  }
+  if (MIH.settingsHub) {
+    var _hub = MIH.settingsHub;
+    MIH.settingsHub = function () { return withBackup(_hub.apply(this, arguments)); };
+  } else {
+    var _settings = MIH.views.settings;
+    MIH.views.settings = function () { return withBackup(_settings.apply(this, arguments)); };
+  }
 
   /* a hadith for today, from the collections the screen already carries */
   var _hadith = MIH.views.hadith;
