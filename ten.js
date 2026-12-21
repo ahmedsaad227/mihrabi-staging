@@ -12,8 +12,8 @@
   var CSS = '' +
     '.mih-ten{margin-bottom:12px}' +
     '.mih-ten .mih-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px}' +
-    '.mih-ten .mih-bar{height:6px;border-radius:99px;background:var(--line-2,#e6e2d8);margin:10px 0 2px;overflow:hidden}' +
-    '.mih-ten .mih-bar>i{display:block;height:100%;border-radius:99px;background:var(--green-700,#244b69);animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both}' +
+    '.mih-ten .mih-bar{display:block!important;height:6px!important;min-height:6px;border-radius:99px;background:rgba(18,34,52,.14)!important;margin:10px 0 2px;overflow:hidden}' +
+    '.mih-ten .mih-bar>i{display:block!important;height:6px!important;border-radius:99px;background:#244b69!important;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both}' +
     '@keyframes mih-fill{from{width:0}}' +
     '.mih-ten .mih-adddua{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;text-decoration:none;color:inherit}' +
     '.mih-done.card{margin-bottom:12px;display:flex;align-items:center;gap:10px}' +
