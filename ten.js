@@ -32,6 +32,26 @@
       return h.indexOf('>', i) + 1;
     } catch (e) { return -1; }
   }
+  /* a card that must sit right under the screen's own header, moved into place once the
+     view is on the page (string surgery inside a header's flex row was a bad idea) */
+  function underHead(html, id, card) {
+    setTimeout(function () {
+      try {
+        var slot = document.getElementById(id);
+        if (!slot) return;
+        var view = document.querySelector('.view') || document.body;
+        var head = view.querySelector('.section-head');
+        var box = document.createElement('div');
+        box.innerHTML = card;
+        var el = box.firstElementChild;
+        if (!el) return;
+        if (head && head.parentNode) head.parentNode.insertBefore(el, head.nextSibling);
+        else if (slot.parentNode) slot.parentNode.insertBefore(el, slot.nextSibling);
+        if (slot.parentNode) slot.parentNode.removeChild(slot);
+      } catch (e) { }
+    }, 0);
+    return '<div id="' + id + '" style="display:none"></div>' + html;
+  }
   function style() {
     try {
       if (document.getElementById('mih-ten-css')) return;
@@ -101,13 +121,7 @@
         '<span><b style="display:block">' + T('نسخة احتياطية الآن', 'Back up now') + '</b>' +
         '<span class="row-sub">' + T('بينزّل ملف واحد فيه إعداداتك وأذكارك ووردك', 'Downloads one file with your settings, adhkar and portion') + '</span></span>' +
         '<button class="btn btn-sm btn-primary" data-ten="backup" style="flex:0 0 auto">' + T('نزّل', 'Download') + '</button></div>';
-      /* under the screen's own title, not above it */
-      var t = h.indexOf('الإعدادات');
-      var i = t >= 0 ? h.indexOf('</div>', t) : -1;
-      if (i < 0) i = h.indexOf('>');
-      if (i < 0) return h;
-      i = h.indexOf('>', i) + 1;
-      return h.slice(0, i) + card + h.slice(i);
+      return underHead(h, 'ten-slot-st', card);
     } catch (e) { return h; }
   }
   if (MIH.settingsHub) {
@@ -136,10 +150,7 @@
         '<span class="num" style="opacity:.65">' + num(it.n) + '</span></div>' +
         '<div style="margin-top:8px;line-height:1.95">' + esc(short) + '</div>' +
         '<div class="row-sub" style="margin-top:8px">' + T('من الأربعين النووية والأحاديث القدسية', 'From the Forty and the Qudsi hadiths') + '</div></div>';
-      var i = afterTitle(h, 'الحديث النبوي');
-      if (i < 0) i = h.indexOf('>') + 1;
-      if (i <= 0) return h;
-      return h.slice(0, i) + card + h.slice(i);
+      return underHead(h, 'ten-slot-hd', card);
     } catch (e) { return h; }
   };
 
@@ -364,9 +375,7 @@
       var strip = '<div class="card mih-done"><span class="mih-tick" aria-hidden="true">✓</span>' +
         '<span><b style="display:block">' + T('تم اليوم', 'Done today') + '</b>' +
         '<span class="row-sub">' + esc(names.join(' · ')) + '</span></span></div>';
-      var i = afterTitle(h, 'الأذكار');
-      if (i < 0) return strip + h;
-      return h.slice(0, i) + strip + h.slice(i);
+      return underHead(h, 'ten-slot-az', strip);
     } catch (e) { return h; }
   };
 })();
