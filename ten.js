@@ -40,9 +40,9 @@
     return '<div class="card mih-ten">' +
       '<div class="mih-line"><b>' + T('ورد اليوم', 'Today’s portion') + '</b>' +
       '<span class="num" style="opacity:.8">' + num(done) + ' ' + T('آية من', 'verses of') + ' ' + num(target) + '</span></div>' +
-      '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:10px 0 2px;overflow:hidden">' +
+      '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="display:block;position:static;height:6px;border-radius:99px;background:rgba(18,34,52,.14);margin:12px 0 0;overflow:hidden">' +
       '<span style="display:block;height:6px;border-radius:99px;background:#244b69;width:' + pct + '%;animation:mih-fill .9s cubic-bezier(.2,.7,.2,1) both"></span></div>' +
-      '<a class="mih-adddua" href="#/dua-journal">' +
+      '<a class="mih-adddua" href="#/dua-journal" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(18,34,52,.10);text-decoration:none;color:inherit">' +
       '<span><b style="display:block">' + T('أضف دعوة', 'Add a dua') + '</b>' +
       '<span class="row-sub">' + T('يفتح دفتر الدعاء جاهز للكتابة', 'Opens the dua journal ready to type') + '</span></span><span aria-hidden="true">›</span></a>' +
       '</div>';
