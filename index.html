@@ -2990,8 +2990,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="3053e6ad">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=3053e6ad">
+<script src="data/rub.js"></script><meta name="mih-build" content="fd159794">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=fd159794">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3023,14 +3023,19 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   animation:mihbslide 1.3s ease-in-out infinite}
 @keyframes mihbslide{0%{transform:translateX(-115%)}100%{transform:translateX(330%)}}
 #boot-shell #boot-msg{font-size:13px;line-height:1.75;color:#C9D5DF;min-height:1.75em}
+/* his words (21 Dec 06:59): the entry is the logo and the name, nothing else - no bar,
+   no loading line. The line still appears by itself if the wait runs long, so the
+   existing slow-connection and retry messages keep working. */
+#boot-shell .bs-logo{width:min(42vw,150px);height:auto;border-radius:22%;box-shadow:0 10px 18px rgba(8,50,38,.28)}
+#boot-shell #boot-msg:empty{display:none}
 #boot-shell #boot-fix{pointer-events:auto;margin-top:4px;padding:11px 20px;border:0;border-radius:12px;
   background:#D7B47A;color:#12241E;font:600 14px/1 'Cairo',sans-serif}
 </style>
 <div id="boot-shell" role="status" aria-live="polite">
   <div class="bs">
+    <img class="bs-logo" src="icon-512.png" alt="مِحرابي" width="512" height="512" decoding="async">
     <div class="bs-mark">مِحرابي</div>
-    <div class="bs-track"><i></i></div>
-    <div id="boot-msg">جاري التحميل…</div>
+    <div id="boot-msg"></div>
   </div>
 </div>
 <script>
@@ -3159,10 +3164,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=3053e6ad" defer></script>
+<script src="app.js?v=fd159794" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=3053e6ad" defer></script>
+<script src="quran-v2/quran-v2.js?v=fd159794" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3814,10 +3819,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=3053e6ad"></script>
+<script src="quran-img.js?v=fd159794"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=3053e6ad"></script>
+<script src="tajweed-check.js?v=fd159794"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
