@@ -317,9 +317,9 @@
         return;
       }
       var seen = {}, out = [];
-      [].slice.call(view.querySelectorAll('a[href^="#/"]')).forEach(function (a) {
+      [].slice.call(view.querySelectorAll('a[href^="#/"], [data-to]')).forEach(function (a) {
         var txt = (a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim();
-        var href = a.getAttribute('href');
+        var href = a.getAttribute('href') || a.getAttribute('data-to');
         if (!txt || !href || seen[href]) return;
         if (txt.indexOf(q) < 0) return;
         seen[href] = 1;
