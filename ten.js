@@ -19,6 +19,7 @@
     '.mih-done.card{margin-bottom:12px;display:flex;align-items:center;gap:10px}' +
     '.mih-done .mih-tick{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#b08a3e;color:#fff;font-size:15px;animation:mih-land .45s cubic-bezier(.2,1.4,.4,1) both}' +
     '@keyframes mih-land{from{opacity:0;transform:scale(.4) translateY(-6px)}}' +
+    '.view.ten-filtering>*:not(.ten-keep){display:none!important}' +
     '@keyframes mih-in{from{opacity:0;transform:translateY(6px)}}' +
     '@media (prefers-reduced-motion:reduce){.mih-bar>i,.mih-done .mih-tick{animation:none}}';
 
@@ -276,6 +277,53 @@
       return h.slice(0, at) + block + h.slice(at);
     } catch (e) { return h; }
   };
+
+
+  /* ---- find a screen: a filter over the rows the «المزيد» page already lists ---- */
+  var _more = MIH.views.more;
+  MIH.views.more = function () {
+    var h = _more.apply(this, arguments);
+    try {
+      var box = '<div class="ten-keep" style="margin:0 0 12px"><input id="ten-more-q" type="search" autocomplete="off" placeholder="' + T('دوّر على شاشة…', 'Find a screen…') + '" aria-label="' + T('دوّر على شاشة', 'Find a screen') + '" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit"></div>' +
+        '<div id="ten-more-res" class="ten-keep" style="display:none"></div>';
+      var t = h.indexOf('المزيد');
+      var i = t >= 0 ? h.indexOf('</div>', t) : -1;
+      if (i < 0) i = h.indexOf('>');
+      i = h.indexOf('>', i) + 1;
+      if (i <= 0) return h;
+      return h.slice(0, i) + box + h.slice(i);
+    } catch (e) { return h; }
+  };
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'ten-more-q') return;
+    try {
+      var q = String(e.target.value || '').trim();
+      var view = document.querySelector('.view');
+      var res = document.getElementById('ten-more-res');
+      if (!view || !res) return;
+      if (!q) {
+        view.classList.remove('ten-filtering');
+        res.style.display = 'none'; res.innerHTML = '';
+        return;
+      }
+      var seen = {}, out = [];
+      [].slice.call(view.querySelectorAll('a[href^="#/"]')).forEach(function (a) {
+        var txt = (a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim();
+        var href = a.getAttribute('href');
+        if (!txt || !href || seen[href]) return;
+        if (txt.indexOf(q) < 0) return;
+        seen[href] = 1;
+        out.push({ t: txt, h: href });
+      });
+      res.innerHTML = out.length
+        ? out.slice(0, 20).map(function (r) {
+          return '<a class="card" href="' + esc(r.h) + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;text-decoration:none;color:inherit"><span>' + esc(r.t) + '</span><span aria-hidden="true">›</span></a>';
+        }).join('')
+        : '<div class="card"><span class="row-sub">' + T('مفيش شاشة بالاسم ده', 'No screen by that name') + '</span></div>';
+      res.style.display = 'block';
+      view.classList.add('ten-filtering');
+    } catch (er) { }
+  });
 
   /* ---- 2. a set of adhkar that is finished today wears a tick ---- */
   function doneSets() {
