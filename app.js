@@ -5336,7 +5336,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +
-        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div></div>' +
+        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div>' +
+        '<div style="margin-top:8px"><button class="btn btn-sm" data-mihcopy="version">نسخ معلومات الإصدار</button></div></div>' +
       '<div class="footer-note">' + esc(MIH.isAr() ? 'روابط المصادر تفتح الصفحة الأصلية على ويكيميديا كومنز أو AlQuran Cloud.' : 'Source links open the original page on Wikimedia Commons or AlQuran Cloud.') + '</div>' +
       '</div>';
   };
@@ -6091,6 +6092,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<p class="sub" style="margin:2px 0 6px">' + esc((isArO ? 'الأساس: ' : 'Basis: ') + pickName) + '</p>' +
       line(tx('zakDue'), f(r.due), true);
     if (r.due === 0) html += '<p class="sub" style="margin-top:6px">' + esc(tx('zakBelow')) + '</p>';
+    /* 21 Dec: the whole working as text, so it can go to a scholar or a family member */
+    html += '<div style="margin-top:10px"><button class="btn btn-sm" data-mihcopy="zakat">' +
+      esc(isArO ? 'نسخ النتيجة' : 'Copy the result') + '</button></div>';
     return html;
   }
   MIH.zakatRefresh = function () {
@@ -14255,6 +14259,73 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+
+/* ---- staging: copy actions (21 Dec) ----
+   one small helper, one delegated listener, and a button per screen that builds plain text the
+   reader can paste into a message. Nothing here computes anything: it only serialises what the
+   screen already shows. */
+(function () {
+  var MIH = window.MIH; if (!MIH || MIH.__mihcopy) return; MIH.__mihcopy = 1;
+  function put(txt, ok) {
+    var done = function () { try { MIH.toast && MIH.toast(ok); } catch (e) { } };
+    var bad = function () { try { MIH.toast && MIH.toast('تعذر النسخ'); } catch (e) { } };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, bad); return; }
+    } catch (e) { }
+    try {
+      var a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); done();
+    } catch (e2) { bad(); }
+  }
+  function B(kind) {
+    if (kind === 'prayer') {
+      var st = MIH.state || {}, city = (st.city && (st.city.ar || st.city.en)) || '';
+      var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
+      var keys = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+      var head = 'مواقيت الصلاة' + (city ? ' — ' + city : '') + ' — ' + now.toLocaleDateString('ar-EG');
+      return head + '\n' + keys.map(function (k) { return k[1] + ': ' + MIH.fmt(tm[k[0]]); }).join('\n');
+    }
+    if (kind === 'imsak') {
+      var host = document.querySelector('#app table, .view table');
+      var rows = host ? host.querySelectorAll('tr') : [];
+      if (!rows.length) {
+        var t = document.querySelector('[data-sec="month"], .sec');
+        rows = t ? t.querySelectorAll('tr') : [];
+      }
+      var out = ['إمساكية رمضان'];
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].querySelectorAll('th,td'), line = [];
+        for (var j = 0; j < cells.length; j++) { var v = (cells[j].textContent || '').replace(/\s+/g, ' ').trim(); if (v) line.push(v); }
+        if (line.length) out.push(line.join(' | '));
+      }
+      return out.length > 1 ? out.join('\n') : '';
+    }
+    if (kind === 'zakat') {
+      var box = document.getElementById('z-out'); if (!box) return '';
+      var rows2 = box.querySelectorAll('.rowflex'), out2 = ['حاسبة الزكاة — نتيجة تقديرية'];
+      for (var a = 0; a < rows2.length; a++) {
+        var sp = rows2[a].querySelectorAll('span,b'); var ln = [];
+        for (var b2 = 0; b2 < sp.length; b2++) { var v2 = (sp[b2].textContent || '').replace(/\s+/g, ' ').trim(); if (v2) ln.push(v2); }
+        if (ln.length) out2.push(ln.join(': '));
+      }
+      var note = box.querySelector('.sub'); if (note) out2.push((note.textContent || '').trim());
+      return out2.length > 1 ? out2.join('\n') : '';
+    }
+    if (kind === 'version') {
+      var m = document.querySelector('meta[name=mih-build]'), v = document.querySelector('meta[name=mih-version]');
+      return 'مِحرابي — الإصدار ' + ((v && v.content) || '') + ' · البناء ' + ((m && m.content) || '') + ' · ' + location.origin + location.pathname;
+    }
+    return '';
+  }
+  MIH.mihcopyText = B;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-mihcopy]') : null; if (!b) return;
+    var k = b.getAttribute('data-mihcopy'), t = B(k);
+    if (!t) { try { MIH.toast && MIH.toast('افتح القسم الأول'); } catch (x) { } return; }
+    put(t, 'نُسخ — الصقه في أي رسالة');
+  });
+})();
+
 /* faraid.js */
 /* MIHRABI faraid engine (Shafi'i textbook rules). Exact fractions (BigInt), no floats.
    Status: UNREVIEWED by a scholar. Rule names only, no evidence text is written here.
@@ -16657,7 +16728,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       '<div class="md-row"><span>طول الليل</span><b class="num">' + dur(night) + '</b></div>' +
       '<div class="sub" style="margin-top:8px">الليل هنا من المغرب إلى فجر الغد، والثلث الأخير يبدأ بعد ثلثي الليل. حساب فلكي من أوقات الصلاة نفسها، لا حكم شرعي.</div>';
     var body = sec('today', 'اليوم: الإمساك والإفطار', todayBody, true) +
-      (MIH.ramTable ? sec('month', 'جدول الشهر كامل', MIH.ramTable(), false) : '') +
+      (MIH.ramTable ? sec('month', 'جدول الشهر كامل', MIH.ramTable() +
+        '<div style="margin-top:10px"><button class="btn btn-sm" data-mihcopy="imsak">نسخ الجدول كامل</button></div>', false) : '') +
       sec('dur', 'مدة الصيام', durBody, false) +
       sec('third', 'الثلث الأخير والقيام', thirdBody, false) +
       (MIH.ramBlocks ? sec('more', 'التذكيرات والعبادات والختمة', MIH.ramBlocks(), false) : '');
@@ -21516,6 +21588,20 @@ document.addEventListener('click', function (e) {
       '<span><b style="display:block">' + T('مراجعة الحفظ', 'Memorisation review') + '</b>' +
       '<span class="row-sub">' + T('عندك ' + n + ' سورة مستحقة اليوم', n + ' surahs due today') + '</span></span><span>›</span></a>';
   };
+  /* 21 Dec: copy today's prayer times as plain text */
+  var _prayerC = MIH.views.prayer;
+  MIH.views.prayer = function () {
+    var h = _prayerC.apply(this, arguments);
+    try {
+      var card = '<div class="card" style="margin:0 0 12px"><div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
+        '<span><b style="display:block">' + T('مواقيت اليوم في رسالة', 'Today\'s times as a message') + '</b>' +
+        '<span class="row-sub">' + T('انسخ المواقيت كلها نصا وابعتهم لأي حد', 'Copy all the times as text and send them to anyone') + '</span></span>' +
+        '<button class="btn btn-sm" data-mihcopy="prayer">' + T('نسخ', 'Copy') + '</button></div></div>';
+      var i = h.indexOf('>');
+      return h.slice(0, i + 1) + card + h.slice(i + 1);
+    } catch (e) { return h; }
+  };
+
   var _home = MIH.views.home;
   MIH.views.home = function () {
     var html = _home.apply(this, arguments);
@@ -26394,4 +26480,40 @@ window.MP_NOFIT = 1;
   };
   window.addEventListener('hashchange', function () { try { MIH.updateBack(); } catch (e) { } });
   if (document.readyState !== 'loading') setTimeout(function () { try { MIH.updateBack(); } catch (e) { } }, 60);
+})();
+
+/* ---- 21 Dec: the wird lives in الأذكار now that its home card is gone, and settings can copy
+   its own version line. Both wrappers are additive: they never replace the view, they add one card. ---- */
+(function () {
+  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__wirdAzkar) return; MIH.__wirdAzkar = 1;
+  function T(ar, en) { return MIH.isAr() ? ar : en; }
+  if (MIH.views.azkar && MIH.wirdPortion) {
+    var _az = MIH.views.azkar;
+    MIH.views.azkar = function () {
+      var h = _az.apply(this, arguments);
+      try {
+        var p = MIH.wirdPortion();
+        var card = '<a class="card" href="#/wird" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">' +
+          '<span><b style="display:block">' + T('وردك اليوم', 'Today\u2019s wird') + '</b>' +
+          '<span class="row-sub num">' + T('صفحة ' + p.start + '\u2013' + p.end, 'p ' + p.start + '\u2013' + p.end) + ' \u00b7 ' + p.min + T(' دقيقة', ' min') + '</span></span><span>\u203a</span></a>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
+  }
+  if (MIH.settingsHub || MIH.views.settings) {
+    var _st = MIH.settingsHub || MIH.views.settings;
+    var _wrapped = function () {
+      var h = _st.apply(this, arguments);
+      try {
+        var card = '<div class="card" style="margin:0 0 12px"><div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
+          '<span><b style="display:block">' + T('معلومات النسخة', 'Version details') + '</b>' +
+          '<span class="row-sub">' + T('انسخها لو احتجت تسأل عن مشكلة', 'Copy these if you need to ask about a problem') + '</span></span>' +
+          '<button class="btn btn-sm" data-mihcopy="version">' + T('نسخ', 'Copy') + '</button></div></div>';
+        var i = h.indexOf('>');
+        return h.slice(0, i + 1) + card + h.slice(i + 1);
+      } catch (e) { return h; }
+    };
+    if (MIH.settingsHub) MIH.settingsHub = _wrapped; else MIH.views.settings = _wrapped;
+  }
 })();
