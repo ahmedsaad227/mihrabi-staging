@@ -1238,3 +1238,14 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
 #mvi .dw2-custom{padding:0 16px 12px}
 #mvi .dw2-custom input{width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#F5F0E6;
   border-radius:10px;padding:10px 12px;font:inherit;box-sizing:border-box}
+
+/* his words (21 Dec 07:24): the sliced arabesque on the sides is out. The page fills to its
+   text column and a thin line runs down each edge, drawn as part of the page so it moves
+   with the page and with the zoom instead of sitting over the text. */
+#mvi[data-mode="flow"] .mvi-blk{position:relative}
+#mvi[data-mode="flow"] .mvi-blk::before{content:'';position:absolute;top:0;left:0;right:0;height:var(--mvi-pl-h,100%);
+  border-left:1px solid rgba(156,122,91,.55);border-right:1px solid rgba(156,122,91,.55);pointer-events:none;z-index:2}
+#mvi[data-mode="page"] .mvi-cell::after{content:'';position:absolute;inset:0;border-left:1px solid rgba(156,122,91,.45);
+  border-right:1px solid rgba(156,122,91,.45);pointer-events:none;z-index:2}
+:root[data-theme="dark"] #mvi[data-mode="flow"] .mvi-blk::before,
+:root[data-theme="dark"] #mvi[data-mode="page"] .mvi-cell::after{border-left-color:rgba(215,180,122,.42);border-right-color:rgba(215,180,122,.42)}
