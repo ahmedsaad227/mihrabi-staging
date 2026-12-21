@@ -1205,3 +1205,36 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap.is-z .mvi-med{display:none !impor
 html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-blk{align-items:flex-start !important}
 html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl{width:var(--mvi-pl-w,100%) !important;height:var(--mvi-pl-h,100%) !important;max-height:var(--mvi-pl-h,100%) !important;flex:0 0 auto !important}
 html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important}
+
+/* the mushaf drawer, his reference's arrangement (21 Dec 07:22) in our own identity:
+   navy ground, ivory text, muted gold. Icons right, one column, thin dividers. */
+#mvi .dw2-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
+#mvi .dw2-logo{background:transparent;border:0;padding:4px;border-radius:12px;cursor:pointer}
+#mvi .dw2-logo img{width:40px;height:40px;border-radius:10px;display:block}
+#mvi .dw2-x{background:transparent;border:0;color:#D7B47A;font-size:19px;padding:8px 10px;cursor:pointer}
+#mvi .dw2-title{text-align:center;font:700 17px/1.4 'Cairo',sans-serif;color:#F5F0E6;padding:6px 16px 12px}
+#mvi .dw2-switch{display:flex;margin:0 14px 12px;border:1px solid rgba(215,180,122,.55);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04)}
+#mvi .dw2-switch button{flex:1;background:transparent;border:0;padding:12px 8px;font:700 15px 'Cairo',sans-serif;color:#CFD8E2;cursor:pointer}
+#mvi .dw2-switch button.on{background:#D7B47A;color:#122234}
+#mvi .dw2-sec{background:rgba(215,180,122,.14);color:#D7B47A;font:700 13px 'Cairo',sans-serif;padding:8px 18px;margin-top:6px}
+#mvi .dw2-list{display:flex;flex-direction:column}
+#mvi .dw2-row{display:flex;align-items:center;gap:12px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.10);
+  padding:14px 16px;font:600 16px 'Cairo',sans-serif;color:#F5F0E6;width:100%;text-align:right;cursor:pointer}
+#mvi .dw2-row span{flex:1;text-align:right}
+#mvi .dw2-ico{color:#D7B47A;display:flex;align-items:center;flex:none}
+#mvi .dw2-sw .dw2-tg{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.22);position:relative;flex:none}
+#mvi .dw2-sw .dw2-tg:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#F5F0E6}
+#mvi .dw2-sw .dw2-tg.on{background:#D7B47A}
+#mvi .dw2-sw .dw2-tg.on:after{left:auto;right:3px;background:#122234}
+#mvi .dw2-tint .dw2-swatches{display:flex;gap:12px;padding:2px 18px 14px;justify-content:flex-start}
+#mvi .dw2-sw-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(215,180,122,.45);cursor:pointer}
+#mvi .dw2-sw-dot.on{border-color:#D7B47A;box-shadow:0 0 0 2px rgba(18,34,52,.9) inset}
+#mvi .dw2-back{background:transparent;border:0;color:#D7B47A;font:700 15px 'Cairo',sans-serif;padding:12px 16px;
+  display:flex;gap:8px;align-items:center;cursor:pointer}
+#mvi .dw2-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px}
+#mvi .dw2-chips button{border:1px solid rgba(255,255,255,.22);background:transparent;color:#F5F0E6;border-radius:999px;
+  padding:8px 14px;font:700 14px 'Cairo',sans-serif;cursor:pointer}
+#mvi .dw2-chips button.on{background:#D7B47A;color:#122234;border-color:#D7B47A}
+#mvi .dw2-custom{padding:0 16px 12px}
+#mvi .dw2-custom input{width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#F5F0E6;
+  border-radius:10px;padding:10px 12px;font:inherit;box-sizing:border-box}

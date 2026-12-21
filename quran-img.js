@@ -1207,73 +1207,89 @@
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
-      var bmN = (S.bookmarks || []).length;
-      var autoOn = !!v.auto;
-      d.innerHTML =
-        /* his words (21 Dec 07:02): a small logo at the top of the drawer that takes him home.
-           The asset is the app's own, untouched; the whole area is the button. */
-        '<div class="mvi-dhome"><button data-mvi="d-home" aria-label="' + esc(T('الرئيسية', 'Home')) + '">' +
-        '<img src="icon-512.png" alt="" width="512" height="512" decoding="async"></button></div>' +
-        '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
-        '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('العرض', 'View')) + '</h4>' +
-        '<div class="mvi-mode">' +
+      var sub = d.__auto ? 'auto' : 'main';
+      function ic(pth) {
+        return '<svg class="dw2-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+          'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pth + '</svg>';
+      }
+      var I = {
+        book: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M9 10l3 3 3-3"/>',
+        list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/>',
+        search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+        refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/>',
+        open: '<path d="M12 6c-2-1.6-4-2-7-2v13c3 0 5 .4 7 2 2-1.6 4-2 7-2V4c-3 0-5 .4-7 2z"/><path d="M12 6v13"/>',
+        rows: '<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="4" y="17" width="10" height="3" rx="1"/>',
+        phones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/>',
+        trans: '<path d="M4 6h9M8 4v2c0 4-2 6-5 7"/><path d="M6 12c2 2 4 3 6 3"/><path d="M14 20l4-10 4 10"/><path d="M15.5 17h5"/>',
+        moon: '<path d="M20 14a8 8 0 1 1-9-11 6.5 6.5 0 0 0 9 11z"/>',
+        pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.4-2.2-.7-1.4.2-2.8 1.8-2.8H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="9" r="1"/>',
+        mark: '<path d="M7 4h10v17l-5-4-5 4z"/>',
+        brush: '<path d="M4 20c2 0 3-1 3-3s-1-3-3-3"/><path d="M14 4l6 6-8 8H6v-6z"/>'
+      };
+      function row(act, label, icon, extra) {
+        return '<button class="dw2-row" data-mvi="' + act + '"><i class="dw2-ico">' + ic(icon) + '</i>' +
+          '<span>' + esc(label) + '</span>' + (extra || '') + '</button>';
+      }
+      function sw(act, label, on, icon) {
+        return '<button class="dw2-row dw2-sw" data-mvi="' + act + '"><i class="dw2-ico">' + ic(icon) + '</i>' +
+          '<span>' + esc(label) + '</span><b class="dw2-tg' + (on ? ' on' : '') + '" aria-hidden="true"></b></button>';
+      }
+      var head = '<div class="dw2-top"><button class="dw2-logo" data-mvi="d-home" aria-label="' + esc(T('الرئيسية', 'Home')) + '">' +
+        '<img src="icon-512.png" alt="" width="512" height="512" decoding="async"></button>' +
+        '<button class="dw2-x" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>';
+      var title = '<div class="dw2-title">' + esc(T('طريقة عرض المصحف', 'How the mushaf shows')) + '</div>';
+      var modeSw = '<div class="dw2-switch">' +
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
-        '</div></div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('الانتقال', 'Go to')) + '</h4>' +
-        '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
-        '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
-        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('القراءة', 'Reading')) + '</h4>' +
-        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i>‹</i></button>' +
-        '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
-        '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
-        '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('المظهر', 'Appearance')) + '</h4>' +
-        '<button data-mvi="d-night"><span>' + esc(T('الوضع الليلي', 'Night mode')) + '</span><i>' + esc(nightOn() ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
-        '<button data-mvi="d-tint"><span>' + esc(T('لون مصحفك', 'Page surround')) + '</span><i>' + esc(tintName(v.tint)) + '</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
-        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
-        '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
-        '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
-        '</div>' +
-        /* the installed app carries every page, so there is nothing to download there and
-           no download entry to show: the whole offline section goes */
-        (window.MIH_PAGES_BUNDLED ? '' :
-        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
-        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>') +
-        '<div class="mvi-dsec"><h4>' + esc(T('اختبار', 'Testing')) + '</h4>' +
-        '<button data-mvi="d-diag"><span>' + esc(T('تشخيص', 'Diagnostic')) + '</span><i>\u2039</i></button>' +
         '</div>';
-      dressRows(d);
-      /* his rule: navy ground, white text, in BOTH themes and whatever the stylesheet says.
-         Written on the nodes themselves so a cached old stylesheet cannot win. */
-      try {
-        d.style.setProperty('background', '#122234', 'important');
-        var cols = d.querySelectorAll('.mvi-dsec button, .mvi-mode button');
-        for (var ci = 0; ci < cols.length; ci++) {
-          var el0 = cols[ci];
-          el0.style.setProperty('color', '#FFFFFF', 'important');
-          el0.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important');
-          el0.style.setProperty('background', 'rgba(255,255,255,.06)', 'important');
-          el0.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
-          var sp0 = el0.querySelector('span');
-          if (sp0) { sp0.style.setProperty('color', '#FFFFFF', 'important'); sp0.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
-          var iv0 = el0.querySelector('i');
-          if (iv0 && !iv0.classList.contains('mvi-na')) { iv0.style.setProperty('color', 'rgba(255,255,255,.78)', 'important'); iv0.style.setProperty('-webkit-text-fill-color', 'rgba(255,255,255,.78)', 'important'); }
-        }
-        var hs = d.querySelectorAll('.mvi-dsec h4, .mvi-dh b, .mvi-cx');
-        for (var hi = 0; hi < hs.length; hi++) { hs[hi].style.setProperty('color', '#FFFFFF', 'important'); hs[hi].style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
-        var onb = d.querySelector('.mvi-mode button.on');
-        if (onb) { onb.style.setProperty('border-color', '#D7B47A', 'important'); onb.style.setProperty('background', 'rgba(215,180,122,.20)', 'important'); }
-      } catch (eCol) { }
+
+      if (sub === 'auto') {
+        var curSec = (v.flipSec == null) ? 45 : v.flipSec;
+        d.innerHTML = head +
+          '<button class="dw2-back" data-mvi="d-auto-back"><span>\u2039</span>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</button>' +
+          '<div class="dw2-sec">' + esc(T('كل كم ثانية يقلب الصفحة', 'Turn a page every')) + '</div>' +
+          '<div class="dw2-chips">' + [0, 15, 30, 45, 60].map(function (sc) {
+            var on = sc ? curSec === sc : !curSec;
+            return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
+              (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="dw2-custom"><input type="number" min="5" max="600" step="1" inputmode="numeric" data-mvi="d-flip-custom" placeholder="' +
+          esc(T('ثانية مخصصة', 'Custom seconds')) + '" value="' + ((curSec && [15, 30, 45, 60].indexOf(curSec) < 0) ? curSec : '') + '"></div>' +
+          '<div class="dw2-list">' +
+          '<button class="dw2-row" data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i class="dw2-ico">' + ic('<path d="M8 5l11 7-11 7z"/>') + '</i></button>' +
+          '<button class="dw2-row" data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i class="dw2-ico">' + ic(I.clock) + '</i></button>' +
+          '</div>';
+        return;
+      }
+
+      d.innerHTML = head + title + modeSw +
+        '<div class="dw2-list">' +
+        row('d-now', T('المصحف', 'Mushaf'), I.book) +
+        row('d-auto', T('التصفح التلقائي', 'Auto-scroll'), I.clock) +
+        row('d-index', T('الفهرس', 'Index'), I.list) +
+        row('d-search', T('البحث', 'Search'), I.search) +
+        '</div>' +
+        '<div class="dw2-sec">' + esc(T('التحفيظ', 'Memorisation')) + '</div>' +
+        '<div class="dw2-list">' + row('d-hifz', T('التحفيظ', 'Memorise'), I.refresh) + '</div>' +
+        '<div class="dw2-sec">' + esc(T('الخصائص', 'Features')) + '</div>' +
+        '<div class="dw2-list">' +
+        row('d-tafsir', T('التفسير', 'Tafsir'), I.open) +
+        row('d-maani', T('المعاني', 'Meanings'), I.rows) +
+        row('d-audio', T('الصوتيات', 'Audio'), I.phones) +
+        row('d-trans', T('الترجمة', 'Translation'), I.trans) +
+        sw('d-night', T('الوضع الليلي', 'Night mode'), nightOn(), I.moon) +
+        '<div class="dw2-tint"><button class="dw2-row" data-mvi="d-tint"><span>' + esc(T('لَوّن مصحفك', 'Colour your mushaf')) + '</span><i class="dw2-ico">' + ic(I.pal) + '</i></button>' +
+        '<div class="dw2-swatches">' + ['navy', 'white', 'grey', 'sand'].map(function (t) {
+          return '<button data-mvi="tintset" data-t="' + t + '" class="dw2-sw-dot' + ((v.tint || 'navy') === t ? ' on' : '') +
+            '" style="background:' + (TINT_BG[t] || '#0E1B2A') + '" aria-label="' + esc(tintName(t)) + '"></button>';
+        }).join('') + '</div></div>' +
+        '</div>' +
+        '<div class="dw2-sec">' + esc(T('المفضلة', 'Favourites')) + '</div>' +
+        '<div class="dw2-list">' +
+        row('d-marks', T('العلامات المرجعية', 'Bookmarks'), I.mark) +
+        sw('d-markcolor', T('تلوين العلامات المرجعية', 'Colour the bookmarks'), !!v.marks, I.brush) +
+        '</div>';
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
@@ -1623,6 +1639,8 @@
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
           break;
+        case 'd-auto': d.__auto = 1; drawDrawer(); break;
+        case 'd-auto-back': d.__auto = 0; drawDrawer(); break;
         case 'd-home':
           closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
