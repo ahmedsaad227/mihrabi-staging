@@ -50,8 +50,9 @@
       delete v.plateZoom; delete v.plateX; delete v.plateY;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
-      /* his word (21 Dec, «ايوه»): a fresh state opens on كحلي, not on the printed paper. */
-      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'navy';
+      /* his word (21 Dec 08:01): the mushaf opens on plain white paper with black text.
+         كحلي is the night mode he picks, not the default. */
+      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'white';
       if (typeof v.marks !== 'boolean') v.marks = true;
       if (!v.tr) v.tr = 'yusufali';
       return v;
@@ -1121,11 +1122,11 @@
     }
     /* The plate is a printed image and is never recoloured; the colour he picks
        tints the surround and the chrome around it, and is kept in his settings. */
-    /* his words (21 Dec 07:23 and the «ايوه» on the ink rule): the colour changes the page
-       itself and stays chosen. On the light papers the printed ink already reads, so the paper
-       is painted under the plate and laid over it with multiply. On كحلي the printed ink would
-       vanish, so that one colour turns the plate over - the cream paper becomes navy and the
-       black ink becomes white - and the ink is chosen from the background, never fixed. */
+    /* his words (21 Dec 07:23, and 08:01 for the default): the colour changes the page itself
+       and stays chosen. White is what opens, and white, بيج and رمادي keep the printed black ink:
+       the paper is painted under the plate and laid over it with multiply. كحلي is the night
+       mode - that one colour turns the plate over, so the paper reads navy and the ink white.
+       The ink is always chosen from the background, never fixed. */
     var PAPER = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_BG = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_CHROME = { navy: '#122234', white: '#F4F2EC', grey: '#DFDFDB', sand: '#EBDFC6' };
