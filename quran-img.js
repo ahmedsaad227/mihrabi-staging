@@ -718,6 +718,12 @@
                and both axes scroll, so no part of the page is out of reach */
     var ZMAX = 2.5, PLATE_W = 807, PLATE_H = 1205, PLATE_GAP = 10;
     function flowZoomNow() { return clamp(Number(st().zoom) || 1, 1, ZMAX); }
+    /* his rule (21 Dec 07:01): a zoom set on one page is never applied to a page he did not
+       set it on. The page that owns the zoom is recorded when he zooms; any other page is fitted. */
+    function zoomForPage() {
+      var v = st();
+      if (v.zoom > 1.001 && Number(v.zoomPage || 0) !== page()) { v.zoom = 1; save(); }
+    }
     /* the app is drawn inside a scaled root, so a finger's visual pixel is not a CSS pixel:
        a scroll value must be divided by this before it is written */
     function visScale(el) {
@@ -743,7 +749,12 @@
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
-      var sw = Math.round(stage.clientWidth), sh = Math.round(stage.clientHeight);
+      /* the fit must measure the box that actually scrolls. stage is the flow element, whose
+         width this function sets itself: measuring it fed its own last value back in and left
+         the plate wider than the screen (the frame cut on both sides, his 07:01 report). */
+      var box = (stage.closest && stage.closest('.mvi-flowwrap')) || stage;
+      zoomForPage();
+      var sw = Math.round(box.clientWidth), sh = Math.round(box.clientHeight);
       if (!sw || !sh) return;
       var z = flowZoomNow();
       var fit = Math.min(sw / PLATE_W, sh / PLATE_H);
@@ -782,6 +793,7 @@
       var z2 = clamp(z, 1, ZMAX);
       if (Math.abs(z2 - flowZoomNow()) < 0.001) return;
       v.zoom = z2;
+      v.zoomPage = page();
       if (z2 > 1.001) v.zoomLast = z2;
       save(); applyFlowZoom();
       var img2 = flowPlateImg();
@@ -808,7 +820,10 @@
       var y = stage.scrollTop + Math.round(stage.clientHeight * 0.4), blk = flow.querySelectorAll('.mvi-blk');
       var best = null;
       for (var i = 0; i < blk.length; i++) { if (blk[i].offsetTop <= y) best = blk[i]; else break; }
-      if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly(); } }
+      if (best) { var p = +best.getAttribute('data-p'); if (p !== page()) { st().page = p; S.mushafImgPage = p; save(); paintChromeOnly();
+        /* he scrolled off the page he had zoomed: that page comes fitted, not cropped */
+        if (st().zoom > 1.001) { st().zoom = 1; save(); applyFlowZoom(); }
+      } }
       /* load a couple of pages either side of the visible one */
       for (var k = -1; k <= 1; k++) { var el = flow.querySelector('.mvi-blk[data-p="' + (page() + k) + '"]'); if (el && !el.__got) { el.__got = 1; var im = el.querySelector('img'); if (im) putImg(im, page() + k); } }
     }
