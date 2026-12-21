@@ -1249,3 +1249,12 @@ html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100%
   border-right:1px solid rgba(156,122,91,.45);pointer-events:none;z-index:2}
 :root[data-theme="dark"] #mvi[data-mode="flow"] .mvi-blk::before,
 :root[data-theme="dark"] #mvi[data-mode="page"] .mvi-cell::after{border-left-color:rgba(215,180,122,.42);border-right-color:rgba(215,180,122,.42)}
+
+/* the colour he picks paints the paper under the plate; the ink is laid over it untouched */
+#mvi .mvi-pl{background:transparent}
+#mvi[data-tint="navy"] .mvi-pl{background:#D9E4EF !important}
+#mvi[data-tint="white"] .mvi-pl{background:#FFFFFF !important}
+#mvi[data-tint="grey"] .mvi-pl{background:#E9E9E6 !important}
+#mvi[data-tint="sand"] .mvi-pl{background:#F3EAD8 !important}
+#mvi[data-tint="navy"] .mvi-pl img,#mvi[data-tint="white"] .mvi-pl img,
+#mvi[data-tint="grey"] .mvi-pl img,#mvi[data-tint="sand"] .mvi-pl img{mix-blend-mode:multiply}

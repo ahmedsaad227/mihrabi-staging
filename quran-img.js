@@ -47,7 +47,7 @@
       if (!v.zoom) v.zoom = 1;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
-      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'navy';
+      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'none';
       if (typeof v.marks !== 'boolean') v.marks = true;
       if (!v.tr) v.tr = 'yusufali';
       return v;
@@ -1280,9 +1280,9 @@
         row('d-trans', T('الترجمة', 'Translation'), I.trans) +
         sw('d-night', T('الوضع الليلي', 'Night mode'), nightOn(), I.moon) +
         '<div class="dw2-tint"><button class="dw2-row" data-mvi="d-tint"><span>' + esc(T('لَوّن مصحفك', 'Colour your mushaf')) + '</span><i class="dw2-ico">' + ic(I.pal) + '</i></button>' +
-        '<div class="dw2-swatches">' + ['navy', 'white', 'grey', 'sand'].map(function (t) {
-          return '<button data-mvi="tintset" data-t="' + t + '" class="dw2-sw-dot' + ((v.tint || 'navy') === t ? ' on' : '') +
-            '" style="background:' + (TINT_BG[t] || '#0E1B2A') + '" aria-label="' + esc(tintName(t)) + '"></button>';
+        '<div class="dw2-swatches">' + ['none', 'navy', 'white', 'grey', 'sand'].map(function (t) {
+          return '<button data-mvi="tintset" data-t="' + t + '" class="dw2-sw-dot' + ((v.tint || 'none') === t ? ' on' : '') +
+            '" style="background:' + (PAPER[t] || '#F7F2E4') + '" aria-label="' + esc(tintName(t)) + '"></button>';
         }).join('') + '</div></div>' +
         '</div>' +
         '<div class="dw2-sec">' + esc(T('المفضلة', 'Favourites')) + '</div>' +
@@ -1292,7 +1292,7 @@
         '</div>';
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
-    function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
+    function tintName(t) { return { none: T('كما هو', 'As printed'), navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
     function setNight(on) {
       S.theme = on ? 'dark' : 'light';
       try { if (MIH.applyChrome) MIH.applyChrome(); else document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light'); } catch (e) { }
@@ -1300,12 +1300,18 @@
     }
     /* The plate is a printed image and is never recoloured; the colour he picks
        tints the surround and the chrome around it, and is kept in his settings. */
-    var TINT_BG = { navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
+    /* his words (21 Dec 07:23): the colour must change the page itself and stay chosen.
+       The plate is a printed image, so the paper is painted under it and the ink laid over
+       it with multiply: the paper takes the colour, every letter stays as printed. Navy as a
+       paper was too dark to carry black text, so its paper version is a light blue-grey; the
+       dark navy stays the chrome colour around the page. */
+    var PAPER = { none: '#F7F2E4', navy: '#D9E4EF', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
+    var TINT_BG = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_CHROME = { navy: '#122234', white: '#F4F2EC', grey: '#DFDFDB', sand: '#EBDFC6' };
     var TINT_INK = { navy: '#F4E9CC', white: '#1B2430', grey: '#1F2A33', sand: '#3A2C18' };
     function applyTint(root, t) {
       if (!root) return;
-      t = TINT_BG[t] ? t : 'navy';
+      t = TINT_BG[t] ? t : 'none';
       root.style.setProperty('background', TINT_BG[t], 'important');
       root.style.setProperty('--mv-ink', TINT_INK[t]);
       var parts = root.querySelectorAll('.mvi-top,.mvi-bars,.mvi-dw');
