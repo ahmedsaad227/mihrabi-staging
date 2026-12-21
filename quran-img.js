@@ -757,7 +757,15 @@
       var sw = Math.round(box.clientWidth), sh = Math.round(box.clientHeight);
       if (!sw || !sh) return;
       var z = flowZoomNow();
-      var fit = Math.min(sw / PLATE_W, sh / PLATE_H);
+      /* his words (21 Dec 07:09): in the vertical view the text column fills the width and the
+         ornamental border is trimmed at the two outer edges, with nothing cut vertically. The
+         frame's inner rule sits 7.1% in from each edge of the plate (measured on the plates:
+         x 60 and 752 of 807), so filling to those rules eats the border and the blank margin
+         outside it and leaves every glyph about 24 plate px inside the screen edge. The height
+         cap keeps the page whole: if filling the width would run past the screen, the page fits
+         by height instead. */
+      var INNER = 0.858;
+      var fit = Math.min(sw / (PLATE_W * INNER), sh / PLATE_H);
       if (z <= 1.001) {
         /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
            is exactly the height the plate draws at, plus one small white gap so two pages can be
