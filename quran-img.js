@@ -1623,11 +1623,12 @@
           /* his words (21 Dec 07:02): the drawer's index is the app's own index view, and a
              surah chosen there comes back to this page, in this view. */
           MIH._mviIdx = { mode: st().mode, page: page() };
-          closeDrawer();
+          /* closeDrawer(false) would history.back() over the navigation we are about to make */
+          closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
           break;
         case 'd-home':
-          closeDrawer();
+          closeDrawer(true);
           if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
           break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
