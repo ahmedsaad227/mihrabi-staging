@@ -1797,6 +1797,22 @@
       if (s >= CONT.base + CONT.ph - 2 && page() < TOTAL) { CONT.lock = 1; CONT.base += CONT.ph; advanceCont(1); }
       else if (s <= CONT.base - CONT.ph + 2 && page() > 1 && s > 0) { CONT.lock = 1; CONT.base -= CONT.ph; advanceCont(-1); }
     }
+    /* the app's auto-browse drives this column instead of turning pages: one continuous
+       motion down the paper, and the page changes underneath it with no jump and no restart */
+    MIH.contScroll = {
+      on: function () { return !!CONT.on; },
+      pageH: function () { return CONT.ph; },
+      reset: function () { CONT.acc = 0; },
+      run: function (dt, pageDur) {
+        var stg = q('mvi-stage');
+        if (!stg || !CONT.on || !CONT.ph) return false;
+        var max = stg.scrollHeight - stg.clientHeight;
+        if (page() >= TOTAL && stg.scrollTop >= max - 2) return 'end';
+        CONT.acc = (CONT.acc || 0) + (CONT.ph / Math.max(1, pageDur)) * dt;
+        if (CONT.acc >= 1) { var whole = Math.floor(CONT.acc); CONT.acc -= whole; stg.scrollTop = stg.scrollTop + whole; }
+        return true;
+      }
+    };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
     MIH.__mvi = {
       ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },

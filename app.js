@@ -3484,6 +3484,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   MIH._flowTick = flowTick;
   function plateScroll(dt) {
+    /* portrait, continuous column: the app's run walks the column itself, so the plate slides
+       smoothly and the next page takes its place underneath without a jump */
+    if (MIH.contScroll && MIH.contScroll.on()) {
+      var cs = MIH.contScroll.run(dt, pageDur);
+      if (cs === 'end') { finish(); }
+      return;
+    }
     /* vertical (flow) mode: the column is the reader, so the column moves. The old window over the
        page-mode plate drew the same page twice - once sliding in the window, once in the list behind
        it - which is the repeat he saw. One page, one motion: scroll the flow itself. */
@@ -3829,6 +3836,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
+    try { if (MIH.contScroll) MIH.contScroll.reset(); } catch (eCS) { }
     flowAcc = 0;
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();

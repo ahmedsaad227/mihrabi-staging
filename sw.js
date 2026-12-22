@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'f3a91c20';
+const BUILD = 'f3a91c24';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -48,9 +48,9 @@ const SHELL_FILES = [
   './data/word-meanings-v1.provenance.json',
   './download/worker.js',
   './fiqh/reader.html',
-  './improve22.js?v=f3a91c20',
-  './improve23.js?v=f3a91c20',
-  './improve25.js?v=f3a91c20',
+  './improve22.js?v=f3a91c24',
+  './improve23.js?v=f3a91c24',
+  './improve25.js?v=f3a91c24',
   './firebase-bundle.js',
   './fonts/amiri-quran-full.woff2',
   './fonts/amiri_quran-arabic-400.woff2',
