@@ -326,6 +326,7 @@
       if (ap) { var pl = MIH.ayahPlaying && MIH.ayahPlaying(); ap.textContent = (pl && !pl.paused) ? '\u23F8' : '\u25B6'; }
       if (v.mode === 'flow') flowSync();
       paintMarks();
+      try { contSync(); } catch (eCont) { }
       if (root.__dw) drawDrawer();
     }
     function recName() {
@@ -1706,6 +1707,93 @@
                  top: oy + last[1] * sc, bottom: oy + (last[1] + last[3]) * sc };
       } catch (e) { return null; }
     };
+    /* ---------------- continuous portrait scroll ----------------
+       Portrait already has the whole page on the screen, so there was nothing to scroll and the
+       reader stopped dead at the end of every page. Here the plate is stacked instead: the page
+       above and the page below are drawn in the same column, the stage scrolls between them with
+       the finger, and the view never jumps back to the top. Landscape is untouched - there the
+       page fills the width and scrolls by itself. */
+    var CONT = { on: 0, ph: 0, w: 0, base: 0, pg: 0, lock: 0 };
+    function contPortrait() { return (window.innerWidth || 1) <= (window.innerHeight || 1); }
+    function contPlate(el, p) {
+      if (!el) return;
+      if (p < 1 || p > TOTAL) { el.style.display = 'none'; return; }
+      el.style.display = 'flex';
+      var im = el.querySelector('img');
+      if (!im) { im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; el.appendChild(im); }
+      if (im.getAttribute('data-p') !== String(p)) { im.setAttribute('data-p', String(p)); im.src = src(p); }
+      im.style.cssText = 'display:block;width:' + CONT.w + 'px;height:' + CONT.ph + 'px;max-width:none;max-height:none;margin:0';
+    }
+    function contBuild() {
+      var fit = q('mvi-fit'), stg = q('mvi-stage');
+      if (!fit || !CONT.ph) return;
+      ['mih-cont-head', 'mih-cont-tail'].forEach(function (id) {
+        var n = q(id);
+        if (!n) { n = document.createElement('div'); n.id = id; n.setAttribute('aria-hidden', 'true'); fit.appendChild(n); }
+        n.style.cssText = 'position:absolute;left:0;right:0;height:' + CONT.ph + 'px;display:flex;justify-content:center;' +
+          'align-items:flex-start;overflow:hidden;pointer-events:none;margin:0';
+      });
+      var head = q('mih-cont-head'), tail = q('mih-cont-tail');
+      if (head) { head.style.top = (CONT.base - CONT.ph) + 'px'; contPlate(head, page() - 1); }
+      if (tail) { tail.style.top = (CONT.base + CONT.ph) + 'px'; contPlate(tail, page() + 1); }
+      var stgH = (stg && stg.clientHeight) || CONT.ph;
+      fit.style.setProperty('height', (CONT.base + CONT.ph + Math.max(stgH, CONT.ph)) + 'px', 'important');
+      fit.style.setProperty('overflow', 'visible', 'important');
+      if (stg) { stg.style.setProperty('--mih-cont-ph', CONT.ph + 'px'); stg.style.setProperty('--mih-cont-top', CONT.base + 'px'); }
+    }
+    function contOff() {
+      var stg = q('mvi-stage'), fit = q('mvi-fit');
+      CONT.on = 0; CONT.lock = 0;
+      if (stg) { stg.classList.remove('is-cont'); stg.style.removeProperty('--mih-cont-ph'); stg.style.removeProperty('--mih-cont-top'); }
+      if (fit) { fit.style.removeProperty('height'); fit.style.removeProperty('overflow'); }
+      ['mih-cont-head', 'mih-cont-tail'].forEach(function (id) { var n = q(id); if (n) n.remove(); });
+    }
+    function contSync() {
+      var stg = q('mvi-stage'), fit = q('mvi-fit');
+      if (!stg || !fit) return;
+      if (st().mode !== 'page' || !contPortrait()) { if (CONT.on) contOff(); return; }
+      var img = visiblePlate();
+      if (!img || !img.naturalWidth) return;
+      var r = img.getBoundingClientRect();
+      if (!r.height) return;
+      var ph = Math.round(r.height), w = Math.round(r.width);
+      if (!ph) return;
+      /* where the plate already sits on the screen is where it stays: the band above the paper
+         and the size are the ones he has now, only the column around it grows */
+      var fresh = !CONT.on || CONT.ph !== ph;
+      CONT.ph = ph; CONT.w = w;
+      if (fresh) {
+        /* read the band above the paper from the page as it is drawn now, with the stacked
+           column switched off for that one measurement, so the plate does not move a pixel */
+        var was = stg.classList.contains('is-cont');
+        if (was) { stg.classList.remove('is-cont'); stg.scrollTop = 0; }
+        var rr = img.getBoundingClientRect(), ss = stg.getBoundingClientRect();
+        var top = Math.max(0, Math.round(rr.top - ss.top));
+        CONT.base = top; CONT.pg = page(); CONT.on = 1;
+        stg.classList.add('is-cont');
+      }
+      CONT.pg = page();
+      contBuild();
+      if (!stg.__contScroll) { stg.__contScroll = 1; stg.addEventListener('scroll', contScroll, { passive: true }); }
+    }
+    function advanceCont(dir) {
+      var p = page() + dir, img = visiblePlate();
+      if (!img || p < 1 || p > TOTAL) { CONT.lock = 0; return; }
+      img.setAttribute('data-p', String(p));
+      img.src = src(p);
+      setPage(p);
+      paint();
+      contBuild();
+      setTimeout(function () { CONT.lock = 0; try { contSync(); } catch (e) { } }, 60);
+    }
+    setInterval(function () { try { contSync(); contScroll(); } catch (e) { } }, 400);
+    function contScroll() {
+      var stg = q('mvi-stage');
+      if (!stg || !CONT.on || CONT.lock || !CONT.ph) return;
+      var s = stg.scrollTop;
+      if (s >= CONT.base + CONT.ph - 2 && page() < TOTAL) { CONT.lock = 1; CONT.base += CONT.ph; advanceCont(1); }
+      else if (s <= CONT.base - CONT.ph + 2 && page() > 1 && s > 0) { CONT.lock = 1; CONT.base -= CONT.ph; advanceCont(-1); }
+    }
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
     MIH.__mvi = {
       ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },
