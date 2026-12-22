@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = '177c0063';
+const BUILD = '311a4c02';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -82,7 +82,7 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(PLATES);
     for (const n of d.pages) {
-      const url = PLATE_BASE + 'p/' + String(n).padStart(3, '0') + '.jpg';
+      const url = PLATE_BASE + String(n).padStart(3, '0') + '.jpg';
       try {
         const hit = await cache.match(url);
         if (hit) { done.push(n); continue; }
