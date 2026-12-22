@@ -8,6 +8,7 @@
   var GOLD = '#B8862F', LINE = 1.5;
   var TX0 = 48, TX1 = 757, TY0 = 143, TY1 = 1131, NW = 807, NH = 1205;
   function variant() { return 'B'; }
+  function landVariant() { return 'B'; } /* landscape always fills the width and scrolls down */
   function pageMode() {
     if ((location.hash || '').indexOf('#/mushaf') !== 0) return null;
     var mvi = document.getElementById('mvi');
@@ -31,15 +32,23 @@
     var aw = W - win * 2, ah = H - win * 2;
     if (aw < 40 || ah < 40) return;
     var tw = TX1 - TX0, th = TY1 - TY0;
-    var s = Math.min(aw / tw, ah / th);
+    var land = W > H && landVariant() === 'B';
+    var zoomPan = false; /* portrait keeps the exact size it has live: no pan */
+    /* landscape B: the page fills the width and scrolls vertically inside the frame */
+    var s = land ? (aw / tw) : Math.min(aw / tw, ah / th);
+    if (zoomPan) s = s * 1.35; /* a page bigger than the screen: it scrolls inside the frame */
     var w = Math.round(NW * s), h = Math.round(NH * s);
+    cell.style.setProperty('overflow-y', (land || zoomPan) ? 'auto' : 'hidden', 'important');
+    cell.style.setProperty('overflow-x', zoomPan ? 'auto' : 'hidden', 'important');
+    if (land) cell.style.setProperty('overflow-x', 'hidden', 'important');
+    cell.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
     img.style.setProperty('width', w + 'px', 'important');
     img.style.setProperty('height', h + 'px', 'important');
     img.style.setProperty('max-width', 'none', 'important');
     img.style.setProperty('max-height', 'none', 'important');
-    var imgLeft = (W - w) / 2, imgTop = (H - h) / 2;
+    var imgLeft = (W - w) / 2, imgTop = (land || zoomPan) ? 0 : (H - h) / 2;
     var cl, cr;
-    if (isB) {
+    if (isB || land) {
       /* the ornament is gone: clip exactly at the printed frame around the text */
       cl = TX0 * s; cr = (NW - TX1) * s;
     } else {
@@ -53,8 +62,8 @@
       cell.appendChild(f);
     }
     f.style.left = PAD + 'px'; f.style.right = PAD + 'px';
-    f.style.top = Math.max(0, Math.round((H - h) / 2) - 8) + 'px';
-    f.style.bottom = Math.max(0, Math.round((H - h) / 2) - 8) + 'px';
+    f.style.top = land ? '8px' : Math.max(0, Math.round((H - h) / 2) - 8) + 'px';
+    f.style.bottom = land ? '8px' : Math.max(0, Math.round((H - h) / 2) - 8) + 'px';
   }
   setInterval(apply, 500);
   window.addEventListener('hashchange', function () { setTimeout(apply, 150); });
