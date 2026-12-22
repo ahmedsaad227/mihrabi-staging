@@ -3,7 +3,7 @@
    The text engine stays untouched and remains the default reader.
 
    Everything here is self-contained: the top bar, the drawer, the ayah card,
-   the player strip, the vertical flow and the page download queue.
+   the player strip, the vertical flow, the zoom and the page download queue.
    Nothing is drawn from memory: the ayah text is the app's Tanzil text, the
    translation is a public-domain one already in the app, and tafsir/word
    meanings are shown as "not available" because no licensed text exists. */
@@ -21,14 +21,7 @@
   }
 
   function start(MIH) {
-    /* the installed app carries all 604 plates inside itself. There the page is served from
-       /bundled/assets/www/, so the plates sit right next to it and nothing is fetched. */
-    /* the packaged app: iOS serves it from /bundled/assets/www/, Android from
-       file:///android_asset/www/. Both must read the plates next to the page, never the network. */
-    var BUNDLED = /\/bundled\/assets\/www\//.test(location.pathname) ||
-      location.protocol === 'file:' || /\/android_asset\//.test(location.pathname);
-    var BASE = BUNDLED ? 'mushaf-plates/' : 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
-    try { window.MIH_PAGE_BASE = BASE; window.MIH_PAGES_BUNDLED = BUNDLED; } catch (eB) { }
+    var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null;
@@ -36,13 +29,7 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    /* the bundled set can be the same plates as WebP: the packer says which one it put in */
-    /* the Android pack carries WebP plates; the site and the iOS pack are jpg. The packer can
-       still say which one it shipped with MIH_PLATE_EXT. */
-    var ANDROID = location.protocol === 'file:' || /\/android_asset\//.test(location.pathname);
-    var EXT = (window.MIH_PLATE_EXT || (ANDROID ? 'webp' : 'jpg'));
-    function src(n) { return BASE + 'p/' + pad(n) + '.' + EXT; }
-    function srcAlt(n) { return BASE + 'p/' + pad(n) + '.' + (EXT === 'webp' ? 'jpg' : 'webp'); }
+    function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -51,15 +38,10 @@
       var v = S.mvi;
       if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
       if (!v.mode) v.mode = 'page';
-      /* his word (21 Dec 07:56): «وشيل التكبير و التصغير للصفحه» - the page does not zoom,
-         so there is no level to keep. Anything an older build stored is dropped here. */
-      delete v.zoom; delete v.zoomPage; delete v.zoomLast;
-      delete v.plateZoom; delete v.plateX; delete v.plateY;
+      if (!v.zoom) v.zoom = 1;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
-      /* his word (21 Dec 08:01): the mushaf opens on plain white paper with black text.
-         كحلي is the night mode he picks, not the default. */
-      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'white';
+      if (tintSaved) v.tint = tintSaved; else if (!v.tint) v.tint = 'navy';
       if (typeof v.marks !== 'boolean') v.marks = true;
       if (!v.tr) v.tr = 'yusufali';
       return v;
@@ -103,12 +85,7 @@
       if (AY) { cb(AY); return; }
       if (AYASK) { setTimeout(function () { loadAyat(cb); }, 120); return; }
       AYASK = true;
-      /* inside the app the page is served from the package (file://), where fetch() of a local
-         file is refused; the packaged build carries the same map as a script instead. */
-      var _p = (window.MIH_AYAT_JSON && window.MIH_AYAT_JSON.pages)
-        ? Promise.resolve(window.MIH_AYAT_JSON)
-        : fetch(BASE + 'ayat.json').then(function (r) { return r.json(); });
-      _p.then(function (j) {
+      fetch(BASE + 'ayat.json').then(function (r) { return r.json(); }).then(function (j) {
         AY = (j && j.pages) || {};
         cb(AY);
       }).catch(function () { AY = {}; cb(AY); });
@@ -122,27 +99,17 @@
       return G2S[g] || null;
     }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
-    function loadGeometry(attempt) {
+    function loadGeometry() {
       if (GEO || geometryLoading) return;
       geometryLoading = true;
-      var n = attempt || 0;
-      /* the map of where the ayahs sit is carried inside the app, so it is read from the app's
-         own copy first; the web build retries with a cache-busting query instead of trusting
-         one fetch. A plate with no ayah map under it is not a state to mount silently. */
-      var url = 'data/framed-ayahs-v1.json' + (n ? '?r=' + Date.now() : '');
-      var _g = (window.MIH_GEO_A1 && window.MIH_GEO_A1.pages)
-        ? Promise.resolve(window.MIH_GEO_A1)
-        : fetch(url, n ? { cache: 'reload' } : undefined).then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); });
-      _g.then(function (j) {
-        if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) throw new Error('Geometry incomplete');
+      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+        if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
         if (q('mvi')) paint();
         /* the two opening pages are so heavily ornamented that the base dataset could not
            register bands there. Their bands are registered separately and merged in. */
-        return ((window.MIH_GEO_P12 && window.MIH_GEO_P12.pages)
-          ? Promise.resolve(window.MIH_GEO_P12)
-          : fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (sup) {
+        return fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (sup) {
           if (!sup || !sup.pages) return;
           Object.keys(sup.pages).forEach(function (p) {
             var row = sup.pages[p];
@@ -152,12 +119,7 @@
           });
           if (q('mvi')) paint();
         }).catch(function () { });
-      }).catch(function () {
-        if (n < 2) { geometryLoading = false; setTimeout(function () { loadGeometry(n + 1); }, 700 * (n + 1)); return; }
-        /* loud in staging: he must not be handed a plate that cannot resolve a tap */
-        try { MIH.errorNote && MIH.errorNote('ayah map missing: data/framed-ayahs-v1.json could not be read', 'loadGeometry'); } catch (eN) { }
-        try { console.error('[mih] ayah geometry missing after 3 tries'); } catch (eC) { }
-      }).then(function () { geometryLoading = false; });
+      }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
     }
     function pageAyahs(p) {
       if (GROWS[p]) return GROWS[p];
@@ -179,29 +141,9 @@
 
     /* ---------------- the images: cache first, then the network -------------- */
     function keep(p, u) {
-      MEM[p] = u;
-      /* his rule: the plate in front and the one either side, never the 604. Anything else
-         is released here rather than left decoded in the tab. */
-      var cur = page();
-      Object.keys(MEM).forEach(function (k) {
-        var kp = +k;
-        if (kp === p) return;
-        if (Math.abs(kp - cur) <= 1 || Math.abs(kp - p) <= 1) return;
-        var u2 = MEM[k];
-        if (u2 && u2.indexOf('blob:') === 0) { try { URL.revokeObjectURL(u2); } catch (e) { } }
-        delete MEM[k];
-      });
-      MEMQ = Object.keys(MEM).map(Number);
-      if (window.__MIH_MEMLOG) { try { window.__MIH_MEMLOG.push({ page: p, held: Object.keys(MEM).length }); } catch (e) { } }
+      MEM[p] = u; MEMQ.push(p);
+      while (MEMQ.length > 30) { var old = MEMQ.shift(); if (old !== p && MEM[old] && MEM[old].indexOf('blob:') === 0) { try { URL.revokeObjectURL(MEM[old]); } catch (e) { } delete MEM[old]; } }
     }
-    /* a reading of what the tab actually holds, so the preload claim can be measured */
-    MIH.plateMemory = function () {
-      var m = (window.performance && performance.memory) ? performance.memory : null;
-      var wm = (typeof warm === 'object' && warm) ? Object.keys(warm).map(Number).sort(function (a, b) { return a - b; }) : [];
-      return { held: Object.keys(MEM).length, pages: Object.keys(MEM).map(Number).sort(function (a, b) { return a - b; }),
-               warm: wm.length, warmPages: wm,
-               heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null };
-    };
     function getURL(p) {
       if (MEM[p]) return Promise.resolve(MEM[p]);
       return caches.open(IMG_CACHE).then(function (c) { return c.match(src(p)); }).then(function (res) {
@@ -236,24 +178,12 @@
         clearTimeout(timer);
         if (!valid() || !el.isConnected || el.naturalWidth) return;
         if (tries++ === 0) { el.src = src(p) + '?retry=' + Date.now(); timer = setTimeout(failed, 10000); }
-        /* the packaged set and the extension can disagree (that is what broke the mushaf once
-           before): try the other one once before calling the page dead */
-        else if (tries === 2 && !el.__alt) { el.__alt = 1; el.src = srcAlt(p); timer = setTimeout(failed, 10000); }
         else showPlateFailure(el, p);
       }
       el.onerror = failed;
-      el.onload = function () {
-        clearTimeout(timer); if (!valid()) return;
-        var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove();
-        /* the plate is only now paintable: until this fires the block shows the page placeholder,
-           never a blank white sheet */
-        try { var pl = el.closest && el.closest('.mvi-pl'); if (pl) pl.removeAttribute('data-loading'); } catch (eL) { }
-        paintMarks();
-      };
+      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); paintMarks(); };
       timer = setTimeout(failed, 10000);
-      try { var pl0 = el.closest && el.closest('.mvi-pl'); if (pl0 && !el.complete) pl0.setAttribute('data-loading', '1'); } catch (eL0) { }
       el.src = url;
-      try { if (st().tint === 'navy') nightPlates(); } catch (eN) { }
     }
     function putImg(el, p) {
       getURL(p).then(function (u) { setPlate(el, p, u); });
@@ -375,8 +305,6 @@
       root.setAttribute('data-mode', v.mode);
       root.setAttribute('data-tint', v.tint);
       applyTint(root, v.tint);
-      if (lastPainted && lastPainted !== p) zReset();
-      lastPainted = p;
       var su = q('mvi-sura'), sub = q('mvi-sub');
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
@@ -399,34 +327,6 @@
       if (v.mode === 'flow') flowSync();
       paintMarks();
       if (root.__dw) drawDrawer();
-      gotoLastAyah();
-    }
-    /* «كمل قراءة» carries a page and the ayah he stopped at. The page opens as always;
-       the ayah is marked on it, and in the vertical view its line is brought into sight
-       instead of the top of the page. One shot: the request is cleared as it is served. */
-    function gotoLastAyah() {
-      var g = S.mvi && S.mvi.ayah;
-      if (!g || !MIH.pageForAyah) return;
-      if (page() !== (MIH.pageForAyah(g.s, g.a) || 0)) return;
-      var root = q('mvi'); if (!root) return;
-      var flow = st().mode === 'flow';
-      var blk = flow ? root.querySelector('.mvi-blk[data-p="' + page() + '"]') : null;
-      var img = flow ? (blk && blk.querySelector('img')) : visiblePlate();
-      var frame = plateRect(img, page(), flow);
-      var mark = pageAyahs(page()).filter(function (r) { return r.s === g.s && r.a === g.a; })[0];
-      if (!frame || !mark || !mark.bands || !mark.bands.length) return;   /* plate not drawn yet: keep the request for the next paint */
-      S.mvi.ayah = null; save();
-      var n0 = natSize(page());
-      if (flow) {
-        var stage = flowBox(), band = mark.bands[0];
-        if (!stage || !blk) return;
-        var yInImg = frame.top + frame.height * (band[1] + band[3] / 2) / n0.h;
-        stage.scrollTop = Math.max(0, stage.scrollTop + (yInImg - blk.getBoundingClientRect().top) - Math.round(stage.clientHeight * 0.22));
-        flowSync();
-        return;
-      }
-      /* page view: the whole page is on screen, so the page itself is the answer.
-         nothing is drawn over the printed page. */
     }
     function recName() {
       var id = (S && S.ayahReciter) || 'ar.alafasy', list = MIH.ayahReciters || [];
@@ -449,7 +349,7 @@
         '</div>' +
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
-      applyFit();
+      applyZoom();
       setTimeout(warmAround,0);
     }
     /* flow is built the first time he opens it, then kept: switching modes must not
@@ -459,12 +359,9 @@
       w.__built = 1; w.innerHTML = flowHTML(); flowBind();
     }
     function setMode() {
-      /* the two auto modes never run together: leaving the view ends the timed turn */
-      if (st().autoRun) autoPause();
       stopFlowAuto(); cancelPageTurn();
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
-      if (v.mode !== 'page') zReset();
       if (v.mode === 'flow') {
         ensureFlow();
         var f = flowBox();
@@ -481,8 +378,7 @@
           if (i0) { i0.setAttribute('data-p', page()); putImg(i0, page()); }
         }
       }
-      applyFit();
-      applyFlowZoom();
+      applyZoom();
       paintMarks();
       if (v.mode==='page') setTimeout(warmAround,0);
     }
@@ -576,55 +472,142 @@
       PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
-    /* ---------------- the one plate size for the page view ----------------
-       his word (22 Dec 06:52): the page view goes back to exactly what build b8405dc7 (234) showed -
-       the plate drawn 450x672 on a 360x800 screen: a 64px band above and below, the ornamental sides
-       cut 45 each, the whole text uncut. One rule, one number: this function writes --mvi-pagew and
-       app.js keeps no copy. */
-    var PAGE_BAND = 64;
-    function pageFit(stage, img) {
-      stage = stage || q('mvi-stage');
-      if (!stage) return null;
-      var n = null;
-      if (img && img.naturalWidth) n = { w: img.naturalWidth, h: img.naturalHeight };
-      if (!n) { var cur = q('mvi-img'); if (cur && cur.naturalWidth) n = { w: cur.naturalWidth, h: cur.naturalHeight }; }
-      if (!n) n = natSize(page());
-      var sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
-      /* the app draws inside its own root zoom, so the 64px band he sees is taken back into
-         layout pixels here */
-      var sr = stage.getBoundingClientRect();
-      var zf = (sr.width && sw) ? (sr.width / sw) : 1;
-      var band = PAGE_BAND / zf;
-      var h = Math.max(0, sh - band * 2);
-      var w = h * n.w / n.h;
-      return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), n: n };
+    function pageSize(stage, p, z) {
+      var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
+      var fitHeight = h / n.h, fitWhole = Math.min(w / n.w, fitHeight);
+      var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
+      var iw = n.w * scale, ih = n.h * scale;
+      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
     }
-    function pageSize(stage, p) { return pageFit(stage, q('mvi-img')) || { w: 0, h: 0, x: 0, y: 0 }; }
+    function viewScale() { return Number(st().plateZoom) || 0; } /* default to the complete framed page */
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      var box = pageFit(stage, img);
-      if (!box || !box.w) return;
-      /* the number lives in one custom property: the page CSS applies it, so the plate cannot be
-         sized by two different rules again */
-      var root = q('mvi');
-      if (root) root.style.setProperty('--mvi-pagew', box.w.toFixed(1) + 'px');
-      img.style.width = box.w.toFixed(1) + 'px'; img.style.height = box.h.toFixed(1) + 'px';
-      /* the fit owns the size, the zoom owns the transform: a fit that runs while he is zoomed
-         (the 700ms refresh in app.js) must not throw his zoom away */
-      if (img === q('mvi-img') && Z.s > 1) zApply(); else img.style.transform = '';
+      var box = pageSize(stage,p,viewScale());
+      img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
+      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
     }
-    function applyFit() {
+    /* drag the enlarged plate with two fingers: only plateX/plateY change */
+    function panBy(dx, dy) {
+      var stage = q('mvi-stage'), v = st();
+      if (!stage || v.mode !== 'page') return;
+      var box = pageSize(stage, page(), viewScale());
+      if (!box.x && !box.y) return;
+      if (box.x) v.plateX = clamp((v.plateX || 0) - dx / box.x, -1, 1);
+      if (box.y) v.plateY = clamp((v.plateY || 0) - dy / box.y, -1, 1);
+      fitImg(q('mvi-img'), page());
+      fitImg(q('mvi-img2'), page());
+    }
+    function applyZoom() {
       var a = q('mvi-img'), b = q('mvi-img2');
       if (a) fitImg(a,+a.getAttribute('data-p'));
       if (b) fitImg(b,+b.getAttribute('data-p'));
       Object.keys(warm).forEach(function (p) { var im=warm[p].img; if (!im.isConnected) fitImg(im,+p); });
     }
+    function zoomTo(z, cx, cy) {
+      var stage = q('mvi-stage'), v = st();
+      if (!stage) return;
+      if (v.mode === 'flow') {
+        var flow = q('mvi-flow'), box = flowBox(), z0 = v.zoom || 1;
+        if (!flow || !box) return;
+        z = clamp(z,1,3);
+        var blk = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+        var off = blk ? (box.scrollTop - blk.offsetTop) : 0;
+        v.zoom = z; save(); applyFlowZoom();
+        if (blk) box.scrollTop = blk.offsetTop + off * (z / z0);
+        paintMarks(); return;
+      }
+      var img = visiblePlate();
+      if (!img || turning) return;
+      var r = stage.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      if (!r.width || !r.height || !ir.width || !ir.height) return;
+      if (cx == null) cx = r.left + r.width/2;
+      if (cy == null) cy = r.top + r.height/2;
+      var fx = clamp((cx-ir.left)/ir.width,0,1), fy = clamp((cy-ir.top)/ir.height,0,1);
+      var bx = (cx-r.left)/r.width*stage.clientWidth, by = (cy-r.top)/r.height*stage.clientHeight;
+      var next = pageSize(stage,page(),z);
+      v.plateZoom = clamp(z,next.min,3);
+      v.plateX = next.x ? clamp(((stage.clientWidth-next.w)/2+fx*next.w-bx)/next.x,-1,1) : 0;
+      v.plateY = next.y ? clamp(((stage.clientHeight-next.h)/2+fy*next.h-by)/next.y,-1,1) : 0;
+      applyZoom(); paintMarks();
+    }
+
+    /* ---------------- the sharp text layer ----------------
+       The plate is 807 px wide and cannot be made sharper, so at zoom the words are
+       drawn again as text in the same line breaks, over the plate's own text area.
+       Same Uthmanic Hafs font, vector edges at any zoom, ornament untouched. */
+    var LINES = window.MIH_LINES_CHUNK || (window.MIH_LINES_CHUNK = {});
+    var LINEP = {};
+    function linesChunk(p) { return Math.floor((p - 1) / 40); }
+    function loadLines(p, cb) {
+      var c = linesChunk(p);
+      if (LINES[c]) { cb && cb(); return; }
+      if (LINEP[c]) { if (cb) LINEP[c].push(cb); return; }
+      LINEP[c] = cb ? [cb] : [];
+      var s = document.createElement('script');
+      s.src = 'data/mushaf-lines-c' + c + '.js?v=1';
+      s.onload = s.onerror = function () {
+        var q = LINEP[c] || []; delete LINEP[c];
+        for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { } }
+        paintTx();
+      };
+      document.head.appendChild(s);
+    }
+    function pageLines(p) {
+      var c = LINES[linesChunk(p)];
+      return c ? (c[p] || c[String(p)] || null) : null;
+    }
+    /* the plate's text area, measured from the artwork itself (807x1205 pages) */
+    var TX = { x0: 48 / 807, x1: 757 / 807, y0: 143 / 1205, y1: 1131 / 1205, lines: 15, fs: 34 / 807 };
+    function buildTx() {
+      var fit = q('mvi-fit');
+      if (!fit || q('mvi-tx')) return;
+      var d = document.createElement('div');
+      d.id = 'mvi-tx';
+      d.setAttribute('aria-hidden', 'true');
+      fit.appendChild(d);
+    }
+    function paintTx() {
+      /* OFF until the plate's own line breaks are known: the layout sources publish 15
+         lines and this plate has 16, so the layer lands on the wrong line. Nothing here
+         may draw until that is solved. */
+      return;
+      var d = q('mvi-tx'), stage = q('mvi-stage'), img = visiblePlate();
+      if (!d || !stage || !img) return;
+      var on = st().mode === 'page' && (st().plateZoom || 0) > 1.04;
+      if (!on) { d.style.display = 'none'; d.__p = 0; return; }
+      var p = page();
+      var rows = pageLines(p);
+      if (!rows) { loadLines(p); d.style.display = 'none'; return; }
+      if (d.__p !== p) {
+        d.__p = p;
+        d.innerHTML = rows.map(function (ln) {
+          return '<div class="txl">' + ln.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>';
+        }).join('');
+      }
+      /* sit exactly on the plate: same box, same transform, so pan and zoom carry it */
+      var cell = img.parentNode;
+      if (!cell) return;
+      if (d.parentNode !== cell) cell.appendChild(d);
+      var ow = img.offsetWidth || img.clientWidth, oh = img.offsetHeight || img.clientHeight;
+      if (!ow || !oh) return;
+      var cs = window.getComputedStyle(img);
+      d.style.display = 'block';
+      d.style.left = (img.offsetLeft + TX.x0 * ow) + 'px';
+      d.style.top = (img.offsetTop + TX.y0 * oh) + 'px';
+      d.style.width = ((TX.x1 - TX.x0) * ow) + 'px';
+      d.style.height = ((TX.y1 - TX.y0) * oh) + 'px';
+      d.style.transform = cs.transform && cs.transform !== 'none' ? cs.transform : '';
+      d.style.transformOrigin = '50% 50%';
+      d.style.fontSize = (ow * TX.fs) + 'px';
+      d.style.lineHeight = (((TX.y1 - TX.y0) * oh) / TX.lines) + 'px';
+    }
+
     /* ---------------- the stage: vertical flow ---------------- */
     function flowHTML() {
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
-        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl" data-n="' + ar(p) + '" data-loading="1"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
           '<div class="mvi-med"><span>' + ar(p) + '</span></div></div>';
       }
       return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
@@ -649,38 +632,10 @@
       var start = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
       if (start) stage.scrollTop = start.offsetTop;
     }
-    /* ---------------- the printed plate in the vertical flow ----------------
-       His word (21 Dec 07:56): «وشيل التكبير و التصغير للصفحه» - the page does not zoom. It is
-       drawn at one fitted size and stays there: one block per screen, the whole page inside it. */
-    var PLATE_W = 807, PLATE_H = 1205, PLATE_GAP = 10;
     function applyFlowZoom() {
-      var flow = q('mvi-flow'), stage = flowBox();
+      var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
-      /* the fit must measure the box that actually scrolls. stage is the flow element, whose
-         width this function sets itself: measuring it fed its own last value back in and left
-         the plate wider than the screen (the frame cut on both sides, his 07:01 report). */
-      var box = (stage.closest && stage.closest('.mvi-flowwrap')) || stage;
-      var sw = Math.round(box.clientWidth), sh = Math.round(box.clientHeight);
-      if (!sw || !sh) return;
-      /* his words (21 Dec 07:09): in the vertical view the text column fills the width and the
-         ornamental border is trimmed at the two outer edges, with nothing cut vertically. The
-         frame's inner rule sits 7.1% in from each edge of the plate (measured on the plates:
-         x 60 and 752 of 807), so filling to those rules eats the border and the blank margin
-         outside it and leaves every glyph about 24 plate px inside the screen edge. The height
-         cap keeps the page whole: if filling the width would run past the screen, the page fits
-         by height instead. */
-      var INNER = 0.858;
-      var fit = Math.min(sw / (PLATE_W * INNER), sh / PLATE_H);
-      /* his rule (20 Dec, 22:17): in the vertical view the pages sit close together - the block
-         is exactly the height the plate draws at, plus one small white gap so two pages can be
-         told apart. The whole page stays visible; nothing is cropped. */
-      flow.style.width = sw + 'px';
-      var pwFit = Math.round(PLATE_W * fit), phFit = Math.round(PLATE_H * fit);
-      try {
-        flow.style.setProperty('--mvi-blk-h', (phFit + PLATE_GAP) + 'px');
-        flow.style.setProperty('--mvi-pl-h', phFit + 'px');
-        flow.style.setProperty('--mvi-pl-w', pwFit + 'px');
-      } catch (eH) { }
+      flow.style.width = Math.round((stage.clientWidth - 8) * (v.zoom || 1)) + 'px';
     }
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
@@ -840,7 +795,7 @@
           var r = blk[i].getBoundingClientRect();
           if (cy >= r.top && cy <= r.bottom) {
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
-            var ir = plateRect(im, pp, false);
+            var ir = plateRect(im, pp, true);
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
             return wrap(pp, resolveTap(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
@@ -880,7 +835,7 @@
       var bm = S.bookmarks || (S.bookmarks = []), i = -1;
       for (var k = 0; k < bm.length; k++) if (bm[k].s === s && bm[k].a === a) { i = k; break; }
       if (i >= 0) { bm.splice(i, 1); toast(T('أُزيلت العلامة', 'Bookmark removed')); }
-      else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('تم حفظ الآية', 'Ayah saved')); }
+      else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('أُضيفت إلى المفضلة', 'Added to favourites')); }
       save(); paint(); if (CARD) paintMenu();
     }
     function setLastRead(s, a) { S.lastRead = { s: s, a: a, at: Date.now() }; save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint(); }
@@ -1064,92 +1019,43 @@
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
-      var sub = d.__auto ? 'auto' : 'main';
-      function ic(pth) {
-        return '<svg class="dw2-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
-          'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + pth + '</svg>';
-      }
-      var I = {
-        book: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/>',
-        clock: '<circle cx="12" cy="12" r="9"/><path d="M9 10l3 3 3-3"/>',
-        list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/>',
-        search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
-        refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/>',
-        open: '<path d="M12 6c-2-1.6-4-2-7-2v13c3 0 5 .4 7 2 2-1.6 4-2 7-2V4c-3 0-5 .4-7 2z"/><path d="M12 6v13"/>',
-        rows: '<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="4" y="17" width="10" height="3" rx="1"/>',
-        phones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/>',
-        trans: '<path d="M4 6h9M8 4v2c0 4-2 6-5 7"/><path d="M6 12c2 2 4 3 6 3"/><path d="M14 20l4-10 4 10"/><path d="M15.5 17h5"/>',
-        moon: '<path d="M20 14a8 8 0 1 1-9-11 6.5 6.5 0 0 0 9 11z"/>',
-        pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.4-2.2-.7-1.4.2-2.8 1.8-2.8H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="9" r="1"/>',
-        mark: '<path d="M7 4h10v17l-5-4-5 4z"/>',
-        brush: '<path d="M4 20c2 0 3-1 3-3s-1-3-3-3"/><path d="M14 4l6 6-8 8H6v-6z"/>'
-      };
-      function row(act, label, icon, extra) {
-        return '<button class="dw2-row" data-mvi="' + act + '"><i class="dw2-ico">' + ic(icon) + '</i>' +
-          '<span>' + esc(label) + '</span>' + (extra || '') + '</button>';
-      }
-      function sw(act, label, on, icon) {
-        return '<button class="dw2-row dw2-sw" data-mvi="' + act + '"><i class="dw2-ico">' + ic(icon) + '</i>' +
-          '<span>' + esc(label) + '</span><b class="dw2-tg' + (on ? ' on' : '') + '" aria-hidden="true"></b></button>';
-      }
-      var head = '<div class="dw2-top"><button class="dw2-logo" data-mvi="d-home" aria-label="' + esc(T('الرئيسية', 'Home')) + '">' +
-        '<img src="icon-512.png" alt="" width="512" height="512" decoding="async"></button>' +
-        '<button class="dw2-x" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>';
-      var title = '<div class="dw2-title">' + esc(T('طريقة عرض المصحف', 'How the mushaf shows')) + '</div>';
-      var modeSw = '<div class="dw2-switch">' +
+      var bmN = (S.bookmarks || []).length;
+      var autoOn = !!v.auto;
+      d.innerHTML =
+        '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
+        '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-mode">' +
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
-        '</div>';
-
-      if (sub === 'auto') {
-        var curSec = (v.flipSec == null) ? 45 : v.flipSec;
-        d.innerHTML = head +
-          '<button class="dw2-back" data-mvi="d-auto-back"><span>\u2039</span>' + esc(T('التصفح التلقائي', 'Auto-scroll')) + '</button>' +
-          '<div class="dw2-sec">' + esc(T('كل كم ثانية يقلب الصفحة', 'Turn a page every')) + '</div>' +
-          '<div class="dw2-chips">' + [0, 15, 30, 45, 60].map(function (sc) {
-            var on = sc ? curSec === sc : !curSec;
-            return '<button data-mvi="d-flip" data-s="' + sc + '" class="' + (on ? 'on' : '') + '">' +
-              (sc ? ar(sc) + ' ' + T('ث', 's') : T('تمرير', 'Scroll')) + '</button>';
-          }).join('') + '</div>' +
-          '<div class="dw2-custom"><input type="number" min="5" max="600" step="1" inputmode="numeric" data-mvi="d-flip-custom" placeholder="' +
-          esc(T('ثانية مخصصة', 'Custom seconds')) + '" value="' + ((curSec && [15, 30, 45, 60].indexOf(curSec) < 0) ? curSec : '') + '"></div>' +
-          '<div class="dw2-list">' +
-          '<button class="dw2-row" data-mvi="d-auto-play"><span>' + esc((window.MIH && MIH.autoIsOn && MIH.autoIsOn()) ? T('إيقاف التصفح', 'Stop') : T('ابدأ التصفح', 'Start')) + '</span><i class="dw2-ico">' + ic('<path d="M8 5l11 7-11 7z"/>') + '</i></button>' +
-          '<button class="dw2-row" data-mvi="d-auto-pace"><span>' + esc(T('سرعة التصفح', 'Pace')) + '</span><i class="dw2-ico">' + ic(I.clock) + '</i></button>' +
-          '</div>';
-        return;
-      }
-
-      d.innerHTML = head + title + modeSw +
-        '<div class="dw2-list">' +
-        row('d-now', T('المصحف', 'Mushaf'), I.book) +
-        row('d-auto-open', T('التصفح التلقائي', 'Auto-scroll'), I.clock) +
-        row('d-index', T('الفهرس', 'Index'), I.list) +
-        row('d-search', T('البحث', 'Search'), I.search) +
         '</div>' +
-        '<div class="dw2-sec">' + esc(T('التحفيظ', 'Memorisation')) + '</div>' +
-        '<div class="dw2-list">' + row('d-hifz', T('التحفيظ', 'Memorise'), I.refresh) + '</div>' +
-        '<div class="dw2-sec">' + esc(T('الخصائص', 'Features')) + '</div>' +
-        '<div class="dw2-list">' +
-        row('d-tafsir', T('التفسير', 'Tafsir'), I.open) +
-        row('d-maani', T('المعاني', 'Meanings'), I.rows) +
-        row('d-audio', T('الصوتيات', 'Audio'), I.phones) +
-        row('d-trans', T('الترجمة', 'Translation'), I.trans) +
-        sw('d-night', T('الوضع الليلي', 'Night mode'), nightOn(), I.moon) +
-        '<div class="dw2-tint"><button class="dw2-row" data-mvi="d-tint"><span>' + esc(T('لَوّن مصحفك', 'Colour your mushaf')) + '</span><i class="dw2-ico">' + ic(I.pal) + '</i></button>' +
-        '<div class="dw2-swatches">' + ['none', 'navy', 'white', 'grey', 'sand'].map(function (t) {
-          return '<button data-mvi="tintset" data-t="' + t + '" class="dw2-sw-dot' + ((v.tint || 'none') === t ? ' on' : '') +
-            '" style="background:' + (PAPER[t] || '#F7F2E4') + '" aria-label="' + esc(tintName(t)) + '"></button>';
-        }).join('') + '</div></div>' +
+        '<div class="mvi-dsec">' +
+        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
+        '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
+        '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
+        '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
         '</div>' +
-        '<div class="dw2-sec">' + esc(T('المفضلة', 'Favourites')) + '</div>' +
-        '<div class="dw2-list">' +
-        row('d-marks', T('العلامات المرجعية', 'Bookmarks'), I.mark) +
-        sw('d-markcolor', T('تلوين العلامات المرجعية', 'Colour the bookmarks'), !!v.marks, I.brush) +
+        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
+        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
+        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i>‹</i></button>' +
+        '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
+        '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
+        '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
+        '<button data-mvi="d-night"><span>' + esc(T('الوضع الليلي', 'Night mode')) + '</span><i>' + esc(nightOn() ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
+        '<button data-mvi="d-tint"><span>' + esc(T('لون مصحفك', 'Page surround')) + '</span><i>' + esc(tintName(v.tint)) + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
+        '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
+        '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
+        '</div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
+        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
         '</div>';
+      dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
-    function tintName(t) { return { none: T('كما هو', 'As printed'), navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
+    function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
     function setNight(on) {
       S.theme = on ? 'dark' : 'light';
       try { if (MIH.applyChrome) MIH.applyChrome(); else document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light'); } catch (e) { }
@@ -1157,64 +1063,20 @@
     }
     /* The plate is a printed image and is never recoloured; the colour he picks
        tints the surround and the chrome around it, and is kept in his settings. */
-    /* his words (21 Dec 07:23, and 08:01 for the default): the colour changes the page itself
-       and stays chosen. White is what opens, and white, بيج and رمادي keep the printed black ink:
-       the paper is painted under the plate and laid over it with multiply. كحلي is the night
-       mode - that one colour turns the plate over, so the paper reads navy and the ink white.
-       The ink is always chosen from the background, never fixed. */
-    var PAPER = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
-    var TINT_BG = { none: '#F7F2E4', navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
+    var TINT_BG = { navy: '#0E1B2A', white: '#FFFFFF', grey: '#E9E9E6', sand: '#F3EAD8' };
     var TINT_CHROME = { navy: '#122234', white: '#F4F2EC', grey: '#DFDFDB', sand: '#EBDFC6' };
     var TINT_INK = { navy: '#F4E9CC', white: '#1B2430', grey: '#1F2A33', sand: '#3A2C18' };
     function applyTint(root, t) {
       if (!root) return;
-      t = TINT_BG[t] ? t : 'none';
+      t = TINT_BG[t] ? t : 'navy';
       root.style.setProperty('background', TINT_BG[t], 'important');
       root.style.setProperty('--mv-ink', TINT_INK[t]);
       var parts = root.querySelectorAll('.mvi-top,.mvi-bars,.mvi-dw');
       for (var i = 0; i < parts.length; i++) parts[i].style.setProperty('background', TINT_CHROME[t], 'important');
-      /* his rule (21 Dec 08:00): the drawer's ink follows the drawer's own ground - navy on
-         ivory, ivory on navy - so no label can come out white on a light panel. */
-      var GROUND = { navy: 'dark', white: 'light', grey: 'light', sand: 'light', none: 'light' };
-      root.setAttribute('data-ground', GROUND[t] || 'light');
     }
-    /* كحلي needs a second copy of each plate to keep the ornament warm: the copy is the same
-       file, named per plate, so nothing is redrawn or re-encoded. */
-    function nightPlates() {
-      var navy = st().tint === 'navy';
-      var els = document.querySelectorAll('#mvi .mvi-pl, #mvi .mvi-cell');
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i], im = el.querySelector('img');
-        if (!navy) { try { el.style.removeProperty('--nv-plate'); } catch (e0) { } continue; }
-        var src = im && (im.getAttribute('src') || '');
-        if (src) { try { el.style.setProperty('--nv-plate', 'url("' + src + '")'); } catch (e1) { } }
-      }
-    }
-    function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); try { nightPlates(); } catch (eN) { } }
+    function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
 
     /* ---------------- sheets inside the reader ---------------- */
-    function sheetDiag() {
-      var build = '?';
-      try { var m = document.querySelector('meta[name="mih-build"]'); build = m ? m.getAttribute('content') : '?'; } catch (eB) { }
-      var logs = (MIH.__tapLog || []).slice(-6).reverse().map(function (r) {
-        return (r.mode + ' p' + r.page + ' @' + r.x + ',' + r.y + ' inPlate=' + r.inPlate + ' hit=' + r.hit + ' map=' + r.geo);
-      });
-      var geo = GEO ? Object.keys(GEO).length : 0;
-      var ay = AY ? Object.keys(AY).length : 0;
-      var html = '<div class="mvi-hint" style="line-height:2;text-align:right">' +
-        'build: ' + esc(build) + '<br>' +
-        'map: ' + geo + ' pages · ayah text: ' + ay + ' pages<br>' +
-        'file: ' + esc(location.protocol) + ' · map carried in the page: ' + ((window.MIH_GEO_A1 && window.MIH_GEO_A1.pages) ? Object.keys(window.MIH_GEO_A1.pages).length : 0) + ' pages<br>' +
-        'plates: ' + (window.MIH_PAGES_BUNDLED ? 'bundled' : 'remote') + ' · ext ' + (window.MIH_PLATE_EXT || 'jpg') + '<br>' +
-        'base: ' + esc((window.MIH_PAGE_BASE || '').slice(0, 46)) + '<br>' +
-        'mode: ' + esc(st().mode) + ' · page ' + ar(page()) + '<br>' +
-        'bookmarks: ' + ((S.bookmarks || []).length) + '<br><br>' +
-        '<b>' + esc(T('آخر اللمسات', 'Last taps')) + '</b><br>' +
-        (logs.length ? logs.map(function (l) { return esc(l); }).join('<br>') : esc(T('لا لمسات بعد', 'No taps yet'))) +
-        '</div>';
-      sheet2(T('تشخيص', 'Diagnostic'), html);
-    }
-
     function sheet2(title, html, cls) {
       var old = q('mvi-sheet'); if (old) old.remove();
       var w = document.createElement('div');
@@ -1223,24 +1085,6 @@
         '<div class="mvi-sb">' + html + '</div>';
       var root = q('mvi'); (root || document.body).appendChild(w);
       requestAnimationFrame(function () { w.classList.add('on'); });
-      /* the index reads white on navy whatever the theme or a cached stylesheet says */
-      try {
-        var tt = w.querySelectorAll('.mvi-sh b, .mvi-cx'); for (var ti = 0; ti < tt.length; ti++) { tt[ti].style.setProperty('color', '#FFFFFF', 'important'); tt[ti].style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); }
-        var rows = w.querySelectorAll('.mvi-list button');
-        for (var ri = 0; ri < rows.length; ri++) {
-          var rb = rows[ri];
-          rb.style.setProperty('background', 'rgba(255,255,255,.06)', 'important');
-          rb.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
-          var rs = rb.querySelector('span'); if (rs) { rs.style.setProperty('color', '#FFFFFF', 'important'); rs.style.setProperty('-webkit-text-fill-color', '#FFFFFF', 'important'); rs.style.setProperty('font-size', '15px', 'important');
-            /* the index names carry U+06E1; the system stack drew tofu for it, so the index
-               takes the font the Quran tab renders those names in. No other sheet changes. */
-            var fam = (cls && String(cls).indexOf('mvi-idx') >= 0)
-              ? "'Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif"
-              : 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
-            rs.style.setProperty('font-family', fam, 'important'); }
-          var rv = rb.querySelector('i'); if (rv) { rv.style.setProperty('color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('-webkit-text-fill-color', 'rgba(255,255,255,.72)', 'important'); rv.style.setProperty('font-size', '12.5px', 'important'); }
-        }
-      } catch (eSh) { }
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
@@ -1251,7 +1095,7 @@
         var p = firstPageOfSurah(s);
         html += '<button data-mvi="go" data-p="' + p + '"><span>' + esc(surahName(s)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(p)) + '</i></button>';
       }
-      sheet2(T('الفهرس', 'Index'), html + '</div>', 'mvi-idx');
+      sheet2(T('الفهرس', 'Index'), html + '</div>');
     }
     function sheetJuz() {
       var html = '<div class="mvi-list">';
@@ -1489,10 +1333,7 @@
           break;
         case 'mode':
           st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
-          save(); closeCard(); setMode(); paint(); drawDrawer();
-          /* the auto-browse controls belong to the vertical view, so they come and go with it */
-          try { if (window.MIH && MIH.plateUiRefresh) MIH.plateUiRefresh(); } catch (eUi) { }
-          break;
+          save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'reciter': sheetAudio(); break;
         case 'pset': sheetAudio(); break;
         case 'aplay':
@@ -1511,25 +1352,8 @@
         case 'a-next': autoAdvance(1); break;
         case 'a-minus': autoMin(-1); break;
         case 'a-plus': autoMin(1); break;
-        case 'd-index':
-          /* his words (21 Dec 07:02): the drawer's index is the app's own index view, and a
-             surah chosen there comes back to this page, in this view. */
-          MIH._mviIdx = { mode: st().mode, page: page() };
-          /* closeDrawer(false) would history.back() over the navigation we are about to make */
-          closeDrawer(true);
-          if (window.MIH && MIH.go) MIH.go('#/quran/index'); else location.hash = '#/quran/index';
-          break;
-        case 'd-auto-open': var _dwA = dw(); if (_dwA) _dwA.__auto = 1; drawDrawer(); break;
-        case 'd-auto-back': var _dwB = dw(); if (_dwB) _dwB.__auto = 0; drawDrawer(); break;
-        case 'd-home':
-          closeDrawer(true);
-          if (window.MIH && MIH.go) MIH.go('#/home'); else location.hash = '#/home';
-          break;
-        case 'd-search':
-          /* closeDrawer(false) would history.back() over the route we are about to set */
-          closeDrawer(true);
-          if (window.MIH && MIH.go) MIH.go('#/search'); else location.hash = '#/search';
-          break;
+        case 'd-index': sheetIndex(); break;
+        case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
         case 'd-maani': closeDrawer(); if (CARD) { var cD = CARD; sheetMaani(cD.s, cD.a); } else sheetMaani(); break;
@@ -1540,25 +1364,6 @@
         case 'd-marks': sheetMarks(); break;
         case 'd-markcolor': st().marks = !st().marks; save(); paint(); drawDrawer(); break;
         case 'd-dl': sheetDl(); break;
-        case 'd-diag': sheetDiag(); break;
-        case 'd-auto-play':
-          closeDrawer();
-          /* page view: the timed turn; vertical view: the continuous scroll */
-          if (st().mode === 'flow') { if (window.MIH && MIH.autoPlayToggle) MIH.autoPlayToggle(); }
-          else if (st().autoRun) autoPause(); else autoPlay();
-          break;
-        case 'd-auto-pace': closeDrawer(); if (window.MIH && MIH.autoPaceOpen) MIH.autoPaceOpen(); break;
-        case 'd-flip-custom': break;
-        case 'd-flip': {
-          var _sc = parseInt(b.getAttribute('data-s'), 10) || 0;
-          st().flipSec = _sc ? _sc : 0;
-          save();
-          /* a flip interval is the page view's turn: choosing one brings that view forward */
-          if (st().mode !== 'page') { st().mode = 'page'; save(); closeCard(); setMode(); paint(); }
-          if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
-          drawDrawer();
-          break;
-        }
         case 'shclose': closeSheet2(); break;
         case 'go': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); break;
         case 'gobm': goPage(+b.getAttribute('data-p')); closeSheet2(); closeDrawer(); openCard(+b.getAttribute('data-s'), +b.getAttribute('data-a')); break;
@@ -1582,70 +1387,33 @@
       }
     }
 
-    /* ---------------- touch: swipe and tap ----------------
-       His word (21 Dec 07:56): the page does not zoom, so there is no pinch, no two-finger drag
-       and no double tap to come back from a zoom. One finger scrolls and swipes, one tap acts. */
-    /* ---------------- pinch zoom, page view only ----------------
-       his word (22 Dec 01:02): two fingers zoom and pan the page, and the zoom must never break the
-       turn or the menu - so at 1x one finger still swipes and taps, and a second finger is what
-       turns a gesture into a zoom. The plate keeps its fitted width; only a transform moves it. */
-    var Z = { s: 1, x: 0, y: 0 }, PZ = null, PAN = null, lastPainted = 0;
-    function zImg() { return q('mvi-img'); }
-    function zStage() { return q('mvi-stage'); }
-    function zClamp() {
-      var im = zImg(), stg = zStage(); if (!im || !stg) return;
-      var mx = Math.max(0, (im.offsetWidth * Z.s - stg.clientWidth) / 2);
-      var my = Math.max(0, (im.offsetHeight * Z.s - stg.clientHeight) / 2);
-      Z.x = Math.min(mx, Math.max(-mx, Z.x));
-      Z.y = Math.min(my, Math.max(-my, Z.y));
-    }
-    function zApply() {
-      var im = zImg(); if (!im) return;
-      if (Z.s <= 1.01) { Z.s = 1; Z.x = 0; Z.y = 0; }
-      var root = q('mvi'); if (root) root.setAttribute('data-zoomed', Z.s > 1 ? '1' : '0');
-      if (Z.s === 1) { im.style.transform = ''; im.style.transformOrigin = ''; return; }
-      zClamp();
-      im.style.transformOrigin = 'center center';
-      im.style.transform = 'translate3d(' + Z.x.toFixed(1) + 'px,' + Z.y.toFixed(1) + 'px,0) scale(' + Z.s.toFixed(3) + ')';
-    }
-    function zReset() { PZ = null; PAN = null; Z.s = 1; Z.x = 0; Z.y = 0; zApply(); }
-    function pinchStart(e) {
-      if (e.touches.length < 2) return;
-      var a = e.touches[0], b = e.touches[1];
-      PZ = { d: Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)), s: Z.s };
-    }
-    function pinchMove(e) {
-      if (!PZ || !PZ.d || e.touches.length < 2) return;
-      var a = e.touches[0], b = e.touches[1];
-      var d = Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2));
-      Z.s = Math.min(4, Math.max(1, PZ.s * d / PZ.d));
-      zApply();
-    }
-    function panStart(e) { var t = e.touches[0]; PAN = { x: t.clientX, y: t.clientY, ox: Z.x, oy: Z.y }; }
-    function panMove(e) {
-      if (!PAN || e.touches.length !== 1) return;
-      var t = e.touches[0];
-      Z.x = PAN.ox + (t.clientX - PAN.x); Z.y = PAN.oy + (t.clientY - PAN.y);
-      zApply();
-    }
+    /* ---------------- touch: swipe, pinch, tap ---------------- */
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
     function bindTouch(stage) {
-      var x0 = null, y0 = null, moved = false, axis = '', interruptedFlow = false, pausedThisTouch = false;
+      var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
       stage.addEventListener('touchstart', function (e) {
-        pausedThisTouch = false;
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode === 'page') pinchStart(e); if (st().mode==='flow' && st().autoRun) autoPause(); return; }
-        if (st().mode === 'page' && Z.s > 1) { x0 = null; panStart(e); return; }
-        /* his rule: the turn stops the instant he touches the page, and it stays stopped -
-           the finger that stopped it must not toggle it straight back on when it lifts */
-        pausedThisTouch = !!st().autoRun;
-        if (pausedThisTouch) autoPause();
+        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
-        if (st().mode === 'page' && e.touches.length === 2) { pinchMove(e); return; }
-        if (st().mode === 'page' && Z.s > 1 && e.touches.length === 1) { panMove(e); return; }
+        if (e.touches.length === 2 && pinch) {
+          var d = dist(e.touches), r = d / pinch;
+          var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (Math.abs(r - 1) > 0.02) {
+            if (e.cancelable) e.preventDefault();
+            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, mx, my);
+            pinch = d;
+          } else if (pinchMid && viewScale() > (pageSize(stage,page(),0).min || 1) + 0.02) {
+            /* two fingers also drag the enlarged page: transform only, no relayout */
+            if (e.cancelable) e.preventDefault();
+            panBy(mx - pinchMid.x, my - pinchMid.y);
+          }
+          pinchMid = { x: mx, y: my };
+          return;
+        }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
@@ -1653,11 +1421,12 @@
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
             if (st().mode==='flow' && st().autoRun) autoPause();
           }
+
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
-        if (e.touches.length) { return; }
-        if (st().mode === 'page' && (PZ || Z.s > 1)) { PZ = null; PAN = null; zApply(); return; }
+        if (e.touches.length) return;
+        if (pinch) { pinch = 0; pinchMid = null; x0 = null; save(); return; }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
@@ -1667,53 +1436,39 @@
           }
           return;
         }
-        if (pausedThisTouch) { pausedThisTouch = false; return; }
         if (interruptedFlow) return;
-        tapAt(t);
+        /* double tap anywhere on the page: back to the whole framed page from any zoom */
+        var nowT = Date.now();
+        if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+          if (nowT - (stage.__lastTap || 0) < 320) {
+            stage.__lastTap = 0;
+            var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
+            applyZoom(); paintMarks();
+            return;
+          }
+          stage.__lastTap = nowT;
+        }
+        if (st().auto) { autoToggleRun(); return; }
+        var h = hitTest(t.clientX, t.clientY);
+        if (h && h.outside) { closeCard(); return; }
+        if (!h) return;
+        /* the number is a bookmark toggle and nothing else; the menu comes from the
+           ayah's words. Two targets, one thumb: the number never opens the card. */
+        if (h.rosette) {
+          var hadMark = isFav(h.s, h.a);
+          toggleFav(h.s, h.a);
+          S.lastRead = { s: h.s, a: h.a, at: Date.now() };
+          save();
+          paintMarks();
+          try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+          return;
+        }
+        /* a tap that stopped auto-scroll must not also open the ayah card */
+        if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
+        TAPX = t.clientX; TAPY = t.clientY;
+        openCard(h.s, h.a, h.p);
       }, { passive: true });
-      /* one tap on the plate: resolve the ayah under the finger.
-         returns true when it opened or toggled something, false on bare paper */
-      function tapAt(t) {
-          if (st().auto) { autoToggleRun(); return true; }
-          /* without the ayah geometry a tap cannot resolve to an ayah: say it and retry, never
-             leave a dead tap that reads as the menu being gone */
-          if (!GEO) {
-            try { geometryLoading = false; loadGeometry(); } catch (eG) { }
-            try { MIH.toast && MIH.toast(T('جارٍ تحميل مواضع الآيات — اضغط مرة أخرى بعد لحظة', 'Loading ayah positions - tap again in a moment')); } catch (eT) { }
-            return false;
-          }
-          var h = hitTest(t.clientX, t.clientY);
-          /* staging diagnostic: what the finger landed on, kept for the تشخيص card */
-          try {
-            var fwD = flowBox(), inPlate = null;
-            if (st().mode === 'flow' && fwD) {
-              var blkD = [...fwD.querySelectorAll('.mvi-blk')].find(function (b) { var r = b.getBoundingClientRect(), f = fwD.getBoundingClientRect(); return t.clientY >= r.top && t.clientY <= r.bottom && t.clientX >= f.left && t.clientX <= f.right; });
-              if (blkD) { var imD = blkD.querySelector('img'), irD = imD ? imD.getBoundingClientRect() : null; inPlate = irD ? (t.clientX >= irD.left && t.clientX <= irD.right && t.clientY >= irD.top && t.clientY <= irD.bottom) : false; }
-            } else { var imP = visiblePlate(), irP = imP ? imP.getBoundingClientRect() : null; inPlate = irP ? (t.clientX >= irP.left && t.clientX <= irP.right && t.clientY >= irP.top && t.clientY <= irP.bottom) : false; }
-            MIH.__tapLog = MIH.__tapLog || [];
-            MIH.__tapLog.push({ at: Date.now(), mode: st().mode, page: page(), x: Math.round(t.clientX), y: Math.round(t.clientY), inPlate: inPlate, hit: h ? (h.rosette ? 'number ' + h.s + ':' + h.a : 'words ' + h.s + ':' + h.a) : 'none', geo: GEO ? Object.keys(GEO).length : 0 });
-            if (MIH.__tapLog.length > 12) MIH.__tapLog.shift();
-          } catch (eTapLog) { }
-          if (h && h.outside) { closeCard(); return false; }
-          if (!h) return false;
-          /* the number is a bookmark toggle and nothing else; the menu comes from the
-             ayah's words. Two targets, one thumb: the number never opens the card. */
-          if (h.rosette) {
-            var hadMark = isFav(h.s, h.a);
-            toggleFav(h.s, h.a);
-            S.lastRead = { s: h.s, a: h.a, at: Date.now() };
-            save();
-            paintMarks();
-            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('تم حفظ الآية', 'Ayah saved')); } catch (e) { }
-            return true;
-          }
-          /* a tap that stopped auto-scroll must not also open the ayah card */
-          if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return true; }
-          TAPX = t.clientX; TAPY = t.clientY;
-          openCard(h.s, h.a, h.p);
-          return true;
-      }
-      stage.addEventListener('touchcancel', function () { x0 = null; pausedThisTouch = false; }, { passive: true });
+      stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
     }
 
     /* ---------------- auto page turn ----------------
@@ -1721,12 +1476,7 @@
        turn as a swipe, so nothing new can hitch. */
     var autoT = null;
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
-    function autoPerPage() {
-      /* his timed flip: a fixed number of seconds a page, chosen from 15/30/45/60 or typed in */
-      var f = (st().flipSec == null) ? 45 : parseInt(st().flipSec, 10);
-      if (f >= 5 && f <= 600) return f;
-      return Math.max(4, Math.round(autoMinPer() * 60 / 20));
-    }
+    function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
     function autoUI() {
       var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
       var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
@@ -1863,27 +1613,8 @@
       if (p<1 || p>TOTAL) return;
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
-    /* a typed interval: committed on change, so a half-typed number never re-arms the timer */
-    document.addEventListener('change', function (e) {
-      var el = e.target;
-      if (!el || el.getAttribute('data-mvi') !== 'd-flip-custom') return;
-      var v2 = parseInt(el.value, 10);
-      if (!(v2 >= 5 && v2 <= 600)) return;
-      st().flipSec = v2; save();
-      if (st().autoRun) { autoStopTimer(); autoArm(); } else { autoPlay(); }
-      drawDrawer();
-    });
     function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
-    /* the reader can be left by the menu, the back button or a link: the turn must not outlive it */
-    window.addEventListener('hashchange', function () {
-      if (location.hash.indexOf('mushaf') < 0 && st().autoRun) autoPause();
-    });
-    function autoPlay() {
-      var v = st();
-      /* exclusive: the timed turn stops the continuous scroll before it arms */
-      try { if (window.MIH && MIH._abOn && MIH.abStop) MIH.abStop(); } catch (eEx) { }
-      v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI();
-    }
+    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
@@ -1916,7 +1647,7 @@
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyFit(); applyFlowZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
+      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();
@@ -1939,36 +1670,6 @@
     /* the menu in app.js asks for a repaint when it opens and closes, so the highlight
        follows the selection without the reader knowing anything about the card */
     MIH.mviRepaint = function () { try { paintMarks(); } catch (e) { } };
-    /* the one plate fit: app.js asks for it instead of computing a width of its own */
-    MIH.mviPageFit = function () { try { applyFit(); } catch (e) { } };
-    /* the auto-scroll run needs to change view by itself: page -> continuous and back */
-    MIH.mushafImgMode = function (m) {
-      try {
-        var v = st();
-        v.mode = (m === 'flow') ? 'flow' : 'page';
-        save(); closeCard(); setMode(); paint(); drawDrawer();
-      } catch (e) { }
-    };
-    MIH.mushafAutoStop = function () { try { autoPause(); } catch (eSt) { } };
-    /* coming back from the app's own index: the surah he picked opens on the plate, in the
-       view he was reading in, not on the home screen */
-    document.addEventListener('click', function (e) {
-      var ret = MIH._mviIdx; if (!ret) return;
-      var t = e.target && e.target.closest ? e.target.closest('[data-to]') : null; if (!t) return;
-      var to = t.getAttribute('data-to') || '', pg = 0;
-      var m = to.match(/^#\/quran\/(\d+)(?:\/(\d+))?$/);
-      if (m) {
-        var sq = parseInt(m[1], 10) || 1;
-        pg = m[2] ? pageForAyah(sq, parseInt(m[2], 10) || 1) : firstPageOfSurah(sq);
-      } else {
-        var mf = to.match(/^#\/mushaf\/(\d+)$/); if (mf) pg = parseInt(mf[1], 10) || 0;
-      }
-      if (!pg) return;
-      e.preventDefault(); e.stopPropagation();
-      MIH._mviIdx = null;
-      var v = st(); v.mode = ret.mode === 'flow' ? 'flow' : 'page'; v.page = pg; S.mushafImgPage = pg; save();
-      if (window.MIH && MIH.go) MIH.go('#/mushaf-img'); else location.hash = '#/mushaf-img';
-    }, true);
     /* where an ayah's words actually sit on screen: the card is anchored to the ayah's
        last line, right-aligned to it, and never to the whole page box */
     MIH.ayahScreenBox = function (s, a, p) {
@@ -1997,7 +1698,8 @@
       geometry: function () { return !!GEO; },
       page: function () { return page(); },
       state: function () { return st(); },
-      hit: function (x, y) { return hitTest(x, y); }
+      hit: function (x, y) { return hitTest(x, y); },
+      zoom: function (z, x, y) { zoomTo(z, x, y); return st().mode === 'page' ? viewScale() : st().zoom; }
     };
     try {
       if (location.hash.indexOf('#/mushaf-img') === 0 && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e) { } }, 60);

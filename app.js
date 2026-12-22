@@ -601,7 +601,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   var DEFAULTS = {
     lang: 'ar',
-    theme: 'light',
+    theme: 'dark',
     city: { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', auto: false },
     method: 'Egypt',
     madhab: 'shafi',
@@ -736,7 +736,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       azkarCats: 'أقسام الأذكار', azkarSearch: 'ابحث في الأذكار', allAzkar: 'كل الأذكار',
       saved: 'تم الحفظ', abStart: 'تشغيل التصفح التلقائي', abPause: 'إيقاف مؤقت', abSpeed: 'السرعة', abSlower: 'أبطأ', abFaster: 'أسرع', abHint: 'تصفح تلقائي · يمشي بالصفحة لتحت', abRunning: 'يتصفح…', abAyah: 'آية', abOf: 'من', abPageWord: 'صفحة', abNextIn: 'التالية بعد', abSec: 'ث', abEnd: 'انتهى التصفح التلقائي', abStopped: 'تم إيقاف التصفح التلقائي', abJuzIn: 'الجزء في', abMinUnit: 'دقيقة', abPaused: 'متوقف — اضغط استمرار', abResume: 'استمرار', abTapHint: 'اضغط على الشاشة للإيقاف', abLeftMin: 'باقي', abBookmarked: 'حفظت الآية في العلامات', abBookmarkOff: 'أزيلت العلامة', mpNumberHint: 'اضغط رقم الآية لحفظها في العلامات', abNoView: 'التصفح التلقائي يعمل داخل المصحف والقراءة فقط', trkTitle: 'صلاتي', trkSub: 'سجل صلواتك وأيامك', trkToday: 'اليوم', trkWeek: 'آخر ٧ أيام', trkStreak: 'أيام متتالية بخمس صلوات', trk30: 'الالتزام (٣٠ يوما)', trkWird: 'ورد المحاسبة', trkOnTime: 'في وقته', trkLate: 'متأخر', trkMissed: 'فايت', trkUnlogged: 'غير مسجل', trkHow: 'أنت اللي بتسجل في وقته أو متأخر — التطبيق مش بيعرف امتى صليت. واللي بتعلمه فايت بيتحسب في القضاء.', qadaOwed: 'فايت في سجلك', qadaMade: 'قضيت', qadaLeft: 'الباقي عليك', qadaAuto: 'الأرقام دي من سجل الصلاة: كل صلاة علمتها فايت بتتضاف لوحدها، وكل مرة تضغط + في قضيت بتنقص. التطبيق مش بيفترض إن صلاة فايتة من غير ما تسجلها.', trkLocal: 'محفوظ على جهازك فقط', qadaTitle: 'قضاء الصلوات', qadaSub: 'سجل ما عليك وأنقصه كلما قضيت', qadaTotal: 'الإجمالي', qadaNote: 'هذا عداد تقديري لمساعدتك على المتابعة، وليس فتوى. أحكام القضاء تختلف بحسب الحال، فاسأل عالما تثق به.', qadaLocal: 'محفوظ على جهازك فقط', zakTitle: 'حاسبة الزكاة', zakSub: '٢٫٥٪ إذا بلغ المال النصاب وحال عليه الحول', zakCash: 'النقد والأرصدة', zakGold: 'الذهب (جرام)', zakSilver: 'الفضة (جرام)', zakGoods: 'عروض التجارة', zakDebts: 'الديون المستحقة عليك', zakPrices: 'أسعار اليوم (تدخل يدويا)', zakGoldPrice: 'سعر جرام الذهب', zakSilverPrice: 'سعر جرام الفضة', zakNet: 'صافي المال', zakNisab: 'النصاب', zakDue: 'الزكاة التقديرية', zakBelow: 'لم يبلغ النصاب — لا زكاة الآن.', zakNeedPrice: 'أدخل سعر الذهب أو الفضة لحساب النصاب.', zakNote: 'نتيجة تقديرية للاسترشاد فقط وليست فتوى. الزكاة لها شروط وأحكام (الحول، الديون، الأصول) — راجع عالما أو جهة إفتاء معتمدة قبل الإخراج.', zakNisabNote: 'النصاب: ٨٥ جراما من الذهب أو ٥٩٥ جراما من الفضة، والأخذ بأقلهما أنفع للفقراء.', bkTitle: 'نسخ احتياطي', bkSub: 'بياناتك محلية على جهازك فقط', bkExport: 'تصدير بياناتي (ملف JSON)', bkImport: 'استيراد نسخة', bkWhat: 'الملف يحتوي إعداداتك وقراءتك وأذكارك ووردك وسجل صلواتك — احفظه في مكان آمن.', bkLocal: 'لا يرسل شيء إلى أي خادم؛ الملف ينشأ ويقرأ على جهازك.', bkExported: 'تم إنشاء الملف', bkFailed: 'تعذر إتمام العملية', bkBadFile: 'ملف غير صالح', bkConfirm: 'سيتم استبدال بياناتك الحالية بالنسخة المستوردة. متابعة؟', bkRestored: 'تم الاستيراد — جار إعادة التحميل', mxSearch: 'بحث شامل', mxSearchSub: 'القرآن والأذكار والأحاديث والأسماء والصفحات', mxSearchPh: 'اكتب كلمة أو مرجعا مثل ٢:٢٥٥', mxSearchHint: 'اكتب كلمة، اسم سورة، أو رقم مثل 2:255', mxNoResults: 'لا نتائج', mxSurahs: 'السور', mxAyahs: 'الآيات', mxAzkar: 'الأذكار', mxHadith: 'الأحاديث', mxHadithNo: 'حديث رقم', mxNames: 'أسماء الله', mxPages: 'صفحات', mxShare: 'مشاركة آية', mxShareSub: 'بطاقة تنشأ على جهازك وتحفظ أو تشارك', mxSurah: 'السورة', mxAyahWord: 'الآية', mxGo: 'اذهب', mxRefHint: 'رقم السورة ثم رقم الآية', mxIncludeTr: 'إضافة الترجمة', mxSave: 'حفظ الصورة', mxCardNote: 'الصورة ترسم على جهازك من نص المصحف المعتمد؛ لا يرسل شيء إلى أي خادم.', mxDaily: 'آية اليوم', mxAsImage: 'مشاركة كصورة', mxInReader: 'في المصحف', mxTextSource: 'النص العثماني: مشروع تنزيل (tanzil.net)', mxEvents: 'المناسبات القادمة', mxEventsSub: 'التواريخ الهجرية القادمة بحسب تقويم أم القرى', mxEventsNote: 'التواريخ محسوبة بتقويم أم القرى الموجود في جهازك؛ قد تختلف يوما عن الرؤية المحلية، فاعتمد إعلان الجهة الرسمية في بلدك.', mxToday: 'اليوم', mxBadRef: 'آية غير موجودة', mpClose: 'إغلاق', mpCopy: 'نسخ الآية', mpShareCard: 'مشاركة كصورة', mpBookmark: 'علامة', mpBookmarkOn: 'إزالة العلامة', mpNoteLabel: 'ملاحظتي', mpNotePh: 'اكتب ملاحظتك على هذه الآية', mpNoteSave: 'حفظ الملاحظة', mpNoteDel: 'حذف الملاحظة', mpNoteSaved: 'تم حفظ الملاحظة', mpCopied: 'تم نسخ الآية', mpCopyFail: 'تعذر النسخ', mpNotesTitle: 'ملاحظاتي', mpNotesSub: 'ملاحظات كتبتها على الآيات — محفوظة على جهازك فقط', mpNotesEmpty: 'لا ملاحظات بعد. اضغط أي آية في صفحة المصحف لتكتب ملاحظة.', mpImgBar: 'صفحة المصحف المطبوعة — دوسة تخفي القوايم، وضغطة مطولة تحدد الآية', mpModeImage: 'صفحة المصحف', mpNoteRow: 'ملاحظة', mpTapHint: 'دوسة تخفي القوايم وترجعها · ضغطة مطولة تحدد الآية اللي وقفت عندها', mpPickTitle: 'أي آية وقفت عندها؟', mpPickSub: 'هتتحفظ كآخر قراءة وتتضاف في العلامات المرجعية، وتلاقيها في الرئيسية «كمل قراءة».', mpPickSaved: 'حفظ آخر قراءة واتضافت في العلامات', mpLast: 'حفظ كآخر قراءة', mpTafsir: 'التفسير', mpTrans: 'الترجمة', mpAudio: 'الاستماع للآية', mpNA: 'غير متوفر', mpNaTafsir: 'لا يوجد مصدر تفسير مرخص ومتحقق منه داخل التطبيق، لذلك لا نكتب تفسيرا من الذاكرة.', mpNaTrans: 'لا توجد ترجمة مرخصة ومتحقق منها داخل التطبيق لهذا النص.', mpNaAudio: 'لا يوجد صوت لكل آية على حدة؛ الصوت في التطبيق للسورة كاملة.', ayahListen: 'استماع للآية', ayahStop: 'إيقاف', ayahPlayAll: 'استماع آية بآية', ayahAudioDone: 'انتهت السورة', ayahAudioFail: 'تعذر تشغيل الصوت — تأكد من الاتصال بالإنترنت', ayahAudioNote: 'صوت كل آية: مشاري راشد العفاسي — من AlQuran Cloud، ويحتاج إنترنت', ayahNow: 'يشغل', lrSaved: 'حفظ آخر قراءة', lrTitle: 'متابعة القراءة', lrContinue: 'كمل من آخر قراءة', mpModeText: 'نص', mpOffline: 'الصفحة غير محفوظة على جهازك — عرضنا النص بدلا منها', suraWord: 'سورة', juzWord: 'الجزء', hizbWord: 'الحزب', pageWord: 'صفحة', prevPage: 'السابقة', nextPage: 'التالية',
       openInReader: 'افتح في القارئ', back: 'رجوع', mushafPages: 'المصحف (٦٠٤ صفحات)', mushafPagesSub: 'صفحات المصحف المدني كاملة',
-      moreSub: 'كل الخصايص مرتبة في أقسام — اللي على الرئيسية موجود هنا كمان.', secPrayer: 'الصلاة', secQuran: 'القرآن', secDhikr: 'الأذكار والذكر', secAudio: 'الصوتيات', secTools: 'أدوات', onHome: 'موجود على الرئيسية كمان', updateReady: 'فيه تحديث جديد للتطبيق', updateNow: 'حدث الآن', play: 'تشغيل', delete: 'حذف', adhanSoundDefault: 'الصوت العام', adhanSound: 'صوت الأذان', adhanSoundFor: 'صوت الأذان لـ', myAdhanTitle: 'مؤذنك من جهازك', myAdhanNote: 'اختار ملف صوتي من جهازك يبقى أذان. الملف بيتحفظ على جهازك بس — مفيش رفع ولا حساب، ومفيش حد تاني بيشوفه.', myAdhanChoose: 'اختار ملف صوتي', myAdhanName: 'اسم المؤذن (اختياري)', myAdhanAdd: 'أضف', myAdhanEmpty: 'لسه مفيش ملفات من عندك.', myAdhanLocal: 'على جهازك فقط', myAdhanKb: 'كيلوبايت', myAdhanUse: 'خليه للأذان', myAdhanInUse: 'شغال دلوقتي', myAdhanSaved: 'تمت إضافة ملفك', myAdhanDeleted: 'تم حذف الملف', myAdhanConfirm: 'اضغط تاني للتأكيد', myAdhanFail: 'تعذر حفظ الملف', myAdhanPick: 'اختار ملف الأول', myAdhanUsed: 'بقى أذان الصلاة', myAdhanMissing: 'الملف مش موجود على الجهاز', myAdhanUntitled: 'مؤذن', adhanInApp: 'داخل التطبيق، بدون إنترنت', versionLbl: 'الإصدار', madeBy: 'BY: AHMED SAAD', adhanPer: 'أذان كل صلاة', adhanPerNote: 'لكل صلاة على حدة: أذان بصوت، أو تنبيه صامت فقط، أو بلا شيء. يعمل والتطبيق مفتوح أو مثبت.', adhanModeOn: 'أذان', adhanModeSilent: 'صامت', adhanModeOff: 'إيقاف', mpNote: 'فواصل الصفحات من بيانات تنزيل (tanzil.net) عبر Mushaf-Learning/quran-text (MIT). النص العثماني من تنزيل (CC BY 3.0). الخط: KFGQPC Uthmanic Hafs. تقسيم الأسطر داخل الصفحة من عندنا، وليس مطابقا لأسطر مصحف المدينة.', remindMe: 'تذكير يومي', everyLbl: 'تذكير متكرر', everyOff: 'إيقاف', everyNote: 'يذكرك بذكر من القائمة كل مدة تختارها، بالتبادل بين الأذكار. يعمل والتطبيق مفتوح (أو مثبت)؛ الإشعار خارج التطبيق يحتاج إذن الإشعارات، والتنبيه في الخلفية يحتاج نسخة APK.', everyUnit: 'د', lrShort: 'كمل قراءة', zikrShort: 'الذكر الآلي', zikrHomeTitle: 'الذكر الآلي', zikrHomeOn: 'شغال كل', zikrHomeOff: 'متوقف', zikrHomeNote: 'بيطبق على كل قوائم الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ الإشعار بره التطبيق محتاج إذن، والتنبيه والتطبيق مقفول محتاج نسخة APK.', zikrHomeNoLists: 'ضيف قائمة أذكار الأول عشان التذكير يشتغل.', zikrEverySet: 'تم ضبط التذكير', zikrNow: 'ذكر الآن', remindNote: 'ينبهك مرة واحدة في اليوم في هذا الوقت — يعمل والتطبيق مفتوح، ويحتاج إذن الإشعارات.',
+      moreSub: 'كل الخصايص مرتبة في أقسام — اللي على الرئيسية موجود هنا كمان.', secPrayer: 'الصلاة', secQuran: 'القرآن', secDhikr: 'الأذكار والذكر', secAudio: 'الصوتيات', secTools: 'أدوات', onHome: 'موجود على الرئيسية كمان', updateReady: 'فيه تحديث جديد للتطبيق', updateNow: 'حدث الآن', play: 'تشغيل', delete: 'حذف', adhanSoundDefault: 'الصوت العام', adhanSound: 'صوت الأذان', adhanSoundFor: 'صوت الأذان لـ', myAdhanTitle: 'مؤذنك من جهازك', myAdhanNote: 'اختار ملف صوتي من جهازك يبقى أذان. الملف بيتحفظ على جهازك بس — مفيش رفع ولا حساب، ومفيش حد تاني بيشوفه.', myAdhanChoose: 'اختار ملف صوتي', myAdhanName: 'اسم المؤذن (اختياري)', myAdhanAdd: 'أضف', myAdhanEmpty: 'لسه مفيش ملفات من عندك.', myAdhanLocal: 'على جهازك فقط', myAdhanKb: 'كيلوبايت', myAdhanUse: 'خليه للأذان', myAdhanInUse: 'شغال دلوقتي', myAdhanSaved: 'تمت إضافة ملفك', myAdhanDeleted: 'تم حذف الملف', myAdhanConfirm: 'اضغط تاني للتأكيد', myAdhanFail: 'تعذر حفظ الملف', myAdhanPick: 'اختار ملف الأول', myAdhanUsed: 'بقى أذان الصلاة', myAdhanMissing: 'الملف مش موجود على الجهاز', myAdhanUntitled: 'مؤذن', adhanInApp: 'داخل التطبيق، بدون إنترنت', versionLbl: 'الإصدار', madeBy: 'BY: AHMED SAAD', adhanPer: 'أذان كل صلاة', adhanPerNote: 'لكل صلاة على حدة: أذان بصوت، أو تنبيه صامت فقط، أو بلا شيء. يعمل والتطبيق مفتوح أو مثبت؛ النسخة الأصلية (APK) تحتاج تحديثا لتقرأ هذا الإعداد.', adhanModeOn: 'أذان', adhanModeSilent: 'صامت', adhanModeOff: 'إيقاف', mpNote: 'فواصل الصفحات من بيانات تنزيل (tanzil.net) عبر Mushaf-Learning/quran-text (MIT). النص العثماني من تنزيل (CC BY 3.0). الخط: KFGQPC Uthmanic Hafs. تقسيم الأسطر داخل الصفحة من عندنا، وليس مطابقا لأسطر مصحف المدينة.', remindMe: 'تذكير يومي', everyLbl: 'تذكير متكرر', everyOff: 'إيقاف', everyNote: 'يذكرك بذكر من القائمة كل مدة تختارها، بالتبادل بين الأذكار. يعمل والتطبيق مفتوح (أو مثبت)؛ الإشعار خارج التطبيق يحتاج إذن الإشعارات، والتنبيه في الخلفية يحتاج نسخة APK.', everyUnit: 'د', lrShort: 'كمل قراءة', zikrShort: 'الذكر الآلي', zikrHomeTitle: 'الذكر الآلي', zikrHomeOn: 'شغال كل', zikrHomeOff: 'متوقف', zikrHomeNote: 'بيطبق على كل قوائم الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ الإشعار بره التطبيق محتاج إذن، والتنبيه والتطبيق مقفول محتاج نسخة APK.', zikrHomeNoLists: 'ضيف قائمة أذكار الأول عشان التذكير يشتغل.', zikrEverySet: 'تم ضبط التذكير', zikrNow: 'ذكر الآن', remindNote: 'ينبهك مرة واحدة في اليوم في هذا الوقت — يعمل والتطبيق مفتوح، ويحتاج إذن الإشعارات.',
       enableNotif: 'تشغيل الإشعارات', remindSaved: 'التذكير محفوظ الساعة', listReminderBody: 'موعد قائمتك من الأذكار', noNotifSupport: 'جهازك لا يدعم الإشعارات',
       myLists: 'قوائمي', myListsSub: 'قوائم أذكار خاصة بك، من نص حصن المسلم', newList: 'قائمة جديدة',
       noLists: 'لا توجد قوائم بعد. اضغط «قائمة جديدة» ثم أضف الأذكار التي تريدها.', listItems: 'ذكر',
@@ -841,7 +841,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       azkarCats: 'Azkar sections', azkarSearch: 'Search azkar', allAzkar: 'All azkar',
       saved: 'Saved', abStart: 'Start auto-browse', abPause: 'Pause', abSpeed: 'Speed', abSlower: 'Slower', abFaster: 'Faster', abHint: 'Auto-browse · moves down the page', abRunning: 'Browsing…', abAyah: 'Ayah', abOf: 'of', abPageWord: 'Page', abNextIn: 'next in', abSec: 's', abEnd: 'Auto-browse finished', abStopped: 'Auto-browse stopped', abJuzIn: 'Juz in', abMinUnit: 'min', abPaused: 'Paused - tap resume', abResume: 'Resume', abTapHint: 'tap the screen to pause', abLeftMin: 'left', abBookmarked: 'Ayah bookmarked', abBookmarkOff: 'Bookmark removed', mpNumberHint: 'Tap the ayah number to bookmark it', abNoView: 'Auto-browse works in the mushaf and the reader', trkTitle: 'My prayers', trkSub: 'Your prayer record and history', trkToday: 'Today', trkWeek: 'Last 7 days', trkStreak: 'Full-day streak', trk30: 'Consistency (30 days)', trkWird: 'Daily tracker', trkOnTime: 'On time', trkLate: 'Late', trkMissed: 'Missed', trkUnlogged: 'Not logged', trkHow: 'You record on time or late yourself - the app cannot tell when you prayed. Anything you mark missed is counted in qada.', qadaOwed: 'Missed in your log', qadaMade: 'Made up', qadaLeft: 'Still owed', qadaAuto: 'These numbers come from your prayer log: every prayer you mark missed is added, and each + under made up takes one off. The app never assumes a prayer was missed without your mark.', trkLocal: 'Stored on your device only', qadaTitle: 'Missed prayers', qadaSub: 'Log what you owe and reduce it as you make up', qadaTotal: 'Total', qadaNote: 'A counting aid to help you keep track, not a fatwa. Rulings on making up prayers depend on your situation, so ask a scholar you trust.', qadaLocal: 'Stored on your device only', zakTitle: 'Zakat calculator', zakSub: '2.5% once wealth reaches nisab for a lunar year', zakCash: 'Cash & savings', zakGold: 'Gold (grams)', zakSilver: 'Silver (grams)', zakGoods: 'Trade goods', zakDebts: 'Debts you owe', zakPrices: 'Prices today (you enter them)', zakGoldPrice: 'Gold price / gram', zakSilverPrice: 'Silver price / gram', zakNet: 'Net wealth', zakNisab: 'Nisab', zakDue: 'Estimated zakat', zakBelow: 'Below nisab - nothing due now.', zakNeedPrice: 'Enter a gold or silver price to work out nisab.', zakNote: 'An estimate for guidance only, not a fatwa. Zakat has conditions (the lunar year, debts, assets), so check with a scholar or an official fatwa body before paying.', zakNisabNote: 'Nisab: 85g of gold or 595g of silver; the lower of the two is used, which benefits those in need.', bkTitle: 'Backup & restore', bkSub: 'Your data stays on your device', bkExport: 'Export my data (JSON file)', bkImport: 'Import a backup', bkWhat: 'The file holds your settings, reading, azkar, daily tracker and prayer history - keep it somewhere safe.', bkLocal: 'Nothing is sent to a server; the file is made and read on your device.', bkExported: 'File created', bkFailed: 'Could not complete that', bkBadFile: 'Not a MIHRABI backup file', bkConfirm: 'This will replace your current data with the imported copy. Continue?', bkRestored: 'Imported - reloading', mxSearch: 'Search', mxSearchSub: 'Quran, azkar, hadith, names and pages', mxSearchPh: 'Type a word or a reference like 2:255', mxSearchHint: 'Type a word, a surah name, or a reference like 2:255', mxNoResults: 'No results', mxSurahs: 'Surahs', mxAyahs: 'Ayahs', mxAzkar: 'Azkar', mxHadith: 'Hadith', mxHadithNo: 'Hadith #', mxNames: 'Names of Allah', mxPages: 'Pages', mxShare: 'Share an ayah', mxShareSub: 'A card drawn on your device, saved or shared', mxSurah: 'Surah', mxAyahWord: 'Ayah', mxGo: 'Go', mxRefHint: 'Surah number, then ayah number', mxIncludeTr: 'Include translation', mxSave: 'Save the image', mxCardNote: 'The image is drawn on your device from the app Quran text; nothing is sent to a server.', mxDaily: 'Ayah of the day', mxAsImage: 'Share as image', mxInReader: 'Open in reader', mxTextSource: 'Uthmani text: Tanzil (tanzil.net)', mxEvents: 'Upcoming dates', mxEventsSub: 'Next Hijri dates by the Umm al-Qura calendar', mxEventsNote: 'Dates are computed with the Umm al-Qura calendar built into your device; a local sighting can differ by a day, so follow your country official announcement.', mxToday: 'Today', mxBadRef: 'No such ayah', mpClose: 'Close', mpCopy: 'Copy the ayah', mpShareCard: 'Share as image', mpBookmark: 'Bookmark', mpBookmarkOn: 'Remove bookmark', mpNoteLabel: 'My note', mpNotePh: 'Write your note on this ayah', mpNoteSave: 'Save note', mpNoteDel: 'Delete note', mpNoteSaved: 'Note saved', mpCopied: 'Ayah copied', mpCopyFail: 'Could not copy', mpNotesTitle: 'My notes', mpNotesSub: 'Notes you wrote on ayahs - stored on your device only', mpNotesEmpty: 'No notes yet. Tap any ayah on the mushaf page to write one.', mpImgBar: 'The printed mushaf page - tap to hide the bars, long-press to select an ayah', mpModeImage: 'Mushaf page', mpNoteRow: 'Note', mpTapHint: 'Tap to hide and show the bars - long-press to mark the ayah you stopped at', mpPickTitle: 'Which ayah did you stop at?', mpPickSub: 'It is saved as your last read and added to your bookmarks, and shows up on Home under Continue reading.', mpPickSaved: 'Last read saved and bookmarked', mpLast: 'Save as last read', mpTafsir: 'Tafsir', mpTrans: 'Translation', mpAudio: 'Listen to this ayah', mpNA: 'Not available', mpNaTafsir: 'No verified licensed tafsir source is in the app, so no tafsir is written from memory.', mpNaTrans: 'No verified licensed translation is in the app for this text.', mpNaAudio: 'There is no per-ayah audio; audio in the app is per surah.', ayahListen: 'Listen to this ayah', ayahStop: 'Stop', ayahPlayAll: 'Listen ayah by ayah', ayahAudioDone: 'End of the surah', ayahAudioFail: 'Could not play the audio - check your internet connection', ayahAudioNote: 'Per-ayah audio: Mishary Rashid al-Afasy via AlQuran Cloud. Needs internet', ayahNow: 'Playing', lrSaved: 'Saved as last read', lrTitle: 'Continue reading', lrContinue: 'Continue from last read', mpModeText: 'Text', mpOffline: 'This page is not saved on your device — showing the text instead', suraWord: 'Surah', juzWord: 'Juz', hizbWord: 'Hizb', pageWord: 'Page', prevPage: 'Previous', nextPage: 'Next',
       openInReader: 'Open in reader', back: 'Back', mushafPages: 'Mushaf (604 pages)', mushafPagesSub: 'The complete Madinah mushaf pages',
-      moreSub: 'Everything, grouped into sections - whatever is on home is here too.', secPrayer: 'Prayer', secQuran: 'Quran', secDhikr: 'Athkar and dhikr', secAudio: 'Audio', secTools: 'Tools', onHome: 'Also on the home screen', updateReady: 'A new version is available', updateNow: 'Update now', play: 'Play', delete: 'Delete', adhanSoundDefault: 'General sound', adhanSoundFor: 'Adhan sound for', myAdhanTitle: 'Your own muezzin', myAdhanNote: 'Pick an audio file from your device to be the adhan. The file stays on your device - no upload, no account, nobody else sees it.', myAdhanChoose: 'Choose an audio file', myAdhanName: 'Muezzin name (optional)', myAdhanAdd: 'Add', myAdhanEmpty: 'No files of your own yet.', myAdhanLocal: 'on your device only', myAdhanKb: 'KB', myAdhanUse: 'Use for adhan', myAdhanInUse: 'In use', myAdhanSaved: 'Your file was added', myAdhanDeleted: 'File deleted', myAdhanConfirm: 'Tap again to confirm', myAdhanFail: 'Could not save the file', myAdhanPick: 'Choose a file first', myAdhanUsed: 'It is now the adhan', myAdhanMissing: 'That file is not on this device', myAdhanUntitled: 'Muezzin', adhanInApp: 'inside the app, works offline', versionLbl: 'Version', madeBy: 'Created by Ahmed Saad Salem', adhanPer: 'Adhan per prayer', adhanPerNote: 'Set each prayer separately: adhan with sound, a silent alert only, or nothing. Works while the app is open or installed.', adhanModeOn: 'Adhan', adhanModeSilent: 'Silent', adhanModeOff: 'Off', mpNote: 'Page breaks from Tanzil metadata via Mushaf-Learning/quran-text (MIT). Uthmani text from Tanzil (CC BY 3.0). Font: KFGQPC Uthmanic Hafs. Line wrapping inside a page is ours, not the Madinah mushaf line positions.', remindMe: 'Daily reminder', everyLbl: 'Repeat reminder', everyOff: 'Off', everyNote: 'Prompts you with one zikr from the list at the interval you pick, cycling through them. Works while the app is open (or installed); the out-of-app notification needs notification permission, and background alerts need the APK.', everyUnit: 'min', lrShort: 'Continue', zikrShort: 'Auto Dhikr', zikrHomeTitle: 'Auto Dhikr', zikrHomeOn: 'On every', zikrHomeOff: 'Off', zikrHomeNote: 'Applies to all your azkar lists. Works while the app is open or installed; the out-of-app notification needs permission, and alerts with the app closed need the APK.', zikrHomeNoLists: 'Add an azkar list first so the reminder has something to show.', zikrEverySet: 'Reminder set', zikrNow: 'Zikr now', remindNote: 'Notifies you once a day at this time — works while the app is open and needs notification permission.',
+      moreSub: 'Everything, grouped into sections - whatever is on home is here too.', secPrayer: 'Prayer', secQuran: 'Quran', secDhikr: 'Athkar and dhikr', secAudio: 'Audio', secTools: 'Tools', onHome: 'Also on the home screen', updateReady: 'A new version is available', updateNow: 'Update now', play: 'Play', delete: 'Delete', adhanSoundDefault: 'General sound', adhanSoundFor: 'Adhan sound for', myAdhanTitle: 'Your own muezzin', myAdhanNote: 'Pick an audio file from your device to be the adhan. The file stays on your device - no upload, no account, nobody else sees it.', myAdhanChoose: 'Choose an audio file', myAdhanName: 'Muezzin name (optional)', myAdhanAdd: 'Add', myAdhanEmpty: 'No files of your own yet.', myAdhanLocal: 'on your device only', myAdhanKb: 'KB', myAdhanUse: 'Use for adhan', myAdhanInUse: 'In use', myAdhanSaved: 'Your file was added', myAdhanDeleted: 'File deleted', myAdhanConfirm: 'Tap again to confirm', myAdhanFail: 'Could not save the file', myAdhanPick: 'Choose a file first', myAdhanUsed: 'It is now the adhan', myAdhanMissing: 'That file is not on this device', myAdhanUntitled: 'Muezzin', adhanInApp: 'inside the app, works offline', versionLbl: 'Version', madeBy: 'Created by Ahmed Saad Salem', adhanPer: 'Adhan per prayer', adhanPerNote: 'Set each prayer separately: adhan with sound, a silent alert only, or nothing. Works while the app is open or installed; the native APK needs an update to read this setting.', adhanModeOn: 'Adhan', adhanModeSilent: 'Silent', adhanModeOff: 'Off', mpNote: 'Page breaks from Tanzil metadata via Mushaf-Learning/quran-text (MIT). Uthmani text from Tanzil (CC BY 3.0). Font: KFGQPC Uthmanic Hafs. Line wrapping inside a page is ours, not the Madinah mushaf line positions.', remindMe: 'Daily reminder', everyLbl: 'Repeat reminder', everyOff: 'Off', everyNote: 'Prompts you with one zikr from the list at the interval you pick, cycling through them. Works while the app is open (or installed); the out-of-app notification needs notification permission, and background alerts need the APK.', everyUnit: 'min', lrShort: 'Continue', zikrShort: 'Auto Dhikr', zikrHomeTitle: 'Auto Dhikr', zikrHomeOn: 'On every', zikrHomeOff: 'Off', zikrHomeNote: 'Applies to all your azkar lists. Works while the app is open or installed; the out-of-app notification needs permission, and alerts with the app closed need the APK.', zikrHomeNoLists: 'Add an azkar list first so the reminder has something to show.', zikrEverySet: 'Reminder set', zikrNow: 'Zikr now', remindNote: 'Notifies you once a day at this time — works while the app is open and needs notification permission.',
       enableNotif: 'Enable notifications', remindSaved: 'Reminder saved at', listReminderBody: 'Time for your athkar list', noNotifSupport: 'This device does not support notifications',
       myLists: 'My lists', myListsSub: 'Your own athkar lists, built from the Hisn al-Muslim text', newList: 'New list',
       noLists: 'No lists yet. Tap "New list", then add the athkar you want.', listItems: 'items',
@@ -2266,9 +2266,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (idx === 0 && cat.i.some(function (z) { return z.tm === 'am' || z.tm === 'pm'; })) {
         var it0 = cat.i, cts0 = MIH.state.azkarCounts[0] || it0.map(function (x) { return x.c; });
         function grpIdx(k) {
-          /* the tile has to advertise the list the reader actually walks: same time rule, same dropped
-             item. Otherwise the card said 25 and the reader could only ever finish 24. */
-          if (MIH._az && MIH._az.orderFor) return MIH._az.orderFor(0, k);
           var out = [];
           it0.forEach(function (z, i) {
             if (k === 'am' ? z.tm !== 'pm' : z.tm !== 'am') out.push(i);
@@ -3311,11 +3308,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return st ? (st.querySelector('.mvi-cell.on') || st.querySelector('.mvi-cell') || st.querySelector('#mvi-img')) : null;
   }
   function plateUi() {
-    /* his rule (20 Dec): the auto-browse controls belong to the vertical view only. In أفقي there
-       is no play button and no gear at all. */
-    var mvUi = (MIH.state && MIH.state.mvi) || {};
-    if (route().view !== 'mushaf-img' || mvUi.mode !== 'flow') {
-      ['mih-ab-fab', 'mih-ab-set', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
+    if (route().view !== 'mushaf-img') {
+      ['mih-ab-fab', 'mih-ab-mini', 'mih-ab-panel'].forEach(function (id) {
         var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
       });
       return;
@@ -3337,24 +3331,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
        that it is running, and a tap on it stops the run */
     try { fab.style.setProperty('opacity', '1', 'important'); fab.style.setProperty('pointer-events', 'auto', 'important'); } catch (eF) { }
     var open = MIH._abPanelOpen === true;
-    /* play/stop does only that: it never cycles a value */
-    fab.textContent = running ? '❚❚' : '▶';
+    fab.textContent = running ? '❚❚' : (open ? '▶' : MIH.arNum(MIH.abMinutes()));
     fab.setAttribute('data-run', running ? '1' : '0');
-    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح التلقائي' : 'Stop auto-scroll')
-      : (MIH.isAr() ? 'ابدأ التصفح التلقائي' : 'Start auto-scroll'));
-    /* the gear beside it opens the pace, and closing it returns to the two buttons */
-    var setb = document.getElementById('mih-ab-set');
-    if (!setb) {
-      setb = document.createElement('button');
-      setb.id = 'mih-ab-set';
-      setb.className = 'mih-ab-set';
-      setb.setAttribute('data-ab-plate', '1');
-      document.body.appendChild(setb);
-    }
-    setb.textContent = '\u2699';
-    setb.setAttribute('aria-label', MIH.isAr() ? 'سرعة التصفح التلقائي' : 'Auto-scroll pace');
-    setb.setAttribute('aria-expanded', open ? 'true' : 'false');
-    try { setb.style.setProperty('opacity', '1', 'important'); setb.style.setProperty('pointer-events', 'auto', 'important'); } catch (eS) { }
+    fab.setAttribute('aria-label', running ? (MIH.isAr() ? 'إيقاف التصفح' : 'Pause auto-browse')
+      : (open ? (MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse') : (MIH.isAr() ? 'التصفح التلقائي' : 'Auto-browse')));
     var mini = document.getElementById('mih-ab-mini');
     if (!mini) {
       mini = document.createElement('button');
@@ -3372,10 +3352,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function platePanel(open) {
     MIH._abPanelOpen = !!open;
-    /* both controls stay on screen: the gear opens and closes the pace, the play button
-       starts and stops, and neither of them takes the other's place */
-    var setb2 = document.getElementById('mih-ab-set');
-    if (setb2) setb2.setAttribute('aria-expanded', open ? 'true' : 'false');
+    /* one play control at a time: while the panel is open the round icon steps aside */
+    var fab0 = document.getElementById('mih-ab-fab');
+    if (fab0) fab0.style.display = open ? 'none' : '';
     var p = document.getElementById('mih-ab-panel');
     if (!open) { if (p && p.parentNode) p.parentNode.removeChild(p); return; }
     if (!p) {
@@ -3388,10 +3367,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var mins = MIH.abMinutes();
     p.innerHTML = '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
-      '<button data-ab-act="inc">+</button>' +
-      '<button data-ab-act="close" aria-label="' + (MIH.isAr() ? 'تم' : 'Done') + '">✓</button></div>';
-    var setb1 = document.getElementById('mih-ab-set');
-    if (setb1) setb1.setAttribute('aria-expanded', 'true');
+      '<button data-ab-act="inc">+</button></div>';
+    /* the icon is the start button, so it says so once the setting is on screen */
+    var fab1 = document.getElementById('mih-ab-fab');
+    if (fab1 && !MIH._abOn) { fab1.textContent = '▶'; fab1.setAttribute('aria-label', MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse'); }
   }
   /* the page itself moves, with the next page stacked underneath so the frame is never empty */
   var plateOverlay = null, platePos = 0;
@@ -3411,10 +3390,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function plateGuessSrc(p) {
     var cur = document.getElementById('mvi-img');
     var s = cur && (cur.getAttribute('src') || cur.src || '');
-    var ext = window.MIH_PLATE_EXT || 'jpg';
-    if (s && new RegExp('\\d{3}\\.' + ext + '$').test(s)) return s.replace(new RegExp('(\\d{3})\\.' + ext + '$'), pad3(p) + '.' + ext);
+    if (s && /\d{3}\.jpg/.test(s)) return s.replace(/(\d{3})\.jpg/, pad3(p) + '.jpg');
     var base = window.MIH_PAGE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
-    return base + 'p/' + pad3(p) + '.' + (window.MIH_PLATE_EXT || 'jpg');
+    return base + 'p/' + pad3(p) + '.jpg';
   }
   function plateStart() {
     var mv0 = (MIH.state && MIH.state.mvi) || {};
@@ -3507,10 +3485,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (mv.mode === 'flow') {
       var fw = document.getElementById('mvi-flowwrap');
       if (!fw) return;
-      /* never travel on, or end, a column that is still being built: wait, and keep saying so */
-      /* the pace is per page, so it must be the page in view that sets it - not block 1 */
-      var live = flowLiveBlock();
-      var bh = live ? live.h : 0;
+      var blk0 = fw.querySelector('.mvi-blk');
+      var bh = blk0 ? blk0.getBoundingClientRect().height : 0;
       if (!bh) return;
       var fmax = fw.scrollHeight - fw.clientHeight;
       if (fmax > 4 && fw.scrollTop >= fmax - 2) { finish(); return; }
@@ -3751,40 +3727,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     raf = requestAnimationFrame(tick);
   }
 
-  /* the continuous view carries 604 plates: on a slow phone it is still being built when the tap
-     lands. a run must wait for a real laid-out column, not for a fixed delay, and must say so. */
-  /* the block the reader is actually looking at, not the first one in the column: at page 144
-     block 1 is far above the viewport and its plate may not even be loaded, so asking block 1
-     whether the column is ready answers a question about a page nobody is on. */
-  function flowLiveBlock() {
-    var fw = document.getElementById('mvi-flowwrap');
-    if (!fw) return null;
-    var fr = fw.getBoundingClientRect(), best = null, bh = 0;
-    var blocks = fw.querySelectorAll('.mvi-blk');
-    for (var i = 0; i < blocks.length; i++) {
-      var r = blocks[i].getBoundingClientRect();
-      if (r.bottom <= fr.top + 1 || r.top >= fr.bottom - 1) continue;
-      if (r.height > bh) { bh = r.height; best = blocks[i]; }
-    }
-    return bh > 0 ? { el: best, h: bh } : null;
-  }
-  function flowLaidOut() {
-    var fw = document.getElementById('mvi-flowwrap');
-    if (!fw) return false;
-    if (fw.querySelectorAll('.mvi-blk').length < 2) return false;
-    var lb = flowLiveBlock();
-    /* a block still collapsed to a few pixels is not a laid-out column */
-    return !!lb && lb.h >= Math.max(80, fw.clientHeight * 0.5);
-  }
-  function whenFlowLaidOut(cb) {
-    var t0 = Date.now();
-    (function poll() {
-      if (flowLaidOut()) { cb(true); return; }
-      if (Date.now() - t0 > 15000) { cb(false); return; }
-      setTimeout(poll, 60);
-    })();
-  }
-
   function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
   function startLoop() { stopLoop(); lastTs = 0; raf = requestAnimationFrame(tick); }
 
@@ -3812,19 +3754,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
   }
 
-  function backToPage() {
-    try {
-      if (!MIH._abReturnToPage) return;
-      MIH._abReturnToPage = 0;
-      var mv = (MIH.state && MIH.state.mvi) || {};
-      if (mv.mode === 'flow' && MIH.mushafImgMode) MIH.mushafImgMode('page');
-    } catch (eBack) { }
-  }
   function finish() {
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight(); screenLock(false);
     plateStop();
-    backToPage();
     MIH.abRefreshBar();
     plateUi();
     MIH.toast(t('abEnd'));
@@ -3832,8 +3765,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* ---------- public controls ---------- */
   MIH.abStart = function () {
-    /* exclusive with the timed page turn: starting the scroll stops it first */
-    try { if (MIH.state && MIH.state.mvi && MIH.state.mvi.autoRun && MIH.mushafAutoStop) MIH.mushafAutoStop(); } catch (eEx2) { }
     var r = route();
     if (!(isReader(r) || isPage(r))) { MIH.toast(t('abNoView')); return; }
     /* it must never look dead: if the page is not there to read, say so in the bar itself */
@@ -3843,14 +3774,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
-    /* his rule (20 Dec): auto-browse lives in the vertical view only. No switching the view for him. */
-    try {
-      var mv0 = (MIH.state && MIH.state.mvi) || {};
-      if (r.view === 'mushaf-img' && mv0.mode !== 'flow') {
-        MIH.toast(MIH.isAr && MIH.isAr() ? 'التصفح التلقائي في العرض الرأسي' : 'Auto-browse works in the vertical view');
-        return;
-      }
-    } catch (eMode) { }
     MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
     /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
     try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
@@ -3859,32 +3782,26 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var ac = document.querySelector('.aycard'); if (ac && ac.parentNode) ac.parentNode.removeChild(ac);
       var mc = document.querySelector('#mvi .mvi-card.on'); if (mc) mc.classList.remove('on');
     } catch (eCard) { }
-    var startTravel = function () {
-      try { resetPage(false); startLoop(); }
-      catch (eStart) {
-        /* if the loop itself refuses to start, say that and nothing more */
-        MIH._abOn = false;
-        var lbz = document.getElementById('ab-label');
-        if (lbz) lbz.textContent = MIH.isAr && MIH.isAr() ? 'مقدرتش أبدأ' : 'Could not start';
-        return;
-      }
-      screenLock(true);
-      plateUi();
-      platePanel(false);
-      plateStop();
-      MIH.abRefreshBar();
-      label();
-      /* an immediate, visible change on the same tap: the label counts down and the fill moves */
-      try {
-        var lb1 = document.getElementById('ab-label');
-        if (lb1 && !MIH._abPaused) lb1.textContent = (MIH.isAr && MIH.isAr() ? 'يتصفح… ' : 'Browsing… ') + t('abPageWord') + ' ' + arNum(curPage());
-        paintFill();
-      } catch (e) { }
-    };
-    /* he presses play in the vertical view and it moves: no waiting for a column to be "ready",
-       the column he is already scrolling is the one the run travels */
-    MIH._abPrep = false;
-    startTravel();
+    try { resetPage(false); startLoop(); }
+    catch (eStart) {
+      /* if the loop itself refuses to start, say that and nothing more */
+      MIH._abOn = false;
+      var lbz = document.getElementById('ab-label');
+      if (lbz) lbz.textContent = MIH.isAr && MIH.isAr() ? 'مقدرتش أبدأ' : 'Could not start';
+      return;
+    }
+    screenLock(true);
+    plateUi();
+    platePanel(false);
+    plateStop();
+    MIH.abRefreshBar();
+    label();
+    /* an immediate, visible change on the same tap: the label counts down and the fill moves */
+    try {
+      var lb1 = document.getElementById('ab-label');
+      if (lb1 && !MIH._abPaused) lb1.textContent = (MIH.isAr && MIH.isAr() ? 'يتصفح… ' : 'Browsing… ') + t('abPageWord') + ' ' + arNum(curPage());
+      paintFill();
+    } catch (e) { }
   };
 
   MIH.abPause = function () {
@@ -3911,7 +3828,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     stopLoop(); clearHighlight();
     screenLock(false);
     plateStop();
-    backToPage();
     MIH.abRefreshBar();
     plateUi();
     if (!silent) MIH.toast(t('abStopped'));
@@ -3983,45 +3899,22 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the plate's control: the small icon opens the panel, the panel starts and closes, the very small
      icon beside it stops a run or hides the control when nothing is running */
   document.addEventListener('click', function (e) {
-    var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-set, #mih-ab-mini, [data-ab-act]') : null;
+    var t2 = e.target && e.target.closest ? e.target.closest('#mih-ab-fab, #mih-ab-mini, [data-ab-act]') : null;
     if (!t2) return;
     e.preventDefault(); e.stopPropagation();
     if (t2.id === 'mih-ab-fab') {
-      if (MIH._abOn) { MIH.abStop(); } else { MIH.abStart(); }
-      plateUi();
-      return;
+      if (MIH._abOn) { MIH.abStop(); return; }
+      if (MIH._abPanelOpen === true) { MIH.abStart(); platePanel(false); plateUi(); return; }
+      platePanel(true); plateUi(); return;
     }
-    if (t2.id === 'mih-ab-set') { platePanel(MIH._abPanelOpen !== true); plateUi(); return; }
     if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
-    if (act === 'close') { platePanel(false); plateUi(); return; }
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
     if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
   }, true);
 
-  /* the same two controls are reachable from the mushaf menu */
-  MIH.plateUiRefresh = function () { try { plateUi(); } catch (eR) { } };
-  MIH.autoPlayToggle = function () { if (MIH._abOn) MIH.abStop(); else MIH.abStart(); try { plateUi(); } catch (eA) { } };
-  MIH.autoPaceOpen = function () { platePanel(true); try { plateUi(); } catch (eB2) { } };
-  MIH.autoPaceNow = function () { try { return MIH.abMinutes(); } catch (eC) { return 30; } };
-  MIH.autoIsOn = function () { return !!MIH._abOn; };
-
-  /* a tap on the page stops a running auto-scroll, the way he asked for it.
-     pointerdown as well as click: in the vertical view the column's own touch handling can eat
-     the synthesized click, and a stop that sometimes does not stop is worse than none. */
-  document.addEventListener('pointerdown', function (e) {
-    if (!MIH._abOn || MIH._abPaused) return;
-    var t = e.target;
-    if (!t || !t.closest) return;
-    if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet, #mvi-dw, #mvi-sheet')) return;
-    if (!t.closest('#mvi-stage, #mvi')) return;
-    MIH.abStop();
-    /* stop means stop: the same gesture must not also open an ayah card */
-    window.__mihAutoStoppedAt = Date.now();
-    try { if (MIH.mpSel && MIH.mpSheetClose) MIH.mpSheetClose(true); } catch (eSel0) { }
-  }, true);
-
+  /* a tap on the page stops a running auto-scroll, the way he asked for it */
   document.addEventListener('click', function (e) {
     if (!MIH._abOn) return;
     var t = e.target;
@@ -5336,8 +5229,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +
-        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div>' +
-        '<div style="margin-top:8px"><button class="btn btn-sm" data-mihcopy="version">نسخ معلومات الإصدار</button></div></div>' +
+        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div></div>' +
       '<div class="footer-note">' + esc(MIH.isAr() ? 'روابط المصادر تفتح الصفحة الأصلية على ويكيميديا كومنز أو AlQuran Cloud.' : 'Source links open the original page on Wikimedia Commons or AlQuran Cloud.') + '</div>' +
       '</div>';
   };
@@ -6077,24 +5969,16 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     /* mih-zakat-208: both nisabs are always shown with their weight, and the one the verdict
        uses is named. The app starts on the lower of the two and says so; he can switch. */
     var pickO = zz.nisabOn || 'lower';
-    /* a nisab whose price is not known yet is left blank rather than shown as zero, and the basis
-       line names the nisab actually used: the lower of the two only when both are known */
-    var haveG = !!r.nisabGold, haveS = !!r.nisabSilver;
     var pickName = pickO === 'gold' ? (isArO ? 'الذهب ٨٥ جم' : 'gold 85g')
       : pickO === 'silver' ? (isArO ? 'الفضة ٥٩٥ جم' : 'silver 595g')
-        : (haveG && haveS) ? (isArO ? 'الأقل من النصابين' : 'the lower of the two')
-          : (haveG ? (isArO ? 'نصاب الذهب ٨٥ جم' : 'the gold nisab, 85g')
-            : (isArO ? 'نصاب الفضة ٥٩٥ جم' : 'the silver nisab, 595g'));
+        : (isArO ? 'الأقل من النصابين' : 'the lower of the two');
     var html = line(tx('zakNet'), f(r.wealth)) +
-      line(isArO ? 'نصاب الذهب (٨٥ جم)' : 'Gold nisab (85g)', haveG ? f(r.nisabGold) : '') +
-      line(isArO ? 'نصاب الفضة (٥٩٥ جم)' : 'Silver nisab (595g)', haveS ? f(r.nisabSilver) : '') +
+      line(isArO ? 'نصاب الذهب (٨٥ جم)' : 'Gold nisab (85g)', f(r.nisabGold)) +
+      line(isArO ? 'نصاب الفضة (٥٩٥ جم)' : 'Silver nisab (595g)', f(r.nisabSilver)) +
       line(isArO ? 'النصاب المعتمد' : 'Nisab used', f(r.nisab)) +
       '<p class="sub" style="margin:2px 0 6px">' + esc((isArO ? 'الأساس: ' : 'Basis: ') + pickName) + '</p>' +
       line(tx('zakDue'), f(r.due), true);
     if (r.due === 0) html += '<p class="sub" style="margin-top:6px">' + esc(tx('zakBelow')) + '</p>';
-    /* 21 Dec: the whole working as text, so it can go to a scholar or a family member */
-    html += '<div style="margin-top:10px"><button class="btn btn-sm" data-mihcopy="zakat">' +
-      esc(isArO ? 'نسخ النتيجة' : 'Copy the result') + '</button></div>';
     return html;
   }
   MIH.zakatRefresh = function () {
@@ -7239,33 +7123,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
   }
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
-  /* the tafsir text ships as data/tafsir-muyassar.js but no page ever loaded it, so every
-     التفسير tap fell into the "not shown here" branch. Loaded on demand: it is a large file
-     and nothing else on the page needs it. */
-  var _tfWait = null;
-  function loadTafsir(cb) {
-    if (window.MIH_TAFSIR_MUYASSAR) { try { cb(true); } catch (e) { } return; }
-    if (_tfWait) { _tfWait.push(cb); return; }
-    _tfWait = [cb];
-    var done = function (ok) {
-      var q = _tfWait || []; _tfWait = null;
-      for (var i = 0; i < q.length; i++) { try { q[i](ok); } catch (e) { } }
-    };
-    var el = document.createElement('script');
-    el.src = 'data/tafsir-muyassar.js';
-    el.onload = function () { done(!!window.MIH_TAFSIR_MUYASSAR); };
-    el.onerror = function () { done(false); };
-    (document.head || document.documentElement).appendChild(el);
-  }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
     var ttl = (ar ? 'التفسير الميسر · ' : 'Al-Tafsir al-Muyassar · ') + surahName(s) + ' ' + MIH.arNum(a);
     infoSheet(ttl, '<p class="sub">' + esc(ar ? 'جار التحميل…' : 'Loading…') + '</p>');
-    loadTafsir(function (ok) {
+    (function (cb) { cb(false); })(function (ok) {
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
-      var tf = ok && window.MIH_TAFSIR_MUYASSAR && window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)];
-      if (!tf) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر غير متاح لهذه الآية في هذا البناء.' : 'Al-Tafsir al-Muyassar is not available for this verse in this build.') + '</p>'; return; }
-      box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(tf) + '</div>' +
+      if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
+      box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
         (whiteOnNavy(), '') +
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
@@ -8113,9 +7978,8 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   /* ---- ruqyah: full offline recordings (two files, no reciter credit; shared with the owner's permission) ---- */
   MIH._rqf = {};
   MIH._rqfTracks = [
-    /* both tracks ship as .mp3 in the package; pointing at the .opus left these two rows silent in the APK */
-    { id: 1, src: 'audio/ruqyah-full.mp3', dur: 790 },
-    { id: 2, src: 'audio/ruqyah-full-2.mp3', dur: 1208 }
+    { id: 1, src: 'audio/ruqyah-full.opus', dur: 790 },
+    { id: 2, src: 'audio/ruqyah-full-2.opus', dur: 1208 }
   ];
   function rqfFmt(x) { x = Math.max(0, Math.floor(x || 0)); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
   MIH.ruqFullSync = function () {
@@ -10282,23 +10146,22 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
     var t = String((z && z.t) || '');
     return { am: AM_RE.test(t), pm: PM_RE.test(t) };
   }
-  function inTime(idx, j, time) {
+  function inTime(idx, j) {
     if (idx !== 0) return true;
-    var z = MIH.azkar[idx].i[j], k = timeOfItem(z), pm = (time || MIH.state.azkarTime) === 'pm';
+    var z = MIH.azkar[idx].i[j], k = timeOfItem(z), pm = MIH.state.azkarTime === 'pm';
     return pm ? (!k.am || k.pm) : (!k.pm || k.am);
   }
   /* display order inside a category: the dhikr said once first, then the higher repeat counts.
      Only the ORDER changes; counts, targets and the stored position stay keyed by the item's own
      index j, so the dock, the counter and the "next dhikr" step still point at the same dhikr. */
   var ORDER = {};
-  function orderOf(idx, time) {
+  function orderOf(idx) {
     var pk = picksOf(idx); if (pk) return pk;
     var cat = MIH.azkar[idx]; if (!cat) return [];
-    var tm = (time || MIH.state.azkarTime) === 'pm' ? 'pm' : 'am';
-    var key = idx + ':' + (idx === 0 ? tm : '');
+    var key = idx + ':' + (idx === 0 ? (MIH.state.azkarTime === 'pm' ? 'pm' : 'am') : '');
     if (!ORDER[key]) {
       var a = [];
-      for (var j = 0; j < cat.i.length; j++) if (inTime(idx, j, tm)) a.push(j);
+      for (var j = 0; j < cat.i.length; j++) if (inTime(idx, j)) a.push(j);
       a.sort(function (x, y) {
         var cx = Math.max(1, parseInt(cat.i[x].c, 10) || 1), cy = Math.max(1, parseInt(cat.i[y].c, 10) || 1);
         return cx === cy ? x - y : cx - cy;
@@ -10323,7 +10186,6 @@ window.MIH_STORIES_STAGING={"sections": [{"id": "prophets", "ar": "قصص الأ
   function jAt(idx, r) { var o = orderOf(idx); return o[Math.max(0, Math.min(o.length - 1, r))]; }
   /* the reader's own list order, exposed so the counter can walk the same list the screen shows */
   MIH._az = { orderOf: orderOf, rankOf: rankOf, lenOf: lenOf, jAt: jAt, doneIn: doneIn,
-              orderFor: orderOf, lenFor: function (idx, time) { return orderOf(idx, time).length; },
               countsFor: countsFor, setCur: setCur, curPos: curPos, swapTo: swapTo };
   function doneIn(idx, counts) {
     var pk = picksOf(idx); if (!pk) return doneCount(idx, counts);
@@ -14259,73 +14121,6 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-
-/* ---- staging: copy actions (21 Dec) ----
-   one small helper, one delegated listener, and a button per screen that builds plain text the
-   reader can paste into a message. Nothing here computes anything: it only serialises what the
-   screen already shows. */
-(function () {
-  var MIH = window.MIH; if (!MIH || MIH.__mihcopy) return; MIH.__mihcopy = 1;
-  function put(txt, ok) {
-    var done = function () { try { MIH.toast && MIH.toast(ok); } catch (e) { } };
-    var bad = function () { try { MIH.toast && MIH.toast('تعذر النسخ'); } catch (e) { } };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, bad); return; }
-    } catch (e) { }
-    try {
-      var a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0';
-      document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); done();
-    } catch (e2) { bad(); }
-  }
-  function B(kind) {
-    if (kind === 'prayer') {
-      var st = MIH.state || {}, city = (st.city && (st.city.ar || st.city.en)) || '';
-      var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
-      var keys = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
-      var head = 'مواقيت الصلاة' + (city ? ' — ' + city : '') + ' — ' + now.toLocaleDateString('ar-EG');
-      return head + '\n' + keys.map(function (k) { return k[1] + ': ' + MIH.fmt(tm[k[0]]); }).join('\n');
-    }
-    if (kind === 'imsak') {
-      var host = document.querySelector('#app table, .view table');
-      var rows = host ? host.querySelectorAll('tr') : [];
-      if (!rows.length) {
-        var t = document.querySelector('[data-sec="month"], .sec');
-        rows = t ? t.querySelectorAll('tr') : [];
-      }
-      var out = ['إمساكية رمضان'];
-      for (var i = 0; i < rows.length; i++) {
-        var cells = rows[i].querySelectorAll('th,td'), line = [];
-        for (var j = 0; j < cells.length; j++) { var v = (cells[j].textContent || '').replace(/\s+/g, ' ').trim(); if (v) line.push(v); }
-        if (line.length) out.push(line.join(' | '));
-      }
-      return out.length > 1 ? out.join('\n') : '';
-    }
-    if (kind === 'zakat') {
-      var box = document.getElementById('z-out'); if (!box) return '';
-      var rows2 = box.querySelectorAll('.rowflex'), out2 = ['حاسبة الزكاة — نتيجة تقديرية'];
-      for (var a = 0; a < rows2.length; a++) {
-        var sp = rows2[a].querySelectorAll('span,b'); var ln = [];
-        for (var b2 = 0; b2 < sp.length; b2++) { var v2 = (sp[b2].textContent || '').replace(/\s+/g, ' ').trim(); if (v2) ln.push(v2); }
-        if (ln.length) out2.push(ln.join(': '));
-      }
-      var note = box.querySelector('.sub'); if (note) out2.push((note.textContent || '').trim());
-      return out2.length > 1 ? out2.join('\n') : '';
-    }
-    if (kind === 'version') {
-      var m = document.querySelector('meta[name=mih-build]'), v = document.querySelector('meta[name=mih-version]');
-      return 'مِحرابي — الإصدار ' + ((v && v.content) || '') + ' · البناء ' + ((m && m.content) || '') + ' · ' + location.origin + location.pathname;
-    }
-    return '';
-  }
-  MIH.mihcopyText = B;
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-mihcopy]') : null; if (!b) return;
-    var k = b.getAttribute('data-mihcopy'), t = B(k);
-    if (!t) { try { MIH.toast && MIH.toast('افتح القسم الأول'); } catch (x) { } return; }
-    put(t, 'نُسخ — الصقه في أي رسالة');
-  });
-})();
-
 /* faraid.js */
 /* MIHRABI faraid engine (Shafi'i textbook rules). Exact fractions (BigInt), no floats.
    Status: UNREVIEWED by a scholar. Rule names only, no evidence text is written here.
@@ -15771,16 +15566,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     if (document.getElementById('splash') || !document.body) return;
     var d = document.createElement('div'); d.id = 'splash'; d.setAttribute('role', 'presentation');
     var B = (window.MIH && MIH.BRAND) || { ar: 'محرابي', en: 'MIHRABI', by: '' };
-    /* his words (21 Dec, 06:59): «عدل الدخله خليها الشعار والاسم بس» — the logo and the
-       app's name, nothing else: no latin wordmark, no byline. */
     d.innerHTML = '<img class="sp3-logo" src="icon-512.png" alt="' + B.en + '" width="512" height="512" decoding="async">' +
-      '<div class="sp3-name" lang="ar">' + B.ar + '</div>';
+      '<div class="sp3-name" lang="ar">' + B.ar + '</div><div class="sp3-en">' + B.en + '</div>' +
+      (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '');
     document.body.appendChild(d);
     var gone = false;
-    function out() { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 300); }
+    function out() { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 600); }
     d.addEventListener('click', out);
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(out, rm ? 650 : 820); /* his words: under a second, then the app; tap anywhere to skip */
+    setTimeout(out, rm ? 1800 : 3200); /* a gentle entrance, then it fades; tap anywhere to skip */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
@@ -16865,21 +16659,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     if (ai > 0 && tt > ai) h = h.slice(0, ai) + '<div hidden aria-hidden="true" class="home-legacy">' + h.slice(ai, tt) + '</div>' + h.slice(tt);
     var i = h.indexOf('<div class="hero'), ar = MIH.isAr();
     if (i > 0 && wx) h = h.slice(0, i) + wx + h.slice(i);
-    /* «كمل قراءة» was only inside the legacy block the illustrated home hides, so the card had
-       vanished from Home while the ayah menu still promised it there. Put it back, on top. */
-    var lr = (MIH.state.lastRead && MIH.state.lastRead.at) ? MIH.state.lastRead : null;
-    if (lr && i > 0) {
-      var T2 = function (a2, e2) { return MIH.isAr() ? a2 : e2; };
-      var pg2 = MIH.pageForAyah ? MIH.pageForAyah(lr.s, lr.a) : 0;
-      var lrHtml = '<div class="section-head"><h2 class="h2">' + MIH.esc(T2('متابعة القراءة', 'Continue reading')) + '</h2></div>' +
-        '<div class="card lr-card">' +
-          '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:10px">' +
-            '<div><div class="h3">' + MIH.esc(MIH.surahName(lr.s)) + ' · ' + MIH.esc(T2('الآية', 'Ayah')) + ' ' + MIH.arNum(lr.a) + '</div>' +
-            '<div class="sub">' + MIH.esc(T2('صفحة', 'Page')) + ' ' + MIH.arNum(pg2) + '</div></div>' +
-            '<button class="btn btn-sm" data-action="lr-go" data-s="' + lr.s + '" data-a="' + lr.a + '">' + MIH.esc(T2('كمل من آخر قراءة', 'Continue from last read')) + '</button>' +
-          '</div></div>';
-      h = h.slice(0, i) + lrHtml + h.slice(i);
-    }
     return h;
   };
 })();
@@ -16918,15 +16697,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     });
     if (hit) { try { MIH.save(); } catch (e) { } }
   })();
-  if (!MIH.state.themeV3) { MIH.state.themeV3 = true; MIH.save(); }
-  /* His rule (21 Dec 08:01): «خلي لون صفحه المصحف ابيض ثابت او ليلي لما تختار الكحلي» - the app
-     and the mushaf open white, and navy is only ever his own pick. So the theme the app used to
-     choose for him is corrected once, and a theme he chose himself is never touched again. */
-  if (!MIH.state.themeWhiteV4) {
-    if (!MIH.state.themeChosen) MIH.state.theme = 'light';
-    MIH.state.themeWhiteV4 = true;
-    MIH.save();
-  }
+  if (!MIH.state.themeV3) { if (MIH.state.theme === 'auto') MIH.state.theme = 'dark'; MIH.state.themeV3 = true; MIH.save(); }
   MIH.exactAlarm = function () {
     try {
       if (window.MihrabiNative && window.MihrabiNative.exactAlarmState) {
@@ -17109,16 +16880,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   };
 
   function render() {
-    /* his ask (21 Dec 08:02): the app opens on the screen he left, not on home. Only when the
-       entry names no route of its own - a tap on the logo, a link or the hardware back always
-       wins over the remembered screen. */
-    try {
-      var _raw = window.location.hash || '';
-      if (!_raw || _raw === '#' || _raw === '#/') {
-        var _lr = (MIH.state && MIH.state.lastRoute) || '';
-        if (/^#\/[a-z0-9-]+/i.test(_lr) && _lr.indexOf('#/home') !== 0) { window.location.replace(_lr); return ''; }
-      }
-    } catch (eR0) { }
     /* The printed-page reader is THE mushaf now. Every older way in - the tab, the
        home tile, a saved position, an ayah link - is sent here, and the page it
        asked for is kept. The text engine is untouched and still lives at its own
@@ -17126,34 +16887,15 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     try {
       var _h = (window.location.hash || '').replace(/^#\/?/, '');
       var _p = _h.split('/').filter(Boolean);
-      if (_p[0] === 'mushaf' || _p[0] === 'mushaf-flow' || (_p[0] === 'mushaf-img' && !_p[1])) {
+      if (_p[0] === 'mushaf' || _p[0] === 'mushaf-flow') {
         var _want = 0;
         if (_p[0] === 'mushaf' && _p[1]) _want = parseInt(_p[1], 10) || 0;
         if (_p[0] === 'mushaf-flow' && _p[1] && _p[2] && MIH.pageForAyah) _want = MIH.pageForAyah(parseInt(_p[1], 10) || 1, parseInt(_p[2], 10) || 1) || 0;
-        /* his ask (21 Dec 20:50): opening the mushaf with no page named opens the page he was
-           reading, not the index. The page he read is the printed reader's own saved page. */
-        if (!_want) _want = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 0;
-        if (!_want && MIH.state && MIH.state.lastRead && MIH.pageForAyah) _want = MIH.pageForAyah(MIH.state.lastRead.s || 1, MIH.state.lastRead.a || 1) || 0;
-        if (!_want) _want = 1;
-        var _maxp = (MIH.mushafPageCount && MIH.mushafPageCount()) || 604;
-        _want = Math.max(1, Math.min(_maxp, _want));
-        if (!MIH.state.mvi) MIH.state.mvi = {};
-        MIH.state.mvi.page = _want; try { MIH.save(); } catch (e2) { }
-        window.location.replace('#/mushaf-img/' + _want);
+        if (_want) { if (!MIH.state.mvi) MIH.state.mvi = {}; MIH.state.mvi.page = _want; try { MIH.save(); } catch (e2) { } }
+        window.location.replace('#/mushaf-img');
         return '';
       }
-      /* a link that names the page is honoured as it stands: the printed reader reads the page
-         from its own state, so the state has to carry the number the link asked for */
-      if (_p[0] === 'mushaf-img' && _p[1]) {
-        var _pn = parseInt(_p[1], 10) || 1;
-        var _mx = (MIH.mushafPageCount && MIH.mushafPageCount()) || 604;
-        _pn = Math.max(1, Math.min(_mx, _pn));
-        if (!MIH.state.mvi) MIH.state.mvi = {};
-        if (MIH.state.mvi.page !== _pn) { MIH.state.mvi.page = _pn; try { MIH.save(); } catch (e3) { } }
-      }
-      /* a bare Quran route - the bottom tab, or any old link - opens the index instead of a
-         mushaf page with no page number, which rendered nothing at all */
-      if (_p[0] === 'quran' && !_p[1]) { window.location.replace('#/quran/index'); return ''; }
+      if (_p[0] === 'quran' && !_p[1]) { window.location.replace('#/mushaf-img'); return ''; }
     } catch (e0) { }
     MIH.applyChrome();
     if (MIH.mushafZoomApply) MIH.mushafZoomApply();
@@ -17260,8 +17002,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'mushaf-img') {
       /* his ask: the mushaf opens as text, the same page the app already draws, with a simple frame */
       view = 'mushafImg';
-      var _pg = parseInt(parts[1], 10) || (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
-      if (MIH.state.mvi) MIH.state.mvi.page = _pg;
+      var _pg = (MIH.state && MIH.state.mvi && MIH.state.mvi.page) || 1;
       /* the paper mushaf is the mushaf: the typeset page is kept in the repo but only
          reached when it is asked for by name, so the entry always opens the printed page */
       if (MIH.views.mushafV2 && window.MIH_DRAWN_ENTRY === true) {
@@ -17311,11 +17052,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else { view = 'home'; html = MIH.views.home(); }
 
     currentRoute = view;
-    /* remember the screen he is on, so the next open lands back here */
-    try {
-      var _hs = window.location.hash || '';
-      if (/^#\/[a-z0-9-]+/i.test(_hs) && _hs.indexOf('#/splash') !== 0) { MIH.state.lastRoute = _hs; MIH.save(); }
-    } catch (eLR) { }
     if (view === 'home' || view === 'prayer') { try { html = MIH.homeSlim(view, html); } catch (e) { } }
     app.innerHTML = topbar(view === 'home') + html;
     /* accessibility pass: every control gets a name; decorative backdrops are hidden from screen readers */
@@ -17330,7 +17066,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       app.querySelectorAll('.aycard-back').forEach(function (d) { d.setAttribute('aria-hidden', 'true'); });
     } catch (e) {}
     renderNav(view);
-    try { if (MIH.updateBack) MIH.updateBack(); } catch (eBK) { }
     /* the whole mushaf reading screen takes the page colour: white + black letters, or night + white letters */
     (function () {
       var mp = (view === 'mushaf' || view === 'mushaf-flow' || /^mushaf/.test(view));
@@ -17430,7 +17165,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     { g: 'MIH_DUA', f: 'data/dua.js', sec: 'الأدعية', route: '#/dua' },
     { g: 'MIH_HADITH', f: 'data/hadith.js', sec: 'الحديث', route: '#/hadith' },
     { g: 'MIH_MINHAJ', f: 'data/minhaj.js', sec: 'الفقه', route: '#/fiqh' },
-    { g: 'MIH_STORIES', f: 'data/stories.js', sec: 'القصص', route: '#/stories' }
+    { g: 'MIH_STORIES', f: 'data/stories.js', sec: 'القصص', route: '#/stories' },
+    { g: 'MIH_HAJJ', f: 'data/hajj.js', sec: 'الحج والعمرة', route: '#/hajj' }
   ];
   var DOCS = null, TOK = null, KEYS = null, BUILDING = null, TR_EN = null;
 
@@ -17828,29 +17564,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       return '<details class="card kh-sec" data-sec="' + id + '"><summary><span>' + esc(title) + '</span><span class="sub">▾</span></summary><div class="kh-body">' + body + '</div></details>';
     };
     var pgNext = juzPages(next);
-    /* ---- khatma timer: his numbers, 21 Dec 01:04 ----
-       daily goal in pages (5..60, default 20), days = ceil(604 / goal), what is left of today's
-       portion and the minutes it needs at his seconds-per-page, and the pages left to finish. */
-    var kht = MIH.state.kht || (MIH.state.kht = {});
-    var goal = Math.max(5, Math.min(60, parseInt(kht.goal, 10) || 20));
-    var secPage = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
-    var days = Math.ceil(604 / goal);
-    var today = MIH.dayKey();
-    var rd = (kht.read && kht.read.day === today) ? (parseInt(kht.read.n, 10) || 0) : 0;
-    var leftToday = Math.max(0, goal - rd);
-    var minsToday = Math.round(leftToday * secPage / 60);
-    var curPg = MIH.__mvi && MIH.__mvi.page ? (MIH.__mvi.page() || 1) : 1;
-    var leftTotal = Math.max(0, 604 - curPg);
-    var khtCard = '<div class="card" id="kht-timer" style="padding:14px 16px">' +
-      '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px">' +
-        '<b>' + esc(MIH.isAr() ? 'مؤقت الختمة' : 'Khatma timer') + '</b>' +
-        '<span class="sub num">' + goal + ' ' + esc(MIH.isAr() ? 'صفحة يوميا' : 'pages a day') + '</span></div>' +
-      '<input type="range" min="5" max="60" step="1" value="' + goal + '" data-action="kht-goal" aria-label="' + esc(MIH.isAr() ? 'هدفك اليومي بالصفحات' : 'Daily goal in pages') + '" style="width:100%;margin:12px 0 6px">' +
-      '<div class="row-sub">' + esc(MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + days + '</b> ' + esc(MIH.isAr() ? 'يوم' : 'days') + '</div>' +
-      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + leftToday + '</b> ' + esc(MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + minsToday + '</b> ' + esc(MIH.isAr() ? 'دقيقة' : 'min') + '</div>' +
-      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'باقي المصحف: ' : 'Pages left: ') + '<b class="num">' + leftTotal + '</b> ' + esc(MIH.isAr() ? 'صفحة' : 'pages') + '</div>' +
-      '<div class="row-sub" style="margin-top:6px">' + esc(MIH.isAr() ? 'ثانية للصفحة: ' : 'Seconds a page: ') + '<b class="num">' + secPage + '</b> ' + esc(MIH.isAr() ? '(من مؤقت القلب)' : '(from the flip timer)') + '</div>' +
-      '</div>';
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('khatmaTitle')) + '</h1>' +
       '<p class="sub">' + esc(t('khatmaSub')) + '</p></div>' +
@@ -17862,7 +17575,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         '</div>' +
         '<div class="row-sub" style="margin-top:10px">' + esc(t('khatmaCount')) + ' ' + n + ' / 30</div>' +
       '</div>' +
-      khtCard +
       '<div class="kh-grid" id="khatma-grid">' + cells.join('') + '</div>' +
       '<div class="rowflex" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">' +
         '<button class="btn btn-sm btn-primary" data-action="khatma-next" data-j="' + next + '">' + esc(t('khatmaNext')) + ' ' + next + '</button>' +
@@ -17878,22 +17590,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   };
 
   function curId(s) { return s.active; }
-  /* the goal slider answers while it is dragged, not on click */
-  document.addEventListener('input', function (e) {
-    var el = e.target;
-    if (!el || el.getAttribute('data-action') !== 'kht-goal') return;
-    var g2 = Math.max(5, Math.min(60, parseInt(el.value, 10) || 20));
-    MIH.state.kht = MIH.state.kht || {};
-    MIH.state.kht.goal = g2;
-    try { MIH.save(); } catch (e2) { }
-    var host = document.getElementById('kht-timer'); if (!host) return;
-    var lbl = host.querySelector('.sub.num'); if (lbl) lbl.textContent = g2 + (MIH.isAr() ? ' صفحة يوميا' : ' pages a day');
-    var subs = host.querySelectorAll('.row-sub');
-    var today2 = MIH.dayKey(), rd2 = (MIH.state.kht.read && MIH.state.kht.read.day === today2) ? (parseInt(MIH.state.kht.read.n, 10) || 0) : 0;
-    var sp2 = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
-    if (subs[0]) subs[0].innerHTML = (MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + Math.ceil(604 / g2) + '</b> ' + (MIH.isAr() ? 'يوم' : 'days');
-    if (subs[1]) subs[1].innerHTML = (MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + Math.max(0, g2 - rd2) + '</b> ' + (MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + Math.round(Math.max(0, g2 - rd2) * sp2 / 60) + '</b> ' + (MIH.isAr() ? 'دقيقة' : 'min');
-  });
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-action^="kh-"]');
     if (!el) return;
@@ -17901,22 +17597,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     if (a === 'kh-open') {
       var j = parseInt(el.getAttribute('data-j'), 10), pg = juzPages(j);
       if (pg) { location.hash = '#/mushaf/' + pg.a; }
-      return;
-    }
-    if (a === 'kht-goal') {
-      var g2 = Math.max(5, Math.min(60, parseInt(el.value, 10) || 20));
-      MIH.state.kht = MIH.state.kht || {};
-      MIH.state.kht.goal = g2;
-      try { MIH.save(); } catch (e) { }
-      var host = document.getElementById('kht-timer');
-      if (host) {
-        var lbl = host.querySelector('.sub.num'); if (lbl) lbl.textContent = g2 + (MIH.isAr() ? ' صفحة يوميا' : ' pages a day');
-        var subs = host.querySelectorAll('.row-sub');
-        var today2 = MIH.dayKey(), rd2 = (MIH.state.kht.read && MIH.state.kht.read.day === today2) ? (parseInt(MIH.state.kht.read.n, 10) || 0) : 0;
-        var sp2 = Math.max(5, Math.min(600, parseInt(MIH.state.mvi && MIH.state.mvi.flipSec, 10) || 45));
-        if (subs[0]) subs[0].innerHTML = (MIH.isAr() ? 'الختمة في ' : 'Khatma in ') + '<b class="num">' + Math.ceil(604 / g2) + '</b> ' + (MIH.isAr() ? 'يوم' : 'days');
-        if (subs[1]) subs[1].innerHTML = (MIH.isAr() ? 'باقي اليوم: ' : 'Left today: ') + '<b class="num">' + Math.max(0, g2 - rd2) + '</b> ' + (MIH.isAr() ? 'صفحة · نحو ' : 'pages · about ') + '<b class="num">' + Math.round(Math.max(0, g2 - rd2) * sp2 / 60) + '</b> ' + (MIH.isAr() ? 'دقيقة' : 'min');
-      }
       return;
     }
     if (a === 'kh-plan') { cur(s).plan = Math.max(1, Math.min(120, parseInt(el.getAttribute('data-d'), 10) || 30)); save(s); MIH.render(); return; }
@@ -17967,24 +17647,7 @@ MIH.render = render;
     var a = el.getAttribute('data-action');
     if (a === 'hard-reload') { MIH.hardReload(); return; }
     if (a === 'nav') { window.location.hash = el.getAttribute('data-to'); return; }
-    if (a === 'lr-go') {
-      /* last read is a page AND an ayah: the reader opens the page and marks that ayah */
-      var _ls = parseInt(el.getAttribute('data-s'), 10) || 1, _la = parseInt(el.getAttribute('data-a'), 10) || 1;
-      if (!MIH.state.mvi) MIH.state.mvi = {};
-      MIH.state.mvi.page = MIH.pageForAyah ? (MIH.pageForAyah(_ls, _la) || 1) : 1;
-      MIH.state.mvi.ayah = { s: _ls, a: _la };
-      try { MIH.save(); } catch (e) { }
-      window.location.hash = '#/mushaf/' + MIH.state.mvi.page;
-      return;
-    }
-    if (a === 'prayer-tab') {
-      /* the redraw used to end with the page back at the top; keep him where he was standing */
-      var _pv = window.pageYOffset || window.scrollY || 0;
-      MIH.state._prayerTab = el.getAttribute('data-tab');
-      render();
-      try { window.scrollTo(0, _pv); } catch (e) { }
-      return;
-    }
+    if (a === 'prayer-tab') { MIH.state._prayerTab = el.getAttribute('data-tab'); render(); return; }
     if (a === 'times-reset') { MIH.state.method = 'Egypt'; MIH.state.madhab = 'shafi'; MIH.state.highLat = 'angle'; MIH.state.tune = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }; saveAndRender(); return; }
     if (a === 'tune') {
       var k = el.getAttribute('data-k'), v = parseInt(el.getAttribute('data-v'), 10);
@@ -17997,10 +17660,10 @@ MIH.render = render;
       return;
     }
     if (a === 'lang') { MIH.closeSheet(); MIH.state.lang = el.getAttribute('data-v'); MIH.state._prayerTab = MIH.state._prayerTab; saveAndRender(); return; }
-    if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); MIH.state.themeChosen = true; saveAndRender(); return; }
+    if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); saveAndRender(); return; }
     if (a === 'toggle-theme') {
       var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      MIH.state.theme = isDark ? 'light' : 'dark'; MIH.state.themeChosen = true; saveAndRender(); return;
+      MIH.state.theme = isDark ? 'light' : 'dark'; saveAndRender(); return;
     }
     if (a === 'toggle-translation') { MIH.state.showTranslation = !MIH.state.showTranslation; saveAndRender(); return; }
     if (a === 'font') {
@@ -19078,7 +18741,7 @@ MIH.render = render;
   /* ---------- background sync (Android Chrome, installed app) ---------- */
   MIH.bgSync = { state: 'unknown' };
   function initBgSync() {
-    if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !navigator.serviceWorker.ready) { MIH.bgSync.state = 'unsupported'; return; }
+    if (!('serviceWorker' in navigator)) { MIH.bgSync.state = 'unsupported'; return; }
     navigator.serviceWorker.ready.then(function (reg) {
       if (!reg.periodicSync) { MIH.bgSync.state = 'unsupported'; return; }
       reg.periodicSync.getTags().then(function (tags) {
@@ -20012,7 +19675,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
             '<div class="sub" style="margin-top:6px;line-height:1.7">' + esc(tf) + '</div>'
           : '<div class="sub">' + esc(T('التفسير الميسر غير متاح لهذه الآية في التطبيق', 'Tafsir is not available for this verse in the app')) + '</div>';
       };
-      loadTafsir(show);   /* the text ships with the app; show it, do not claim it is missing */
+      show(false); /* tafsir removed: no verifiable licence, it must not ship */
       return;
     }
     if (a === 'rq-play') {
@@ -20108,129 +19771,53 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     });
   }
 
-  /* ---- the app has to be able to take a new build on its own ----
-     His phone sat on an old build because the worker script was fetched while the host was still
-     publishing: GitHub Pages answers 404 for a few seconds on every deploy, and Chrome then shows
-     its own "Failed to update a ServiceWorker ... could not fetch the script" banner over the app.
-     So: ask for the script ourselves first and only hand Chrome a URL that answers 200 with
-     JavaScript; put the build in the script URL so every build is a new worker; and when the page
-     and the server disagree about the build, drop the worker and the app caches and reload once,
-     without him clearing anything. */
-  if (navigator.serviceWorker && location.protocol.indexOf('http') === 0) {
-    var MIH_BUILD = (function () { try { var m = document.querySelector('meta[name="mih-build"]'); return m ? m.getAttribute('content') : ''; } catch (e) { return ''; } })();
-    var SW_VER = MIH_BUILD || 'v1';
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
       var scope = new URL('./', location.href).href;
+      var original = new URL('sw.js', scope).href;
       var sw = navigator.serviceWorker;
-      var swUrl = new URL('sw-recovered.js?v=' + encodeURIComponent(SW_VER), scope).href;
-      var tries = 0;
-
-      /* a worker left behind by another build is not this build's worker */
-      function dropOthers() {
-        return sw.getRegistrations().then(function (rs) {
-          return Promise.all(rs.map(function (r) {
-            var u = ((r.active || r.waiting || r.installing) || {}).scriptURL || '';
-            if (u === swUrl) return null;
-            try { return r.unregister(); } catch (e) { return null; }
-          }));
-        }).catch(function () { });
-      }
-      /* the host goes 404 for a few seconds on every deploy: look at the script before Chrome does */
-      function scriptReady() {
-        return fetch(swUrl, { cache: 'no-store' }).then(function (r) {
-          var ct = r.headers.get('content-type') || '';
-          if (!r.ok || ct.indexOf('javascript') < 0) return false;
-          return r.text();
-        }).then(function (t) { return !!(t && t.indexOf('addEventListener') >= 0); }).catch(function () { return false; });
-      }
-      function register() {
-        return scriptReady().then(function (ok) {
-          if (!ok) throw new Error('the worker script is not being served yet');
-          return sw.register(swUrl, { scope: scope, updateViaCache: 'none' });
-        });
-      }
-      function retry() { if (tries++ < 8) setTimeout(function () { register().catch(retry); }, 30000); }
-
-      dropOthers().then(register).then(function (reg) {
-        try { MIH.writePlan(); } catch (e) { }
+      sw.getRegistration(scope).then(function (prior) {
+        var old = prior && (prior.active || prior.waiting || prior.installing);
+        if (prior && prior.scope === scope && old && old.scriptURL === original) {
+          return prior.update().then(function () { return null; });
+        }
+        return sw.register('sw-recovered.js', { scope: scope, updateViaCache: 'none' });
+      }).then(function (reg) {
+        if (!reg) return;
+        MIH.writePlan();
+        /* look for a new build now and again, and say so when one is waiting */
         try { reg.update(); } catch (e) { }
+        /* second opinion that does not depend on the worker: ask the server which version is live; if it is newer than this page, say so */
+        setTimeout(function () {
+          try {
+            fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+              var m = /CACHE = 'mihrabi-(v\d+)'/.exec(t);
+              if (m && MIH.VERSION && m[1] !== MIH.VERSION && Number(m[1].slice(1)) > Number(String(MIH.VERSION).slice(1))) { try { reg.update(); } catch (e) { } MIH.showUpdateBar(); }
+            }).catch(function () { });
+          } catch (e) { }
+        }, 5000);
+        setInterval(function () { try { reg.update(); } catch (e) { } }, 30 * 60 * 1000);
         reg.addEventListener('updatefound', function () {
           var nw = reg.installing;
           if (!nw) return;
           nw.addEventListener('statechange', function () {
-            /* only a worker from a different build is an update: the same build reinstalling
-               itself must not raise the "new version" bar */
-            var cur = (navigator.serviceWorker.controller || {}).scriptURL || '';
-            /* the worker carries the build it belongs to; a worker of the build this page is
-               already running is not news, so no bar for it */
-            var nb = (String(nw.scriptURL || '').match(/[?&]v=([0-9a-f]{8})/) || [])[1] || '';
-            if (nw.state === 'installed' && cur && nw.scriptURL && nw.scriptURL !== cur && nb && nb !== MIH_BUILD) MIH.updateReady = true;
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) MIH.updateReady = true;
           });
         });
-      }).catch(retry);
-
-      /* the page and the server disagree: this tab is on an old build, take the new one now */
-      setTimeout(function () {
-        try {
-          fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-            if (!j || !j.build || !MIH_BUILD || j.build === MIH_BUILD) return;
-            var n = 0;
-            try { n = Number(sessionStorage.getItem('mih.heal') || 0); } catch (e) { }
-            if (n >= 2) return;
-            try { sessionStorage.setItem('mih.heal', String(n + 1)); } catch (e) { }
-            sw.getRegistrations().then(function (rs) {
-              return Promise.all(rs.map(function (r) { try { return r.unregister(); } catch (e) { return null; } }));
-            }).then(function () {
-              return caches.keys().then(function (ks) {
-                return Promise.all(ks.filter(function (k) { return k.indexOf('mihrabi-') === 0 && k.indexOf('audio') < 0; })
-                  .map(function (k) { return caches.delete(k); }));
-              });
-            }).then(function () {
-              var u = new URL(location.href); u.searchParams.set('b', j.build); location.replace(u.href);
-            }).catch(function () { });
-          }).catch(function () { });
-        } catch (e) { }
-      }, 3000);
+      }).catch(function () { });
     });
-      /* a worker left by an older build can keep serving the old page: ask it to update for as long
-         as this tab is open, and if it will not, offer the one URL it cannot answer from its cache -
-         index.html?hb=... goes straight to the network, so the current app.js always lands */
-      function controllerBuild() {
-        var u = (navigator.serviceWorker.controller || {}).scriptURL || '';
-        return (String(u).match(/[?&]v=([0-9a-f]{8})/) || [])[1] || '';
-      }
-      var seen = controllerBuild();
-      if (seen && MIH_BUILD && seen !== MIH_BUILD) {
-        var tries2 = 0;
-        (function again() {
-          try {
-            sw.getRegistrations().then(function (rs) {
-              return Promise.all(rs.map(function (r) { try { return r.update(); } catch (e) { return null; } }));
-            }).catch(function () { });
-          } catch (e) { }
-          if (controllerBuild() !== MIH_BUILD) MIH.showRepairBar();
-          if (controllerBuild() !== MIH_BUILD) setTimeout(again, 20000);
-        })();
-      }
-
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       /* a new worker has taken over: reload once, so the page, app.js and the
          reader are all the new build without him clearing anything */
-      /* a new worker has taken over: let it, and let the next navigation use it. Never reload the
-         page under him mid-read - a surprise reload on a mushaf page is worse than one more load. */
+      try {
+        if (navigator.serviceWorker.controller && !sessionStorage.getItem('mih.reloaded')) {
+          sessionStorage.setItem('mih.reloaded', '1');
+          setTimeout(function () { location.reload(); }, 80);
+        }
+      } catch (e) { }
       if (MIH.updateReady) MIH.showUpdateBar();
     });
   }
-  /* the same bar, but its button goes to the URL the stale worker has to pass to the network */
-  MIH.showRepairBar = function () {
-    if (document.getElementById('repair-bar') || document.getElementById('update-bar')) return;
-    var el = document.createElement('div');
-    el.id = 'repair-bar';
-    el.className = 'update-bar';
-    el.innerHTML = '<span>' + MIH.esc(MIH.t('updateReady')) + '</span>' +
-      '<a class="btn btn-sm" href="' + MIH.esc(new URL('index.html?hb=' + Date.now(), location.href).href) + '">' + MIH.esc(MIH.t('updateNow')) + '</a>';
-    document.body.appendChild(el);
-  };
   MIH.showUpdateBar = function () {
     if (document.getElementById('update-bar')) return;
     var el = document.createElement('div');
@@ -20316,7 +19903,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
 /* first visit: once the app is open, keep the page itself for instant opens (it comes from the browser's own cache, not downloaded again) */
 (function () {
   try {
-    if (!('serviceWorker' in navigator) || !navigator.serviceWorker || !navigator.serviceWorker.ready || !window.caches) return;
+    if (!('serviceWorker' in navigator) || !window.caches) return;
     window.addEventListener('load', function () {
       setTimeout(function () {
         navigator.serviceWorker.ready.then(function () {
@@ -21156,12 +20743,7 @@ document.addEventListener('click', function (e) {
       if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('إعادة من الصفر', 'Start over'); }, 3500); return; }
       return counterTap(b.getAttribute('data-kind'), 'reset');
     }
-    if (a === 'done') {
-      var id = b.getAttribute('data-id'), at = h.done[id];
-      if (at) { if (Date.now() - (at === true ? 0 : at) < 1000) return; delete h.done[id]; }
-      else h.done[id] = Date.now();
-      save(); return keepScroll(MIH.render);
-    }
+    if (a === 'done') { var id = b.getAttribute('data-id'); if (h.done[id]) delete h.done[id]; else h.done[id] = Date.now(); save(); return keepScroll(MIH.render); }
     if (a === 'check') { var k = b.getAttribute('data-id'); h.check[k] = !h.check[k]; save(); return keepScroll(MIH.render); }
     if (a === 'trip') { h.trip = b.getAttribute('data-v'); save(); return keepScroll(MIH.render); }
     if (a === 'add-custom') { var inp = document.getElementById('hj-new'); var v = inp && inp.value.trim(); if (!v) return; h.custom.push(v.slice(0, 60)); save(); return keepScroll(MIH.render); }
@@ -21247,10 +20829,7 @@ document.addEventListener('click', function (e) {
   function build(preview) {
     var c = current(), box = document.createElement('div');
     box.id = 'adhan-screen'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', L('شاشة الأذان', 'Adhan screen'));
-    /* the loop video is not carried inside the installed app; the screen keeps its layout and
-       simply has no video behind it rather than an empty black rectangle */
-    if (window.MIH_NO_ADHAN_VIDEO) box.className = 'as-novid';
-    box.innerHTML = (window.MIH_NO_ADHAN_VIDEO ? '' : '<video class="as-v" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" src="media/haram-adhan-loop.mp4"></video>') +
+    box.innerHTML = '<video class="as-v" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" src="media/haram-adhan-loop.mp4"></video>' +
       '<div class="as-dim"></div><div class="as-body">' +
       '<div class="as-top"><button class="as-x" data-as="close" aria-label="' + esc(L('إغلاق', 'Close')) + '">\u00d7</button></div>' +
       '<div class="as-mid"><div class="as-k">' + esc(L('الأذان', 'Adhan')) + '</div><div class="as-n">' + esc(c.name) + '</div><div class="as-t">' + esc(c.time) + '</div>' +
@@ -23849,13 +23428,6 @@ window.mihTapOk = function (btn, on) {
   function curPage() { var m = /#\/mushaf\/(\d+)/.exec(location.hash); return m ? parseInt(m[1], 10) : 1; }
   function juzOf(page) { var k = 0; for (var i = 0; i < JUZ_P.length; i++) { if (JUZ_P[i] <= page) k = i; } return k; }
   var idxJuz = -1;
-  /* in the installed app the full-size page set is not carried: the grid draws 160px
-     thumbnails made from the plates, and the pages themselves come from mushaf-plates */
-  function thumbBase() { return window.MIH_PAGES_BUNDLED ? 'pages-thumbs/' : 'pages/'; }
-  function thumbSrc(p) {
-    if (!window.MIH_PAGES_BUNDLED) return thumbBase() + pad3(p) + '.webp';
-    return (window.MIH_PAGE_BASE || 'mushaf-plates/') + 'p/' + pad3(p) + '.' + (window.MIH_PLATE_EXT || 'jpg');
-  }
   function indexBody() {
     var p0 = curPage();
     if (idxJuz < 0) idxJuz = juzOf(p0);
@@ -23864,7 +23436,7 @@ window.mihTapOk = function (btn, on) {
     var cells = '';
     for (var p = start; p < end; p++) {
       cells += '<button class="mp-th' + (p === p0 ? ' on' : '') + '" data-act="pgo" data-val="' + p + '">' +
-        '<img src="' + thumbSrc(p) + '" loading="lazy" alt=""><span>' + p + '</span></button>';
+        '<img src="pages/' + pad3(p) + '.webp" loading="lazy" alt=""><span>' + p + '</span></button>';
     }
     return '<div class="mp-idxhead">' +
       '<button class="mp-jz" data-act="juznext" aria-label="next">&#8249;</button>' +
@@ -24141,30 +23713,25 @@ window.mihTapOk = function (btn, on) {
   }
 
   /* vertical mode: scroll the column at a steady pace, then hand over to the printed page */
-  var raf = null, lastT = 0, pos = 0, scrollKey = '', vel = 0;
+  var raf = null, lastT = 0, pos = 0, scrollKey = '';
   function autoScroll(ts) {
     raf = requestAnimationFrame(autoScroll);
     var st = stage();
     var on = false;
     try { on = !!(MIH.abRunning && MIH.abRunning()) && !(MIH.abPaused && MIH.abPaused()); } catch (e) { }
-    if (!st || layout() !== 'v' || !on) { lastT = 0; vel = 0; return; }
+    if (!st || layout() !== 'v' || !on) { lastT = 0; return; }
     try { if (MIH._abAnim) { MIH._abAnim.cancel(); } } catch (e) { }
     var now = ts || performance.now();
     if (!lastT) { lastT = now; return; }
-    var dt = Math.min(50, now - lastT); lastT = now;
+    var dt = Math.min(120, now - lastT); lastT = now;
     var max = st.scrollHeight - st.clientHeight;
     var key = location.hash + '|' + max;
-    if (key !== scrollKey) { scrollKey = key; pos = st.scrollTop; vel = 0; }
+    if (key !== scrollKey) { scrollKey = key; pos = st.scrollTop; }
     if (st.scrollTop > pos) pos = st.scrollTop;
     if (max > 4 && pos >= max - 2) { lastT = 0; pos = 0; setLayout('h'); return; }
     var mins = 30; try { mins = MIH.abMinutes(); } catch (e) { }
     var perPage = Math.max(1, mins * 3) * 1000;
-    /* gimbal (Ahmed, 20 Dec 18:49): one loop, clamped deltaTime, and the speed eased into and out
-       of instead of snapped - start, a speed change and stop feel held rather than stepped. The
-       fraction of a pixel stays in pos and is carried to the next frame. */
-    var target = (max > 0 ? max : 1) / perPage;   /* pixels per millisecond */
-    vel += (target - vel) * (1 - Math.exp(-dt / 160));
-    pos += vel * dt;
+    pos += ((max > 0 ? max : 1) / perPage) * dt;
     if (pos > max) pos = max;
     st.scrollTop = Math.round(pos);
   }
@@ -24725,20 +24292,13 @@ window.MP_NOFIT = 1;
     if (j) { j.setAttribute('data-k', 'v' + p); j.innerHTML = '<span>\u0627\u0644\u062c\u0632\u0621 ' + toAr(r[5]) + '</span><i class="mih-sep"></i><span>\u0627\u0644\u062d\u0632\u0628 ' + toAr(r[4]) + '</span>'; }
     if (rb) rb.textContent = '\u0627\u0644\u0631\u0628\u0639 ' + toAr(r[0]);
   }
-  /* the page itself: the same plate the page view draws, so the stacked view keeps working
-     with no network and no second copy of 604 pages inside the app */
-  function plateUrl(n) {
-    var ext = window.MIH_PLATE_EXT || 'jpg';
-    var base = window.MIH_PAGE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
-    return base + 'p/' + ('00' + n).slice(-3) + '.' + ext;
-  }
   function makeImg(n) {
     var im = document.createElement('img');
     im.setAttribute('data-p', n);
-    im.src = plateUrl(n);
+    im.src = 'pages/' + ('00' + n).slice(-3) + '.webp' + PV;
     im.alt = ''; im.decoding = 'async'; im.loading = 'eager';
-    im.setAttribute('width', '807'); im.setAttribute('height', '1205');
-    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:807/1205!important;margin:0!important;padding:0!important;transform:none!important';
+    im.setAttribute('width', '750'); im.setAttribute('height', '1195');
+    im.style.cssText = 'display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:750/1195!important;margin:0!important;padding:0!important;transform:none!important';
     return im;
   }
   function build(p) {
@@ -24872,7 +24432,7 @@ window.MP_NOFIT = 1;
 /* ---- page turn: the incoming page slides in from the side he turned, on a decoded image ---- */
 (function () {
   var lastSrc = '', lastP = null, PV2 = '?pv=20261205a';
-  function pageUrl(n) { return plateUrl(n); }
+  function pageUrl(n) { return 'pages/' + ('00' + n).slice(-3) + '.webp' + PV2; }
   function preload(n) {
     if (n < 1 || n > 604) return;
     try { var im = new Image(); im.src = pageUrl(n); if (im.decode) { im.decode().catch(function () { }); } } catch (e) { }
@@ -25693,9 +25253,7 @@ window.MP_NOFIT = 1;
         var running = audio.filter(function (r) { return r.state !== 'done' && r.state !== 'failed'; }).length;
         html += '<div class="dl-sec">الصوت · ' + (running ? 'بيتنزل ' + running : 'محفوظ') + '</div>' + audio.map(audioRow).join('');
       }
-      /* the mushaf pages are inside the app now, so there is nothing to download and no
-         entry for them in this list: what is left here is the reciter audio only */
-      if (!window.MIH_PAGES_BUNDLED && keys.length) html += '<div class="dl-sec">الصفحات</div>' + keys.map(function (n) { return pageRow(n, by[n]); }).join('');
+      if (keys.length) html += '<div class="dl-sec">الصفحات</div>' + keys.map(function (n) { return pageRow(n, by[n]); }).join('');
       el.innerHTML = html || '<div class="dl-empty">مفيش تنزيلات لسه</div>';
     }).catch(function () { el.innerHTML = '<div class="dl-empty">مفيش تنزيلات لسه</div>'; });
   }
@@ -26354,9 +25912,7 @@ window.MP_NOFIT = 1;
       '.mvi-top .mvi-ttl,.mvi-top .mvi-sub,.mvi-top .mvi-mid,.mvi-top .mvi-title,.mvi-top h1,.mvi-top h2,.mvi-top p{display:none!important}',
       '.mvi-top .mvi-ico{background:rgba(247,241,228,.94)!important;color:#1D2B24!important;border:1px solid #D9CDB0!important;box-shadow:none!important}',
       '#mih-ab-fab,#mih-ab-mini,.mvi-top{transition:opacity .16s linear}',
-      /* quiet chrome hides the title and the star, but the menu icon stays: it lives in the
-         frame margin and he asked for it to be there on every page, in both views */
-      'html[data-mih-chrome="off"] .mvi-top>*:not([data-mvi="menu"]),html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}',
+      'html[data-mih-chrome="off"] .mvi-top,html[data-mih-chrome="off"] #mih-ab-mini{opacity:0!important;pointer-events:none!important}',
       /* the auto-scroll icon sits in the paper margin, not over the script, so it stays put
          and stays tappable when the rest of the chrome goes quiet */
       'html[data-mih-chrome="off"] #mih-ab-fab{opacity:1!important;pointer-events:auto!important}'
@@ -26381,14 +25937,10 @@ window.MP_NOFIT = 1;
       var nw0 = (im0 && im0.naturalWidth) || 843, nh0 = (im0 && im0.naturalHeight) || 1140;
       var pw = Math.min(st2.clientWidth, Math.round(st2.clientHeight * nw0 / nh0));
       if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
-      /* his words (21 Dec 07:45-07:47): أفقي must sit at the same size as رأسي, with the plate's
-         own printed frame rule closing the page on the left and right. Same fill as the vertical
-         view (0.858 of the screen width), capped by the stage height so a wide screen still
-         shows the whole plate. */
-      /* his words (21 Dec 22:31): «الصفحه كبيره جدا مش زي الاول» - the plate must sit inside its
-         frame again, not fill the screen. The width is no longer computed here: quran-img.js owns
-         the one fit rule and writes --mvi-pagew itself, so two rules cannot disagree again. */
-      if (MIH.mviPageFit) { try { MIH.mviPageFit(); } catch (ePF) { } }
+      /* page view: 10% of the plate's width off each side, the rest of the height filled.
+         capped by the stage height so a wide screen still shows the whole plate. */
+      var pwp = Math.min(st2.clientWidth * 1.25, st2.clientHeight * nw0 / nh0);
+      if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
   document.addEventListener('click', function (e) {
@@ -26436,324 +25988,3 @@ window.MP_NOFIT = 1;
   window.addEventListener('load', function () { setTimeout(paint, 1200); });
 })();
 
-
-
-/* ---- his ask (21 Dec 08:02): a back arrow on every screen, one step at a time, to home ----
-   One element in one place, not one per screen. It walks a route stack kept beside it, so the
-   arrow and the phone's own back key take the same step and land on the same screen. */
-(function () {
-  var MIH = window.MIH; if (!MIH || MIH._backWired) return; MIH._backWired = 1;
-  var el = null;
-  function readStack() { try { var a = JSON.parse(sessionStorage.getItem('mih.routeStack') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function writeStack(a) { try { sessionStorage.setItem('mih.routeStack', JSON.stringify(a.slice(-40))); } catch (e) { } }
-  function sync(h) {
-    var a = readStack();
-    if (a.length > 1 && a[a.length - 2] === h) a.pop();          /* the phone's back key went back */
-    else if (a[a.length - 1] !== h) a.push(h);                    /* a new screen */
-    writeStack(a);
-    return a;
-  }
-  function ensure() {
-    if (el && el.isConnected) return el;
-    el = document.createElement('button');
-    el.id = 'mih-back';
-    el.type = 'button';
-    el.setAttribute('aria-label', (MIH.isAr && MIH.isAr()) ? 'رجوع' : 'Back');
-    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-    var place = function () { try { el.style.top = (window.scrollY + 10) + 'px'; } catch (e) { } };
-    el.__place = place;
-    window.addEventListener('scroll', place, { passive: true });
-    window.addEventListener('resize', place);
-    el.addEventListener('click', function () {
-      var a = readStack();
-      if (a.length > 1) { try { history.back(); return; } catch (e) { } }
-      if (MIH.go) MIH.go('#/home'); else window.location.hash = '#/home';
-    });
-    document.body.appendChild(el);
-    return el;
-  }
-  MIH.updateBack = function () {
-    var h = window.location.hash || '';
-    var home = (!h || h === '#' || h === '#/' || h.indexOf('#/home') === 0);
-    sync(h);
-    var b = ensure();
-    b.hidden = !!home;
-    if (!home && b.__place) b.__place();
-    document.body.classList.toggle('mih-hasback', !home);
-  };
-  window.addEventListener('hashchange', function () { try { MIH.updateBack(); } catch (e) { } });
-  if (document.readyState !== 'loading') setTimeout(function () { try { MIH.updateBack(); } catch (e) { } }, 60);
-})();
-
-/* ---- 21 Dec: the wird lives in الأذكار now that its home card is gone, and settings can copy
-   its own version line. Both wrappers are additive: they never replace the view, they add one card. ---- */
-(function () {
-  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__wirdAzkar) return; MIH.__wirdAzkar = 1;
-  function T(ar, en) { return MIH.isAr() ? ar : en; }
-  if (MIH.views.azkar && MIH.wirdPortion) {
-    var _az = MIH.views.azkar;
-    MIH.views.azkar = function () {
-      var h = _az.apply(this, arguments);
-      try {
-        var p = MIH.wirdPortion();
-        var card = '<a class="card" href="#/wird" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px">' +
-          '<span><b style="display:block">' + T('وردك اليوم', 'Today\u2019s wird') + '</b>' +
-          '<span class="row-sub num">' + T('صفحة ' + p.start + '\u2013' + p.end, 'p ' + p.start + '\u2013' + p.end) + ' \u00b7 ' + p.min + T(' دقيقة', ' min') + '</span></span><span>\u203a</span></a>';
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-  }
-})();
-
-/* ---- 21 Dec additions: live progress under the hero, a daily ayah card on home, a quiet fade
-   between screens, and a pulse on the tasbih counter. Each is additive and does not touch the
-   mushaf or any approved layout. ---- */
-(function () {
-  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__add21) return; MIH.__add21 = 1;
-  function T(ar, en) { return MIH.isAr() ? ar : en; }
-  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
-
-  /* 1. a thin live bar under the hero: how far we are between the last prayer and the next */
-  function nextPrev() {
-    var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
-    var order = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    var mins = function (h) { return Math.round(h * 60); };
-    var cur = now.getHours() * 60 + now.getMinutes();
-    var prev = null, next = null;
-    order.forEach(function (k) {
-      var m = mins(tm[k]);
-      if (m <= cur) prev = { k: k, m: m }; else if (!next) next = { k: k, m: m };
-    });
-    if (!next) { next = { k: 'fajr', m: mins(tm.fajr) + 1440 }; }
-    if (!prev) { prev = { k: 'isha', m: mins(tm.isha) - 1440 }; }
-    return { prev: prev, next: next, cur: cur };
-  }
-  function paintHeroBar() {
-    var host = document.getElementById('mih-herobar'); if (!host) return;
-    var d = nextPrev();
-    var span = Math.max(1, d.next.m - d.prev.m), done = Math.min(span, Math.max(0, d.cur - d.prev.m));
-    var pct = Math.round((done / span) * 100);
-    var fill = host.querySelector('.mih-hb-fill'), lab = host.querySelector('.mih-hb-lab');
-    if (fill) fill.style.width = pct + '%';
-    if (lab) lab.textContent = T('مضى ' + pct + '% من الوقت', pct + '% of the way') ;
-  }
-  var _home = MIH.views.home;
-  MIH.views.home = function () {
-    var h = _home.apply(this, arguments);
-    try {
-      /* 2. the daily ayah: one ayah per day, stable through the day, opens in the mushaf */
-      var ay = null;
-      try {
-        var n = MIH.quran && MIH.quran.a ? MIH.quran.a.length : 0;
-        if (n) {
-          var day = Math.floor(Date.now() / 86400000);
-          var idx = (day * 17) % n;
-          ay = MIH.quran.a[idx];
-        }
-      } catch (e) { }
-      var bar = '<div id="mih-herobar" style="margin:10px 2px 0">' +
-        '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden">' +
-        '<div class="mih-hb-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>' +
-        '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div></div>';
-      /* one slim line only: it must not add height to the home */
-      var short = (ay ? String(ay[0] || '') : '').replace(/\s+/g, ' ').trim();
-      if (short.length > 58) short = short.slice(0, 58).replace(/\s+\S*$/, '') + ' …';
-      var ayahCard = ay ? '<a id="mih-day-ayah" href="#/mushaf/' + (MIH.pageForAyah ? MIH.pageForAyah(ay[1], ay[2]) : 1) + '" ' +
-        'style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25)">' +
-        '<b style="flex:0 0 auto;font-size:.86em;opacity:.9">' + T('آية اليوم', 'Ayah of the day') + '</b>' +
-        '<span style="flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em;opacity:.85">' + esc(short) + '</span>' +
-        '<span style="flex:0 0 auto;opacity:.6">›</span></a>' : '';
-      var i = h.indexOf('>');
-      return h.slice(0, i + 1) + ayahCard + h.slice(i + 1);
-    } catch (e) { return h; }
-  };
-  /* put the live bar under the hero and keep it moving */
-  function after() {
-    try {
-      if (!document.getElementById('mih-herobar')) {
-        var hero = document.querySelector('.hero');
-        if (hero && hero.parentNode) {
-          var d = document.createElement('div');
-          d.id = 'mih-herobar'; d.style.cssText = 'margin:10px 2px 0';
-          d.innerHTML = '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden">' +
-            '<div class="mih-hb-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>' +
-            '<div class="mih-hb-lab" style="font-size:11px;opacity:.65;margin-top:4px"></div>';
-          hero.parentNode.insertBefore(d, hero.nextSibling);
-        }
-      }
-      paintHeroBar();
-    } catch (e) { }
-  }
-  setInterval(function () { try { if (document.getElementById('mih-herobar')) paintHeroBar(); } catch (e) { } }, 30000);
-  window.addEventListener('hashchange', function () { setTimeout(after, 120); });
-  setTimeout(after, 800);
-  setInterval(after, 4000);
-
-  /* 3. a quiet fade between screens: only if the reader has not asked for reduced motion */
-  try {
-    var st = document.createElement('style');
-    st.textContent = '@keyframes mihFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
-      '@media (prefers-reduced-motion: no-preference){#app .view{animation:mihFade .18s ease-out}}' +
-      '@keyframes mihPulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}' +
-      '.mih-pulse{animation:mihPulse .35s ease-out}';
-    document.head.appendChild(st);
-  } catch (e) { }
-
-  /* 4. tasbih: the number pulses when it changes, so a tap feels like it landed */
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('#app .view [data-action="tasbih-tap"], #app .view .tb-btn, #app .view [data-tasbih]') : null;
-    if (!b) return;
-    var num = document.querySelector('#app .view .tb-count, #app .view #tb-n, #app .view .num');
-    if (num) { num.classList.remove('mih-pulse'); void num.offsetWidth; num.classList.add('mih-pulse'); }
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) { }
-  }, true);
-})();
-
-/* ---- 21 Dec additions, batch 2: a khatma ring, a dhikr-of-the-day card, a live line on the
-   prayer screen, a fasting arc on imsakiyya, and a most-used row on المزيد. ---- */
-(function () {
-  var MIH = window.MIH; if (!MIH || !MIH.views || MIH.__add21b) return; MIH.__add21b = 1;
-  function T(ar, en) { return MIH.isAr() ? ar : en; }
-  function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
-  function card(inner, id) { return '<div class="card"' + (id ? ' id="' + id + '"' : '') + ' style="margin:0 0 12px">' + inner + '</div>'; }
-  function ring(pct, label, sub) {
-    var p = Math.max(0, Math.min(100, Math.round(pct)));
-    var r = 34, c = 2 * Math.PI * r, off = c * (1 - p / 100);
-    return '<div style="display:flex;align-items:center;gap:14px">' +
-      '<svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true" style="flex:0 0 auto">' +
-      '<circle cx="43" cy="43" r="' + r + '" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="8"/>' +
-      '<circle cx="43" cy="43" r="' + r + '" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round" ' +
-      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 43 43)" ' +
-      'style="transition:stroke-dashoffset .6s ease"/></svg>' +
-      '<div><b style="display:block;font-size:1.1em">' + esc(label) + '</b><span class="row-sub">' + esc(sub) + '</span></div></div>';
-  }
-
-  /* 6. khatma: a ring for the 30 juz */
-  if (MIH.views.khatma) {
-    var _kh = MIH.views.khatma;
-    MIH.views.khatma = function () {
-      var h = _kh.apply(this, arguments);
-      try {
-        var st = MIH.state.khatma || {}, done = 0;
-        try { done = Object.keys(st.juz || st.parts || {}).filter(function (k) { return (st.juz || st.parts)[k]; }).length; } catch (e) { }
-        var c2 = card('<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('تقدّم الختمة', 'Khatma progress') + '</b><span class="row-sub num">' + done + ' / 30</span></div>' +
-          '<div style="margin-top:10px">' + ring((done / 30) * 100, T(done + ' جزء', done + ' juz'), T('من ٣٠', 'of 30')) + '</div>', 'mih-khatma-ring');
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + c2 + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-  }
-
-  /* 7. azkar: a dhikr of the day with a counter that survives leaving the screen */
-  if (MIH.views.azkar) {
-    var _az = MIH.views.azkar;
-    MIH.views.azkar = function () {
-      var h = _az.apply(this, arguments);
-      try {
-        var list = MIH.azkar || [];
-        if (!list.length) return h;
-        var day = Math.floor(Date.now() / 86400000), cat = list[day % list.length];
-        var first = (cat && cat.i && cat.i[0]) || {};
-        var txt = first.t || first.text || '', cnt = first.c || first.count || 1;
-        var st = MIH.state.dhikrDay || {};
-        var key = new Date().toISOString().slice(0, 10);
-        var got = (st.day === key ? (st.n || 0) : 0);
-        var inner = '<div class="rowflex" style="justify-content:space-between;align-items:center"><b>' + T('ذكر اليوم', 'Dhikr of the day') + '</b>' +
-          '<span class="row-sub num" id="mih-dhikr-n">' + got + ' / ' + cnt + '</span></div>' +
-          '<p style="margin:8px 0 10px;line-height:1.9">' + esc(txt) + '</p>' +
-          '<button class="btn btn-sm" data-mihdhikr="1" style="width:100%">' + T('سبّحت', 'Count one') + '</button>';
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card(inner, 'mih-dhikr-day') + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-    document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-mihdhikr]') : null; if (!b) return;
-      try {
-        var key = new Date().toISOString().slice(0, 10);
-        var st = MIH.state.dhikrDay || (MIH.state.dhikrDay = {});
-        if (st.day !== key) { st.day = key; st.n = 0; }
-        st.n = (st.n || 0) + 1; MIH.save();
-        var el = document.getElementById('mih-dhikr-n');
-        var list = MIH.azkar || [], cat2 = list[Math.floor(Date.now() / 86400000) % list.length];
-        var f2 = (cat2 && cat2.i && cat2.i[0]) || {}, cnt = f2.c || f2.count || 1;
-        if (el) el.textContent = st.n + ' / ' + cnt;
-        if (navigator.vibrate) navigator.vibrate(10);
-      } catch (x) { }
-    });
-  }
-
-  /* 8. prayer: the same live line, on the prayer screen */
-  if (MIH.views.prayer) {
-    var _pr = MIH.views.prayer;
-    MIH.views.prayer = function () {
-      var h = _pr.apply(this, arguments);
-      try {
-        var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
-        var order = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-        var cur = now.getHours() * 60 + now.getMinutes(), prev = null, next = null;
-        order.forEach(function (k) { var m = Math.round(tm[k] * 60); if (m <= cur) prev = { k: k, m: m }; else if (!next) next = { k: k, m: m }; });
-        if (!next) next = { k: 'fajr', m: Math.round(tm.fajr * 60) + 1440 };
-        if (!prev) prev = { k: 'isha', m: Math.round(tm.isha * 60) - 1440 };
-        var span = Math.max(1, next.m - prev.m), done = Math.min(span, Math.max(0, cur - prev.m));
-        var pct = Math.round((done / span) * 100);
-        var inner = '<div class="rowflex" style="justify-content:space-between"><b>' + T('بين الصلاتين', 'Between prayers') + '</b><span class="row-sub num">' + pct + '%</span></div>' +
-          '<div style="height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:8px">' +
-          '<div style="height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#e6c85a);transition:width .6s ease"></div></div>';
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card(inner, 'mih-prayer-line') + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-  }
-
-  /* 9. imsakiyya: how much of the fast is behind us */
-  if (MIH.views.imsakiyya) {
-    var _im = MIH.views.imsakiyya;
-    MIH.views.imsakiyya = function () {
-      var h = _im.apply(this, arguments);
-      try {
-        var now = new Date(), tm = MIH.times({ y: now.getFullYear(), m: now.getMonth(), d: now.getDate() });
-        var imsak = Math.round(tm.fajr * 60) - 10, maghrib = Math.round(tm.maghrib * 60), cur = now.getHours() * 60 + now.getMinutes();
-        var span = Math.max(1, maghrib - imsak), pct = Math.max(0, Math.min(100, ((cur - imsak) / span) * 100));
-        var left = maghrib - cur;
-        var sub = left > 0 ? T('باقي ' + Math.floor(left / 60) + ' س ' + (left % 60) + ' د على الإفطار', Math.floor(left / 60) + 'h ' + (left % 60) + 'm to iftar')
-          : T('انتهى وقت الصيام لليوم', 'The fast is over for today');
-        var inner = '<div class="rowflex" style="justify-content:space-between"><b>' + T('مضى من الصيام', 'Fast progress') + '</b><span class="row-sub num">' + Math.round(pct) + '%</span></div>' +
-          '<div style="margin-top:10px">' + ring(pct, Math.round(pct) + '%', sub) + '</div>';
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card(inner, 'mih-fast-ring') + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-  }
-
-  /* 10. المزيد: the screens he actually opens, counted on this device */
-  var NAMES = { '/home': ['الرئيسية', 'Home'], '/prayer': ['الصلاة', 'Prayer'], '/quran/index': ['فهرس القرآن', 'Quran index'], '/azkar': ['الأذكار', 'Azkar'], '/mushaf-img': ['المصحف', 'Mushaf'], '/zakat': ['الزكاة', 'Zakat'], '/mawarith': ['المواريث', 'Inheritance'], '/imsakiyya': ['الإمساكية', 'Imsakiyya'], '/khatma': ['الختمة', 'Khatma'], '/qibla': ['القبلة', 'Qibla'], '/tasbih': ['السبحة', 'Tasbih'], '/reminder': ['الذكر الآلي', 'Auto dhikr'], '/hajj': ['الحج والعمرة', 'Hajj & Umrah'] };
-  function bump() {
-    try {
-      var h = (location.hash || '#/home').replace(/^#/, '').split('/').slice(0, 2).join('/');
-      var k = '/' + h.replace(/^\//, '').replace(/\/\d+$/, '');
-      if (!NAMES[k]) return;
-      var c = JSON.parse(localStorage.getItem('mih.use') || '{}');
-      c[k] = (c[k] || 0) + 1;
-      localStorage.setItem('mih.use', JSON.stringify(c));
-    } catch (e) { }
-  }
-  window.addEventListener('hashchange', bump); setTimeout(bump, 1500);
-  if (MIH.views.more) {
-    var _mo = MIH.views.more;
-    MIH.views.more = function () {
-      var h = _mo.apply(this, arguments);
-      try {
-        var c = JSON.parse(localStorage.getItem('mih.use') || '{}');
-        var top = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 4).filter(function (k) { return NAMES[k]; });
-        if (!top.length) return h;
-        var inner = '<b style="display:block;margin-bottom:8px">' + T('الأكثر استخداما', 'Most used') + '</b>' +
-          '<div class="rowflex" style="flex-wrap:wrap;gap:8px">' + top.map(function (k) {
-            return '<a class="btn btn-sm" href="#' + k + '" style="text-decoration:none">' + esc(T(NAMES[k][0], NAMES[k][1])) + ' <span class="row-sub num">' + c[k] + '</span></a>';
-          }).join('') + '</div>';
-        var i = h.indexOf('>');
-        return h.slice(0, i + 1) + card(inner, 'mih-most-used') + h.slice(i + 1);
-      } catch (e) { return h; }
-    };
-  }
-})();

@@ -780,14 +780,17 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 
 /* stage: page mode and vertical mode live side by side in the same box, so a
    mode switch is a visibility change, never a rebuild */
-/* his word (21 Dec 07:56) «وشيل التكبير و التصغير للصفحه»: two fingers do nothing on the printed page.
-   manipulation still allowed the browser's own pinch-zoom; pan-y does not. */
-#mvi .mvi-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;padding:6px;touch-action:pan-y!important}
+#mvi .mvi-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;padding:6px;touch-action:manipulation}
 #mvi .mvi-fit{position:relative;width:100%;height:100%;overflow:hidden}
 #mvi .mvi-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:0;
   opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .16s linear;will-change:transform}
 #mvi .mvi-cell.on{opacity:1;z-index:1;pointer-events:auto}
 #mvi .mvi-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:0}
+#mvi .mvi-stage.is-zoom{overflow:auto;touch-action:pan-x pan-y}
+#mvi .mvi-stage.is-zoom .mvi-fit{width:auto;height:auto;max-width:none;max-height:none;overflow:visible}
+#mvi .mvi-stage.is-zoom .mvi-cell{position:static;display:block;opacity:1;transition:none}
+#mvi .mvi-stage.is-zoom .mvi-cell:not(.on){display:none}
+#mvi .mvi-stage.is-zoom .mvi-cell img{max-width:none;max-height:none}
 #mvi .mvi-flowwrap{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:inherit}
 #mvi[data-mode="page"] .mvi-flowwrap{display:none}
 #mvi[data-mode="flow"] .mvi-fit{display:none}
@@ -835,11 +838,6 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 /* sheets inside the reader */
 #mvi .mvi-sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:#122234;border-top:1px solid var(--mv-gold);border-radius:16px 16px 0 0;z-index:30;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .18s ease}
 #mvi .mvi-sheet.on{transform:none}
-/* the drawer's logo: the app's own asset, small, the whole area tappable (his words 21 Dec 07:02) */
-#mvi .mvi-dhome{display:flex;justify-content:center;padding:10px 0 0}
-#mvi .mvi-dhome button{background:transparent;border:0;padding:8px 26px;border-radius:16px;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent}
-#mvi .mvi-dhome img{width:46px;height:46px;display:block;border-radius:12px}
-#mvi .mvi-dhome button:active{background:rgba(215,180,122,.12)}
 #mvi .mvi-sh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid rgba(215,180,122,.18);flex:0 0 auto}
 #mvi .mvi-sh b{font-size:15px}
 #mvi .mvi-sb{overflow-y:auto;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -1115,195 +1113,3 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
    plate's own paper white rather than the app cream, so it reads as a page on a page. */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{align-items:center !important}
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#FFFFFF}
-
-/* ---- his rule (20 Dec): the ☰ menu and the index take the site's colours ----
-   navy ground, white text, and the index written in a face a person can read.
-   Everything else in the drawer keeps its place and its behaviour. */
-#mvi .mvi-dw{background:#122234 !important;border-left:1px solid rgba(255,255,255,.10) !important}
-#mvi .mvi-dw .mvi-dh{background:#122234 !important;border-bottom:1px solid rgba(255,255,255,.08) !important}
-#mvi .mvi-dw .mvi-dh b{color:#FFFFFF !important;font-size:15px !important;font-weight:700 !important}
-#mvi .mvi-dw .mvi-cx{color:#FFFFFF !important;border-color:rgba(255,255,255,.18) !important;background:rgba(255,255,255,.06) !important}
-#mvi .mvi-dsec{border-top:1px solid rgba(255,255,255,.08) !important}
-#mvi .mvi-dsec h4{color:rgba(255,255,255,.55) !important;font-size:11px !important;font-weight:600 !important;letter-spacing:.4px !important}
-#mvi .mvi-dsec button{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.10) !important;color:#FFFFFF !important;font-size:14.5px !important;font-weight:500 !important}
-#mvi .mvi-dsec button span{color:#FFFFFF !important}
-#mvi .mvi-dsec button i{color:rgba(255,255,255,.66) !important;opacity:1 !important}
-#mvi .mvi-dsec button i.mvi-na{color:#F0C89A !important;border-color:rgba(240,200,154,.45) !important}
-#mvi .mvi-mode button{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.12) !important;color:#FFFFFF !important;font-weight:600 !important}
-#mvi .mvi-mode button.on{background:rgba(215,180,122,.18) !important;border-color:#D7B47A !important;color:#FFFFFF !important}
-/* the index: white, system face, room to breathe, the page number quiet under it */
-#mvi .mvi-sb h3,#mvi .mvi-sb b,#mvi .mvi-sb span{color:#FFFFFF !important}
-#mvi .mvi-list button{min-height:46px !important;background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.10) !important;
-  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important}
-#mvi .mvi-list button span{color:#FFFFFF !important;font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important;line-height:1.5 !important}
-#mvi .mvi-list button i{color:rgba(255,255,255,.66) !important;opacity:1 !important;font-size:12.5px !important;letter-spacing:0 !important;font-weight:400 !important}
-/* his words (21 Dec): the surah names carry U+06E1 and the system stack drew tofu for it.
-   The index takes the font the Quran tab already renders those names in; nothing outside
-   the index changes. */
-#mvi .mvi-idx .mvi-list button span{font-family:'Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}
-#mvi .mvi-list button.on{border-color:#D7B47A !important;background:rgba(215,180,122,.16) !important}
-#mvi .mvi-go input{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.16) !important;color:#FFFFFF !important}
-#mvi .mvi-hint{color:rgba(255,255,255,.6) !important}
-
-/* ---- the ☰ drawer, to his reference (20 Dec): parchment identity, not a theme surface ----
-   warm parchment ground, bronze accent, centred header, segmented pill, hairline dividers.
-   Cream in both themes on purpose; every row keeps the handler it already had. */
-#mvi .mvi-dw{background:#F7EFE6 !important;border-left:1px solid #E5D8C8 !important;color:#4A3B30 !important;
-  font-family:'Cairo','Tajawal','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}
-#mvi .mvi-dw .dw-h{display:flex;align-items:center;justify-content:center;position:relative;padding:8px 4px 14px;border-bottom:1px solid #E5D8C8;margin-bottom:14px}
-#mvi .mvi-dw .dw-h b{font-size:16px !important;font-weight:700 !important;color:#4A3B30 !important;-webkit-text-fill-color:#4A3B30 !important}
-#mvi .mvi-dw .dw-x{position:absolute;inset-inline-start:0;top:6px;width:34px;height:34px;border-radius:10px;border:1px solid #E5D8C8 !important;background:#FFFDFA !important;color:#9C7A5B !important;font-size:15px;line-height:32px;text-align:center;padding:0}
-#mvi .mvi-dw .dw-seg{display:flex;gap:6px;background:#FFFDFA !important;border:1px solid #E5D8C8 !important;border-radius:999px;padding:4px;margin:0 0 16px}
-#mvi .mvi-dw .dw-seg button{flex:1;height:38px;border:0 !important;border-radius:999px !important;background:transparent !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;font:inherit !important;font-size:12.5px !important;font-weight:600 !important;white-space:nowrap !important;padding:0 6px !important}
-#mvi .mvi-dw .dw-seg button.on{background:#9C7A5B !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important}
-#mvi .mvi-dw .dw-list{border:1px solid #E5D8C8 !important;border-radius:14px;overflow:hidden;background:#FFFDFA !important}
-#mvi .mvi-dw .dw-r{display:flex !important;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px !important;border:0 !important;border-bottom:1px solid #E5D8C8 !important;background:transparent !important;font:inherit !important;font-size:14.5px !important;text-align:right;margin:0 !important;border-radius:0 !important;box-shadow:none !important}
-#mvi .mvi-dw .dw-list .dw-r:last-child{border-bottom:0 !important}
-#mvi .mvi-dw .dw-i{width:20px;height:20px;flex:0 0 auto;color:#9C7A5B !important;fill:#9C7A5B !important}
-#mvi .mvi-dw .dw-l{flex:1;font-weight:600 !important;color:#4A3B30 !important;-webkit-text-fill-color:#4A3B30 !important}
-#mvi .mvi-dw .dw-v{font-style:normal;font-size:12.5px !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;font-weight:500 !important}
-#mvi .mvi-dw .dw-sec h4{margin:16px 4px 8px !important;font-size:12px !important;font-weight:700 !important;color:#9C7A5B !important;-webkit-text-fill-color:#9C7A5B !important;letter-spacing:.3px !important;border:0 !important}
-#mvi .mvi-dw .dw-sec{border:0 !important;padding:0 !important;margin:0 0 6px !important}
-#mvi .mvi-dw .dw-new{display:inline-block;margin-inline-start:8px;background:#C0392B !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-style:normal;font-size:10px !important;font-weight:700 !important;padding:2px 8px;border-radius:999px;vertical-align:middle}
-#mvi .mvi-dw .dw-sw{position:relative;width:42px;height:24px;border-radius:999px;background:#E5D8C8 !important;flex:0 0 auto;display:block}
-#mvi .mvi-dw .dw-sw u{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(74,59,48,.25);text-decoration:none}
-#mvi .mvi-dw .dw-sw.on{background:#9C7A5B !important}
-#mvi .mvi-dw .dw-sw.on u{inset-inline-start:21px}
-#mvi .mvi-dw .dw-dots{display:flex;gap:12px;padding:14px;border-bottom:1px solid #E5D8C8 !important;background:#FFFDFA !important}
-#mvi .mvi-dw .dw-dot{width:30px;height:30px;border-radius:50% !important;border:0 !important;position:relative;padding:0 !important;min-height:0 !important}
-#mvi .mvi-dw .dw-dot.s-beige{background:#EADFC8 !important}
-#mvi .mvi-dw .dw-dot.s-blue{background:#8FA9C4 !important}
-#mvi .mvi-dw .dw-dot.s-green{background:#9DBFA0 !important}
-#mvi .mvi-dw .dw-dot.s-red{background:#A9564E !important}
-#mvi .mvi-dw .dw-dot.on{box-shadow:0 0 0 2px #F7EFE6,0 0 0 4px #9C7A5B}
-#mvi .mvi-dw .dw-dot[disabled]{opacity:.5}
-#mvi .mvi-dw .dw-dot svg{width:14px;height:14px;color:#4A3B30;position:absolute;inset:0;margin:auto}
-
-/* ---- vertical view: one complete page per screen (his rule, 20 Dec) ----
-   the whole plate, top frame to bottom frame and the page number with it, fitted to the
-   viewport; the column scrolls page by page instead of sliding a taller page under him. */
-#mvi[data-mode="flow"] .mvi-blk{height:var(--mvi-blk-h,100vh) !important;display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;padding:0 !important;margin:0 !important;background:transparent !important}
-html body #mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:100% !important;aspect-ratio:auto !important;display:flex !important;align-items:center !important;justify-content:center !important;background:transparent !important;overflow:visible !important}
-html body #mvi[data-mode="flow"] .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important;object-fit:contain !important;object-position:center !important;display:block !important}
-
-/* ---- zoom on the printed plate, vertical view (20 Dec) ----
-   The page is never redrawn or reflowed: the plate image scales, the column becomes as wide
-   as the plate, and both axes scroll so every part of the page can be reached. The header,
-   the footer and the page column keep their size and place. */
-
-/* ---- vertical view: the pages sit close together (20 Dec, 22:17) ----
-   the block is the height the plate really draws at plus one small white gap; the plate is
-   not letterboxed inside a taller block, so no dead band above and below each page */
-html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-blk{align-items:flex-start !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl{width:var(--mvi-pl-w,100%) !important;height:var(--mvi-pl-h,100%) !important;max-height:var(--mvi-pl-h,100%) !important;flex:0 0 auto !important}
-html body #mvi[data-mode="flow"] .mvi-flowwrap:not(.is-z) .mvi-pl img{width:100% !important;height:100% !important;max-height:100% !important}
-
-/* the mushaf drawer, his reference's arrangement (21 Dec 07:22) in our own identity:
-   navy ground, ivory text, muted gold. Icons right, one column, thin dividers. */
-#mvi .dw2-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
-#mvi .dw2-logo{background:transparent;border:0;padding:4px;border-radius:12px;cursor:pointer}
-#mvi .dw2-logo img{width:40px;height:40px;border-radius:10px;display:block}
-#mvi .dw2-x{background:transparent;border:0;color:#D7B47A;font-size:19px;padding:8px 10px;cursor:pointer}
-#mvi .dw2-title{text-align:center;font:700 17px/1.4 'Cairo',sans-serif;color:#F5F0E6;padding:6px 16px 12px}
-#mvi .dw2-switch{display:flex;margin:0 14px 12px;border:1px solid rgba(215,180,122,.55);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04)}
-#mvi .dw2-switch button{flex:1;background:transparent;border:0;padding:12px 8px;font:700 15px 'Cairo',sans-serif;color:#CFD8E2;cursor:pointer}
-#mvi .dw2-switch button.on{background:#D7B47A;color:#122234}
-#mvi .dw2-sec{background:rgba(215,180,122,.14);color:#D7B47A;font:700 13px 'Cairo',sans-serif;padding:8px 18px;margin-top:6px}
-#mvi .dw2-list{display:flex;flex-direction:column}
-#mvi .dw2-row{display:flex;align-items:center;gap:12px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.10);
-  padding:14px 16px;font:600 16px 'Cairo',sans-serif;color:#F5F0E6;width:100%;text-align:right;cursor:pointer}
-#mvi .dw2-row span{flex:1;text-align:right}
-#mvi .dw2-ico{color:#D7B47A;display:flex;align-items:center;flex:none}
-#mvi .dw2-sw .dw2-tg{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.22);position:relative;flex:none}
-#mvi .dw2-sw .dw2-tg:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#F5F0E6}
-#mvi .dw2-sw .dw2-tg.on{background:#D7B47A}
-#mvi .dw2-sw .dw2-tg.on:after{left:auto;right:3px;background:#122234}
-#mvi .dw2-tint .dw2-swatches{display:flex;gap:12px;padding:2px 18px 14px;justify-content:flex-start}
-#mvi .dw2-sw-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(215,180,122,.45);cursor:pointer}
-#mvi .dw2-sw-dot.on{border-color:#D7B47A;box-shadow:0 0 0 2px rgba(18,34,52,.9) inset}
-#mvi .dw2-back{background:transparent;border:0;color:#D7B47A;font:700 15px 'Cairo',sans-serif;padding:12px 16px;
-  display:flex;gap:8px;align-items:center;cursor:pointer}
-#mvi .dw2-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px}
-#mvi .dw2-chips button{border:1px solid rgba(255,255,255,.22);background:transparent;color:#F5F0E6;border-radius:999px;
-  padding:8px 14px;font:700 14px 'Cairo',sans-serif;cursor:pointer}
-#mvi .dw2-chips button.on{background:#D7B47A;color:#122234;border-color:#D7B47A}
-#mvi .dw2-custom{padding:0 16px 12px}
-#mvi .dw2-custom input{width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#F5F0E6;
-  border-radius:10px;padding:10px 12px;font:inherit;box-sizing:border-box}
-
-/* his words (21 Dec 07:24): the sliced arabesque on the sides is out. The page fills to its
-   text column and a thin line runs down each edge, drawn as part of the page so it moves
-   with the page and with the zoom instead of sitting over the text. */
-#mvi[data-mode="flow"] .mvi-blk{position:relative}
-/* his words (21 Dec 07:47): «الفرام البسيط الجانبي» — the plate's own printed frame rule sits at the
-   page edge at this fill in both views, and it joins the top and bottom bands by itself. No drawn line. */
-
-/* the colour he picks paints the paper under the plate; the ink is laid over it untouched */
-#mvi .mvi-pl{background:transparent}
-#mvi[data-tint="navy"] .mvi-pl{background:#0E1B2A !important}
-#mvi[data-tint="white"] .mvi-pl{background:#FFFFFF !important}
-#mvi[data-tint="grey"] .mvi-pl{background:#E9E9E6 !important}
-#mvi[data-tint="sand"] .mvi-pl{background:#F3EAD8 !important}
-#mvi[data-tint="white"] .mvi-pl img,
-#mvi[data-tint="grey"] .mvi-pl img,#mvi[data-tint="sand"] .mvi-pl img{mix-blend-mode:multiply}
-/* كحلي: the plate is turned over, so the paper reads navy and the ink reads white */
-#mvi[data-tint="navy"] .mvi-pl img,#mvi[data-tint="navy"] .mvi-cell img{
-  filter:invert(1) brightness(1.06) contrast(1.05);mix-blend-mode:normal}
-
-/* the page view holds the plate as a bare image inside the cell, so the same paper tint
-   and the same ink-over-paper blend have to be written for the cell as well */
-#mvi[data-tint="navy"] .mvi-cell{background:#0E1B2A !important}
-#mvi[data-tint="white"] .mvi-cell{background:#FFFFFF !important}
-#mvi[data-tint="grey"] .mvi-cell{background:#E9E9E6 !important}
-#mvi[data-tint="sand"] .mvi-cell{background:#F3EAD8 !important}
-#mvi[data-tint="white"] .mvi-cell img,
-#mvi[data-tint="grey"] .mvi-cell img,#mvi[data-tint="sand"] .mvi-cell img{mix-blend-mode:multiply}
-
-/* ---- his rule (21 Dec 08:00): the text follows its own surface ----
-   In light mode the drawer is ivory, so its rows, section headers, switch labels, the back
-   arrow, the X and the caption are navy; in dark mode the drawer is navy and the same things
-   are ivory. One pair of variables, so a row added later cannot come out white on ivory.
-   The pop-ups keep their navy ground in both modes, so their ink is always ivory. */
-#mvi[data-ground="light"]{--dw-bg:#F7EFE6;--dw-ink:#122234;--dw-soft:rgba(18,34,52,.10);--dw-line:rgba(18,34,52,.16);--dw-gold:#8A6A3E;--dw-on-ink:#FFFDFA}
-#mvi[data-ground="dark"]{--dw-bg:#122234;--dw-ink:#F5F0E6;--dw-soft:rgba(255,255,255,.07);--dw-line:rgba(255,255,255,.12);--dw-gold:#D7B47A;--dw-on-ink:#122234}
-#mvi .mvi-dw{background:var(--dw-bg) !important;color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-row{color:var(--dw-ink) !important;border-bottom-color:var(--dw-line) !important}
-#mvi .mvi-dw .dw2-row span{color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-sec{color:var(--dw-gold) !important;background:var(--dw-soft) !important}
-#mvi .mvi-dw .dw2-title{color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-x,#mvi .mvi-dw .dw2-back,#mvi .mvi-dw .dw2-ico{color:var(--dw-gold) !important}
-#mvi .mvi-dw .dw2-switch{border-color:var(--dw-line) !important;background:var(--dw-soft) !important}
-#mvi .mvi-dw .dw2-switch button{color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-switch button.on{background:var(--dw-gold) !important;color:var(--dw-on-ink) !important}
-#mvi .mvi-dw .dw2-chips button{border-color:var(--dw-line) !important;color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-chips button.on{background:var(--dw-gold) !important;color:var(--dw-on-ink) !important;border-color:var(--dw-gold) !important}
-#mvi .mvi-dw .dw2-custom input{border-color:var(--dw-line) !important;background:var(--dw-soft) !important;color:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-custom input::placeholder{color:var(--dw-ink) !important;opacity:.55}
-#mvi .mvi-dw .dw2-sw .dw2-tg{background:var(--dw-line) !important}
-#mvi .mvi-dw .dw2-sw .dw2-tg:after{background:var(--dw-ink) !important}
-#mvi .mvi-dw .dw2-sw .dw2-tg.on{background:var(--dw-gold) !important}
-#mvi .mvi-dw .dw2-sw .dw2-tg.on:after{background:var(--dw-on-ink) !important}
-#mvi .mvi-dw .dw2-sw-dot.on{box-shadow:0 0 0 2px var(--dw-bg) inset !important}
-#mvi .mvi-sheet,#mvi .mvi-card,#mvi .mvi-toast{--mv-ink:#F5F0E6;color:#F5F0E6}
-
-/* ---- كحلي night mode: ink, paper and ornament set separately (21 Dec 08:06) ----
-   His words: the paper goes navy, the ink goes ivory, and the ornament stays the gold he knows
-   with its fine lines and small marks still reading as ornament. So the plate is not flipped as
-   one picture. The plate itself is turned over for the ground and the ink (invert), and a second
-   copy of the same plate is laid over it with hue and saturation only - mix-blend-mode: color -
-   so the ornament keeps its own warm hue and the inverted plate keeps the structure. */
-#mvi[data-tint="navy"] .mvi-pl,#mvi[data-tint="navy"] .mvi-cell{position:relative;isolation:isolate}
-#mvi[data-tint="navy"] .mvi-pl img,#mvi[data-tint="navy"] .mvi-cell img{filter:invert(1) brightness(1.05) contrast(1.03);mix-blend-mode:normal}
-#mvi[data-tint="navy"] .mvi-pl::after,#mvi[data-tint="navy"] .mvi-cell::after{content:'';position:absolute;inset:0;
-  background-image:var(--nv-plate);background-size:contain;background-position:center;background-repeat:no-repeat;
-  filter:saturate(3);mix-blend-mode:color;pointer-events:none;z-index:2}
-
-/* the back arrow: one place on every screen, clear of the bars, never over a control */
-#mih-back{position:absolute;inset-inline-start:10px;top:10px;width:38px;height:38px;
-  display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:2147482000;cursor:pointer;
-  background:rgba(247,239,230,.94);color:#122234;border:1px solid rgba(18,34,52,.16);
-  box-shadow:0 2px 8px rgba(18,34,52,.16);padding:0}
-#mih-back[hidden]{display:none !important}
-#mih-back svg{width:20px;height:20px}
-:root[data-theme="dark"] #mih-back{background:rgba(18,34,52,.92);color:#F5F0E6;border-color:rgba(215,180,122,.45);box-shadow:0 2px 10px rgba(0,0,0,.35)}
-body.mih-hasback .topbar{padding-inline-start:52px}

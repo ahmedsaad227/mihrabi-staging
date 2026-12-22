@@ -2492,10 +2492,6 @@ html:root:root .sp3-by,html:root:root .sp3-by *{background:transparent!important
 #splash .sp3-logo{width:min(44vw,190px)!important}
 #splash .sp3-name{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.25;margin-top:18px;color:#0F4A38;opacity:0;animation:sp3Fade 1s .7s ease forwards}
 #splash .sp3-en{font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;margin-top:2px;padding-left:.42em;color:#8A6A1A;opacity:0;animation:sp3Fade 1s .9s ease forwards}
-/* splash v125 (his words 21 Dec 06:59): the logo and the name only, and it is over in under a second */
-#splash{transition:opacity .3s ease}
-#splash .sp3-logo{animation:sp3In .34s .04s cubic-bezier(.2,.8,.2,1) forwards}
-#splash .sp3-name{animation:sp3Fade .3s .16s ease forwards}
 #splash .sp3-by{font-weight:700!important;font-size:19px!important;bottom:8vh!important}
 html:root:root #splash .sp3-by,html:root:root #splash .sp3-by *{color:#3F3008!important}
 html:root:root #splash .sp3-by i{background:#B8902F!important}
@@ -2990,31 +2986,25 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="5637a66e">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=5637a66e">
+<script src="data/rub.js"></script><meta name="mih-build" content="19b67e29">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=19b67e29">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
 var meta=document.querySelector('meta[name="mih-build"]');if(!meta)return;
+var scope=new URL('./',location.href).href;
 fetch('index.html?hb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var m=/mih-build" content="([a-z0-9]+)/.exec(t);
 if(!m||m[1]===meta.content)return;
-/* the server has a newer build than this page. The old path asked the worker to update and
-   then reloaded, and the same kept shell answered the reload, so the phone stayed on the old
-   build. Drop the worker and the app caches, then take the page from the network: once or
-   twice per session, never in a loop, and without him clearing anything. */
-var n=0;try{n=Number(sessionStorage.getItem('mih-heal-n')||0)}catch(e){}
-if(n>=2)return;
-try{sessionStorage.setItem('mih-heal-n',String(n+1));sessionStorage.setItem('mih-heal','1')}catch(e){}
-var go=function(){var u=new URL(location.href);u.searchParams.set('hb',Date.now().toString(36));location.replace(u.href)};
-var jobs=[];
-try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){try{return r.unregister()}catch(e){}}))}))}catch(e){}
-try{if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mihrabi-')===0&&k.indexOf('audio')<0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
-Promise.all(jobs).then(go,go);
+sessionStorage.setItem('mih-heal','1');
+var done=function(){location.reload()};
+var sw=navigator.serviceWorker;
+if(!sw)return done();
+sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():null;}).then(done,done);
 }).catch(function(){});
 }catch(e){}})();
 </script>
-<style id="mih-flips">.mvi-flips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 12px 10px}.mvi-flips button{border:1px solid rgba(255,255,255,.20);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:600}.mvi-flips button.on{background:#D7B47A;color:#1B3350;border-color:#D7B47A}</style></head>
+</head>
 <body>
 <!-- splash removed: the app opens straight to home -->
 <style id="mih-boot-css">
@@ -3029,19 +3019,14 @@ Promise.all(jobs).then(go,go);
   animation:mihbslide 1.3s ease-in-out infinite}
 @keyframes mihbslide{0%{transform:translateX(-115%)}100%{transform:translateX(330%)}}
 #boot-shell #boot-msg{font-size:13px;line-height:1.75;color:#C9D5DF;min-height:1.75em}
-/* his words (21 Dec 06:59): the entry is the logo and the name, nothing else - no bar,
-   no loading line. The line still appears by itself if the wait runs long, so the
-   existing slow-connection and retry messages keep working. */
-#boot-shell .bs-logo{width:min(42vw,150px);height:auto;border-radius:22%;box-shadow:0 10px 18px rgba(8,50,38,.28)}
-#boot-shell #boot-msg:empty{display:none}
 #boot-shell #boot-fix{pointer-events:auto;margin-top:4px;padding:11px 20px;border:0;border-radius:12px;
   background:#D7B47A;color:#12241E;font:600 14px/1 'Cairo',sans-serif}
 </style>
 <div id="boot-shell" role="status" aria-live="polite">
   <div class="bs">
-    <img class="bs-logo" src="icon-512.png" alt="مِحرابي" width="512" height="512" decoding="async">
     <div class="bs-mark">مِحرابي</div>
-    <div id="boot-msg"></div>
+    <div class="bs-track"><i></i></div>
+    <div id="boot-msg">جاري التحميل…</div>
   </div>
 </div>
 <script>
@@ -3170,10 +3155,10 @@ Promise.all(jobs).then(go,go);
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=5637a66e" defer></script>
+<script src="app.js?v=19b67e29" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=5637a66e" defer></script>
+<script src="quran-v2/quran-v2.js?v=19b67e29" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3825,10 +3810,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=5637a66e"></script>
+<script src="quran-img.js?v=19b67e29"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=5637a66e"></script>
+<script src="tajweed-check.js?v=19b67e29"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4064,12 +4049,8 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 #mvi[data-mode="flow"] .mvi-flowwrap::-webkit-scrollbar{width:0 !important;height:0 !important;display:none !important}
 #mvi[data-mode="flow"] .mvi-flow{width:100% !important;margin:0 !important;padding:0 !important}
 #mvi[data-mode="flow"] .mvi-blk{width:var(--mvi-plw, 100%) !important;margin:0 auto !important;padding:0 !important}
-#mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:auto !important;aspect-ratio:843/1140 !important;background:transparent !important;border-radius:0 !important;overflow:hidden !important}
+#mvi[data-mode="flow"] .mvi-pl{width:100% !important;height:auto !important;aspect-ratio:auto !important;background:transparent !important;border-radius:0 !important;overflow:hidden !important}
 #mvi[data-mode="flow"] .mvi-pl img{position:static !important;width:100% !important;height:auto !important;object-fit:fill !important;display:block !important}
-/* a plate that is not paintable yet shows the page itself, not a blank white sheet */
-#mvi[data-mode="flow"] .mvi-pl{position:relative !important}
-#mvi[data-mode="flow"] .mvi-pl[data-loading="1"]{background:#F3EDE1 !important}
-#mvi[data-mode="flow"] .mvi-pl[data-loading="1"]::after{content:attr(data-n);position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);text-align:center;font:600 26px/1.2 system-ui,sans-serif;color:rgba(31,47,64,.20) !important;pointer-events:none !important}
 </style>
 <style id="mih-quiet-chrome">
 /* the reader is paper. Nothing above the page, nothing sitting on it while he reads. */
@@ -4147,25 +4128,21 @@ body.mih-auto-run #mvi .mvi-ico{opacity:.3;transition:opacity .18s linear}
    What must stay reachable lives in the ornament margin or off the page. */
 #mvi .mvi-top #mvi-bm{display:none !important}
 body:has(#mvi) #mih-ab-mini{display:none !important}
-/* the auto-scroll he wants back: two small controls, bottom right, in the paper margin,
-   never over a letter. play/stop does only that; the gear sets the pace. */
-#mih-ab-fab,#mih-ab-set{position:fixed !important;inset-inline-start:auto !important;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 10px) !important;top:auto !important;
-  width:32px !important;height:32px !important;border-radius:50% !important;padding:0 !important;
+/* the auto-scroll he wants back: one small icon, in the paper margin, never over a letter.
+   It shows the pace, opens the setting, starts the run and stops on a tap on the page. */
+#mih-ab-fab{position:fixed !important;inset-inline-end:10px !important;inset-inline-start:auto !important;
+  top:calc(env(safe-area-inset-top,0px) + 8px) !important;bottom:auto !important;
+  width:30px !important;height:30px !important;border-radius:50% !important;padding:0 !important;
   border:1px solid rgba(36,75,105,.34) !important;background:rgba(255,255,255,.92) !important;
-  color:#244B69 !important;font:600 13px/1 'Cairo',sans-serif !important;display:grid !important;
+  color:#244B69 !important;font:600 11.5px/1 'Cairo',sans-serif !important;display:grid !important;
   place-items:center !important;box-shadow:none !important;z-index:81 !important}
-/* bottom RIGHT of the page, in the paper margin: the play button at the corner and the
-   gear beside it, both on the physical right whatever the text direction */
-#mih-ab-fab{right:10px !important;left:auto !important}
-#mih-ab-set{right:52px !important;left:auto !important;font-size:15px !important}
 #mih-ab-fab[data-run="1"]{border-color:#B08D4F !important;color:#8A6A2F !important;
   background:rgba(255,250,240,.95) !important}
-/* while the mushaf menu is open its own rows do the work, so the two buttons step aside */
-body:has(#mvi-dw.on) #mih-ab-fab,body:has(#mvi-dw.on) #mih-ab-set,body:has(#mvi-dw.on) #mih-ab-panel{display:none !important}
+/* the icon lives in the plate's own margin, so it belongs to the page view only */
+body:not(:has(#mvi[data-mode="page"])) #mih-ab-fab{display:none !important}
 /* the setting is a small quiet card in the same margin, never over the script */
 #mih-ab-panel{position:fixed !important;inset-inline-end:10px !important;inset-inline-start:auto !important;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 50px) !important;top:auto !important;
+  top:calc(env(safe-area-inset-top,0px) + 44px) !important;bottom:auto !important;
   padding:6px 8px !important;border-radius:12px !important;background:rgba(255,255,255,.97) !important;
   border:1px solid rgba(36,75,105,.22) !important;box-shadow:0 6px 18px rgba(6,14,24,.14) !important;
   font-size:12px !important;z-index:81 !important}
@@ -4208,18 +4185,10 @@ body:has(#mvi-dw.on) #mih-ab-fab,body:has(#mvi-dw.on) #mih-ab-set,body:has(#mvi-
 #mvi .mvi-sel-band{position:absolute !important;display:block !important;pointer-events:none !important;
   background:rgba(226,203,152,.26) !important;border-radius:5px !important}
 </style>
-<style id="mih-home-clean">
-/* 21 Dec: «خلي الرئيسيه ريقه وشيل وردك اليومي منها» - the wird card leaves the home screen and
-   the blocks that stay get room. The wird itself is untouched: it opens from الأذكار as before. */
-#app .mih-ten, .view .card.mih-ten { display:none !important; }
-#app #home-quick { margin-top:18px !important; }
-#app .view > .section-head { margin-top:24px !important; }
-#app .view > .card { margin-bottom:14px; }
-</style>
 <style id="mih-page-fill">
-/* page view: the plate is drawn at the same fill as the vertical view (0.858 of the screen
-   width), so its own printed frame rule lands on the page edge and closes the box band to
-   band, exactly as in رأسي. Only the sliced ornament outside that rule is cropped. */
+/* page view: the plate is drawn 25% wider than the screen, so 10% of its width goes off
+   each edge and its height fills what is left of the screen. Only the ornament border is
+   cropped: the text block of every page starts inside 10% (page 3, the tightest, at 10.4%). */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{
   max-width:none !important;max-height:none !important;
   width:var(--mvi-pagew, auto) !important;height:auto !important}
@@ -4355,8 +4324,6 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   else start();
 })();
 </script>
-<script src="ten.js?v=5637a66e" defer></script>
-<script src="ten2.js?v=5637a66e" defer></script>
 </body>
 
 
