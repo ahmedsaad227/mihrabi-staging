@@ -17036,6 +17036,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'hajj' && MIH.views.hajj) { view = 'hajj'; html = MIH.views.hajj(parts.slice(1)); }
     else if (parts[0] === 'sadaqat') { view = 'sadaqat'; html = MIH.views.sadaqat(); }
     else if (parts[0] === 'imsakiyya') { view = 'imsakiyya'; html = MIH.views.imsakiyya(); }
+    else if (parts[0] === 'hajj' && MIH.views.hajj) { view = 'hajj'; html = MIH.views.hajj(parts.slice(1)); }
     else if (parts[0] === 'progress') { view = 'progress'; html = MIH.views.progress(); }
     else if (parts[0] === 'fiqh') { view = 'fiqh'; html = MIH.views.fiqhOld(); }
     else if (parts[0] === 'mawarith') { view = 'mawarith'; html = MIH.views.mawarith(); }
@@ -25993,3 +25994,638 @@ window.MP_NOFIT = 1;
   window.addEventListener('load', function () { setTimeout(paint, 1200); });
 })();
 
+/* views-hajj.js: the Hajj & Umrah section, restored from build 21/12 (bbac0b1) */
+(function () {
+  'use strict';
+  var MIH = window.MIH; if (!MIH) return;
+  var esc = MIH.esc;
+  function ar() { return MIH.isAr(); }
+  function L(a, e) { return ar() ? a : e; }
+  function S() {
+    var h = MIH.state.hajj;
+    if (!h || typeof h !== 'object') h = MIH.state.hajj = {};
+    if (!h.done) h.done = {};
+    if (!h.tawaf) h.tawaf = 0;
+    if (!h.sai) h.sai = 0;
+    if (!h.check) h.check = {};
+    if (!h.custom) h.custom = [];
+    if (!h.contacts) h.contacts = [];
+    if (!h.quiz) h.quiz = { best: 0, last: 0 };
+    if (!h.trip) h.trip = 'umrah';
+    if (!h.log) h.log = [];
+    return h;
+  }
+  function save() { try { MIH.save(); } catch (e) { } }
+
+  /* ---------- data readers ---------- */
+  function verse(s, a) {
+    var q = (MIH.quran && MIH.quran.a) ? MIH.quran.a : [];
+    for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return { ar: q[i][0], en: q[i][3] || '' }; }
+    return null;
+  }
+  function surahName(s) { var l = (MIH.quran && MIH.quran.s) ? MIH.quran.s : []; return l[s - 1] ? l[s - 1][0] : ''; }
+  var _hp = null;
+  function hajjPassages() {
+    if (_hp) return _hp;
+    var m = window.MIH_MINHAJ || { passages: [] };
+    _hp = (m.passages || []).filter(function (p) { return p.b === 7; });
+    return _hp;
+  }
+  /* find a passage by a phrase that is in it, plus the following n passages */
+  function passage(kw, more) {
+    var P = hajjPassages(), out = [];
+    for (var i = 0; i < P.length; i++) {
+      if (P[i].t.indexOf(kw) >= 0) { for (var k = 0; k <= (more || 0) && P[i + k]; k++) out.push(P[i + k]); break; }
+    }
+    return out;
+  }
+  function clean(t) { return String(t || '').replace(/\|/g, '').replace(/\s*&\s*/g, ' \u2014 ').replace(/\s+/g, ' ').trim(); }
+  function bare(t) { return String(t || '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim(); }
+  function pgNum(n) { return ar() ? String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(n); }
+
+  /* ---------- content blocks ---------- */
+  function verseBlock(refs) {
+    var rows = refs.map(function (r) {
+      var v = verse(r[0], r[1]); if (!v) return '';
+      var en = (!ar() && v.en) ? '<div class="hj-en" dir="ltr">' + esc(v.en) + '</div>' : '';
+      return '<div class="hj-verse"><div class="hj-ayah" lang="ar" dir="rtl">' + esc(v.ar) + '</div>' + en +
+        '<div class="hj-ref">' + esc(surahName(r[0])) + ' <span dir="ltr" style="unicode-bidi:isolate">' + r[0] + ':' + r[1] + '</span></div></div>';
+    }).join('');
+    if (!rows) return '';
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('من القرآن', 'From the Quran')) + '</h2>' + rows +
+      '<div class="hj-src">' + esc(L('نص المصحف من مشروع تنزيل (tanzil.net)', 'Quran text: Tanzil project (tanzil.net)')) + '</div></div>';
+  }
+  function dhikrBlock(ids) {
+    var A = window.MIH_AZKAR || [], SRC = window.MIH_AZKAR_SRC || {};
+    var rows = ids.map(function (ci) {
+      var ch = A[ci]; if (!ch) return '';
+      var items = (ch.i || []).map(function (it, k) {
+        var src = SRC[ci + ':' + k];
+        return '<div class="hj-dhikr" lang="ar" dir="rtl">' + esc(bare(it.t)) + '</div>' +
+          '<div class="hj-src">' + (src ? esc(L('المصدر: ', 'Source: ') + src) :
+            esc(L('المصدر: لا يوجد توثيق لهذا الذكر في بيانات التطبيق، ولم نكتب له مصدرا.', 'Source: this dhikr has no citation in the app data, and none was written for it.'))) + '</div>';
+      }).join('');
+      return '<div class="hj-dh"><div class="hj-dh-t">' + esc(ch.n) + '</div>' + items +
+        '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/azkar/' + ci + '">' + esc(L('افتحه في الأذكار', 'Open in Adhkar')) + '</button></div>';
+    }).join('');
+    if (!rows) return '';
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('الذكر المأثور', 'Transmitted dhikr')) + '</h2>' + rows +
+      '<div class="hj-src">' + esc(L('حصن المسلم لسعيد بن علي بن وهف القحطاني، من أذكار التطبيق', 'Hisn al-Muslim (Sa\u2019id al-Qahtani), from the app\u2019s Adhkar')) + '</div></div>';
+  }
+  function minhajBlock(list, title) {
+    var ps = [];
+    list.forEach(function (k) { ps = ps.concat(passage(k[0], k[1])); });
+    var seen = {}; ps = ps.filter(function (p) { var key = p.p + ':' + p.t.slice(0, 30); if (seen[key]) return false; seen[key] = 1; return true; });
+    if (!ps.length) return '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(title || L('من نص المنهاج', 'From Minhaj')) + '</h2><p class="hj-note">' +
+      esc(L('لم يتوفر نص مصدره في بيانات التطبيق لهذه الخطوة.', 'No source text for this step is in the app data.')) + '</p></div>';
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(title || L('من نص المنهاج (فقه شافعي)', 'From Minhaj at-Talibin (Shafi\u2019i fiqh)')) + '</h2>' +
+      ps.map(function (p) {
+        return '<div class="hj-mn" lang="ar" dir="rtl">' + esc(clean(p.t)) + '</div><div class="hj-src">' +
+          esc(L('منهاج الطالبين للنووي، كتاب الحج، صفحة ' + pgNum(p.p) + ' من نسخة التطبيق', 'Minhaj at-Talibin (al-Nawawi), Book of Hajj, page ' + p.p + ' of the app\u2019s copy')) + '</div>';
+      }).join('') +
+      '<div class="hj-note">' + esc(L('النص غير مشكل ومقسم بحسب الصفحات، فقد يبدأ أو ينتهي في منتصف جملة. هذا مذهب الشافعي فقط، واختلاف المذاهب لم يضف بعد.',
+        'The text is unvocalised and split by page, so it can start or end mid-sentence. This is the Shafi\u2019i school only; other schools are not added yet.')) + '</div></div>';
+  }
+  function missingBlock(lines) {
+    if (!lines || !lines.length) return '';
+    return '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(L('لم يضف بعد', 'Not added yet')) + '</h2>' +
+      lines.map(function (x) { return '<p class="hj-note">' + esc(ar() ? x[0] : x[1]) + '</p>'; }).join('') + '</div>';
+  }
+
+  /* ---------- steps (names and order only) ---------- */
+  var UMRAH = [
+    { id: 'u1', ar: 'الإحرام والنية والتلبية', en: 'Ihram, intention and talbiyah',
+      verses: [[2, 196]], dhikr: [114], mn: [['فصل المحرم ينوي ويلبي', 1]], rukn: true,
+      miss: [['حديث يبين أحكام الإحرام بنصه: يحتاج مصدرا مرخصا ومراجعة.', 'A hadith text for the ihram rules: needs a licensed source and review.']] },
+    { id: 'u2', ar: 'الطواف بالبيت', en: 'Tawaf around the Kaaba',
+      verses: [[22, 29], [2, 125]], dhikr: [115, 116], mn: [['للطواف بأنواعه', 1]], rukn: true, counter: 'tawaf', miss: [] },
+    { id: 'u3', ar: 'السعي بين الصفا والمروة', en: 'Sa\u2019i between Safa and Marwa',
+      verses: [[2, 158]], dhikr: [117], mn: [['يبدأ بالصفا', 0]], rukn: true, counter: 'sai', miss: [] },
+    { id: 'u4', ar: 'الحلق أو التقصير', en: 'Shaving or shortening the hair',
+      verses: [[48, 27]], dhikr: [], mn: [['ثم يحلق أو يقصر', 0]], rukn: 'cond',
+      miss: [['لا يوجد ذكر مأثور مخصوص لهذه الخطوة في بيانات التطبيق.', 'No specific transmitted dhikr for this step is in the app data.']] }
+  ];
+  var HAJJ = [
+    { id: 'h0', ar: 'قبل الإحرام: الاستطاعة والميقات', en: 'Before ihram: ability and the miqat',
+      verses: [[3, 97], [2, 197], [22, 27]], dhikr: [], mn: [['هو فرض وكذا العمرة', 0], ['نفقتهم مدة ذهابه', 1], ['أول الميقات', 0]], miss: [] },
+    { id: 'h1', ar: 'الإحرام والتلبية', en: 'Ihram and talbiyah',
+      verses: [[2, 196]], dhikr: [114], mn: [['فصل المحرم ينوي ويلبي', 1]], rukn: true, miss: [] },
+    { id: 'h2', ar: 'منى وعرفة', en: 'Mina and Arafah',
+      verses: [[2, 198], [2, 199]], dhikr: [118], mn: [['يستحب للإمام أو منصوبه', 1]], rukn: true,
+      miss: [['حديث الوقوف بعرفة بنصه: يحتاج مصدرا مرخصا ومراجعة.', 'The hadith on standing at Arafah: needs a licensed source and review.']] },
+    { id: 'h3', ar: 'مزدلفة والمشعر الحرام', en: 'Muzdalifah and al-Mash\u2019ar al-Haram',
+      verses: [[2, 198]], dhikr: [119], mn: [['ويبيتون بمزدلفة', 0]], miss: [] },
+    { id: 'h4', ar: 'يوم النحر: الرمي والذبح والحلق وطواف الركن', en: 'Day of Nahr: stoning, sacrifice, hair and tawaf',
+      verses: [[22, 28], [22, 29], [22, 36]], dhikr: [120, 115, 116], mn: [['ويبيتون بمزدلفة', 1]], counter: 'tawaf', miss: [] },
+    { id: 'h5', ar: 'أيام التشريق: المبيت بمنى ورمي الجمرات', en: 'Days of Tashriq: staying at Mina and stoning',
+      verses: [[2, 203]], dhikr: [120], mn: [['إذا عاد إلى منى بات', 0]], miss: [] },
+    { id: 'h6', ar: 'طواف الوداع وما بعد الحج', en: 'Farewell tawaf and after Hajj',
+      verses: [[2, 200]], dhikr: [], mn: [['وداع فعاد قبل مسافة القصر', 0]],
+      miss: [['لا يوجد ذكر مأثور مخصوص لهذه الخطوة في بيانات التطبيق.', 'No specific transmitted dhikr for this step is in the app data.']] }
+  ];
+  function allSteps() { return UMRAH.concat(HAJJ); }
+  function stepById(id) { var a = allSteps(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function stepName(s) { return ar() ? s.ar : s.en; }
+
+  /* ---------- shell ---------- */
+  function head(title, sub, back) {
+    return '<div class="section-head hj-head"><div><h1 class="h1">' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div></div>' +
+      '<div class="hj-nav"><button class="chip" data-action="nav" data-to="' + (back || '#/hajj') + '">' + esc(back === '#/more' ? L('المزيد', 'More') : L('رجوع', 'Back')) + '</button></div>';
+  }
+  function disclaimer() {
+    return '<div class="hj-disc" role="note">' + esc(L('كل نص هنا مأخوذ من مصدر مسمى يظهر معه (القرآن من بيانات التطبيق، حصن المسلم، منهاج الطالبين، الموسوعة الفقهية الكويتية). ما لا مصدر له يكتب أنه بلا مصدر. للفتوى في حالتك اسأل عالما تثق به.',
+      'Each text here comes from a named source shown with it (Quran from the app data, Hisn al-Muslim, Minhaj al-Talibin, the Kuwaiti Fiqh Encyclopedia). Anything without a source says so. For a ruling on your own case, ask a scholar you trust.')) + '</div>';
+  }
+  function progressOf(list) { var d = S().done, n = 0; list.forEach(function (s) { if (d[s.id]) n++; }); return n; }
+  function bar(n, t) {
+    return '<div class="hj-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t + '" aria-valuenow="' + n + '"><span style="width:' + Math.round(n / t * 100) + '%"></span></div>';
+  }
+  function row(to, title, sub, badge) {
+    return '<button class="row hj-row" data-action="nav" data-to="' + to + '"><span class="row-main"><span class="row-title">' + esc(title) + '</span>' +
+      (sub ? '<span class="row-sub">' + esc(sub) + '</span>' : '') + '</span>' + (badge ? '<span class="badge badge-green">' + esc(badge) + '</span>' : '') +
+      '<svg class="chev"><use href="#i-chev"/></svg></button>';
+  }
+
+  /* ---------- screens ---------- */
+  function vHome() {
+    var h = S(), u = progressOf(UMRAH), hj = progressOf(HAJJ), last = h.last && stepById(h.last);
+    var resume = '';
+    if (last) resume = '<div class="card hj-card hj-resume"><div class="hj-h">' + esc(L('أكمل من حيث وقفت', 'Continue where you stopped')) + '</div>' +
+      '<div class="hj-resume-t">' + esc(stepName(last)) + '</div>' +
+      '<button class="btn" data-action="nav" data-to="#/hajj/step/' + last.id + '">' + esc(L('أكمل', 'Continue')) + '</button></div>';
+    return '<div class="view hj">' + head(L('الحج والعمرة', 'Hajj & Umrah'), L('مرشد خطوة بخطوة من نصوص موثقة', 'A step-by-step guide from sourced texts'), '#/more') +
+      resume + disclaimer() +
+      '<div class="section-head"><h2 class="h2">' + esc(L('الرحلة', 'The journey')) + '</h2></div>' +
+      row('#/hajj/umrah', L('العمرة', 'Umrah'), L('أربع مراحل بالترتيب', 'Four stages in order'), pgNum(u) + '/' + pgNum(UMRAH.length)) +
+      row('#/hajj/hajj', L('الحج', 'Hajj'), L('من الميقات إلى طواف الوداع', 'From the miqat to the farewell tawaf'), pgNum(hj) + '/' + pgNum(HAJJ.length)) +
+      row('#/hajj/prep', L('الاستعداد والإحرام', 'Preparation and ihram'), '') +
+      '<div class="section-head"><h2 class="h2">' + esc(L('أدوات', 'Tools')) + '</h2></div>' +
+      row('#/hajj/counter', L('عداد الطواف والسعي', 'Tawaf and sa\u2019i counter'), L('سبعة أشواط لكل منهما', 'Seven rounds each')) +
+      row('#/hajj/duas', L('الأدعية والأذكار الموثقة', 'Documented duas and dhikr'), '') +
+      row('#/hajj/map', L('مخطط المشاعر المقدسة', 'The holy sites, in order'), '') +
+      row('#/hajj/rulings', L('الأحكام ومحظورات الإحرام والفدية', 'Rulings, ihram prohibitions, fidyah'), '') +
+      row('#/hajj/learn', L('دروس واختبار', 'Lessons and quiz'), '') +
+      row('#/hajj/trip', L('رحلتي: التجهيزات والطوارئ', 'My trip: checklist and emergency'), '') +
+      row('#/hajj/log', L('سجلي: حجاتي وعمري', 'My record: Hajj and Umrah history'), '') +
+      '<div class="footer-note">' + esc(L('محفوظ على جهازك فقط. يعمل بدون إنترنت.', 'Saved on this device only. Works offline.')) + '</div></div>';
+  }
+  function stepRows(list, kind) {
+    var d = S().done;
+    return list.map(function (s, i) {
+      var on = !!d[s.id];
+      return '<button class="row hj-row' + (on ? ' hj-done' : '') + '" data-action="nav" data-to="#/hajj/step/' + s.id + '">' +
+        '<span class="hj-num" aria-hidden="true">' + (on ? '\u2713' : pgNum(i + 1)) + '</span>' +
+        '<span class="row-main"><span class="row-title">' + esc(stepName(s)) + '</span>' +
+        '<span class="row-sub">' + esc(on ? L('تمت', 'Done') : L('لم تتم بعد', 'Not done yet')) + '</span></span>' +
+        '<svg class="chev"><use href="#i-chev"/></svg></button>';
+    }).join('');
+  }
+  function vUmrah() {
+    var n = progressOf(UMRAH);
+    return '<div class="view hj">' + head(L('العمرة', 'Umrah'), L('المراحل بالترتيب', 'The stages in order')) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('تقدمك', 'Your progress')) + ': ' + pgNum(n) + ' / ' + pgNum(UMRAH.length) + '</div>' + bar(n, UMRAH.length) + '</div>' +
+      stepRows(UMRAH) + disclaimer() + '</div>';
+  }
+  function vHajj() {
+    var n = progressOf(HAJJ);
+    return '<div class="view hj">' + head(L('الحج', 'Hajj'), L('من الميقات إلى طواف الوداع', 'From the miqat to the farewell tawaf')) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('تقدمك', 'Your progress')) + ': ' + pgNum(n) + ' / ' + pgNum(HAJJ.length) + '</div>' + bar(n, HAJJ.length) + '</div>' +
+      stepRows(HAJJ) +
+      '<div class="section-head"><h2 class="h2">' + esc(L('أنواع النسك: الإفراد والقران والتمتع', 'The three ways: ifrad, qiran, tamattu\u2019')) + '</h2></div>' +
+      minhajBlock([['أركان الحج خمسة', 0]], L('الأنواع والأركان بنص المنهاج', 'Types and pillars in the Minhaj text')) + disclaimer() + '</div>';
+  }
+  function ruknTag(s) {
+    if (!s.rukn) return '';
+    var t = s.rukn === 'cond' ? L('ركن إذا جعل الحلق نسكا (المنهاج، ص٤٢)', 'A pillar if shaving is counted as a rite (Minhaj, p.42)')
+      : L('من أركان الحج الخمسة عند الشافعية (المنهاج، ص٤٢)', 'One of the five pillars of Hajj in the Shafi\u2019i school (Minhaj, p.42)');
+    return '<div class="hj-tag">' + esc(t) + '</div>';
+  }
+  function vStep(id) {
+    var s = stepById(id); if (!s) return vHome();
+    var h = S(); h.last = id; save();
+    var list = (UMRAH.indexOf(s) >= 0) ? UMRAH : HAJJ, i = list.indexOf(s), on = !!h.done[id];
+    var back = list === UMRAH ? '#/hajj/umrah' : '#/hajj/hajj';
+    var counter = s.counter ? '<button class="btn hj-wide" data-action="nav" data-to="#/hajj/counter/' + s.counter + '">' + esc(s.counter === 'tawaf' ? L('افتح عداد الطواف', 'Open the tawaf counter') : L('افتح عداد السعي', 'Open the sa\u2019i counter')) + '</button>' : '';
+    return '<div class="view hj">' + head(stepName(s), L('الخطوة ' + pgNum(i + 1) + ' من ' + pgNum(list.length), 'Step ' + (i + 1) + ' of ' + list.length), back) +
+      ruknTag(s) + counter +
+      verseBlock(s.verses) + dhikrBlock(s.dhikr) + minhajBlock(s.mn) + missingBlock(s.miss) +
+      '<button class="btn hj-wide' + (on ? ' btn-ghost' : '') + '" data-hj="done" data-id="' + id + '" aria-pressed="' + on + '">' + esc(on ? L('تمت. اضغط للتراجع', 'Done. Tap to undo') : L('تمت هذه الخطوة', 'Mark this step done')) + '</button>' +
+      '<div class="hj-pn">' + (i > 0 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i - 1].id + '">' + esc(L('السابقة', 'Previous')) + '</button>' : '<span></span>') +
+      (i < list.length - 1 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i + 1].id + '">' + esc(L('التالية', 'Next')) + '</button>' : '') + '</div></div>';
+  }
+  function vPrep() {
+    var C = CHECK_ITEMS.length, h = S(), n = 0; CHECK_ITEMS.forEach(function (c) { if (h.check[c.id]) n++; });
+    return '<div class="view hj">' + head(L('الاستعداد والإحرام', 'Preparation and ihram')) +
+      verseBlock([[3, 97], [2, 196], [2, 197]]) +
+      minhajBlock([['هو فرض وكذا العمرة', 0], ['نفقتهم مدة ذهابه', 1], ['أول الميقات', 0], ['فصل المحرم ينوي ويلبي', 1]], L('من نص المنهاج: الشروط والميقات والإحرام', 'From the Minhaj: conditions, miqat and ihram')) +
+      dhikrBlock([114]) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('قائمة التجهيزات', 'Packing checklist')) + ': ' + pgNum(n) + ' / ' + pgNum(C) + '</div>' + bar(n, C) +
+      '<button class="btn btn-sm" data-action="nav" data-to="#/hajj/trip">' + esc(L('افتح القائمة', 'Open the checklist')) + '</button></div>' + disclaimer() + '</div>';
+  }
+
+  /* ---------- counter ---------- */
+  function counterKind(k) { return k === 'sai' ? 'sai' : 'tawaf'; }
+  function counterBody(kind) {
+    var h = S(), n = h[kind === 'sai' ? 'sai' : 'tawaf'] || 0, done = n >= 7, isSai = kind === 'sai';
+    var dir = '';
+    if (isSai) {
+      if (done) dir = L('انتهى السعي عند المروة', 'Sa\u2019i ends at Marwa');
+      else dir = (n % 2 === 0) ? L('الشوط التالي: من الصفا إلى المروة', 'Next: from Safa to Marwa') : L('الشوط التالي: من المروة إلى الصفا', 'Next: from Marwa to Safa');
+    }
+    var big = done ? L('أتممت سبعة أشواط', 'Seven rounds complete') : L('الشوط ' + pgNum(n + 1) + ' من ٧', 'Round ' + (n + 1) + ' of 7');
+    return '<div class="hj-cnt" id="hj-cnt" data-kind="' + kind + '">' +
+      '<div class="hj-cnt-n" aria-hidden="true">' + pgNum(n) + '</div>' +
+      '<div class="hj-cnt-l" role="status" aria-live="polite">' + esc(big) + '</div>' +
+      (dir ? '<div class="hj-cnt-d">' + esc(dir) + '</div>' : '') +
+      '<div class="hj-dots" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<span class="' + (i < n ? 'on' : '') + '"></span>'; }).join('') + '</div>' +
+      '<button class="hj-tap" dir="ltr" data-hj="tap" data-kind="' + kind + '"' + (done ? ' disabled' : '') + ' aria-label="' + esc(isSai ? L('أضف شوطا للسعي', 'Add a sa\u2019i round') : L('أضف شوطا للطواف', 'Add a tawaf round')) + '">' +
+      esc(done ? '\u2713' : '+1') + '</button>' +
+      '<div class="hj-cnt-a"><button class="btn btn-ghost" data-hj="undo" data-kind="' + kind + '"' + (n ? '' : ' disabled') + '>' + esc(L('تراجع عن شوط', 'Undo a round')) + '</button>' +
+      '<button class="btn btn-ghost" data-hj="reset" data-kind="' + kind + '"' + (n ? '' : ' disabled') + '>' + esc(L('إعادة من الصفر', 'Start over')) + '</button></div></div>';
+  }
+  function vCounter(kind) {
+    kind = counterKind(kind);
+    var step = kind === 'sai' ? 'u3' : 'u2';
+    var src = kind === 'sai' ? [['يبدأ بالصفا', 0]] : [['للطواف بأنواعه', 0]];
+    return '<div class="view hj">' + head(L('عداد الطواف والسعي', 'Tawaf and sa\u2019i counter')) +
+      '<div class="hj-tabs" role="tablist"><button class="chip' + (kind === 'tawaf' ? ' on' : '') + '" role="tab" aria-selected="' + (kind === 'tawaf') + '" data-action="nav" data-to="#/hajj/counter/tawaf">' + esc(L('الطواف', 'Tawaf')) + '</button>' +
+      '<button class="chip' + (kind === 'sai' ? ' on' : '') + '" role="tab" aria-selected="' + (kind === 'sai') + '" data-action="nav" data-to="#/hajj/counter/sai">' + esc(L('السعي', 'Sa\u2019i')) + '</button></div>' +
+      '<div class="card hj-card">' + counterBody(kind) + '</div>' +
+      '<div class="hj-note">' + esc(L('عدد الأشواط سبعة بنص المنهاج (ص٤٠). العداد أداة تذكير وليس بديلا عن انتباهك. التطبيق لا يعرف مكانك ولا يستخدم الموقع.',
+        'Seven rounds is the Minhaj text (p.40). The counter is a memory aid, not a replacement for your attention. The app does not know where you are and does not use location.')) + '</div>' +
+      minhajBlock(src) +
+      '<button class="btn btn-ghost hj-wide" data-action="nav" data-to="#/hajj/step/' + step + '">' + esc(L('افتح خطوة ', 'Open step ') + stepName(stepById(step))) + '</button></div>';
+  }
+  function counterTap(kind, delta) {
+    var h = S(), key = kind === 'sai' ? 'sai' : 'tawaf', n = h[key] || 0;
+    if (delta === 'reset') n = 0; else n = Math.max(0, Math.min(7, n + delta));
+    h[key] = n;
+    if (n === 7) { h.done[kind === 'sai' ? 'u3' : 'u2'] = Date.now(); }
+    if (delta !== 'reset' && delta < 0 && n < 7) { /* undo past the end does not un-mark a step the user marked by hand */ }
+    save();
+    var host = document.getElementById('hj-cnt');
+    if (host) { var tmp = document.createElement('div'); tmp.innerHTML = counterBody(kind); host.parentNode.replaceChild(tmp.firstChild, host); }
+    if (delta === 1) { try { MIH.azHaptic && MIH.azHaptic(n === 7 ? 3 : 1); } catch (e) { } }
+  }
+
+  /* ---------- duas ---------- */
+  function secH(t) { return '<div class="section-head"><h2 class="h2">' + esc(t) + '</h2></div>'; }
+  function vDuas() {
+    return '<div class="view hj">' + head(L('الأدعية والأذكار الموثقة', 'Documented duas and dhikr')) +
+      secH(L('الإحرام والتلبية', 'Ihram and the talbiyah')) + dhikrBlock([114]) +
+      secH(L('الطواف: الركن اليماني والحجر الأسود', 'Tawaf: the Black Stone and the Yemeni Corner')) + dhikrBlock([115, 116]) +
+      secH(L('الصفا والمروة', 'Safa and Marwa')) + dhikrBlock([117]) + verseBlock([[2, 158]]) +
+      secH(L('يوم عرفة', 'The Day of Arafah')) + dhikrBlock([118]) +
+      secH(L('مزدلفة والمشعر الحرام', 'Muzdalifah and al-Mash\u2019ar al-Haram')) + dhikrBlock([119]) +
+      secH(L('منى ورمي الجمرات', 'Mina and the stoning')) + dhikrBlock([120]) +
+      secH(L('الأضحية وطواف الوداع', 'The sacrifice and the farewell tawaf')) +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('لا يوجد في حصن المسلم (بيانات التطبيق) باب خاص بذكر الذبح أو طواف الوداع، ولم نكتب لهما دعاء. أحكامهما بنص المنهاج في شاشة الأحكام والخطوات، وتجد أدعية القرآن العامة أدناه.', 'Hisn al-Muslim (the app data) has no chapter specific to the sacrifice or the farewell tawaf, and we wrote none. Their rulings are in the Minhaj text on the rulings and step screens; general Quranic duas are below.')) + '</p></div>' +
+      secH(L('أدعية قرآنية عامة للحاج', 'General Quranic duas for a pilgrim')) +
+      verseBlock([[2, 201], [2, 127], [2, 128], [2, 286], [3, 8], [3, 147], [7, 23], [14, 40], [14, 41], [25, 74]]) +
+      '<div class="hj-note">' + esc(L('الأذكار من حصن المسلم بمصادرها كما في بيانات التطبيق، والآيات تقرأ من المصحف نفسه. لم نكتب دعاء من عندنا ولم ننسب شيئا بلا مصدر. هذه الآيات أدعية عامة ولم نربطها نحن بمنسك بعينه.', 'Dhikr is from Hisn al-Muslim with its citations from the app data; verses are read from the mushaf itself. Nothing was written by us or attributed without a source. These verses are general duas; we did not tie them to a specific rite.')) + '</div></div>';
+  }
+
+  /* ---------- map (schematic) ---------- */
+  var SITES = [
+    { ar: 'مكة المكرمة', en: 'Makkah', d: L('الإحرام والطواف والسعي', 'Ihram, tawaf, sa\u2019i') },
+    { ar: 'منى', en: 'Mina', d: '' },
+    { ar: 'عرفة', en: 'Arafah', d: '' },
+    { ar: 'مزدلفة', en: 'Muzdalifah', d: '' },
+    { ar: 'منى', en: 'Mina', d: '' },
+    { ar: 'مكة المكرمة', en: 'Makkah', d: '' }
+  ];
+  /* real coordinates from OpenStreetMap (ODbL), fetched once via Nominatim; plotted to scale, no tiles, no network at runtime */
+  var GEO = [
+    ['المسجد الحرام', 'Masjid al-Haram', 21.4245589, 39.8248709, 'relation 1472531'],
+    ['جسر الجمرات', 'Jamarat Bridge', 21.4207751, 39.8731563, 'way 440922995'],
+    ['منى', 'Mina', 21.4153556, 39.8925058, 'node 7758270150'],
+    ['مزدلفة', 'Muzdalifah', 21.3863464, 39.9151466, 'node 4543956102'],
+    ['مسجد نمرة', 'Masjid Namirah', 21.3529622, 39.9662966, 'way 112317307'],
+    ['جبل عرفات', 'Jabal Arafat', 21.3547998, 39.9841015, 'node 1236463804']
+  ];
+  function hav(a, b) { var R = 6371, r = Math.PI / 180, dl = (b[2] - a[2]) * r, dn = (b[3] - a[3]) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  function geoMap() {
+    var W = 340, H = 230, pad = 28, la0 = 21.34, la1 = 21.44, lo0 = 39.81, lo1 = 39.995, k = Math.cos(21.39 * Math.PI / 180);
+    var sx = (W - 2 * pad) / ((lo1 - lo0) * k), sy = (H - 2 * pad) / (la1 - la0), sc = Math.min(sx, sy);
+    function X(lo) { return pad + (lo - lo0) * k * sc; } function Y(la) { return H - pad - (la - la0) * sc; }
+    var pts = GEO.map(function (g, i) {
+      var x = X(g[3]), y = Y(g[2]);
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="10" fill="var(--hjA,#C9A24A)" stroke="var(--hjT,#fff)" stroke-width="1.5"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" font-size="13" font-weight="700" fill="var(--hjT,#fff)" text-anchor="middle">' + (i + 1) + '</text>';
+    }).join('');
+    var legend = GEO.map(function (g, i) { return '<div class="hj-ck"><span class="hj-site-n" aria-hidden="true">' + pgNum(i + 1) + '</span><span class="hj-ck-t"><b>' + esc(L(g[0], g[1])) + '</b></span></div>'; }).join('');
+    var line = GEO.map(function (g) { return X(g[3]).toFixed(1) + ',' + Y(g[2]).toFixed(1); }).join(' ');
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(L('خريطة بمقياس للمشاعر المقدسة', 'Scaled map of the holy sites')) + '"><polyline points="' + line + '" fill="none" stroke="var(--hjT,#fff)" stroke-opacity=".35" stroke-dasharray="4 4"/>' + pts + '</svg>' + legend;
+    var km = [[0, 2, L('المسجد الحرام إلى منى', 'Masjid al-Haram to Mina')], [2, 3, L('منى إلى مزدلفة', 'Mina to Muzdalifah')], [3, 5, L('مزدلفة إلى جبل عرفات', 'Muzdalifah to Jabal Arafat')]].map(function (r) {
+      return '<div class="hj-ck"><span class="hj-ck-t">' + esc(r[2]) + ': <b>' + pgNum(hav(GEO[r[0]], GEO[r[1]]).toFixed(1)) + ' ' + esc(L('كم (خط مستقيم)', 'km (straight line)')) + '</b></span></div>';
+    }).join('');
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('خريطة المشاعر بمقياس', 'Scaled map of the sites')) + '</h2>' + svg + km +
+      '<p class="hj-note">' + esc(L('المواقع إحداثيات حقيقية من OpenStreetMap، محفوظة داخل التطبيق فتعمل بدون إنترنت. هذه خريطة نقاط وليست خرائط شوارع ولا للملاحة. الشمال للأعلى. التطبيق لا يطلب موقعك.', 'Positions are real coordinates from OpenStreetMap, stored inside the app, so they work offline. This is a point map, not a street map and not for navigation. North is up. The app does not ask for your location.')) + '</p>' +
+      '<p class="hj-note" dir="ltr">\u00a9 OpenStreetMap contributors, ODbL 1.0. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a><br>' + GEO.map(function (g) { return esc(g[1]) + ': ' + g[4]; }).join('; ') + '</p></div>';
+  }
+  function vMap() {
+    var names = ['مكة', 'منى', 'عرفة', 'مزدلفة', 'منى', 'مكة'], en = ['Makkah', 'Mina', 'Arafah', 'Muzdalifah', 'Mina', 'Makkah'];
+    var note = [
+      L('الإحرام وطواف القدوم', 'Ihram, arrival tawaf'),
+      L('المبيت ثم الخروج إلى عرفة', 'Overnight, then to Arafah'),
+      L('الوقوف إلى الغروب', 'Standing until sunset'),
+      L('المبيت والمشعر الحرام', 'The night and al-Mash\u2019ar al-Haram'),
+      L('الرمي والذبح والحلق، ثم أيام التشريق', 'Stoning, sacrifice, hair; then Tashriq'),
+      L('طواف الركن والوداع', 'The pillar tawaf and farewell')
+    ];
+    var rows = names.map(function (n, i) {
+      return '<li class="hj-site"><span class="hj-site-n" aria-hidden="true">' + pgNum(i + 1) + '</span><span><b>' + esc(ar() ? n : en[i]) + '</b><br><span class="hj-note">' + esc(note[i]) + '</span></span></li>';
+    }).join('');
+    return '<div class="view hj">' + head(L('مخطط المشاعر المقدسة', 'The holy sites, in order')) +
+      '<div class="card hj-card"><ol class="hj-sites">' + rows + '</ol></div>' +
+      geoMap() +
+      minhajBlock([['يستحب للإمام أو منصوبه', 1]], L('الترتيب بنص المنهاج', 'The order in the Minhaj text')) + '</div>';
+  }
+
+  /* ---------- rulings ---------- */
+  var SCH = [
+    ['الجمهور', 'Majority', 'أربعة أركان: الإحرام، الوقوف بعرفة، طواف الزيارة، السعي.', 'Four pillars: ihram, standing at Arafah, tawaf al-ziyarah, sa\u2019i.'],
+    ['الحنفية', 'Hanafi', 'ركنان: الوقوف بعرفة وطواف الزيارة. والإحرام شرط صحة عندهم.', 'Two pillars: standing at Arafah and tawaf al-ziyarah. Ihram is a condition of validity.'],
+    ['الشافعية', 'Shafi\u2019i', 'ست: الأربع المذكورة والحلق أو التقصير والترتيب بين معظم الأركان.', 'Six: the four above, plus shaving or trimming, and order between most pillars.']
+  ];
+  function schoolsCard() {
+    var rows = SCH.map(function (r) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L(r[0], r[1])) + '</b><br>' + esc(L(r[2], r[3])) + '</span></div>'; }).join('');
+    return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('أركان الحج بين المذاهب', 'Hajj pillars across schools')) + '</h2>' + rows +
+      '<p class="hj-note">' + esc(L('المصدر: الموسوعة الفقهية الكويتية، ج١٧ ص٤٩ (فقرة ٤٧). المالكية والحنابلة داخلون في قول الجمهور في هذا النص. الشافعية تعد الأركان خمسة في المنهاج المعروض أعلاه والستة هنا بإضافة الترتيب كما في الموسوعة. المصدر على الشاملة: shamela.ws/book/11430bu/10080', 'Source: Al-Mawsu\u2019a al-Fiqhiyya al-Kuwaitiyya, vol. 17 p. 49 (para. 47). In this text Maliki and Hanbali fall under the majority position. The Minhaj shown above counts five pillars for Shafi\u2019i; the encyclopedia\u2019s six adds order between pillars. Online: shamela.ws/book/11430bu/10080')) + '</p>' +
+      '<p class="hj-note">' + esc(L('باقي المسائل (محظورات الإحرام والفدية) معروضة على مذهب الشافعي فقط من المنهاج، لأن مقارنتها لم توثق بعد من مصدر.', 'Other topics (ihram prohibitions, fidyah) are shown for the Shafi\u2019i school only, from the Minhaj. No sourced comparison has been added for them yet.')) + '</p>' +
+      '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/fiqhbook">' + esc(L('الفقه الميسر في التطبيق', 'Al-Fiqh al-Muyassar in the app')) + '</button></div>';
+  }
+  function vRulings() {
+    return '<div class="view hj">' + head(L('الأحكام ومحظورات الإحرام والفدية', 'Rulings, ihram prohibitions, fidyah')) +
+      minhajBlock([['أركان الحج خمسة', 0]], L('أركان الحج والأنواع', 'Pillars and types')) +
+      minhajBlock([['باب محرمات الإحرام', 1], ['فدية الحلق', 0], ['أحصر', 0]], L('محظورات الإحرام والفدية والإحصار', 'Ihram prohibitions, fidyah and being prevented')) +
+      verseBlock([[2, 196], [2, 197], [5, 95]]) +
+      schoolsCard() +
+      disclaimer() + '</div>';
+  }
+
+  /* ---------- learn and quiz ---------- */
+  function Q() {
+    var A = window.MIH_AZKAR || [];
+    var nm = function (i) { return A[i] ? A[i].n : ''; };
+    var dq = function (txt, ci, src) { return { q: txt, a: nm(ci), pool: [114, 115, 116, 117, 118, 119, 120].filter(function (x) { return x !== ci; }).map(nm), src: src }; };
+    return [
+      dq('أي ذكر يقال عند الوقوف على الصفا والمروة؟', 117, 'حصن المسلم'),
+      dq('أي ذكر يقال يوم عرفة؟', 118, 'حصن المسلم'),
+      dq('أي ذكر يقال عند المشعر الحرام؟', 119, 'حصن المسلم'),
+      dq('أي ذكر يقال عند رمي الجمار؟', 120, 'حصن المسلم'),
+      dq('أي ذكر يقال بين الركن اليماني والحجر الأسود؟', 116, 'حصن المسلم'),
+      dq('أي ذكر يقال عند التلبية؟', 114, 'حصن المسلم'),
+      { q: 'كم عدد أشواط الطواف؟', a: 'سبعة', pool: ['ثلاثة', 'خمسة', 'عشرة'], src: 'منهاج الطالبين، كتاب الحج، ص٤٠' },
+      { q: 'كم عدد أشواط السعي؟', a: 'سبعة', pool: ['ثلاثة', 'خمسة', 'عشرة'], src: 'منهاج الطالبين، كتاب الحج، ص٤٠' },
+      { q: 'من أين يبدأ السعي؟', a: 'من الصفا', pool: ['من المروة', 'من الحجر الأسود', 'من منى'], src: 'منهاج الطالبين، كتاب الحج، ص٤٠' },
+      { q: 'كم عدد أركان الحج عند الشافعية بحسب المنهاج؟', a: 'خمسة', pool: ['ثلاثة', 'سبعة', 'عشرة'], src: 'منهاج الطالبين، كتاب الحج، ص٤٢' }
+    ];
+  }
+  var quiz = null;
+  function shuffle(arr, seed) {
+    var a = arr.slice(), s = seed || 1;
+    for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function vLearn() {
+    var h = S();
+    var lessons = allSteps().map(function (s) { return row('#/hajj/step/' + s.id, stepName(s), ''); }).join('');
+    return '<div class="view hj">' + head(L('دروس واختبار', 'Lessons and quiz')) +
+      '<div class="section-head"><h2 class="h2">' + esc(L('الدروس', 'Lessons')) + '</h2></div>' +
+      '<p class="hj-note">' + esc(L('كل خطوة درس: آيات وذكر ونص المنهاج بمصدره.', 'Each step is a lesson: verses, dhikr and the Minhaj text with its source.')) + '</p>' + lessons +
+      '<div class="section-head"><h2 class="h2">' + esc(L('اختبار', 'Quiz')) + '</h2></div>' +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('عشرة أسئلة، كل جواب معه مصدره. الأسئلة من حصن المسلم ومنهاج الطالبين فقط.', 'Ten questions, each answer with its source. From Hisn al-Muslim and the Minhaj only.')) + '</p>' +
+      '<div class="hj-h">' + esc(L('أفضل نتيجة', 'Best score')) + ': ' + pgNum(h.quiz.best || 0) + ' / ' + pgNum(10) + '</div>' +
+      '<button class="btn hj-wide" data-hj="quiz-start">' + esc(L('ابدأ الاختبار', 'Start the quiz')) + '</button></div></div>';
+  }
+  function quizHtml() {
+    var qs = quiz.qs, i = quiz.i;
+    if (i >= qs.length) {
+      var h = S(); h.quiz.last = quiz.score; if (quiz.score > (h.quiz.best || 0)) h.quiz.best = quiz.score; save();
+      return '<div class="hj-qbox"><div class="hj-h">' + esc(L('نتيجتك', 'Your score')) + ': ' + pgNum(quiz.score) + ' / ' + pgNum(qs.length) + '</div>' +
+        '<button class="btn hj-wide" data-hj="quiz-start">' + esc(L('أعد الاختبار', 'Try again')) + '</button>' +
+        '<button class="btn btn-ghost hj-wide" data-action="nav" data-to="#/hajj/learn">' + esc(L('رجوع', 'Back')) + '</button></div>';
+    }
+    var q = qs[i];
+    return '<div class="hj-qbox"><div class="hj-note">' + esc(L('السؤال ' + pgNum(i + 1) + ' من ' + pgNum(qs.length), 'Question ' + (i + 1) + ' of ' + qs.length)) + '</div>' +
+      '<div class="hj-qt" lang="ar" dir="rtl">' + esc(q.q) + '</div>' +
+      q.opts.map(function (o, k) {
+        var cls = 'btn btn-ghost hj-wide hj-opt';
+        if (quiz.ans !== null) { if (o === q.a) cls += ' hj-right'; else if (k === quiz.ans) cls += ' hj-wrong'; }
+        return '<button class="' + cls + '" data-hj="quiz-pick" data-k="' + k + '"' + (quiz.ans !== null ? ' disabled' : '') + ' lang="ar" dir="rtl">' + esc(o) + '</button>';
+      }).join('') +
+      (quiz.ans !== null ? '<div class="hj-src">' + esc(L('المصدر: ', 'Source: ') + q.src) + '</div><button class="btn hj-wide" data-hj="quiz-next">' + esc(i + 1 < qs.length ? L('التالي', 'Next') : L('النتيجة', 'Result')) + '</button>' : '') + '</div>';
+  }
+  function vQuiz() {
+    var qs = Q().filter(function (q) { return q.a; });
+    var seed = Date.now() % 9973;
+    quiz = { i: 0, score: 0, ans: null, qs: shuffle(qs, seed).map(function (q, n) {
+      var opts = shuffle([q.a].concat(shuffle(q.pool, seed + n).slice(0, 3)), seed + n * 7);
+      return { q: q.q, a: q.a, src: q.src, opts: opts };
+    }) };
+    return '<div class="view hj">' + head(L('اختبار', 'Quiz'), '', '#/hajj/learn') + '<div id="hj-quiz">' + quizHtml() + '</div></div>';
+  }
+  function quizPaint() { var h = document.getElementById('hj-quiz'); if (h && quiz) h.innerHTML = quizHtml(); }
+
+  /* ---------- AI ---------- */
+  var AIQ = [
+    ['ما أركان الحج عند الشافعية؟', 'What are the pillars of Hajj in the Shafi\u2019i school?'],
+    ['ما محظورات الإحرام؟', 'What is forbidden while in ihram?'],
+    ['كيف يكون الطواف والسعي في العمرة؟', 'How are tawaf and sa\u2019i done in Umrah?']
+  ];
+  function vAi() {
+    return '<div class="view hj">' + head(L('اسأل المساعد', 'Ask the Assistant')) +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('تقدر تسأل المساعد مباشرة من الشاشة اللي هتفتح، بنفس ضوابطه ومصادره. لا يقدم رأي قاطع من الذكاء الاصطناعي بلا سند. اقرأ المصدر المعروض مع كل جواب.',
+        'You can ask the assistant right away on the screen that opens, with the same rules and sources. The AI does not give a final ruling without a source. Read the source shown with each answer.')) + '</p>' +
+      '<button class="btn hj-wide" data-action="nav" data-to="#/assistant">' + esc(L('افتح المساعد', 'Open the Assistant')) + '</button>' +
+      '<ul class="hj-qs">' + AIQ.map(function (x) { return '<li lang="ar" dir="rtl">' + esc(x[0]) + '</li>'; }).join('') + '</ul></div>' + disclaimer() + '</div>';
+  }
+
+  var OFFN = [
+    ['998', 'الدفاع المدني', 'Civil defence'], ['999', 'الشرطة', 'Police'], ['997', 'الإسعاف', 'Ambulance']
+  ];
+  function officialNums() {
+    var rows = OFFN.map(function (r) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L(r[1], r[2])) + '</b><br><a href="tel:' + r[0] + '" dir="ltr" class="hj-tel">' + r[0] + '</a></span></div>'; }).join('') +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('خدمة الحجاج والمعتمرين داخل المملكة', 'Pilgrim service, inside the Kingdom')) + '</b><br><a href="tel:1966" dir="ltr" class="hj-tel">1966</a></span></div>' +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('من خارج المملكة', 'From outside the Kingdom')) + '</b><br><a href="tel:+966920002814" dir="ltr" class="hj-tel">920002814 (+966)</a></span></div>';
+    return '<div class="card hj-card"><div class="hj-h">' + esc(L('أرقام رسمية', 'Official numbers')) + '</div>' + rows +
+      '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L('٩٣٧ وزارة الصحة: مركز اتصال الحجاج', '937 Ministry of Health: pilgrim call centre')) + '</b><br><a href="tel:937" dir="ltr" class="hj-tel">937</a></span></div>' +
+      '<div class="hj-note">' + esc(L('المصدر: صفحة اتصل بنا في منصة نسك (nusuk.sa/contact-us، آخر تعديل 31/08/2025) وصفحة مركز اتصال 937 للحجاج في موقع وزارة الصحة (moh.gov.sa).', 'Source: Nusuk contact page (nusuk.sa/contact-us, last modified 31/08/2025) and the Ministry of Health 937 pilgrim call centre page (moh.gov.sa).')) + '</div></div>';
+  }
+  /* ---------- my trip ---------- */
+  var CHECK_ITEMS = [
+    { id: 'passport', ar: 'جواز السفر والتأشيرة', en: 'Passport and visa' },
+    { id: 'copies', ar: 'نسخ من الوثائق وصور شخصية', en: 'Document copies and photos' },
+    { id: 'tickets', ar: 'تذاكر السفر وحجز السكن', en: 'Tickets and accommodation booking' },
+    { id: 'meds', ar: 'الأدوية الشخصية ووصفاتها', en: 'Personal medicines and prescriptions' },
+    { id: 'cash', ar: 'نقود وبطاقة بنكية', en: 'Cash and a bank card' },
+    { id: 'phone', ar: 'شاحن وبنك طاقة وشريحة اتصال', en: 'Charger, power bank, SIM' },
+    { id: 'shoes', ar: 'حذاء مريح وملابس مناسبة', en: 'Comfortable shoes and clothes' },
+    { id: 'bag', ar: 'حقيبة صغيرة خفيفة للمناسك', en: 'A small light bag for the rites' },
+    { id: 'ihram', ar: 'ثياب الإحرام (راجع الأحكام: المخيط والطيب)', en: 'Ihram clothing (see Rulings: stitched clothes, perfume)' },
+    { id: 'contacts', ar: 'كتابة أرقام الطوارئ والأهل في رحلتي', en: 'Write emergency and family contacts in My trip' }
+  ];
+  function vTrip() {
+    var h = S(), n = 0;
+    var items = CHECK_ITEMS.map(function (c) { return { id: c.id, t: ar() ? c.ar : c.en }; }).concat(h.custom.map(function (c, i) { return { id: 'c' + i, t: c, custom: i }; }));
+    items.forEach(function (c) { if (h.check[c.id]) n++; });
+    var list = items.map(function (c) {
+      var on = !!h.check[c.id];
+      return '<div class="hj-ck"><button class="hj-box' + (on ? ' on' : '') + '" data-hj="check" data-id="' + c.id + '" role="checkbox" aria-checked="' + on + '"><span aria-hidden="true">' + (on ? '\u2713' : '') + '</span></button>' +
+        '<span class="hj-ck-t' + (on ? ' off' : '') + '">' + esc(c.t) + '</span>' +
+        (c.custom !== undefined ? '<button class="chip" data-hj="del-custom" data-i="' + c.custom + '" aria-label="' + esc(L('احذف', 'Delete')) + '">\u00d7</button>' : '') + '</div>';
+    }).join('');
+    var contacts = h.contacts.map(function (c, i) {
+      return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(c.n) + '</b><br><a href="tel:' + esc(String(c.p).replace(/[^\d+]/g, '')) + '" dir="ltr" class="hj-tel">' + esc(c.p) + '</a></span>' +
+        '<button class="chip" data-hj="del-contact" data-i="' + i + '" aria-label="' + esc(L('احذف', 'Delete')) + '">\u00d7</button></div>';
+    }).join('') || '<p class="hj-note">' + esc(L('لا أرقام بعد.', 'No contacts yet.')) + '</p>';
+    return '<div class="view hj">' + head(L('رحلتي', 'My trip')) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('نوع الرحلة', 'Trip type')) + '</div><div class="hj-tabs">' +
+      '<button class="chip' + (h.trip === 'umrah' ? ' on' : '') + '" data-hj="trip" data-v="umrah" aria-pressed="' + (h.trip === 'umrah') + '">' + esc(L('عمرة', 'Umrah')) + '</button>' +
+      '<button class="chip' + (h.trip === 'hajj' ? ' on' : '') + '" data-hj="trip" data-v="hajj" aria-pressed="' + (h.trip === 'hajj') + '">' + esc(L('حج', 'Hajj')) + '</button></div></div>' +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('قائمة التجهيزات', 'Packing checklist')) + ': ' + pgNum(n) + ' / ' + pgNum(items.length) + '</div>' + bar(n, items.length) + list +
+      '<div class="hj-add"><input id="hj-new" class="hj-in" maxlength="60" placeholder="' + esc(L('أضف عنصرا', 'Add an item')) + '" aria-label="' + esc(L('أضف عنصرا', 'Add an item')) + '"><button class="btn btn-sm" data-hj="add-custom">' + esc(L('أضف', 'Add')) + '</button></div>' +
+      '<div class="hj-note">' + esc(L('قائمة عامة للمساعدة، وليست حكما شرعيا.', 'A general aid, not a religious ruling.')) + '</div></div>' +
+      officialNums() +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('أرقام الطوارئ', 'Emergency contacts')) + '</div>' + contacts +
+      '<div class="hj-add"><input id="hj-cn" class="hj-in" maxlength="40" placeholder="' + esc(L('الاسم', 'Name')) + '" aria-label="' + esc(L('الاسم', 'Name')) + '">' +
+      '<input id="hj-cp" class="hj-in" maxlength="24" inputmode="tel" dir="ltr" placeholder="+" aria-label="' + esc(L('الرقم', 'Number')) + '"><button class="btn btn-sm" data-hj="add-contact">' + esc(L('أضف', 'Add')) + '</button></div>' +
+      '<div class="hj-note">' + esc(L('الأرقام في هذه البطاقة من إدخالك أنت وتبقى على جهازك فقط. الأرقام الرسمية في البطاقة أعلاه.', 'Numbers in this card are yours and stay on this device. Official numbers are in the card above.')) + '</div></div>' +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('ملاحظاتي', 'My notes')) + '</div><textarea id="hj-notes" class="hj-in hj-ta" maxlength="1500" aria-label="' + esc(L('ملاحظاتي', 'My notes')) + '">' + esc(h.notes || '') + '</textarea></div>' +
+      '<div class="footer-note">' + esc(L('كل ما سبق محفوظ على جهازك فقط.', 'All of this is saved on this device only.')) + '</div></div>';
+  }
+
+  /* ---------- lifetime record (own data, separate from the current trip) ---------- */
+  function lgIn(f, i, j, val, ph, lbl, w) {
+    return '<input class="hj-in hj-lg" data-lg="' + f + '" data-i="' + i + '"' + (j === null ? '' : ' data-j="' + j + '"') + ' maxlength="80" value="' + esc(val || '') + '" placeholder="' + esc(ph) + '" aria-label="' + esc(lbl) + '">';
+  }
+  function vLog() {
+    var h = S(), trips = h.log, nH = 0, nU = 0, who = {};
+    trips.forEach(function (t) {
+      if (t.k === 'hajj') nH++;
+      (t.u || []).forEach(function (u) { nU++; var w = (u.f || '').trim(); if (w) who[w] = (who[w] || 0) + 1; });
+    });
+    var whoRows = Object.keys(who).map(function (w) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(w) + '</b></span><span class="badge badge-green">' + pgNum(who[w]) + '</span></div>'; }).join('');
+    var list = trips.map(function (t, i) {
+      var us = (t.u || []).map(function (u, j) {
+        return '<div class="hj-lgu"><div class="hj-lgu-n">' + esc(L('عمرة ', 'Umrah ')) + pgNum(j + 1) + '</div>' +
+          lgIn('u-f', i, j, u.f, L('عن من؟ (مثال: أمي)', 'On behalf of (e.g. my mother)'), L('عن من', 'On behalf of')) +
+          lgIn('u-d', i, j, u.d, L('التاريخ', 'Date'), L('تاريخ العمرة', 'Umrah date')) +
+          '<button class="chip" data-hj="lg-del-u" data-i="' + i + '" data-j="' + j + '" aria-label="' + esc(L('احذف العمرة', 'Delete this Umrah')) + '">\u00d7</button></div>';
+      }).join('');
+      return '<div class="card hj-card"><div class="hj-h">' + esc(t.k === 'hajj' ? L('حج', 'Hajj') : L('رحلة عمرة', 'Umrah trip')) + ' ' + pgNum(i + 1) + '</div>' +
+        '<div class="hj-tabs"><button class="chip' + (t.k === 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="hajj" aria-pressed="' + (t.k === 'hajj') + '">' + esc(L('حج', 'Hajj')) + '</button>' +
+        '<button class="chip' + (t.k !== 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="umrah" aria-pressed="' + (t.k !== 'hajj') + '">' + esc(L('عمرة', 'Umrah')) + '</button></div>' +
+        lgIn('t-d', i, null, t.d, L('التاريخ أو السنة', 'Date or year'), L('تاريخ الرحلة', 'Trip date')) +
+        lgIn('t-w', i, null, t.w, L('مع من سافرت (اختياري)', 'Travelled with (optional)'), L('مع من', 'Travelled with')) +
+        lgIn('t-n', i, null, t.n, L('ملاحظة (اختياري)', 'Note (optional)'), L('ملاحظة', 'Note')) +
+        '<div class="hj-h" style="margin-top:12px">' + esc(L('العمر في هذه الرحلة', 'Umrahs on this trip')) + ': ' + pgNum((t.u || []).length) + '</div>' + us +
+        '<div class="hj-add"><input id="lg-nf-' + i + '" class="hj-in" maxlength="80" placeholder="' + esc(L('عن من؟ (اتركه فارغا لنفسك)', 'On behalf of (blank for yourself)')) + '" aria-label="' + esc(L('عن من', 'On behalf of')) + '">' +
+        '<button class="btn btn-sm" data-hj="lg-add-u" data-i="' + i + '">' + esc(L('أضف عمرة', 'Add Umrah')) + '</button></div>' +
+        '<button class="btn btn-sm btn-ghost" data-hj="lg-del-t" data-i="' + i + '" data-arm="0">' + esc(L('احذف هذه الرحلة', 'Delete this trip')) + '</button></div>';
+    }).join('') || '<div class="card hj-card"><p class="hj-note">' + esc(L('لا رحلات بعد. أضف أول رحلة.', 'No trips yet. Add your first trip.')) + '</p></div>';
+    return '<div class="view hj">' + head(L('سجلي: حجاتي وعمري', 'My Hajj and Umrah record')) +
+      '<div class="card hj-card"><div class="hj-h">' + esc(L('الخلاصة', 'Summary')) + '</div>' +
+      '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('الرحلات', 'Trips')) + ': <b>' + pgNum(trips.length) + '</b> \u00b7 ' + esc(L('حج', 'Hajj')) + ': <b>' + pgNum(nH) + '</b> \u00b7 ' + esc(L('عمر', 'Umrahs')) + ': <b>' + pgNum(nU) + '</b></span></div>' +
+      (whoRows ? '<div class="hj-h" style="margin-top:10px">' + esc(L('العمر عن آخرين', 'Umrahs on behalf of others')) + '</div>' + whoRows : '') + '</div>' +
+      '<div class="card hj-card"><button class="btn hj-wide" data-hj="lg-add-t">' + esc(L('أضف رحلة', 'Add a trip')) + '</button></div>' +
+      list +
+      '<div class="footer-note">' + esc(L('سجل شخصي كتبته أنت، محفوظ على جهازك فقط، ومنفصل عن رحلتي الحالية. تعدله وتحذفه متى شئت.', 'A personal record you wrote, saved on this device only, separate from the current trip. Edit or delete anytime.')) + '</div></div>';
+  }
+
+  /* ---------- router entry ---------- */
+  MIH.views.hajj = function (parts) {
+    parts = parts || [];
+    var a = parts[0] || '';
+    if (a === 'umrah') return vUmrah();
+    if (a === 'hajj') return vHajj();
+    if (a === 'step') return vStep(parts[1]);
+    if (a === 'prep') return vPrep();
+    if (a === 'counter') return vCounter(parts[1]);
+    if (a === 'duas') return vDuas();
+    if (a === 'map') return vMap();
+    if (a === 'rulings') return vRulings();
+    if (a === 'learn') return vLearn();
+    if (a === 'quiz') return vQuiz();
+    if (a === 'ai') return vAi();
+    if (a === 'trip') return vTrip();
+    if (a === 'log') return vLog();
+    return vHome();
+  };
+
+  /* the first render at start-up ran before this file: draw again if the page was opened on a Hajj link */
+  if (String(location.hash).indexOf('#/hajj') === 0 && MIH.render) { try { MIH.render(); } catch (e) { } }
+  /* ---------- events ---------- */
+  function keepScroll(fn) { var y = window.pageYOffset; fn(); try { window.scrollTo(0, y); } catch (e) { } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hj]') : null; if (!b || b.disabled) return;
+    var a = b.getAttribute('data-hj'), h = S();
+    if (a === 'lg-add-t') { h.log.unshift({ k: 'umrah', d: '', w: '', n: '', u: [] }); save(); return keepScroll(MIH.render); }
+    if (a === 'lg-kind') { var t0 = h.log[+b.getAttribute('data-i')]; if (t0) { t0.k = b.getAttribute('data-v'); save(); keepScroll(MIH.render); } return; }
+    if (a === 'lg-add-u') { var ti = +b.getAttribute('data-i'), t1 = h.log[ti], nf = document.getElementById('lg-nf-' + ti); if (!t1) return; t1.u.push({ f: ((nf && nf.value) || '').trim().slice(0, 80), d: '' }); save(); return keepScroll(MIH.render); }
+    if (a === 'lg-del-u') { var t2 = h.log[+b.getAttribute('data-i')]; if (t2) { t2.u.splice(+b.getAttribute('data-j'), 1); save(); keepScroll(MIH.render); } return; }
+    if (a === 'lg-del-t') {
+      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('احذف هذه الرحلة', 'Delete this trip'); }, 3500); return; }
+      h.log.splice(+b.getAttribute('data-i'), 1); save(); return keepScroll(MIH.render);
+    }
+    if (a === 'tap') return counterTap(b.getAttribute('data-kind'), 1);
+    if (a === 'undo') return counterTap(b.getAttribute('data-kind'), -1);
+    if (a === 'reset') {
+      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('إعادة من الصفر', 'Start over'); }, 3500); return; }
+      return counterTap(b.getAttribute('data-kind'), 'reset');
+    }
+    if (a === 'done') {
+      var id = b.getAttribute('data-id'), at = h.done[id];
+      if (at) { if (Date.now() - (at === true ? 0 : at) < 1000) return; delete h.done[id]; }
+      else h.done[id] = Date.now();
+      save(); return keepScroll(MIH.render);
+    }
+    if (a === 'check') { var k = b.getAttribute('data-id'); h.check[k] = !h.check[k]; save(); return keepScroll(MIH.render); }
+    if (a === 'trip') { h.trip = b.getAttribute('data-v'); save(); return keepScroll(MIH.render); }
+    if (a === 'add-custom') { var inp = document.getElementById('hj-new'); var v = inp && inp.value.trim(); if (!v) return; h.custom.push(v.slice(0, 60)); save(); return keepScroll(MIH.render); }
+    if (a === 'del-custom') { var i = parseInt(b.getAttribute('data-i'), 10); h.custom.splice(i, 1); Object.keys(h.check).forEach(function (kx) { if (kx.charAt(0) === 'c' && kx !== 'copies' && kx !== 'cash' && kx !== 'contacts') delete h.check[kx]; }); save(); return keepScroll(MIH.render); }
+    if (a === 'add-contact') {
+      var n = document.getElementById('hj-cn'), p = document.getElementById('hj-cp'); var nv = n && n.value.trim(), pv = p && p.value.trim();
+      if (!nv || !/\d{5,}/.test(pv || '')) { MIH.toast && MIH.toast(L('اكتب الاسم ورقما صحيحا', 'Enter a name and a valid number')); return; }
+      h.contacts.push({ n: nv.slice(0, 40), p: pv.slice(0, 24) }); save(); return keepScroll(MIH.render);
+    }
+    if (a === 'del-contact') { h.contacts.splice(parseInt(b.getAttribute('data-i'), 10), 1); save(); return keepScroll(MIH.render); }
+    if (a === 'quiz-start') { if (location.hash === '#/hajj/quiz') MIH.render(); else location.hash = '#/hajj/quiz'; return; }
+    if (a === 'quiz-pick' && quiz && quiz.ans === null) { var kk = parseInt(b.getAttribute('data-k'), 10), q = quiz.qs[quiz.i]; quiz.ans = kk; if (q.opts[kk] === q.a) quiz.score++; return quizPaint(); }
+    if (a === 'quiz-next' && quiz) { quiz.i++; quiz.ans = null; quizPaint(); try { window.scrollTo(0, 0); } catch (e) { } return; }
+    if (a === 'ai') { var x = AIQ[parseInt(b.getAttribute('data-i'), 10)]; if (!x) return; try { sessionStorage.setItem('mih_ai_q', x[0]); } catch (er) { } location.hash = '#/ai'; return; }
+  });
+  document.addEventListener('input', function (e) {
+    var lg = e.target && e.target.getAttribute && e.target.getAttribute('data-lg');
+    if (lg) {
+      var hh = S(), t = hh.log[+e.target.getAttribute('data-i')]; if (!t) return;
+      var v = e.target.value.slice(0, 80), jj = e.target.getAttribute('data-j');
+      if (lg === 't-d') t.d = v; else if (lg === 't-w') t.w = v; else if (lg === 't-n') t.n = v;
+      else if (jj !== null && t.u[+jj]) { if (lg === 'u-f') t.u[+jj].f = v; else if (lg === 'u-d') t.u[+jj].d = v; }
+      save(); return;
+    }
+    if (e.target && e.target.id === 'hj-notes') { S().notes = e.target.value.slice(0, 1500); save(); }
+  });
+
+  /* home tile: one added icon at the end of the last group, same tile style */
+  (function () {
+    var G = '<svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#amb)"><circle cx="32" cy="34" r="25" fill="none" stroke="url(#gM)" stroke-width="5"/><circle cx="32" cy="34" r="25" fill="none" stroke="url(#rim)" stroke-width=".8"/>' +
+      '<path d="M20 31L32 26l12 5-12 5z" fill="url(#gG)"/><path d="M20 31v13l12 6V36z" fill="url(#gDk)"/><path d="M32 36v14l12-6V31z" fill="#13304E"/><path d="M32 36v14l12-6V31z" fill="url(#shd)" opacity=".5"/><path d="M20 35l12 5v3l-12-5z" fill="url(#gM)"/><path d="M32 40l12-5v3l-12 5z" fill="url(#gM)"/></g></svg>';
+    function hook() {
+      var prev = MIH.views.home; if (!prev || prev.__hj) return false;
+      var f = function () {
+        var h = prev.apply(this, arguments);
+        if (typeof h !== 'string' || h.indexOf('class="hg-wrap"') < 0 || h.indexOf('data-to="#/hajj"') >= 0) return h;
+        var tile = '<button class="quick-btn tile" data-action="nav" data-to="#/hajj"><span class="tile-disc">' + G + '</span><span>' + esc(L('الحج والعمرة', 'Hajj & Umrah')) + '</span></button>';
+        var a = h.indexOf('class="hg-wrap"'), lim = h.indexOf('class="home-legacy"', a) > 0 ? h.indexOf('class="home-legacy"', a) : h.length, last = h.lastIndexOf('<div class="hg-box', lim); if (last > 0) last = h.lastIndexOf('<div class="hg-box', last - 1);
+        if (last < 0) return h;
+        var end = h.indexOf('</div></div>', last); if (end < 0) return h;
+        var box = h.slice(last, end).replace(' short', '');
+        return h.slice(0, last) + box + tile + h.slice(end);
+      };
+      f.__hj = true; MIH.views.home = f; return true;
+    }
+    if (hook() && location.hash.replace('#', '') in { '': 1, '/': 1, '/home': 1 }) { try { MIH.render(); } catch (e) { } }
+  })();
+})();
