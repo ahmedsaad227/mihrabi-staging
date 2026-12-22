@@ -1448,12 +1448,24 @@
           }
           stage.__lastTap = nowT;
         }
-        if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
+        /* the number keeps its own job while auto-browse runs: a tap on the ayah
+           number bookmarks and never stops the browsing. Everything else keeps the
+           old rule - one tap on the page stops the run. */
+        if (h && h.rosette) {
+          var hadMark0 = isFav(h.s, h.a);
+          toggleFav(h.s, h.a);
+          S.lastRead = { s: h.s, a: h.a, at: Date.now() };
+          save();
+          paintMarks();
+          try { MIH.toast && MIH.toast(hadMark0 ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+          return;
+        }
+        /* a tap stops a running auto-browse; once it is stopped the same tap goes on to
+           open the ayah card, and only the bar's own button starts the run again */
+        if (st().auto && st().autoRun) { autoToggleRun(); return; }
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
-        /* the number is a bookmark toggle and nothing else; the menu comes from the
-           ayah's words. Two targets, one thumb: the number never opens the card. */
         if (h.rosette) {
           var hadMark = isFav(h.s, h.a);
           toggleFav(h.s, h.a);
