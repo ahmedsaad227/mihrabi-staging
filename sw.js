@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = '3b98610b';
+const BUILD = 'f3a91c07';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -48,6 +48,7 @@ const SHELL_FILES = [
   './data/word-meanings-v1.provenance.json',
   './download/worker.js',
   './fiqh/reader.html',
+  './improve22.js?v=f3a91c07',
   './firebase-bundle.js',
   './fonts/amiri-quran-full.woff2',
   './fonts/amiri_quran-arabic-400.woff2',
@@ -105,9 +106,11 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('mih-shell-') && k !== SHELL).map(k => caches.delete(k)));
+    /* every delete below names a shell cache. The plates cache is never in these lists and is
+       never capped: a plate never changes, so losing it would only mean downloading it again */
+    await Promise.all(keys.filter(k => k !== PLATES && k.startsWith('mih-shell-') && k !== SHELL).map(k => caches.delete(k)));
     /* the old retirement worker's leftovers, if any */
-    await Promise.all(keys.filter(k => k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== PLATES && (k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k))).map(k => caches.delete(k)));
     await self.clients.claim();
     /* the plates are what make the mushaf work with no network. They are stored here, after the
        app has had time to load and in small paced batches, so a first visit is not drowned by 604
@@ -143,14 +146,64 @@ async function plateFromCache(request) {
   }
 }
 
+/* one slice of a stored file, for the byte ranges Safari and the audio element ask for.
+   bytes=N-M, bytes=N- and bytes=-N (the last N bytes) are all answered; an impossible range
+   gets 416 with the real length, never a broken 206 */
+function sliceOf(buffer, range, type) {
+  const total = buffer.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(range || '');
+  if (!m || (!m[1] && !m[2])) {
+    return new Response(buffer, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(total), 'Accept-Ranges': 'bytes' } });
+  }
+  let start, end;
+  if (!m[1] && m[2]) {
+    const suffix = Math.min(parseInt(m[2], 10) || 0, total);
+    start = total - suffix; end = total - 1;
+  } else {
+    start = m[1] ? parseInt(m[1], 10) : 0;
+    end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+  }
+  if (!(start >= 0) || start > end || start >= total) {
+    return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + total, 'Accept-Ranges': 'bytes' } });
+  }
+  return new Response(buffer.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': type,
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
+async function rangeFromCache(request) {
+  const range = request.headers.get('range');
+  let hit = await (await caches.open(SHELL)).match(request, { ignoreSearch: true });
+  if (!hit) hit = await (await caches.open(PLATES)).match(request, { ignoreSearch: true });
+  if (!hit) {
+    try { return await fetch(request); } catch (e) { return new Response('', { status: 504, statusText: 'offline' }); }
+  }
+  const buf = await hit.clone().arrayBuffer();
+  return sliceOf(buf, range, hit.headers.get('Content-Type') || 'application/octet-stream');
+}
+
 async function shellFirst(request) {
   const cache = await caches.open(SHELL);
+  const isPage = request.mode === 'navigate';
   try {
-    const res = await fetch(request);
-    if (res && res.ok && request.method === 'GET') cache.put(request, res.clone());
+    /* a phone with no signal does not fail at once: the request hangs until the socket gives up,
+       and a cold start would sit on a blank page. The page itself therefore falls back to the
+       stored copy after three seconds; every other file keeps waiting for the network */
+    const res = isPage
+      ? await Promise.race([fetch(request), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 3000))])
+      : await fetch(request);
+    /* only a whole file is worth storing: a 206 slice would poison the cache for every later read */
+    if (res && res.status === 200 && request.method === 'GET') cache.put(request, res.clone());
     return res;
   } catch (e) {
-    const hit = await cache.match(request, { ignoreSearch: true });
+    let hit = await cache.match(request, { ignoreSearch: true });
+    if (!hit && isPage) hit = await cache.match('./index.html', { ignoreSearch: true });
     if (hit) return hit;
     throw e;
   }
@@ -161,6 +214,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.url.startsWith(PLATE_BASE)) { event.respondWith(plateFromCache(req)); return; }
+  if (url.origin === location.origin && req.headers.get('range')) { event.respondWith(rangeFromCache(req)); return; }
   if (url.origin === location.origin) { event.respondWith(shellFirst(req)); return; }
 });
 

@@ -364,7 +364,8 @@ window.MIH_LANGS.ms = {
     times.asr = asrTime(t.asr);
     times.sunset = sunAngleTime(riseSet, t.sunset, false);
     times.maghrib = times.sunset;
-    if (method.maghrib && typeof method.maghrib === 'number') times.maghrib = times.sunset + method.maghrib / 60;
+    /* a numeric method.maghrib is an angle below the horizon (Tehran 4.5), not minutes after sunset */
+    if (method.maghrib && typeof method.maghrib === 'number') times.maghrib = sunAngleTime(method.maghrib, t.maghrib, false);
     if (method.isha === '90 min') times.isha = times.maghrib + 90 / 60;
     else times.isha = sunAngleTime(method.isha, t.isha, false);
 
@@ -375,7 +376,7 @@ window.MIH_LANGS.ms = {
     times.asr = asrTime(times.asr / 24);
     times.sunset = sunAngleTime(riseSet, times.sunset / 24, false);
     times.maghrib = times.sunset;
-    if (method.maghrib && typeof method.maghrib === 'number') times.maghrib = times.sunset + method.maghrib / 60;
+    if (method.maghrib && typeof method.maghrib === 'number') times.maghrib = sunAngleTime(method.maghrib, times.maghrib, false);
     if (method.isha === '90 min') times.isha = times.maghrib + 90 / 60;
     else times.isha = sunAngleTime(method.isha, times.isha / 24, false);
 
@@ -641,6 +642,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (over[k] && typeof over[k] === 'object' && !Array.isArray(over[k]) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
         out[k] = merge(out[k], over[k]);
       } else if (over[k] !== undefined) {
+        /* a saved value of the wrong shape (corrupt, or written by an older build) must not
+           replace a structured default: keep the default instead of breaking the screen */
+        if (k in out && out[k] !== null && typeof over[k] !== typeof out[k]) return;
+        if (k in out && Array.isArray(out[k]) !== Array.isArray(over[k])) return;
         out[k] = over[k];
       }
     });
@@ -5620,7 +5625,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return z;
   }
   MIH.zakatCompute = function (z) {
-    var n = function (v) { return parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0; };
+    var n = function (v) { return parseFloat(String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/[^\d.]/g, '')) || 0; };
     var karat = n(z.karat) || 24;
     /* gp is the 24k price per gram; gold he owns at another karat is worth its fine-gold share */
     var wealth = n(z.cash) + n(z.gold) * n(z.gp) * (karat / 24) + n(z.silver) * n(z.sp) + n(z.goods) - n(z.debts);
@@ -5645,7 +5650,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     try { return JSON.parse(localStorage.getItem(ZK_KEY) || 'null'); } catch (e) { return null; }
   }
   function zkSaveCache(o) { try { localStorage.setItem(ZK_KEY, JSON.stringify(o)); } catch (e) { } }
-  function zkNum(v) { return parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')) || 0; }
+  function zkNum(v) { return parseFloat(String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/[^\d.]/g, '')) || 0; }
   /* one rounding for both the card and the field: two decimals, half up */
   function zk2(v) { return Math.round(zkNum(v) * 100) / 100; }
   /* the three nisab choices, shown once there is something to weigh */
@@ -5660,7 +5665,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   function zkAnyIn(z) {
     z = z || {};
     return ['cash', 'gold', 'silver', 'goods', 'debts', 'g24', 'g21', 'g18'].some(function (k) {
-      var v = parseFloat(String(z[k] == null ? '' : z[k]).replace(/[^0-9.]/g, ''));
+      var v = parseFloat(String(z[k] == null ? '' : z[k]).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/[^0-9.]/g, ''));
       return !isNaN(v) && v > 0;
     });
   }
@@ -5949,7 +5954,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     /* nothing typed yet: say so plainly instead of showing nisab figures from the start */
     var zs0 = MIH.state.zakat || {};
     var anyIn = ['cash', 'gold', 'silver', 'goods', 'debts', 'g24', 'g21', 'g18'].some(function (k) {
-      var v = parseFloat(String(zs0[k] == null ? '' : zs0[k]).replace(/[^0-9.]/g, ''));
+      var v = parseFloat(String(zs0[k] == null ? '' : zs0[k]).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/[^0-9.]/g, ''));
       return !isNaN(v) && v > 0;
     });
     if (!anyIn) {
@@ -19778,10 +19783,15 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
       var sw = navigator.serviceWorker;
       sw.getRegistration(scope).then(function (prior) {
         var old = prior && (prior.active || prior.waiting || prior.installing);
-        if (prior && prior.scope === scope && old && old.scriptURL === original) {
+        /* the page registers sw.js with a ?v= build query; without stripping it this check failed
+           and the old sw-recovered.js was registered in its place, which took the offline worker over */
+        if (prior && prior.scope === scope && old && old.scriptURL.split('?')[0] === original) {
           return prior.update().then(function () { return null; });
         }
-        return sw.register('sw-recovered.js', { scope: scope, updateViaCache: 'none' });
+        /* sw.js is the current worker (offline shell + the 604 plates). The old recovery worker
+           is no longer registered: it took control back on every load and its caches are dropped
+           by sw.js on activate anyway */
+        return sw.register('sw.js', { scope: scope, updateViaCache: 'none' });
       }).then(function (reg) {
         if (!reg) return;
         MIH.writePlan();
