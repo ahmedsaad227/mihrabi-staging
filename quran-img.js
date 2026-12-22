@@ -1433,7 +1433,10 @@
         x0 = null;
         if (moved) {
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
-            turn(dx * TURN_DIR > 0 ? 1 : -1);
+            /* landscape reads the other way round: the page turns from left to right there,
+               so the same finger movement walks the mushaf backwards compared with portrait */
+            var flip = contPortrait() ? 1 : -1;
+            turn(dx * TURN_DIR * flip > 0 ? 1 : -1);
           }
           /* portrait: the whole page is on the screen, so a vertical swipe carries on to the
              next page instead of doing nothing. Where the page scrolls (landscape) the swipe

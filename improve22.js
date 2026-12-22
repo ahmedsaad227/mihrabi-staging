@@ -549,6 +549,11 @@
   function openDownload() { overlay(); paintDownload(); }
 
   function dlTile() {
+    /* he asked for it to go: the mushaf is part of the app, so there is nothing to download.
+       The tile is removed here and any copy already on the screen is taken away with it. */
+    var oldT = document.getElementById('mih-dl-tile');
+    if (oldT && oldT.parentNode) oldT.parentNode.removeChild(oldT);
+    return;
     var grid = document.querySelector('.more-grid');
     if (!grid || document.getElementById('mih-dl-tile')) return;
     var b = document.createElement('button');
