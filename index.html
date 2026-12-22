@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="19b67e29">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=19b67e29">
+<script src="data/rub.js"></script><meta name="mih-build" content="177c0063">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=177c0063">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3004,6 +3004,17 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
 }).catch(function(){});
 }catch(e){}})();
 </script>
+<style id="mih-side-frame">
+/* his ask (22 Dec 07:30): once the ornamental sides are cut, a thin straight line closes the page
+   on the left and right - identity gold, thin, never over a letter or the page number */
+#mvi[data-mode="page"] .mvi-stage::before,#mvi[data-mode="page"] .mvi-stage::after{
+  content:'';position:absolute;top:64px;bottom:64px;width:1px;z-index:5;pointer-events:none;
+  background:#B08D4F;opacity:.85}
+#mvi[data-mode="page"] .mvi-stage::before{left:0}
+#mvi[data-mode="page"] .mvi-stage::after{right:0}
+html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::before,
+html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B47A;opacity:.9}
+</style>
 </head>
 <body>
 <!-- splash removed: the app opens straight to home -->
@@ -3155,10 +3166,10 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=19b67e29" defer></script>
+<script src="app.js?v=177c0063" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=19b67e29" defer></script>
+<script src="quran-v2/quran-v2.js?v=177c0063" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3810,10 +3821,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=19b67e29"></script>
+<script src="quran-img.js?v=177c0063"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=19b67e29"></script>
+<script src="tajweed-check.js?v=177c0063"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4322,6 +4333,37 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+<script>/* offline mushaf: the worker stores the shell and the 604 plates while he is in the app, the
+   page in front of him first, so the mushaf opens with no network. A new build takes over at once
+   and only the previous shell is dropped - the plates stay. */
+(function(){
+  if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
+  function cur(){
+    try{ if(window.MIH&&MIH.state&&MIH.state.mvi&&MIH.state.mvi.page)return MIH.state.mvi.page|0; }catch(e){}
+    var m=/#\/mushaf-img\/(\d+)/.exec(location.hash||''); if(m)return parseInt(m[1],10);
+    return 1;
+  }
+  function start(reg){
+    if(!reg)return;
+    var t=reg.active||reg.waiting||reg.installing||navigator.serviceWorker.controller;
+    if(!t)return;
+    var p=cur(), first=[p];
+    for(var d=1;d<=4;d++){ if(p-d>0)first.push(p-d); if(p+d<=604)first.push(p+d); }
+    t.postMessage({type:'store-plates',pages:first});
+    var n=1;
+    var timer=setInterval(function(){
+      if(n>604){ clearInterval(timer); return; }
+      var pages=[]; for(var i=0;i<12&&n<=604;i++,n++)pages.push(n);
+      var tgt=reg.active||navigator.serviceWorker.controller; if(!tgt)return;
+      tgt.postMessage({type:'store-plates',pages:pages});
+    }, 900);
+  }
+  navigator.serviceWorker.register('sw.js?v=177c0063',{scope:'./',updateViaCache:'none'}).then(function(reg){
+    navigator.serviceWorker.ready.then(function(){ start(reg); });
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ start(reg); });
+  }).catch(function(){});
 })();
 </script>
 </body>

@@ -1,25 +1,96 @@
-/* One-time retirement of the original MIHRABI staging service worker. */
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil((async () => {
-  const scope = self.registration.scope;
-  if (new URL(scope).pathname !== '/mihrabi-staging/') return;
-  try {
-    const names = await caches.keys();
-    await Promise.all(names.filter(name => name === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(name)).map(async name => {
-      const cache = await caches.open(name);
-      const keys = await cache.keys();
-      await Promise.all(keys.filter(key => key.url.startsWith(scope) && /\.(html|js|css)$/.test(new URL(key.url).pathname)).map(key => cache.delete(key)));
+/* MIHRABI staging - offline mushaf.
+   The shell is stored under a cache named after the build, the 604 printed plates under a cache
+   that is never versioned (a plate never changes). A new build installs, takes over at once and
+   drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
+   the change, so he does not download them again. */
+const BUILD = '177c0063';
+const SHELL = 'mih-shell-' + BUILD;
+const PLATES = 'mih-plates-v1';
+const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
+const SHELL_FILES = [
+  './', './index.html',
+  './app.js?v=' + BUILD,
+  './quran-img.js?v=' + BUILD,
+  './quran-v2/quran-v2.css?v=' + BUILD,
+  './quran-v2/quran-v2.js?v=' + BUILD,
+  './tajweed-check.js?v=' + BUILD,
+  './tajweed-engine.js', './corrector.js',
+  './data/rub.js', './data/mushaf-lines.js',
+  './manifest.webmanifest'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    await Promise.all(SHELL_FILES.map(async url => {
+      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) { /* one miss must not stop the install */ }
     }));
-  } finally {
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('mih-shell-') && k !== SHELL).map(k => caches.delete(k)));
+    /* the old retirement worker's leftovers, if any */
+    await Promise.all(keys.filter(k => k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k)).map(k => caches.delete(k)));
     await self.clients.claim();
-    const windows = await self.clients.matchAll({type: 'window'});
-    await self.registration.unregister();
-    for (const tab of windows) {
-      if (!tab.url.startsWith(scope)) continue;
-      const target = new URL(tab.url);
-      if (target.searchParams.has('mih-reset')) continue;
-      target.searchParams.set('mih-reset', Date.now().toString(36));
-      tab.navigate(target.href).catch(() => {});
-    }
+  })());
+});
+
+async function plateFromCache(request) {
+  const cache = await caches.open(PLATES);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) await cache.put(request, res.clone());
+    return res;
+  } catch (e) {
+    return new Response('', { status: 504, statusText: 'offline' });
   }
-})()));
+}
+
+async function shellFirst(request) {
+  const cache = await caches.open(SHELL);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok && request.method === 'GET') cache.put(request, res.clone());
+    return res;
+  } catch (e) {
+    const hit = await cache.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+    throw e;
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (req.url.startsWith(PLATE_BASE)) { event.respondWith(plateFromCache(req)); return; }
+  if (url.origin === location.origin) { event.respondWith(shellFirst(req)); return; }
+});
+
+/* the page asks for the plates it wants stored, in batches, so the work happens while he is in the
+   app and the page that is in front of him is stored first */
+self.addEventListener('message', event => {
+  const d = event.data || {};
+  if (d.type !== 'store-plates' || !Array.isArray(d.pages)) return;
+  const done = [];
+  event.waitUntil((async () => {
+    const cache = await caches.open(PLATES);
+    for (const n of d.pages) {
+      const url = PLATE_BASE + 'p/' + String(n).padStart(3, '0') + '.jpg';
+      try {
+        const hit = await cache.match(url);
+        if (hit) { done.push(n); continue; }
+        const res = await fetch(url, { mode: 'cors' });
+        if (res && res.ok) { await cache.put(url, res.clone()); done.push(n); }
+      } catch (e) { /* offline or a miss: the next pass tries again */ }
+    }
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach(c => c.postMessage({ type: 'plates-stored', pages: done }));
+  })());
+});
