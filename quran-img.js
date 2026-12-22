@@ -1434,6 +1434,13 @@
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
+          /* portrait: the whole page is on the screen, so a vertical swipe carries on to the
+             next page instead of doing nothing. Where the page scrolls (landscape) the swipe
+             is the scroll and the page never jumps away from the finger. */
+          if (st().mode === 'page' && axis === 'y' && Math.abs(dy) > 45 && !turning &&
+              stage.scrollHeight <= stage.clientHeight + 2) {
+            turn(dy < 0 ? 1 : -1);
+          }
           return;
         }
         if (interruptedFlow) return;
@@ -1449,21 +1456,16 @@
           stage.__lastTap = nowT;
         }
         var h = hitTest(t.clientX, t.clientY);
-        /* the number keeps its own job while auto-browse runs: a tap on the ayah
-           number bookmarks and never stops the browsing. Everything else keeps the
-           old rule - one tap on the page stops the run. */
-        if (h && h.rosette) {
-          var hadMark0 = isFav(h.s, h.a);
-          toggleFav(h.s, h.a);
-          S.lastRead = { s: h.s, a: h.a, at: Date.now() };
-          save();
-          paintMarks();
-          try { MIH.toast && MIH.toast(hadMark0 ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
+        /* a tap anywhere on the page stops a running auto-browse, before anything else,
+           and it stays stopped until the bar's own button starts it again. Once it is
+           stopped: the number bookmarks, the words open the ayah card. */
+        if ((st().auto && st().autoRun) || (window.MIH && MIH._abOn)) {
+          /* whichever run is going - this one or the app's own auto-browse - a tap stops it
+             and does nothing else: no card, no bookmark, and it never starts itself again */
+          try { if (window.MIH && MIH._abOn && MIH.abStop) MIH.abStop(); } catch (eStop) { }
+          if (st().auto && st().autoRun) autoToggleRun();
           return;
         }
-        /* a tap stops a running auto-browse; once it is stopped the same tap goes on to
-           open the ayah card, and only the bar's own button starts the run again */
-        if (st().auto && st().autoRun) { autoToggleRun(); return; }
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
         if (h.rosette) {

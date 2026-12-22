@@ -3350,11 +3350,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       document.body.appendChild(mini);
     }
     mini.style.display = flowOnly ? 'none' : '';
-    mini.textContent = running ? '■' : '✕';
+    mini.textContent = running ? '■' : '⚙';
     mini.setAttribute('data-run', running ? '1' : '0');
     var panel = document.getElementById('mih-ab-panel');
     if (panel && !running && MIH._abPanelOpen !== true) { panel.parentNode.removeChild(panel); }
   }
+  MIH.platePanel = platePanel; MIH.plateUi = plateUi;
   function platePanel(open) {
     MIH._abPanelOpen = !!open;
     /* one play control at a time: while the panel is open the round icon steps aside */
@@ -3912,7 +3913,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (MIH._abPanelOpen === true) { MIH.abStart(); platePanel(false); plateUi(); return; }
       platePanel(true); plateUi(); return;
     }
-    if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
+    if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { platePanel(MIH._abPanelOpen !== true); plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
