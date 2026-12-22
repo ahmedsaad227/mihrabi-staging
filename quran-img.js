@@ -324,8 +324,6 @@
         '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
-        '<div class="mvi-mtop" id="mvi-mtop" aria-hidden="true"></div>' +
-        '<div class="mvi-mfoot" id="mvi-mfoot" aria-hidden="true"></div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
         '<button class="mvi-seg" data-mvi="seg" data-seg="surah"><span></span></button>' +
@@ -377,11 +375,6 @@
       root.setAttribute('data-mode', v.mode);
       root.setAttribute('data-tint', v.tint);
       applyTint(root, v.tint);
-      /* the paper margins carry the page's own labels - surah and juz above, the page number below -
-         so the space around the frame reads as a mushaf margin, not as empty space (22 Dec 01:02) */
-      var mt = q('mvi-mtop'), mf = q('mvi-mfoot');
-      if (mt) mt.textContent = surahName(inf.s) + ' \u00b7 ' + juzName(inf.j);
-      if (mf) mf.textContent = ar(p);
       if (lastPainted && lastPainted !== p) zReset();
       lastPainted = p;
       var su = q('mvi-sura'), sub = q('mvi-sub');
@@ -584,12 +577,11 @@
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
     /* ---------------- the one plate size for the page view ----------------
-       his words (22 Dec 00:36): the printed frame takes the largest size the screen allows with no
-       cut on any side - the whole frame visible, the plate never stretched - and whatever is left
-       around it is the app's own paper, not white. The plates carry no margin outside the frame,
-       so the frame is the whole image and fitting the image is fitting the frame. The vertical view
-       keeps its own size and is not touched. One rule, one number: this function writes
-       --mvi-pagew and app.js keeps no copy. */
+       his word (22 Dec 06:52): the page view goes back to exactly what build b8405dc7 (234) showed -
+       the plate drawn 450x672 on a 360x800 screen: a 64px band above and below, the ornamental sides
+       cut 45 each, the whole text uncut. One rule, one number: this function writes --mvi-pagew and
+       app.js keeps no copy. */
+    var PAGE_BAND = 64;
     function pageFit(stage, img) {
       stage = stage || q('mvi-stage');
       if (!stage) return null;
@@ -598,8 +590,13 @@
       if (!n) { var cur = q('mvi-img'); if (cur && cur.naturalWidth) n = { w: cur.naturalWidth, h: cur.naturalHeight }; }
       if (!n) n = natSize(page());
       var sw = stage.clientWidth || 1, sh = stage.clientHeight || 1;
-      var w = Math.min(sw, sh * n.w / n.h);
-      var h = w * n.h / n.w;
+      /* the app draws inside its own root zoom, so the 64px band he sees is taken back into
+         layout pixels here */
+      var sr = stage.getBoundingClientRect();
+      var zf = (sr.width && sw) ? (sr.width / sw) : 1;
+      var band = PAGE_BAND / zf;
+      var h = Math.max(0, sh - band * 2);
+      var w = h * n.w / n.h;
       return { w: w, h: h, x: Math.max(0, (w - sw) / 2), y: Math.max(0, (h - sh) / 2), n: n };
     }
     function pageSize(stage, p) { return pageFit(stage, q('mvi-img')) || { w: 0, h: 0, x: 0, y: 0 }; }
