@@ -34,7 +34,7 @@
     if (rows.length < 5) return;
     var box = document.createElement('div');
     box.id = 'mih-trk-all';
-    box.style.cssText = 'display:flex;gap:8px;margin:10px 0 2px';
+    box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px';
     box.appendChild(btn(L('صليت الخمس النهاردة', 'Mark all five today'), function () {
       /* the screen repaints after every mark, so the buttons are looked up again for each prayer */
       var i = 0;
@@ -105,7 +105,7 @@
     if (!btns.length) return;
     var box = document.createElement('div');
     box.id = 'mih-nw-all';
-    box.style.cssText = 'display:flex;gap:8px;margin:8px 0 2px';
+    box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px';
     box.appendChild(btn(L('سجلت النهاردة كله', 'Mark all today'), function () {
       var n = 0;
       for (var i = 0; i < btns.length; i++) {
@@ -126,7 +126,7 @@
     if (!badge) return;
     var box = document.createElement('div');
     box.id = 'mih-qb-copy';
-    box.style.cssText = 'display:flex;gap:8px;margin:8px 0 2px';
+    box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px';
     box.appendChild(btn(L('انسخ درجة القبلة', 'Copy the qibla bearing'), function () {
       copy(badge.textContent.trim(), L('اتنسخت الدرجة', 'Bearing copied'));
     }));
@@ -214,7 +214,7 @@
     if (!document.getElementById('mih-ev-all')) {
       var box = document.createElement('div');
       box.id = 'mih-ev-all';
-      box.style.cssText = 'display:flex;gap:8px;margin:10px 0 2px';
+      box.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px';
       box.appendChild(btn(L('أضف كل المناسبات للتقويم', 'Add every date to the calendar'), function () {
         var n = 0;
         for (var i = 0; i < list.length; i++) { if (MIH.mihIcs) { MIH.mihIcs((ar() ? list[i].ar : list[i].en) + (ar() ? ' (تقديري)' : ' (estimated)'), list[i].date); n++; } }
