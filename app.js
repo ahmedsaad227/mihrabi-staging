@@ -19818,15 +19818,10 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
       if (MIH.updateReady) MIH.showUpdateBar();
     });
   }
-  MIH.showUpdateBar = function () {
-    if (document.getElementById('update-bar')) return;
-    var el = document.createElement('div');
-    el.id = 'update-bar';
-    el.className = 'update-bar';
-    el.innerHTML = '<span>' + MIH.esc(MIH.t('updateReady')) + '</span>' +
-      '<button class="btn btn-sm" data-action="app-reload">' + MIH.esc(MIH.t('updateNow')) + '</button>';
-    document.body.appendChild(el);
-  };
+  /* the update bar is gone (22 Dec 07:55): it sat over the page and its button came out empty, and
+     it is not needed any more - the worker installs the new build, claims the page and the head
+     script reloads once, so nothing has to cover the page to tell him an update exists */
+  MIH.showUpdateBar = function () { };
 
   /* ---------- self test ---------- */
   if (location.search.indexOf('selftest') >= 0) {
