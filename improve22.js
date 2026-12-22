@@ -95,6 +95,7 @@
       if (MIH.toast) MIH.toast(MIH.isAr() ? 'تعذر إنشاء ملف التقويم' : 'Could not make the calendar file');
     }
   }
+  try { MIH.mihIcs = saveICS; } catch (e) { }
   function eventsAfter() {
     var h = location.hash || '';
     if (h.indexOf('#/events') !== 0) return;
