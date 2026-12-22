@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="97263599">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=97263599">
+<script src="data/rub.js"></script><meta name="mih-build" content="629fd8be">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=629fd8be">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,10 +3166,10 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=97263599" defer></script>
+<script src="app.js?v=629fd8be" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=97263599" defer></script>
+<script src="quran-v2/quran-v2.js?v=629fd8be" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3821,10 +3821,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=97263599"></script>
+<script src="quran-img.js?v=629fd8be"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=97263599"></script>
+<script src="tajweed-check.js?v=629fd8be"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4335,34 +4335,39 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   else start();
 })();
 </script>
-<script>/* offline mushaf: the worker stores the shell and the 604 plates while he is in the app, the
-   page in front of him first, so the mushaf opens with no network. A new build takes over at once
-   and only the previous shell is dropped - the plates stay. */
+<script>/* offline mushaf: the worker stores the shell on install, and the plates while he is in the app.
+   The page asks for one batch, the worker answers when that batch is stored and the page asks for
+   the next - no timers, so a background tab cannot stall it, and the app is never drowned by 604
+   downloads at once. The page he is on is stored first. */
 (function(){
   if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
+  var NEXT=0, BATCH=6, DONE=false;
   function cur(){
     try{ if(window.MIH&&MIH.state&&MIH.state.mvi&&MIH.state.mvi.page)return MIH.state.mvi.page|0; }catch(e){}
     var m=/#\/mushaf-img\/(\d+)/.exec(location.hash||''); if(m)return parseInt(m[1],10);
     return 1;
   }
-  function start(reg){
-    if(!reg)return;
-    var t=reg.active||reg.waiting||reg.installing||navigator.serviceWorker.controller;
-    if(!t)return;
-    var p=cur(), first=[p];
-    for(var d=1;d<=4;d++){ if(p-d>0)first.push(p-d); if(p+d<=604)first.push(p+d); }
-    t.postMessage({type:'store-plates',pages:first});
-    var n=1;
-    var timer=setInterval(function(){
-      if(n>604){ clearInterval(timer); return; }
-      var pages=[]; for(var i=0;i<12&&n<=604;i++,n++)pages.push(n);
-      var tgt=reg.active||navigator.serviceWorker.controller; if(!tgt)return;
-      tgt.postMessage({type:'store-plates',pages:pages});
-    }, 900);
+  function ask(reg){
+    if(DONE)return;
+    var t=reg.active||navigator.serviceWorker.controller; if(!t)return;
+    var pages=[];
+    if(NEXT===0){
+      var p=cur(); pages.push(p);
+      for(var d=1;d<=2;d++){ if(p-d>0)pages.push(p-d); if(p+d<=604)pages.push(p+d); }
+      NEXT=1;
+    } else {
+      for(var i=0;i<BATCH&&NEXT<=604;i++,NEXT++)pages.push(NEXT);
+      if(NEXT>604)DONE=true;
+    }
+    if(!pages.length)return;
+    t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=97263599',{scope:'./',updateViaCache:'none'}).then(function(reg){
-    navigator.serviceWorker.ready.then(function(){ start(reg); });
-    navigator.serviceWorker.addEventListener('controllerchange', function(){ start(reg); });
+  navigator.serviceWorker.register('sw.js?v=629fd8be',{scope:'./',updateViaCache:'none'}).then(function(reg){
+    navigator.serviceWorker.addEventListener('message', function(e){
+      var d=e.data||{}; if(d.type!=='plates-stored')return;
+      setTimeout(function(){ ask(reg); }, 250);
+    });
+    setTimeout(function(){ ask(reg); }, 4000);
   }).catch(function(){});
 })();
 </script>
