@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = '311a4c02';
+const BUILD = '8ce423b2';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -36,6 +36,18 @@ self.addEventListener('activate', event => {
     /* the old retirement worker's leftovers, if any */
     await Promise.all(keys.filter(k => k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k)).map(k => caches.delete(k)));
     await self.clients.claim();
+    /* the plates are what make the mushaf work with no network: store all 604 once, in order, and
+       skip the ones already stored so a new build does not download them again */
+    const cache = await caches.open(PLATES);
+    const have = new Set((await cache.keys()).map(r => r.url));
+    for (let n = 1; n <= 604; n++) {
+      const url = PLATE_BASE + String(n).padStart(3, '0') + '.jpg';
+      if (have.has(url)) continue;
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (res && res.ok) await cache.put(url, res.clone());
+      } catch (e) { /* offline: the next activation or the next read fills it */ }
+    }
   })());
 });
 
