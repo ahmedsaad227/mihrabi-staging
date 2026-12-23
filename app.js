@@ -25713,6 +25713,9 @@ window.MP_NOFIT = 1;
     var u = src(); if (!u) return;
     var a = audio();
     if (a.getAttribute('data-k') !== st.rid + ':' + st.n) {
+      /* stop the file that is playing before the new one is attached: switching the source
+         on a running element is what left the old recitation audible under the new one */
+      try { a.pause(); } catch (e) { }
       a.setAttribute('data-k', st.rid + ':' + st.n);
       a.src = u;
     }
@@ -26041,6 +26044,16 @@ window.MP_NOFIT = 1;
       try { if (!o.paused) { o.pause(); } o.currentTime = 0; } catch (e) { }
     });
   }
+  /* every audio element in the app is registered from here on, so two of them can never
+     play over each other: whichever starts, the others are paused and rewound. */
+  (function () {
+    var Native = window.Audio;
+    if (!Native || Native.__mihWrapped) return;
+    function A(src) { var a = new Native(src); try { MIH.sound.reg(a); } catch (e) { } return a; }
+    A.prototype = Native.prototype;
+    A.__mihWrapped = true;
+    try { window.Audio = A; } catch (e) { }
+  })();
   MIH.sound = {
     reg: function (a) {
       if (!a || els.indexOf(a) !== -1) return a;
