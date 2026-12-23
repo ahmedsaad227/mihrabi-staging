@@ -1724,7 +1724,7 @@
       bands.forEach(function (b) {
         var e = document.createElement('div');
         e.style.cssText = 'position:fixed;pointer-events:none;border-radius:8px;' +
-          'background:rgba(216,180,90,.20);box-shadow:inset 0 0 0 1.5px rgba(176,141,79,.55);' +
+          'background:rgba(216,180,90,.34);box-shadow:inset 0 0 0 2px rgba(176,141,79,.85);' +
           'left:' + (r.left + b[0] * sc) + 'px;top:' + (r.top + b[1] * sc) + 'px;' +
           'width:' + (b[2] * sc) + 'px;height:' + (b[3] * sc) + 'px';
         d.appendChild(e);
