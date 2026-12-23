@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2a">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2a">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2b">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2b">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c2a" defer></script>
-<script src="improve22.js?v=f3a91c2a" defer></script>
-<script src="improve23.js?v=f3a91c2a" defer></script>
-<script src="improve25.js?v=f3a91c2a" defer></script>
+<script src="app.js?v=f3a91c2b" defer></script>
+<script src="improve22.js?v=f3a91c2b" defer></script>
+<script src="improve23.js?v=f3a91c2b" defer></script>
+<script src="improve25.js?v=f3a91c2b" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c2a" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c2b" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c2a"></script>
+<script src="quran-img.js?v=f3a91c2b"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c2a"></script>
+<script src="tajweed-check.js?v=f3a91c2b"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4410,7 +4410,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c2a',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c2b',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4418,6 +4418,74 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     setTimeout(function(){ ask(reg); }, 3000);
     navigator.serviceWorker.ready.then(function(){ setTimeout(function(){ ask(reg); }, 1500); });
   }).catch(function(){});
+})();
+</script>
+
+<style id="mih-tips-css">
+.tip-ring{position:relative;z-index:60;box-shadow:0 0 0 3px #D8B45A,0 0 0 8px rgba(216,180,90,.28)!important;border-radius:18px!important}
+.tip-bub{position:fixed;z-index:9998;max-width:min(280px,82vw);background:#244B69;color:#F6F1E3;border:1px solid rgba(216,180,90,.6);
+ border-radius:14px;padding:9px 12px;font:600 12.5px/1.55 Cairo,system-ui,sans-serif;text-align:right;direction:rtl;
+ box-shadow:0 10px 26px rgba(0,0,0,.28);pointer-events:none;transition:opacity .16s ease;opacity:0}
+.tip-bub.on{opacity:1}
+.tip-bub b{display:block;color:#E8C877;font-size:13px;margin-bottom:2px}
+.tip-skip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9999;
+ background:rgba(36,75,105,.94);color:#F6F1E3;border:1px solid rgba(216,180,90,.55);border-radius:999px;padding:7px 16px;
+ font:700 12.5px/1 Cairo,system-ui,sans-serif;cursor:pointer}
+</style>
+<script id="mih-tips-js">
+/* his 23/12: the first time the home screen opens, each icon says in one short line what it
+   does - a spotlight that walks the icons once and never comes back. Not a general tips sheet. */
+(function () {
+  'use strict';
+  var KEY = 'mih.tips.v3';
+  var TIPS = {"القرآن": "يفتح المصحف من آخر صفحة وقفت عندها", "قصص من نور": "قصص الأنبياء والصحابة بلغة سهلة", "المؤذن": "اختار صوت الأذان ومتى ينبهك", "التجويد": "أحكام التجويد بالأمثلة", "القبلة": "بوصلة بتلف معاك لحد ما تبقى قصاد الكعبة", "الدعاء": "أدعية القرآن والسنة مقسمة بالموضوع", "الختمة": "قسّم المصحف على أيام وتابع نسبة إتمامك", "الزكاة": "احسب زكاة المال والذهب والأنعام", "الحفظ": "خطة حفظ ومراجعة بمواعيد", "التقويم": "التاريخ الهجري والمناسبات", "عمل اليوم": "أعمال يومية تتسجل لك", "الصدقات": "سجل صدقاتك", "إمساكية رمضان": "مواعيد السحور والإفطار", "تقدمي": "كل أرقامك في مكان واحد", "بحث فقهي": "اسأل عن حكم واقرأ من كتب معتمدة", "المواريث": "احسب نصيب كل وارث", "صلاتي": "سجل صلواتك وحافظ على الاستمرار", "قضاء الصلوات": "عدّاد الصلوات اللي عليك", "الذكر الآلي": "تذكير بالأذكار على فترات"};
+  var running = false;
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  function tiles() { return [].slice.call(document.querySelectorAll('#home-quick .quick-btn')); }
+  function onHome() { var h = (location.hash || '#/').replace(/^#\/?/, '').split('/')[0]; return h === '' || h === 'home'; }
+  function stop(all) {
+    running = false;
+    [].forEach.call(document.querySelectorAll('.tip-ring'), function (e) { e.classList.remove('tip-ring'); });
+    var b = document.getElementById('mih-tip-bub'); if (b) b.remove();
+    var k = document.getElementById('mih-tip-skip'); if (k) k.remove();
+    if (all) { try { localStorage.setItem(KEY, '1'); } catch (e) { } }
+  }
+  function run() {
+    if (running) return;
+    var list = tiles().filter(function (t) { return TIPS[(t.textContent || '').trim()]; });
+    if (!list.length) return;
+    running = true;
+    var bub = document.createElement('div'); bub.id = 'mih-tip-bub'; bub.className = 'tip-bub'; document.body.appendChild(bub);
+    var skip = document.createElement('button'); skip.id = 'mih-tip-skip'; skip.className = 'tip-skip'; skip.type = 'button';
+    skip.textContent = 'تخطي الشرح'; document.body.appendChild(skip);
+    skip.addEventListener('click', function () { stop(true); }, true);
+    var i = 0;
+    function step() {
+      if (!running) return;
+      if (i >= list.length || !onHome()) { stop(true); return; }
+      var t = tiles().filter(function (x) { return TIPS[(x.textContent || '').trim()]; })[i];
+      if (!t) { stop(true); return; }
+      [].forEach.call(document.querySelectorAll('.tip-ring'), function (e) { e.classList.remove('tip-ring'); });
+      t.classList.add('tip-ring');
+      try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { t.scrollIntoView(); } catch (e2) { } }
+      var label = (t.textContent || '').trim();
+      bub.innerHTML = '<b></b><span></span>';
+      bub.firstChild.textContent = label;
+      bub.lastChild.textContent = TIPS[label];
+      var r = t.getBoundingClientRect();
+      var top = r.top - 62; if (top < 8) top = r.bottom + 10;
+      var left = Math.min(Math.max(8, r.left + r.width / 2 - 130), window.innerWidth - 268);
+      bub.style.top = Math.round(top) + 'px'; bub.style.left = Math.round(left) + 'px';
+      bub.classList.add('on');
+      i++;
+      setTimeout(step, 1500);
+    }
+    setTimeout(step, 350);
+  }
+  function maybe() { if (!running && onHome()) setTimeout(run, 700); }
+  window.addEventListener('hashchange', function () { if (!running) maybe(); });
+  if (document.readyState === 'complete' || document.readyState === 'interactive') maybe(); else document.addEventListener('DOMContentLoaded', maybe);
+  window.addEventListener('load', maybe);
 })();
 </script>
 </body>
