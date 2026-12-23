@@ -5148,6 +5148,29 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH.npUpdate();
   };
   MIH.npLeave = function () { if (isAdhanId(MIH._playing)) MIH.stopAudio(); MIH.npUpdate(); };
+  /* the prayer notification, with a real Stop action (shown by the service worker) */
+  MIH.notifyAdhan = function (title, body) {
+    var A = MIH.isAr();
+    var opts = { body: body, icon: 'icon-192.png', tag: 'adhan-now', requireInteraction: true,
+      actions: [{ action: 'stop-adhan', title: A ? 'إيقاف الأذان' : 'Stop the adhan' }] };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          try { reg.showNotification(title, opts); } catch (e) { try { new Notification(title, opts); } catch (e2) { } }
+        }).catch(function () { try { new Notification(title, opts); } catch (e) { } });
+        return;
+      }
+    } catch (e) { }
+    try { new Notification(title, opts); } catch (e) { }
+  };
+  /* the service worker relays the Stop tap back here, and the adhan stops where it plays */
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e && e.data && e.data.mih === 'adhan-stop') { try { MIH.stopAllAdhan(); } catch (x) { } }
+      });
+    }
+  } catch (e) { }
   MIH.npUpdate = function () {
     var el = document.getElementById('mih-audio');
     var web = !!(el && !el.paused && isAdhanId(MIH._playing));
@@ -18718,7 +18741,9 @@ MIH.render = render;
         else { var trk = MIH.audioById(snd); if (trk) MIH.play(trk); }
       }
       if (amode !== 'off' && MIH.state.notif.prayer && window.Notification && Notification.permission === 'granted') {
-        try { new Notification(t('app') + ' — ' + t(np.key), { body: t('at') + ' ' + MIH.fmt(np.at), icon: 'icon-192.png' }); } catch (e) {}
+        /* his 23/12: the adhan notification carries a Stop button that silences the adhan
+           itself, from the notification, without opening the app */
+        try { MIH.notifyAdhan(t('app') + ' — ' + t(np.key), t('at') + ' ' + MIH.fmt(np.at)); } catch (e) { }
       }
     }
     // automatic short dhikr: runs when the reminder is on and no list has items to cycle

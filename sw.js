@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'f3a91c2e';
+const BUILD = 'f3a91c2f';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -48,9 +48,9 @@ const SHELL_FILES = [
   './data/word-meanings-v1.provenance.json',
   './download/worker.js',
   './fiqh/reader.html',
-  './improve22.js?v=f3a91c2e',
-  './improve23.js?v=f3a91c2e',
-  './improve25.js?v=f3a91c2e',
+  './improve22.js?v=f3a91c2f',
+  './improve23.js?v=f3a91c2f',
+  './improve25.js?v=f3a91c2f',
   './firebase-bundle.js',
   './fonts/amiri-quran-full.woff2',
   './fonts/amiri_quran-arabic-400.woff2',
@@ -240,4 +240,21 @@ self.addEventListener('message', event => {
     const clients = await self.clients.matchAll({ type: 'window' });
     clients.forEach(c => c.postMessage({ type: 'plates-stored', pages: done, last: d.last || 0 }));
   })());
+});
+
+/* his 23/12: the prayer notification's Stop button. Tapping it closes the notification and tells
+   every open copy of the app to stop the adhan where it is playing. */
+self.addEventListener('notificationclick', function (e) {
+  var action = e.action || '';
+  try { e.notification.close(); } catch (x) { }
+  if (action === 'stop-adhan') {
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+      for (var i = 0; i < cs.length; i++) { try { cs[i].postMessage({ mih: 'adhan-stop' }); } catch (x) { } }
+    }));
+    return;
+  }
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { try { return cs[i].focus(); } catch (x) { } } }
+    if (self.clients.openWindow) return self.clients.openWindow('./');
+  }));
 });
