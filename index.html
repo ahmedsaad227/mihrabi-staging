@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c65">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c65">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c66">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c66">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c65" defer></script>
-<script src="improve22.js?v=f3a91c65" defer></script>
-<script src="improve23.js?v=f3a91c65" defer></script>
-<script src="improve25.js?v=f3a91c65" defer></script>
+<script src="app.js?v=f3a91c66" defer></script>
+<script src="improve22.js?v=f3a91c66" defer></script>
+<script src="improve23.js?v=f3a91c66" defer></script>
+<script src="improve25.js?v=f3a91c66" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c65" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c66" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c65"></script>
+<script src="quran-img.js?v=f3a91c66"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c65"></script>
+<script src="tajweed-check.js?v=f3a91c66"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c65',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c66',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4787,7 +4787,13 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
      rectangle - and the page moves inside it; letting go turns that pull into a page. */
   var pdrag = null, draggedAt = 0;
   function plateClip() { return document.getElementById('mih-ab-scroll'); }
-  function plateStack() { var c = plateClip(); return c ? c.firstElementChild : null; }
+  function plateWrap() { var c = plateClip(); return c ? c.querySelector('[data-mihwrap]') : null; }
+  function plateStack() {
+    var w = plateWrap();
+    if (w) return w.firstElementChild;
+    var c = plateClip();
+    return c ? c.firstElementChild : null;
+  }
   function plateBase(stk) {
     var mm = /translateY\((-?[\d.]+)px\)/.exec((stk && stk.style.transform) || '');
     return mm ? Math.abs(parseFloat(mm[1])) : 0;
@@ -4826,20 +4832,27 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     }
     draggedAt = Date.now();
     if (e.cancelable) e.preventDefault();
-    var page = 0; try { page = m.__mvi.page(); } catch (e2) { }
-    if (d.moved <= -26 && page < 604) {
-      try { m.abStop(true); } catch (e3) { }
-      try { m.mushafImgGo(page + 1); } catch (e4) { }
-      setTimeout(function () { try { M().abStart(); } catch (e5) { } }, 900);
-      return;
+    /* the page keeps the ground it gained: the pull is held in a wrapper around the run's own
+       stack, so the run carries on down the page from exactly where his hand left it instead of
+       jumping a whole page */
+    var clip = plateClip();
+    var off = Math.max(-d.h * 0.85, Math.min(d.h * 0.85, -d.moved));
+    if (clip) {
+      var w = plateWrap();
+      if (!w) {
+        w = document.createElement('div');
+        w.setAttribute('data-mihwrap', '1');
+        w.style.cssText = 'position:absolute;left:0;top:0;width:100%;will-change:transform';
+        w.style.transform = 'translateY(0px)';
+        clip.appendChild(w);
+        w.appendChild(d.stk);
+      }
+      var cur = /translateY\((-?[\d.]+)px\)/.exec(w.style.transform || '');
+      var prev = cur ? parseFloat(cur[1]) : 0;
+      var next = Math.max(-d.h * 0.9, Math.min(0, prev - off));
+      w.style.transform = 'translateY(' + next.toFixed(1) + 'px)';
+      try { d.stk.style.transform = 'translateY(' + (-d.base).toFixed(1) + 'px)'; } catch (e9) { }
     }
-    if (d.moved >= 26 && page > 1) {
-      try { m.abStop(true); } catch (e6) { }
-      try { m.mushafImgGo(page - 1); } catch (e7) { }
-      setTimeout(function () { try { M().abStart(); } catch (e8) { } }, 900);
-      return;
-    }
-    try { d.stk.style.transform = 'translateY(' + (-d.base).toFixed(1) + 'px)'; } catch (e9) { }
     try { m.abResume(); } catch (e10) { }
   }, { capture: true, passive: false });
 
@@ -4932,6 +4945,20 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       }
     } catch (e2) { }
     try { if (m.mpSheetOpen) m.mpSheetOpen(h.s, h.a, anc, { x: e.clientX, y: e.clientY }); } catch (e3) { }
+    /* if the app's own opener did not manage to put the card on screen, it is put there here:
+       the selection and the markup are enough for its five rows to work */
+    setTimeout(function () {
+      var w = document.getElementById('mp-ayah-sheet');
+      if (!w) return;
+      if (w.hidden) {
+        if (!m.mpSel) m.mpSel = { s: h.s, a: h.a };
+        w.hidden = false;
+        var tt = document.getElementById('mp-sheet-title');
+        if (tt && !tt.textContent) tt.textContent = (m.surahName ? m.surahName(h.s) : h.s) + ' · الآية ' + (m.arNum ? m.arNum(h.a) : h.a);
+        var cd = document.getElementById('mp-ayah-card');
+        if (cd) { cd.style.left = '10px'; cd.style.top = '96px'; cd.style.maxHeight = '70vh'; }
+      }
+    }, 80);
     try { drawBand(h.s, h.a); } catch (e4) { }
     lastSel = { s: h.s, a: h.a };
   }, true);
