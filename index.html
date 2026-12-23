@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c58">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c58">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c59">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c59">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c58" defer></script>
-<script src="improve22.js?v=f3a91c58" defer></script>
-<script src="improve23.js?v=f3a91c58" defer></script>
-<script src="improve25.js?v=f3a91c58" defer></script>
+<script src="app.js?v=f3a91c59" defer></script>
+<script src="improve22.js?v=f3a91c59" defer></script>
+<script src="improve23.js?v=f3a91c59" defer></script>
+<script src="improve25.js?v=f3a91c59" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c58" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c59" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c58"></script>
+<script src="quran-img.js?v=f3a91c59"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c58"></script>
+<script src="tajweed-check.js?v=f3a91c59"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c58',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c59',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4766,6 +4766,108 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     } catch (eW) { }
     return _ael(type, fn, opts);
   };
+
+  /* ---------- his hand on the page while it runs ----------
+     He can grab the page and pull it up or down; the run gives way, the page follows his finger,
+     and when he lets go it carries on from the new place. The window the run draws is moved with
+     him (top and height), then the run is restarted on the same page and the window is put back at
+     the same offset, so the motion continues from where his hand left it. */
+  var dragOn = null;
+  function plateClip() { return document.getElementById('mih-ab-scroll'); }
+  window.addEventListener('touchstart', function (e) {
+    var m = M(); if (!m || !m._abOn || m._abPaused) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    if (!e.target || !e.target.closest || !e.target.closest('#mvi-stage,#mvi')) return;
+    var clip = plateClip(); if (!clip) return;
+    var r = clip.getBoundingClientRect();
+    dragOn = { y0: t.clientY, top: r.top, h: r.height, moved: 0 };
+    try { m.abPause(); } catch (er) { }
+  }, true);
+  window.addEventListener('touchmove', function (e) {
+    if (!dragOn) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    var dy = t.clientY - dragOn.y0;
+    dragOn.moved = dy;
+    var off = Math.max(0, Math.min(dragOn.h * 0.9, -dy));
+    var clip = plateClip(); if (!clip) return;
+    clip.style.top = (dragOn.top - off) + 'px';
+    clip.style.height = (dragOn.h - off) + 'px';
+    if (e.cancelable) e.preventDefault();
+  }, { capture: true, passive: false });
+  window.addEventListener('touchend', function () {
+    if (!dragOn) return;
+    var d = dragOn; dragOn = null;
+    var m = M(); if (!m) return;
+    var clip = plateClip();
+    var off = Math.max(0, Math.min(d.h * 0.9, -d.moved));
+    if (clip) { clip.style.top = d.top + 'px'; clip.style.height = d.h + 'px'; }
+    if (Math.abs(d.moved) < 14) { try { m.abResume(); } catch (er) { } return; }
+    /* continue from the new place: same page, window at the offset his hand reached */
+    try { m.abStop(true); m.abStart(); } catch (er2) { }
+    setTimeout(function () {
+      var c2 = plateClip(); if (!c2) return;
+      var r = c2.getBoundingClientRect();
+      c2.style.top = (r.top - off) + 'px';
+      c2.style.height = Math.max(120, r.height - off) + 'px';
+      var mm = M();
+      /* the tap that ends a drag also fires a click, and that click pauses a run: let it land,
+         then carry on from where the hand left the page */
+      if (mm) { mm._abPaused = true; setTimeout(function () { try { mm.abResume(); } catch (e) { } }, 170); }
+    }, 130);
+  }, true);
+
+  /* ---------- «المعاني»: word meanings, from the two editions the app ships ---------- */
+  var MAANI = null, maaniAsked = false;
+  function loadMaani() {
+    if (MAANI) return Promise.resolve(MAANI);
+    if (maaniAsked) return MAANI_P;
+    maaniAsked = true;
+    MAANI_P = Promise.all([
+      fetch('data/word-meanings-v1.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch('data/mokhtasar-v1.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (both) {
+      if (both[0] || both[1]) MAANI = { seraj: both[0] && both[0].ayahs, mokh: both[1] && both[1].ayat };
+      return MAANI;
+    });
+    return MAANI_P;
+  }
+  var MAANI_P = null;
+  function showMaani(s, a) {
+    var m = M(); if (!m || !m.sheet) return;
+    m.sheet('المعاني', '<div class="mvi-hint">جار التحميل…</div>');
+    loadMaani().then(function (j) {
+      var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
+      if (!j) { box.innerHTML = '<p class="sub">معاني الكلمات مش متاحة دلوقتي.</p>'; return; }
+      var node = j.seraj ? j.seraj[s + ':' + a] : null;
+      var words = node ? (Array.isArray(node) ? node : (node.w || null)) : null;
+      var ayah = j.mokh ? j.mokh[s + ':' + a] : null;
+      var body = '';
+      if (words && words.length) {
+        body = '<h4 class="mvi-mnh">معاني الكلمات</h4><div class="mvi-maani">' +
+          words.map(function (e) { return '<div class="mvi-mn"><b>' + (e.q || '') + '</b><span>' + (e.m || '') + '</span></div>'; }).join('') + '</div>';
+      } else if (ayah) {
+        body = '<h4 class="mvi-mnh">معنى الآية</h4><div class="mvi-maani"><div class="mvi-mt">' + ayah + '</div></div>';
+      } else {
+        body = '<p class="sub">المصدر مفيش عنده ملاحظة للآية دي.</p>';
+      }
+      box.innerHTML = body;
+    });
+  }
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('[data-mvi="d-maani"]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var m = M();
+    /* the meanings belong to the ayah he chose; with none chosen he is told to choose one
+       instead of being shown a page of something else */
+    var sel = (m && m.mpSel) ? m.mpSel : null;
+    if (!sel) { if (m && m.toast) m.toast('دوس على آية الأول عشان تشوف معانيها'); return; }
+    try { if (m.mpSheetClose) m.mpSheetClose(true); } catch (e3) { }
+    var dr = document.querySelector('#mvi .mvi-dw'); if (dr) dr.style.transform = 'translateX(100%)';
+    showMaani(sel.s, sel.a);
+  }, true);
 
   /* A tap on the page while the run is on: the run stops where it is and the ayah card opens
      on the ayah he touched. Handled here, before the page's own touch handling, because while a
