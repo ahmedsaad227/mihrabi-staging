@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c53">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c53">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c54">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c54">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c53" defer></script>
-<script src="improve22.js?v=f3a91c53" defer></script>
-<script src="improve23.js?v=f3a91c53" defer></script>
-<script src="improve25.js?v=f3a91c53" defer></script>
+<script src="app.js?v=f3a91c54" defer></script>
+<script src="improve22.js?v=f3a91c54" defer></script>
+<script src="improve23.js?v=f3a91c54" defer></script>
+<script src="improve25.js?v=f3a91c54" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c53" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c54" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c53"></script>
+<script src="quran-img.js?v=f3a91c54"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c53"></script>
+<script src="tajweed-check.js?v=f3a91c54"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c53',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c54',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4733,11 +4733,35 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '  color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
     '  box-shadow:0 8px 22px rgba(0,0,0,.4) !important;font:600 13px/1.2 "Cairo",system-ui,sans-serif !important;',
     '  direction:rtl !important;white-space:nowrap !important}',
+    /* his rule: any word sitting on a navy surface is white, so nothing disappears into it */
+    '#mvi .mvi-top,#mvi .mvi-bars,#mvi .mvi-dw,#mvi .mvi-sheet,#mvi .mvi-card{color:#FFFFFF !important}',
+    '#mvi .mvi-dw *:not(.on),#mvi .mvi-sheet *:not(.on),#mvi .mvi-card *:not(.on){color:#FFFFFF !important}',
+    '#mvi .mvi-dw .mvi-dh b,#mvi .mvi-dw .mvi-cx{color:#FFFFFF !important;border-color:rgba(255,255,255,.38) !important}',
+    '#mih-ab-cfgpanel{color:#FFFFFF !important}',
     '#mih-ab-cfgpanel button{width:30px !important;height:30px !important;border-radius:9px !important;padding:0 !important;',
     '  background:#1E3A30 !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.45) !important;',
     '  font-size:16px !important;line-height:1 !important;display:grid !important;place-items:center !important}'
   ].join('');
   document.head.appendChild(st);
+
+  /* The app pauses on any tap while a run is on, and it swallows the tap while doing it.
+     The ayah card is not "any tap": its rows must keep working, so a capture click listener
+     that pauses the run is wrapped to stand aside for taps inside the card. Installed here
+     because this script runs before app.js registers its listeners. */
+  var _ael = document.addEventListener.bind(document);
+  document.addEventListener = function (type, fn, opts) {
+    try {
+      var cap = opts === true || (opts && opts.capture === true);
+      if (type === 'click' && fn && cap && String(fn).indexOf('abPause') >= 0) {
+        return _ael(type, function (ev) {
+          var t = ev.target;
+          if (t && t.closest && (t.closest('#mp-ayah-sheet') || t.closest('#mp-ayah-card'))) return;
+          return fn.apply(this, arguments);
+        }, opts);
+      }
+    } catch (eW) { }
+    return _ael(type, fn, opts);
+  };
 
   function M() { return window.MIH; }
   function on() { try { return !!M()._abOn; } catch (e) { return false; } }
@@ -4810,9 +4834,14 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       return;
     }
     try {
-      if (!on()) m.abStart();
-      else if (paused()) m.abResume();
-      else m.abPause();
+      if (!on()) { m.abStart(); }
+      else if (paused()) {
+        /* play while the card is open: the card goes and the page carries on from where it stopped */
+        try { if (m.mpSheetClose) m.mpSheetClose(true); } catch (e4) { }
+        var mod = document.querySelector('#mvi .mvi-card.on');
+        if (mod) mod.classList.remove('on');
+        m.abResume();
+      } else { m.abPause(); }
     } catch (err) { }
     setTimeout(addToggle, 80);
   }, true);
@@ -4889,6 +4918,8 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
         try { out = orig.apply(this, arguments); } catch (e) { throw e; }
         lastSel = { s: s, a: a };
         try { drawBand(s, a); } catch (e2) { }
+        /* the card and the run must not fight: the page stops where it is while he reads the menu */
+        try { var mm = M(); if (mm._abOn && !mm._abPaused) mm.abPause(); } catch (e3) { }
         return out;
       };
       wrapped.__mihBand = 1;
