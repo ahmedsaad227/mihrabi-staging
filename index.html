@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c52">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c52">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c53">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c53">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c52" defer></script>
-<script src="improve22.js?v=f3a91c52" defer></script>
-<script src="improve23.js?v=f3a91c52" defer></script>
-<script src="improve25.js?v=f3a91c52" defer></script>
+<script src="app.js?v=f3a91c53" defer></script>
+<script src="improve22.js?v=f3a91c53" defer></script>
+<script src="improve23.js?v=f3a91c53" defer></script>
+<script src="improve25.js?v=f3a91c53" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c52" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c53" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c52"></script>
+<script src="quran-img.js?v=f3a91c53"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c52"></script>
+<script src="tajweed-check.js?v=f3a91c53"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c52',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c53',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4817,6 +4817,98 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     setTimeout(addToggle, 80);
   }, true);
 
+  /* ---------- the ayah he tapped is marked on the page itself ----------
+     The app's ayah card is the menu, and it draws nothing on the plate. So the mark is drawn
+     here, from the printed-page geometry the app already ships, into the very element that
+     holds the plate image, after the <img> in DOM order: the mark is a later sibling of the
+     image, so it paints over it instead of behind it. */
+  var GEO2 = null, geoAsked = false, lastSel = null;
+  function natSize2(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+  function loadGeo() {
+    if (GEO2 || geoAsked) return;
+    geoAsked = true;
+    fetch('data/framed-ayahs-v1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.pages) return;
+      GEO2 = j.pages;
+      return fetch('data/framed-ayahs-p12.json').then(function (r2) { return r2.ok ? r2.json() : null; }).then(function (sup) {
+        if (sup && sup.pages) Object.keys(sup.pages).forEach(function (k) {
+          var row = sup.pages[k];
+          if (GEO2[k] && row && row.rows && row.image) GEO2[k] = row;
+        });
+      }).catch(function () { });
+    }).catch(function () { });
+  }
+  function pageOf() { try { return (M().__mvi && M().__mvi.page) ? M().__mvi.page() : 1; } catch (e) { return 1; } }
+  function clearBand() { var h = document.getElementById('mih-selband'); if (h && h.parentNode) h.parentNode.removeChild(h); }
+  function drawBand(s, a) {
+    clearBand();
+    var cell = document.querySelector('#mvi-stage .mvi-cell.on') || document.querySelector('#mvi-stage .mvi-cell');
+    if (!cell) return 'no-cell';
+    var img = cell.querySelector('img');
+    if (!img) return 'no-cell';
+    var p = pageOf(), g = GEO2 && GEO2[p];
+    if (!g || !g.rows) return 'no-geo';
+    var n = (g.image && g.image.length === 2) ? { w: g.image[0], h: g.image[1] } : natSize2(p);
+    var row = null;
+    for (var i = 0; i < g.rows.length; i++) if (g.rows[i][0] === s && g.rows[i][1] === a) { row = g.rows[i]; break; }
+    if (!row) return 'no-row';
+    var bands = row[4] || [];
+    if (!bands.length) return 'no-bands';
+    var ir = img.getBoundingClientRect();
+    if (!ir.width || !ir.height) return 'no-rect';
+    var sc = Math.max(ir.width / n.w, ir.height / n.h);
+    var ox = ir.left + (ir.width - n.w * sc) / 2, oy = ir.top + (ir.height - n.h * sc) / 2;
+    if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
+    var cr = cell.getBoundingClientRect();
+    var host = document.createElement('div');
+    host.id = 'mih-selband';
+    host.setAttribute('data-mihband', '1');
+    host.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4';
+    for (var k = 0; k < bands.length; k++) {
+      var b = bands[k];
+      var el = document.createElement('i');
+      el.setAttribute('data-mihband', '1');
+      el.style.cssText = 'position:absolute;display:block;pointer-events:none;border-radius:6px;' +
+        'background:rgba(232,200,136,.45);box-shadow:0 0 0 1.5px rgba(176,141,79,.9) inset;' +
+        'left:' + (ox - cr.left + b[0] * sc).toFixed(1) + 'px;' +
+        'top:' + (oy - cr.top + b[1] * sc).toFixed(1) + 'px;' +
+        'width:' + (b[2] * sc).toFixed(1) + 'px;' +
+        'height:' + (b[3] * sc).toFixed(1) + 'px';
+      host.appendChild(el);
+    }
+    cell.appendChild(host);
+    return 'ok:' + bands.length;
+  }
+  function hookSheet() {
+    var m = M(); if (!m) return;
+    loadGeo();
+    if (m.mpSheetOpen && !m.mpSheetOpen.__mihBand) {
+      var orig = m.mpSheetOpen;
+      var wrapped = function (s, a) {
+        var out;
+        try { out = orig.apply(this, arguments); } catch (e) { throw e; }
+        lastSel = { s: s, a: a };
+        try { drawBand(s, a); } catch (e2) { }
+        return out;
+      };
+      wrapped.__mihBand = 1;
+      m.mpSheetOpen = wrapped;
+    }
+    if (m.mpSheetClose && !m.mpSheetClose.__mihBand) {
+      var oc = m.mpSheetClose;
+      var wc = function () { lastSel = null; clearBand(); return oc.apply(this, arguments); };
+      wc.__mihBand = 1;
+      m.mpSheetClose = wc;
+    }
+    /* a re-render replaces the cell the mark lives in: put it back while the card is open */
+    var sheet = document.getElementById('mp-ayah-sheet');
+    var openNow = !!(sheet && !sheet.hidden);
+    if (openNow && lastSel && !document.getElementById('mih-selband')) {
+      try { drawBand(lastSel.s, lastSel.a); } catch (e3) { }
+    }
+    if (!openNow && document.getElementById('mih-selband')) clearBand();
+  }
+
   /* one mushaf: the page view, always; and the app's own run drives it, not the module's
      flip timer, so nothing turns the page twice and nothing flips */
   function settle() {
@@ -4831,7 +4923,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   (function boot() {
     if (!M() || !M().views) { if (tries++ < 200) setTimeout(boot, 150); return; }
     settle();
-    setInterval(function () { settle(); addToggle(); }, 500);
+    setInterval(function () { settle(); addToggle(); hookSheet(); }, 500);
   })();
 })();
 </script>
