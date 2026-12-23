@@ -763,7 +763,7 @@
         });
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
-      html = selBands(n) + html;
+      html = abBands(n) + selBands(n) + html;
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 
