@@ -37,7 +37,7 @@
       if (!S.mvi || typeof S.mvi !== 'object') S.mvi = {};
       var v = S.mvi;
       if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
-      if (!v.mode) v.mode = 'page';
+      v.mode = 'page';   /* one mushaf: the page view, no vertical/horizontal choice */
       if (!v.zoom) v.zoom = 1;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
@@ -1025,10 +1025,6 @@
       d.innerHTML =
         '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
-        '<div class="mvi-mode">' +
-        '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
-        '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
-        '</div>' +
         '<div class="mvi-dsec">' +
         '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
         '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
@@ -1050,9 +1046,9 @@
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
-        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>';
+        '';
+      /* no download row anywhere: the plates are part of the app and the site serves them
+         page by page as he reads, so there is nothing to download and nothing to wait for */
       dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
@@ -1436,7 +1432,9 @@
             /* landscape reads the other way round: the page turns from left to right there,
                so the same finger movement walks the mushaf backwards compared with portrait */
             var flip = contPortrait() ? 1 : -1;
-            turn(dx * TURN_DIR * flip > 0 ? 1 : -1);
+            /* a stopped run keeps the page where it is: no page-turning by width until he
+               cancels the auto-browse itself */
+            if (!(window.MIH && MIH._abHeld)) turn(dx * TURN_DIR * flip > 0 ? 1 : -1);
           }
           /* portrait: the whole page is on the screen, so a vertical swipe carries on to the
              next page instead of doing nothing. Where the page scrolls (landscape) the swipe
@@ -1466,7 +1464,7 @@
         if ((st().auto && st().autoRun) || (window.MIH && MIH._abOn)) {
           /* whichever run is going - this one or the app's own auto-browse - a tap stops it
              and does nothing else: no card, no bookmark, and it never starts itself again */
-          try { if (window.MIH && MIH._abOn && MIH.abStop) MIH.abStop(); } catch (eStop) { }
+          try { if (window.MIH && MIH._abOn) { MIH._abHeld = true; if (MIH.abStop) MIH.abStop(); } } catch (eStop) { }
           if (st().auto && st().autoRun) autoToggleRun();
           return;
         }

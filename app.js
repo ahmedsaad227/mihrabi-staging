@@ -3373,7 +3373,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var mins = MIH.abMinutes();
     p.innerHTML = '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
-      '<button data-ab-act="inc">+</button></div>';
+      '<button data-ab-act="inc">+</button></div>' +
+      (MIH._abHeld ? '<button data-ab-act="cancel" class="mih-ab-cancel">' + (MIH.isAr() ? 'إلغاء التصفح الآلي' : 'Turn auto-browse off') + '</button>' : '');
     /* the icon is the start button, so it says so once the setting is on screen */
     var fab1 = document.getElementById('mih-ab-fab');
     if (fab1 && !MIH._abOn) { fab1.textContent = '▶'; fab1.setAttribute('aria-label', MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse'); }
@@ -3787,7 +3788,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
-    MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
+    MIH._abOn = true; MIH._abPaused = false; MIH._abHeld = false; flowAcc = 0;
     /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
     try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
     try {
@@ -3923,6 +3924,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
     if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { platePanel(MIH._abPanelOpen !== true); plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
+    if (act === 'cancel') { MIH._abHeld = false; MIH.abStop(true); platePanel(false); plateUi(); return; }
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
     if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
