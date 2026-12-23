@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c25">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c25">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c26">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c26">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c25" defer></script>
-<script src="improve22.js?v=f3a91c25" defer></script>
-<script src="improve23.js?v=f3a91c25" defer></script>
-<script src="improve25.js?v=f3a91c25" defer></script>
+<script src="app.js?v=f3a91c26" defer></script>
+<script src="improve22.js?v=f3a91c26" defer></script>
+<script src="improve23.js?v=f3a91c26" defer></script>
+<script src="improve25.js?v=f3a91c26" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c25" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c26" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c25"></script>
+<script src="quran-img.js?v=f3a91c26"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c25"></script>
+<script src="tajweed-check.js?v=f3a91c26"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4210,21 +4210,6 @@ body:not(:has(#mvi[data-mode="page"])) #mih-ab-fab{display:none !important}
 body:has(#mvi[data-mode="page"]) #mih-ab-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 8px) !important}
 body:has(#mvi[data-mode="page"]) #mih-ab-mini{bottom:calc(env(safe-area-inset-bottom,0px) + 16px) !important}
 </style>
-<style id="mih-land-fill">
-/* landscape only: the page fills the screen width and the rest of it scrolls down under the
-   thumb, so the words are at full size and no letter is cut. The vertical view keeps the exact
-   size it has today: 450 wide on a 360 screen, 45 off each side, no scroll. */
-@media (orientation: landscape){
-  #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){overflow-y:auto!important;overflow-x:hidden!important;
-    -webkit-overflow-scrolling:touch;touch-action:pan-y!important}
-  #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-fit{height:auto!important;min-height:100%!important;overflow:visible!important}
-  #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{position:relative!important;inset:auto!important;
-    display:block!important;height:auto!important;align-items:flex-start!important;justify-content:flex-start!important}
-  #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell:not(.on){display:none!important}
-  #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{width:100%!important;height:auto!important;
-    max-width:none!important;max-height:none!important}
-}
-</style>
 <style id="mih-cont-scroll">
 /* portrait: the page scrolls on into the next one instead of stopping at the paper's edge.
    The plate itself is untouched: same 450x672, same 45 cut each side, same band above. */
@@ -4413,7 +4398,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c25',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c26',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
