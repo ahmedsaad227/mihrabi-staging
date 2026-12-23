@@ -804,6 +804,11 @@
         return null;
       }
       var img = visiblePlate(); if (!img || turning) return null;
+      if (ROT.on) {
+        var rp = rotPoint(cx, cy);
+        if (!rp || rp.x < 0 || rp.y < 0 || rp.x > ROT.wid || rp.y > ROT.len) return { outside: true };
+        return wrap(p, resolveTap(p, rp.x / ROT.sc, rp.y / ROT.sc));
+      }
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
@@ -1413,6 +1418,16 @@
         }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
+          /* landscape, page on its side: dragging left and right walks along the page */
+          if (ROT.on && Math.max(Math.abs(dx), Math.abs(dy)) > 2) {
+            var stgR = q('mvi-stage');
+            if (stgR) {
+              var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+              stgR.scrollTop = stgR.scrollTop - d * 1.35;
+              x0 = t2.clientX; y0 = t2.clientY; moved = true; axis = 'rot';
+            }
+            return;
+          }
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
@@ -1432,6 +1447,7 @@
             /* landscape reads the other way round: the page turns from left to right there,
                so the same finger movement walks the mushaf backwards compared with portrait */
             var flip = contPortrait() ? 1 : -1;
+            if (ROT.on) return;
             /* a stopped run keeps the page where it is: no page-turning by width until he
                cancels the auto-browse itself */
             if (!(window.MIH && MIH._abHeld)) turn(dx * TURN_DIR * flip > 0 ? 1 : -1);
@@ -1787,13 +1803,56 @@
       contBuild();
       setTimeout(function () { CONT.lock = 0; try { contSync(); } catch (e) { } }, 60);
     }
-    setInterval(function () { try { contSync(); contScroll(); } catch (e) { } }, 400);
+    setInterval(function () { try { contSync(); contScroll(); rotSync(); } catch (e) { } }, 400);
     function contScroll() {
       var stg = q('mvi-stage');
       if (!stg || !CONT.on || CONT.lock || !CONT.ph) return;
       var s = stg.scrollTop;
       if (s >= CONT.base + CONT.ph - 2 && page() < TOTAL) { CONT.lock = 1; CONT.base += CONT.ph; advanceCont(1); }
       else if (s <= CONT.base - CONT.ph + 2 && page() > 1 && s > 0) { CONT.lock = 1; CONT.base -= CONT.ph; advanceCont(-1); }
+    }
+    /* ---------------- landscape: the page on its side ----------------
+       In landscape the plate is drawn rotated a quarter turn, so its length runs along the
+       screen and the words are large enough to read. The stage scrolls along the page; the
+       next button turns the page and the new page arrives the same way. */
+    var ROT = { on: 0, wid: 0, len: 0, sc: 1 };
+    function rotWanted() { return st().mode === 'page' && !contPortrait(); }
+    function rotOff() {
+      var stg = q('mvi-stage'), fit = q('mvi-fit');
+      if (!stg) return;
+      ROT.on = 0;
+      stg.classList.remove('is-rot');
+      stg.style.removeProperty('--mih-rot-w'); stg.style.removeProperty('--mih-rot-h');
+      if (fit) { fit.style.position = ''; fit.style.left = ''; fit.style.top = ''; fit.style.width = ''; fit.style.height = ''; fit.style.transform = ''; fit.style.transformOrigin = ''; }
+      var sp = q('mih-rot-space'); if (sp) sp.remove();
+    }
+    function rotSync() {
+      var stg = q('mvi-stage'), fit = q('mvi-fit');
+      if (!stg || !fit) return;
+      if (!rotWanted()) { if (ROT.on) rotOff(); return; }
+      var img = visiblePlate();
+      if (!img || !img.naturalWidth) return;
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      var len = stg.clientWidth, sc = len / nh, wid = Math.round(nw * sc);
+      ROT.on = 1; ROT.wid = wid; ROT.len = len; ROT.sc = sc;
+      stg.classList.add('is-rot');
+      stg.style.setProperty('--mih-rot-w', wid + 'px');
+      stg.style.setProperty('--mih-rot-h', len + 'px');
+      fit.style.position = 'absolute'; fit.style.left = '0'; fit.style.top = '0';
+      fit.style.width = wid + 'px'; fit.style.height = len + 'px';
+      fit.style.transformOrigin = '0 0';
+      fit.style.transform = 'translateY(' + wid + 'px) rotate(-90deg)';
+      /* a spacer so the stage knows how far it can scroll: the page's own width on screen */
+      var sp = q('mih-rot-space');
+      if (!sp) { sp = document.createElement('div'); sp.id = 'mih-rot-space'; sp.setAttribute('aria-hidden', 'true'); stg.appendChild(sp); }
+      sp.style.cssText = 'width:1px;height:' + wid + 'px;pointer-events:none;opacity:0';
+    }
+    /* the finger, mapped back through the quarter turn into the page's own coordinates */
+    function rotPoint(cx, cy) {
+      var fit = q('mvi-fit'); if (!fit || !ROT.on) return null;
+      var fr = fit.getBoundingClientRect();
+      var sx = cx - fr.left, sy = cy - fr.top;
+      return { x: ROT.wid - sy, y: sx };
     }
     /* the app's auto-browse drives this column instead of turning pages: one continuous
        motion down the paper, and the page changes underneath it with no jump and no restart */
