@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c49">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c49">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c4a">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c4a">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c49" defer></script>
-<script src="improve22.js?v=f3a91c49" defer></script>
-<script src="improve23.js?v=f3a91c49" defer></script>
-<script src="improve25.js?v=f3a91c49" defer></script>
+<script src="app.js?v=f3a91c4a" defer></script>
+<script src="improve22.js?v=f3a91c4a" defer></script>
+<script src="improve23.js?v=f3a91c4a" defer></script>
+<script src="improve25.js?v=f3a91c4a" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c49" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c4a" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c49"></script>
+<script src="quran-img.js?v=f3a91c4a"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c49"></script>
+<script src="tajweed-check.js?v=f3a91c4a"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c49',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c4a',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4722,6 +4722,10 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;z-index:9002 !important;display:grid !important;place-items:center !important}',
     'body #mih-ab-fab{position:fixed !important;right:112px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px) !important;',
     '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;z-index:9002 !important}',
+    'body #mih-ab-cfg{position:fixed !important;right:70px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px) !important;',
+    '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;border-radius:50% !important;',
+    '  display:grid !important;place-items:center !important;z-index:9002 !important;font-size:17px !important;',
+    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important}',
     '#mih-ab-panel{right:14px !important;left:auto !important;bottom:calc(env(safe-area-inset-bottom,0px) + 76px) !important}'
   ].join('');
   document.head.appendChild(st);
@@ -4744,10 +4748,20 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     b.textContent = on ? '■' : '▶';
     var fab = document.getElementById('mih-ab-fab');
     if (fab) { fab.textContent = '▶'; }
+    var cfg = document.getElementById('mih-ab-cfg');
+    if (!cfg) {
+      cfg = document.createElement('button');
+      cfg.id = 'mih-ab-cfg';
+      cfg.textContent = '⚙';
+      cfg.setAttribute('aria-label', 'إعدادات التصفح الآلي');
+      document.body.appendChild(cfg);
+    }
     b.setAttribute('aria-label', on ? (m.isAr() ? 'إيقاف التصفح' : 'Stop') : (m.isAr() ? 'استئناف التصفح' : 'Resume'));
   }
 
   document.addEventListener('click', function (e) {
+    var g = e.target.closest ? e.target.closest('#mih-ab-cfg') : null;
+    if (g) { var fb = document.getElementById('mih-ab-fab'); if (fb) fb.click(); return; }
     var b = e.target.closest ? e.target.closest('#mih-ab-toggle') : null;
     if (!b) return;
     var m = M(); if (!m) return;
