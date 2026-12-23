@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2d">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2d">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2e">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2e">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c2d" defer></script>
-<script src="improve22.js?v=f3a91c2d" defer></script>
-<script src="improve23.js?v=f3a91c2d" defer></script>
-<script src="improve25.js?v=f3a91c2d" defer></script>
+<script src="app.js?v=f3a91c2e" defer></script>
+<script src="improve22.js?v=f3a91c2e" defer></script>
+<script src="improve23.js?v=f3a91c2e" defer></script>
+<script src="improve25.js?v=f3a91c2e" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c2d" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c2e" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c2d"></script>
+<script src="quran-img.js?v=f3a91c2e"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c2d"></script>
+<script src="tajweed-check.js?v=f3a91c2e"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4410,7 +4410,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c2d',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c2e',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4607,6 +4607,83 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       MIH.state.city = t1.city;
     }
   } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
+<script id="mih-quiet-js">
+/* his 23/12 (from his own suggestion list): prayer focus - tap once and the app goes quiet for
+   a quarter of an hour: no adhan reminders, no adhkar pings, no toasts, nothing on the screen.
+   It is the one switch he reaches for when he stands to pray. */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.quiet.v1', MIH = null, tries = 0, wrapped = false;
+  function until() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return 0; } }
+  function quiet() { return until() > Date.now(); }
+  function ar() { try { return MIH && MIH.isAr ? MIH.isAr() : true; } catch (e) { return true; } }
+  function setQ(min) {
+    try { if (min) localStorage.setItem(KEY, String(Date.now() + min * 60000)); else localStorage.removeItem(KEY); } catch (e) { }
+    paint(); if (MIH && MIH.render) { try { MIH.render(); } catch (e) { } }
+  }
+  function wrap() {
+    if (wrapped) return; wrapped = true;
+    var N = window.Notification;
+    if (N) {
+      var W = function (title, opts) { if (quiet()) return null; return new N(title, opts); };
+      try { Object.defineProperty(W, 'permission', { get: function () { return N.permission; } }); } catch (e) { W.permission = N.permission; }
+      W.requestPermission = function () { try { return N.requestPermission(); } catch (e) { } };
+      window.Notification = W;
+    }
+    if (MIH && MIH.toast) {
+      var T = MIH.toast;
+      MIH.toast = function () { if (quiet()) return; return T.apply(this, arguments); };
+    }
+  }
+  function card(id) {
+    var A = ar(), on = quiet(), left = Math.max(0, Math.round((until() - Date.now()) / 60000));
+    return '<div class="card" id="' + id + '" style="border:1px solid rgba(176,141,79,.35)">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + (A ? 'هدوء الصلاة' : 'Prayer quiet') + '</b>' +
+      '<span class="badge ' + (on ? 'badge-green' : '') + '">' + (on ? (A ? 'هادي · باقي ' + left + ' د' : 'Quiet · ' + left + ' min left') : (A ? 'متوقف' : 'Off')) + '</span></div>' +
+      '<p class="sub" style="margin:8px 0 0">' + (A ? 'تسكت كل التنبيهات والأذكار والرسايل مؤقتا وانت في الصلاة، وبعدها ترجع لوحدها.' : 'Silences every alert, adhkar ping and toast while you pray, then comes back by itself.') + '</p>' +
+      '<div class="rowflex" style="gap:8px;margin-top:10px">' +
+        '<button class="btn btn-sm' + (on ? ' btn-ghost' : '') + '" data-quiet="15">' + (A ? '١٥ دقيقة' : '15 min') + '</button>' +
+        '<button class="btn btn-sm btn-ghost" data-quiet="30">' + (A ? '٣٠ دقيقة' : '30 min') + '</button>' +
+        (on ? '<button class="btn btn-sm btn-ghost" data-quiet="0">' + (A ? 'إلغاء' : 'Cancel') + '</button>' : '') +
+      '</div></div>';
+  }
+  function paint() {
+    var A = ar();
+    var h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    var v = document.querySelector('.view'); if (!v) return;
+    var old = document.getElementById('quiet-card'); if (old) old.parentNode.removeChild(old);
+    var box = document.createElement('div'); box.innerHTML = card('quiet-card');
+    if (h === 'settings') {
+      var first = v.querySelector('.card');
+      if (first && first.parentNode) first.parentNode.insertBefore(box.firstChild, first); else v.appendChild(box.firstChild);
+    } else if (h === '' || h === 'home') {
+      var hero = v.querySelector('.hero, .section-head');
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(box.firstChild, hero.nextSibling); else v.insertBefore(box.firstChild, v.firstChild);
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-quiet]');
+    if (!b) return;
+    setQ(parseInt(b.getAttribute('data-quiet'), 10) || 0);
+  }, true);
+  function hook() { setTimeout(paint, 80); setTimeout(paint, 400); }
+  function start() {
+    wrap();
+    var r0 = MIH.render;
+    MIH.render = function () { var x = r0.apply(this, arguments); hook(); return x; };
+    window.addEventListener('hashchange', hook);
+    hook();
+    /* the countdown on the card refreshes itself while quiet is on */
+    setInterval(function () { if (quiet()) paint(); }, 30000);
+  }
+  function ready() {
+    MIH = window.MIH;
+    if (!MIH || !MIH.views || !MIH.render) { if (tries++ < 60) setTimeout(ready, 200); return; }
+    start();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

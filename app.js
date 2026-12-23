@@ -20489,6 +20489,20 @@ document.addEventListener('click', function (e) {
       '<div class="hj-tabs" role="tablist"><button class="chip' + (kind === 'tawaf' ? ' on' : '') + '" role="tab" aria-selected="' + (kind === 'tawaf') + '" data-action="nav" data-to="#/hajj/counter/tawaf">' + esc(L('الطواف', 'Tawaf')) + '</button>' +
       '<button class="chip' + (kind === 'sai' ? ' on' : '') + '" role="tab" aria-selected="' + (kind === 'sai') + '" data-action="nav" data-to="#/hajj/counter/sai">' + esc(L('السعي', 'Sa\u2019i')) + '</button></div>' +
       '<div class="card hj-card">' + counterBody(kind) + '</div>' +
+      (function () {
+        /* his 23/12: when both counters are done, one card sums the umrah up and files it
+           into the trip record with a single tap, then the counters start clean. */
+        var h2 = S();
+        if ((h2.tawaf || 0) < 7 || (h2.sai || 0) < 7) return '';
+        var d0 = new Date(), dl = d0.getDate() + '/' + (d0.getMonth() + 1) + '/' + d0.getFullYear();
+        return '<div class="card hj-card" id="hj-umrah-sum">' +
+          '<div class="hj-h">' + esc(L('ملخص العمرة', 'Umrah summary')) + '</div>' +
+          '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('الطواف', 'Tawaf')) + '</span><span class="badge badge-green num">7 / 7</span></div>' +
+          '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('السعي', 'Sa\u2019i')) + '</span><span class="badge badge-green num">7 / 7</span></div>' +
+          '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('التاريخ', 'Date')) + '</span><span class="badge num">' + esc(dl) + '</span></div>' +
+          '<button class="btn btn-sm hj-wide" data-hj="umrah-save" style="margin-top:10px">' + esc(L('سجّلها في سجل العمرات', 'File it in my record')) + '</button>' +
+          '<p class="hj-note">' + esc(L('تُسجل رحلة عمرة بتاريخ اليوم، وتصفّر العدادين.', 'Files an Umrah trip dated today and clears both counters.')) + '</p></div>';
+      })() +
       '<div class="hj-note">' + esc(L('عدد الأشواط سبعة بنص المنهاج (ص٤٠). العداد أداة تذكير وليس بديلا عن انتباهك. التطبيق لا يعرف مكانك ولا يستخدم الموقع.',
         'Seven rounds is the Minhaj text (p.40). The counter is a memory aid, not a replacement for your attention. The app does not know where you are and does not use location.')) + '</div>' +
       minhajBlock(src) +
@@ -20806,6 +20820,15 @@ document.addEventListener('click', function (e) {
     if (a === 'lg-del-t') {
       if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('احذف هذه الرحلة', 'Delete this trip'); }, 3500); return; }
       h.log.splice(+b.getAttribute('data-i'), 1); save(); return keepScroll(MIH.render);
+    }
+    if (a === 'umrah-save') {
+      var d1 = new Date(), ds = d1.getDate() + '/' + (d1.getMonth() + 1) + '/' + d1.getFullYear();
+      h.log.unshift({ k: 'umrah', d: ds, w: '', n: L('مسجلة من عداد الطواف والسعي', 'Filed from the tawaf and sa\u2019i counter'), u: [{ f: '', d: ds }] });
+      h.tawaf = 0; h.sai = 0;
+      if (h.done) { delete h.done.u2; delete h.done.u3; }
+      save();
+      MIH.toast && MIH.toast(L('اتسجلت في سجل العمرات', 'Filed in your record'));
+      return keepScroll(MIH.render);
     }
     if (a === 'tap') return counterTap(b.getAttribute('data-kind'), 1);
     if (a === 'undo') return counterTap(b.getAttribute('data-kind'), -1);
