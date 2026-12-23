@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c50">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c50">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c51">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c51">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c50" defer></script>
-<script src="improve22.js?v=f3a91c50" defer></script>
-<script src="improve23.js?v=f3a91c50" defer></script>
-<script src="improve25.js?v=f3a91c50" defer></script>
+<script src="app.js?v=f3a91c51" defer></script>
+<script src="improve22.js?v=f3a91c51" defer></script>
+<script src="improve23.js?v=f3a91c51" defer></script>
+<script src="improve25.js?v=f3a91c51" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c50" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c51" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c50"></script>
+<script src="quran-img.js?v=f3a91c51"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c50"></script>
+<script src="tajweed-check.js?v=f3a91c51"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c50',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c51',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4703,41 +4703,52 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
 })();
 </script>
 <script id="mih-ab-restyle">
-/* his 5:03 correction: one mushaf only (the page view that turns a page at a time), no
-   vertical/horizontal choice anywhere, and the auto-browse controls sit at the bottom right:
-   stop/resume, settings, and a small play that starts the run. */
+/* his 5:56 correction: one page, exactly as it is, moving down like a vertical mushaf -
+   no page flips, no left/right choice. Two dark controls at the bottom right: the
+   stop/resume button and the settings button that opens the minutes-per-juz panel. */
 (function () {
   'use strict';
   var st = document.createElement('style');
   st.id = 'mih-ab-restyle-css';
   st.textContent = [
-    /* no mode choice at all */
+    /* no mode choice anywhere */
     '.mvi-mode,#ms-mode,#mp-mode,#mvi-mode{display:none !important}',
-    /* the three controls: one row, bottom right, clear of the safe area */
-    '#mih-ab-toggle{position:fixed !important;right:14px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px) !important;',
-    '  width:46px !important;height:46px !important;border-radius:50% !important;z-index:9002 !important;',
-    '  display:grid !important;place-items:center !important;font-size:19px !important;',
-    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important}',
-    'body #mih-ab-mini{position:fixed !important;right:70px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px) !important;',
-    '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;z-index:9002 !important;display:grid !important;place-items:center !important}',
-    'body #mih-ab-fab{display:none !important}',
-    'body #mih-ab-fab{position:fixed !important;right:112px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px) !important;',
-    '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;z-index:9002 !important}',
-    'body #mih-ab-cfg{position:fixed !important;right:70px !important;bottom:calc(env(safe-area-inset-bottom,0px) + 24px) !important;',
-    '  left:auto !important;top:auto !important;width:34px !important;height:34px !important;border-radius:50% !important;',
-    '  display:grid !important;place-items:center !important;z-index:9002 !important;font-size:17px !important;',
-    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important}',
-    '#mih-ab-panel{right:14px !important;left:auto !important;bottom:calc(env(safe-area-inset-bottom,0px) + 76px) !important}'
+    /* the light play button and the module's own small control are gone: only two dark ones stay */
+    'body #mih-ab-fab,body #mih-ab-mini,body #mih-ab-panel{display:none !important}',
+    '#mih-ab-toggle{position:fixed !important;right:14px !important;left:auto !important;top:auto !important;',
+    '  bottom:calc(env(safe-area-inset-bottom,0px) + 18px) !important;',
+    '  width:48px !important;height:48px !important;border-radius:50% !important;z-index:9002 !important;',
+    '  display:grid !important;place-items:center !important;font-size:19px !important;line-height:1 !important;',
+    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
+    '  box-shadow:0 6px 18px rgba(0,0,0,.35) !important;padding:0 !important}',
+    '#mih-ab-cfg{position:fixed !important;right:70px !important;left:auto !important;top:auto !important;',
+    '  bottom:calc(env(safe-area-inset-bottom,0px) + 23px) !important;',
+    '  width:38px !important;height:38px !important;border-radius:50% !important;z-index:9002 !important;',
+    '  display:grid !important;place-items:center !important;font-size:17px !important;line-height:1 !important;',
+    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
+    '  box-shadow:0 6px 18px rgba(0,0,0,.35) !important;padding:0 !important}',
+    '#mih-ab-cfgpanel{position:fixed !important;right:14px !important;left:auto !important;z-index:9003 !important;',
+    '  bottom:calc(env(safe-area-inset-bottom,0px) + 76px) !important;display:flex !important;align-items:center !important;',
+    '  gap:10px !important;padding:9px 12px !important;border-radius:16px !important;background:#12241E !important;',
+    '  color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
+    '  box-shadow:0 8px 22px rgba(0,0,0,.4) !important;font:600 13px/1.2 "Cairo",system-ui,sans-serif !important;',
+    '  direction:rtl !important;white-space:nowrap !important}',
+    '#mih-ab-cfgpanel button{width:30px !important;height:30px !important;border-radius:9px !important;padding:0 !important;',
+    '  background:#1E3A30 !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.45) !important;',
+    '  font-size:16px !important;line-height:1 !important;display:grid !important;place-items:center !important}'
   ].join('');
   document.head.appendChild(st);
 
   function M() { return window.MIH; }
-  function running() { try { return !!M()._abOn; } catch (e) { return false; } }
+  function on() { try { return !!M()._abOn; } catch (e) { return false; } }
+  function paused() { try { return !!(M()._abOn && M()._abPaused); } catch (e) { return false; } }
   function here() { return (window.location.hash || '').indexOf('#/mushaf-img') === 0; }
+  var IDS = ['mih-ab-toggle', 'mih-ab-cfg', 'mih-ab-cfgpanel'];
+  function kill(id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); }
 
   function addToggle() {
     var m = M(); if (!m) return;
-    if (!here()) { var old = document.getElementById('mih-ab-toggle'); if (old) old.remove(); return; }
+    if (!here()) { IDS.forEach(kill); return; }
     var b = document.getElementById('mih-ab-toggle');
     if (!b) {
       b = document.createElement('button');
@@ -4745,44 +4756,80 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       b.setAttribute('data-ab-plate', '1');
       document.body.appendChild(b);
     }
-    var on = running();
-    b.textContent = on ? '■' : '▶';
-    var fab = document.getElementById('mih-ab-fab');
-    if (fab) { fab.textContent = '▶'; }
+    var run = on(), pz = paused();
+    /* one button, three states: ▶ start, ■ stop where it is, ▶ resume from the same place */
+    b.textContent = run && !pz ? '■' : '▶';
+    b.setAttribute('data-run', run && !pz ? '1' : '0');
+    b.setAttribute('aria-label', run && !pz ? 'إيقاف التصفح' : (pz ? 'استئناف التصفح من نفس المكان' : 'بدء التصفح'));
     var cfg = document.getElementById('mih-ab-cfg');
     if (!cfg) {
       cfg = document.createElement('button');
       cfg.id = 'mih-ab-cfg';
       cfg.textContent = '⚙';
-      cfg.setAttribute('aria-label', 'إعدادات التصفح الآلي');
+      cfg.setAttribute('data-ab-plate', '1');
+      cfg.setAttribute('aria-label', 'إعدادات التصفح: دقائق الجزء');
       document.body.appendChild(cfg);
     }
-    b.setAttribute('aria-label', on ? (m.isAr() ? 'إيقاف التصفح' : 'Stop') : (m.isAr() ? 'استئناف التصفح' : 'Resume'));
+    if (document.getElementById('mih-ab-cfgpanel')) paintPanel();
+  }
+
+  function paintPanel() {
+    var m = M(); if (!m) return;
+    var p = document.getElementById('mih-ab-cfgpanel');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'mih-ab-cfgpanel';
+      p.setAttribute('data-ab-plate', '1');
+      document.body.appendChild(p);
+    }
+    var mins = m.abMinutes ? m.abMinutes() : 30;
+    p.innerHTML = '<button data-mihab="dec" aria-label="أسرع">−</button>' +
+      '<span>الجزء في ' + (m.arNum ? m.arNum(mins) : mins) + ' دقيقة</span>' +
+      '<button data-mihab="inc" aria-label="أبطأ">+</button>';
   }
 
   document.addEventListener('click', function (e) {
-    var g = e.target.closest ? e.target.closest('#mih-ab-cfg') : null;
-    if (g) { var fb = document.getElementById('mih-ab-fab'); if (fb) fb.click(); return; }
-    var b = e.target.closest ? e.target.closest('#mih-ab-toggle') : null;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var st2 = t.closest('[data-mihab]');
+    if (st2) {
+      e.preventDefault(); e.stopPropagation();
+      var m1 = M(); if (!m1 || !m1.abSetSpeed) return;
+      m1.abSetSpeed(st2.getAttribute('data-mihab') === 'inc' ? 1 : -1);
+      paintPanel();
+      return;
+    }
+    var b = t.closest('#mih-ab-toggle,#mih-ab-cfg');
     if (!b) return;
+    e.preventDefault(); e.stopPropagation();
     var m = M(); if (!m) return;
-    try { if (running()) m.abStop(); else m.abStart(); } catch (err) { }
-    setTimeout(addToggle, 60);
+    if (b.id === 'mih-ab-cfg') {
+      if (document.getElementById('mih-ab-cfgpanel')) kill('mih-ab-cfgpanel'); else paintPanel();
+      return;
+    }
+    try {
+      if (!on()) m.abStart();
+      else if (paused()) m.abResume();
+      else m.abPause();
+    } catch (err) { }
+    setTimeout(addToggle, 80);
   }, true);
 
-  /* one mushaf: the page view, always */
-  function forcePage() {
+  /* one mushaf: the page view, always; and the app's own run drives it, not the module's
+     flip timer, so nothing turns the page twice and nothing flips */
+  function settle() {
     var m = M(); if (!m || !m.state) return;
     try {
       m.state.mvi = m.state.mvi || {};
       if (m.state.mvi.mode !== 'page') { m.state.mvi.mode = 'page'; m.save && m.save(); }
+      if (m.state.mvi.auto) { m.state.mvi.auto = 0; m.state.mvi.autoRun = 0; }
     } catch (e) { }
   }
   var tries = 0;
   (function boot() {
-    if (!M() || !M().views) { if (tries++ < 100) setTimeout(boot, 150); return; }
-    forcePage();
-    setInterval(function () { forcePage(); addToggle(); }, 600);
+    if (!M() || !M().views) { if (tries++ < 200) setTimeout(boot, 150); return; }
+    settle();
+    setInterval(function () { settle(); addToggle(); }, 500);
   })();
 })();
 </script>
