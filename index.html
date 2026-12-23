@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c66">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c66">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c67">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c67">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c66" defer></script>
-<script src="improve22.js?v=f3a91c66" defer></script>
-<script src="improve23.js?v=f3a91c66" defer></script>
-<script src="improve25.js?v=f3a91c66" defer></script>
+<script src="app.js?v=f3a91c67" defer></script>
+<script src="improve22.js?v=f3a91c67" defer></script>
+<script src="improve23.js?v=f3a91c67" defer></script>
+<script src="improve25.js?v=f3a91c67" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c66" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c67" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c66"></script>
+<script src="quran-img.js?v=f3a91c67"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c66"></script>
+<script src="tajweed-check.js?v=f3a91c67"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c66',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c67',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5109,13 +5109,34 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if (!ir.width || !ir.height) return 'no-rect';
     var sc = Math.max(ir.width / n.w, ir.height / n.h);
     var padx = (ir.width - n.w * sc) / 2, pady = (ir.height - n.h * sc) / 2;
-    /* one box round the whole ayah, however many lines it runs over: the mark is the ayah, not
-       a strip across the page */
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    /* The bands this dataset holds are line regions, not the ayah's own extent: they run the whole
+       line, so a box round them covers the ayat beside it. The ayah's own number is its last mark
+       on each line, and the number before it is where its neighbour starts - so each line's box is
+       cut to the space between the two numbers, and nothing of the neighbouring ayah is inside it. */
+    var ros = [];
+    for (var z = 0; z < g.rows.length; z++) {
+      var rr = g.rows[z];
+      if (rr[2] == null || rr[3] == null) continue;
+      ros.push({ s: rr[0], a: rr[1], x: rr[2], y: rr[3] });
+    }
+    var segs = [];
     for (var q = 0; q < bands.length; q++) {
-      var bb = bands[q];
-      x0 = Math.min(x0, bb[0]); y0 = Math.min(y0, bb[1]);
-      x1 = Math.max(x1, bb[0] + bb[2]); y1 = Math.max(y1, bb[1] + bb[3]);
+      var b = bands[q];
+      var top = b[1], bot = b[1] + b[3], lx = b[0], rx = b[0] + b[2];
+      var mine = null, prev = null;
+      for (var k2 = 0; k2 < ros.length; k2++) {
+        var ro = ros[k2];
+        if (ro.y < top || ro.y > bot) continue;
+        if (ro.s === s && ro.a === a) { mine = ro; continue; }
+        if (ro.x > (mine ? mine.x : -1) && (prev === null || ro.x < prev.x)) prev = ro;
+      }
+      var right = rx;
+      if (mine && prev && prev.x < rx) right = prev.x;
+      else if (mine && !prev) right = rx;
+      var left = lx;
+      if (mine) left = Math.min(mine.x, right);
+      if (right - left < 12) { left = lx; right = rx; }
+      segs.push([left, top, right - left, bot - top]);
     }
     var clip0 = document.getElementById('mih-ab-scroll');
     var stk0 = clip0 && clip0.firstElementChild;
@@ -5123,21 +5144,25 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     host.id = 'mih-selband';
     host.setAttribute('data-mihband', '1');
     host.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:9';
-    var el = document.createElement('i');
-    el.setAttribute('data-mihband', '1');
-    el.style.cssText = 'position:absolute;display:block;pointer-events:none;border-radius:7px;' +
-      'background:rgba(232,200,136,.20);border:1.5px solid rgba(176,141,79,.85);box-sizing:border-box;' +
-      'left:' + (padx + x0 * sc - 3).toFixed(1) + 'px;' +
-      'top:' + (pady + y0 * sc - 3).toFixed(1) + 'px;' +
-      'width:' + ((x1 - x0) * sc + 6).toFixed(1) + 'px;' +
-      'height:' + ((y1 - y0) * sc + 6).toFixed(1) + 'px';
-    host.appendChild(el);
-    if (stk0) { stk0.appendChild(host); return 'ok:1'; }
-    if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
-    var cr = cell.getBoundingClientRect();
-    var irr = img.getBoundingClientRect();
-    el.style.left = (irr.left - cr.left + padx + x0 * sc - 3).toFixed(1) + 'px';
-    el.style.top = (irr.top - cr.top + pady + y0 * sc - 3).toFixed(1) + 'px';
+    var cellRel = null;
+    if (!stk0) {
+      if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
+      var cr0 = cell.getBoundingClientRect();
+      cellRel = { x: ir.left - cr0.left + padx, y: ir.top - cr0.top + pady };
+    } else { cellRel = { x: padx, y: pady }; }
+    for (var q2 = 0; q2 < segs.length; q2++) {
+      var sg = segs[q2];
+      var el = document.createElement('i');
+      el.setAttribute('data-mihband', '1');
+      el.style.cssText = 'position:absolute;display:block;pointer-events:none;border-radius:5px;' +
+        'background:rgba(232,200,136,.20);border:1.5px solid rgba(176,141,79,.85);box-sizing:border-box;' +
+        'left:' + (cellRel.x + sg[0] * sc - 2).toFixed(1) + 'px;' +
+        'top:' + (cellRel.y + sg[1] * sc - 2).toFixed(1) + 'px;' +
+        'width:' + (sg[2] * sc + 4).toFixed(1) + 'px;' +
+        'height:' + (sg[3] * sc + 4).toFixed(1) + 'px';
+      host.appendChild(el);
+    }
+    if (stk0) { stk0.appendChild(host); return 'ok:' + segs.length; }
     cell.appendChild(host);
     return 'ok:' + bands.length;
   }
