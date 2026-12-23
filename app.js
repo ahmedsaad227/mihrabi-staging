@@ -3380,7 +3380,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var panel = document.getElementById('mih-ab-panel');
     if (panel && !running && MIH._abPanelOpen !== true) { panel.parentNode.removeChild(panel); }
   }
-  MIH.platePanel = platePanel; MIH.plateUi = plateUi;
   function platePanel(open) {
     MIH._abPanelOpen = !!open;
     /* one play control at a time: while the panel is open the round icon steps aside */
@@ -3398,8 +3397,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var mins = MIH.abMinutes();
     p.innerHTML = '<div class="mih-ab-sp"><button data-ab-act="dec">−</button>' +
       '<span>' + (MIH.isAr() ? 'الجزء في ' : 'Juz in ') + MIH.arNum(mins) + (MIH.isAr() ? ' دقيقة' : ' min') + '</span>' +
-      '<button data-ab-act="inc">+</button></div>' +
-      (MIH._abHeld ? '<button data-ab-act="cancel" class="mih-ab-cancel">' + (MIH.isAr() ? 'إلغاء التصفح الآلي' : 'Turn auto-browse off') + '</button>' : '');
+      '<button data-ab-act="inc">+</button></div>';
     /* the icon is the start button, so it says so once the setting is on screen */
     var fab1 = document.getElementById('mih-ab-fab');
     if (fab1 && !MIH._abOn) { fab1.textContent = '▶'; fab1.setAttribute('aria-label', MIH.isAr() ? 'ابدأ التصفح' : 'Start auto-browse'); }
@@ -3510,13 +3508,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   MIH._flowTick = flowTick;
   function plateScroll(dt) {
-    /* portrait, continuous column: the app's run walks the column itself, so the plate slides
-       smoothly and the next page takes its place underneath without a jump */
-    if (MIH.contScroll && MIH.contScroll.on()) {
-      var cs = MIH.contScroll.run(dt, pageDur);
-      if (cs === 'end') { finish(); }
-      return;
-    }
     /* vertical (flow) mode: the column is the reader, so the column moves. The old window over the
        page-mode plate drew the same page twice - once sliding in the window, once in the list behind
        it - which is the repeat he saw. One page, one motion: scroll the flow itself. */
@@ -3813,7 +3804,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (lbx) lbx.textContent = MIH.isAr && MIH.isAr() ? 'مفيش صفحة مفتوحة' : 'No page is open';
       return;
     }
-    MIH._abOn = true; MIH._abPaused = false; MIH._abHeld = false; flowAcc = 0;
+    MIH._abOn = true; MIH._abPaused = false; flowAcc = 0;
     /* one bar on screen while it runs, and no ayah card left sitting over the moving page */
     try { if (MIH.rdrBar && MIH.rdrBar.isOpen && MIH.rdrBar.isOpen()) MIH.rdrBar.close(); } catch (eBar) { }
     try {
@@ -3862,7 +3853,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
-    try { if (MIH.contScroll) MIH.contScroll.reset(); } catch (eCS) { }
     flowAcc = 0;
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
@@ -3947,9 +3937,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (MIH._abPanelOpen === true) { MIH.abStart(); platePanel(false); plateUi(); return; }
       platePanel(true); plateUi(); return;
     }
-    if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { platePanel(MIH._abPanelOpen !== true); plateUi(); } return; }
+    if (t2.id === 'mih-ab-mini') { if (MIH._abOn) { MIH.abStop(); } else { MIH._abHidden = true; plateUi(); } return; }
     var act = t2.getAttribute('data-ab-act');
-    if (act === 'cancel') { MIH._abHeld = false; MIH.abStop(true); platePanel(false); plateUi(); return; }
     if (act === 'go') { MIH.abStart(); platePanel(false); return; }
     if (act === 'inc') { MIH.abSetSpeed(1); platePanel(true); return; }
     if (act === 'dec') { MIH.abSetSpeed(-1); platePanel(true); return; }
@@ -26112,9 +26101,9 @@ window.MP_NOFIT = 1;
       var nw0 = (im0 && im0.naturalWidth) || 843, nh0 = (im0 && im0.naturalHeight) || 1140;
       var pw = Math.min(st2.clientWidth, Math.round(st2.clientHeight * nw0 / nh0));
       if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
-      /* page view: the whole plate inside the screen - the printed frame on both sides and not
-         one letter cut. Capped by the stage height so a wide screen still shows it whole. */
-      var pwp = Math.min(st2.clientWidth, st2.clientHeight * nw0 / nh0);
+      /* page view: 10% of the plate's width off each side, the rest of the height filled.
+         capped by the stage height so a wide screen still shows the whole plate. */
+      var pwp = Math.min(st2.clientWidth * 1.25, st2.clientHeight * nw0 / nh0);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }

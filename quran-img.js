@@ -37,7 +37,7 @@
       if (!S.mvi || typeof S.mvi !== 'object') S.mvi = {};
       var v = S.mvi;
       if (!v.page) v.page = parseInt(S.mushafImgPage, 10) || 1;
-      v.mode = 'page';   /* one mushaf: the page view, no vertical/horizontal choice */
+      if (!v.mode) v.mode = 'page';
       if (!v.zoom) v.zoom = 1;
       var tintSaved = null;
       try { tintSaved = localStorage.getItem('mihrabi.mvi.tint'); } catch (e) { }
@@ -326,7 +326,6 @@
       if (ap) { var pl = MIH.ayahPlaying && MIH.ayahPlaying(); ap.textContent = (pl && !pl.paused) ? '\u23F8' : '\u25B6'; }
       if (v.mode === 'flow') flowSync();
       paintMarks();
-      try { contSync(); } catch (eCont) { }
       if (root.__dw) drawDrawer();
     }
     function recName() {
@@ -804,11 +803,6 @@
         return null;
       }
       var img = visiblePlate(); if (!img || turning) return null;
-      if (ROT.on) {
-        var rp = rotPoint(cx, cy);
-        if (!rp || rp.x < 0 || rp.y < 0 || rp.x > ROT.wid || rp.y > ROT.len) return { outside: true };
-        return wrap(p, resolveTap(p, rp.x / ROT.sc, rp.y / ROT.sc));
-      }
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
@@ -1030,6 +1024,10 @@
       d.innerHTML =
         '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-mode">' +
+        '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
+        '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
+        '</div>' +
         '<div class="mvi-dsec">' +
         '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
         '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
@@ -1051,9 +1049,9 @@
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '</div>' +
-        '';
-      /* no download row anywhere: the plates are part of the app and the site serves them
-         page by page as he reads, so there is nothing to download and nothing to wait for */
+        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
+        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
+        '</div>';
       dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
@@ -1418,16 +1416,6 @@
         }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
-          /* landscape, page on its side: dragging left and right walks along the page */
-          if (ROT.on && Math.max(Math.abs(dx), Math.abs(dy)) > 2) {
-            var stgR = q('mvi-stage');
-            if (stgR) {
-              var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-              stgR.scrollTop = stgR.scrollTop - d * 1.35;
-              x0 = t2.clientX; y0 = t2.clientY; moved = true; axis = 'rot';
-            }
-            return;
-          }
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
@@ -1444,20 +1432,7 @@
         x0 = null;
         if (moved) {
           if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
-            /* landscape reads the other way round: the page turns from left to right there,
-               so the same finger movement walks the mushaf backwards compared with portrait */
-            var flip = contPortrait() ? 1 : -1;
-            if (ROT.on) return;
-            /* a stopped run keeps the page where it is: no page-turning by width until he
-               cancels the auto-browse itself */
-            if (!(window.MIH && MIH._abHeld)) turn(dx * TURN_DIR * flip > 0 ? 1 : -1);
-          }
-          /* portrait: the whole page is on the screen, so a vertical swipe carries on to the
-             next page instead of doing nothing. Where the page scrolls (landscape) the swipe
-             is the scroll and the page never jumps away from the finger. */
-          if (st().mode === 'page' && axis === 'y' && Math.abs(dy) > 45 && !turning &&
-              stage.scrollHeight <= stage.clientHeight + 2) {
-            turn(dy < 0 ? 1 : -1);
+            turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
           return;
         }
@@ -1473,19 +1448,12 @@
           }
           stage.__lastTap = nowT;
         }
+        if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
-        /* a tap anywhere on the page stops a running auto-browse, before anything else,
-           and it stays stopped until the bar's own button starts it again. Once it is
-           stopped: the number bookmarks, the words open the ayah card. */
-        if ((st().auto && st().autoRun) || (window.MIH && MIH._abOn)) {
-          /* whichever run is going - this one or the app's own auto-browse - a tap stops it
-             and does nothing else: no card, no bookmark, and it never starts itself again */
-          try { if (window.MIH && MIH._abOn) { MIH._abHeld = true; if (MIH.abStop) MIH.abStop(); } } catch (eStop) { }
-          if (st().auto && st().autoRun) autoToggleRun();
-          return;
-        }
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
+        /* the number is a bookmark toggle and nothing else; the menu comes from the
+           ayah's words. Two targets, one thumb: the number never opens the card. */
         if (h.rosette) {
           var hadMark = isFav(h.s, h.a);
           toggleFav(h.s, h.a);
@@ -1723,152 +1691,6 @@
         return { left: ox + last[0] * sc, right: ox + (last[0] + last[2]) * sc,
                  top: oy + last[1] * sc, bottom: oy + (last[1] + last[3]) * sc };
       } catch (e) { return null; }
-    };
-    /* ---------------- continuous portrait scroll ----------------
-       Portrait already has the whole page on the screen, so there was nothing to scroll and the
-       reader stopped dead at the end of every page. Here the plate is stacked instead: the page
-       above and the page below are drawn in the same column, the stage scrolls between them with
-       the finger, and the view never jumps back to the top. Landscape is untouched - there the
-       page fills the width and scrolls by itself. */
-    var CONT = { on: 0, ph: 0, w: 0, base: 0, pg: 0, lock: 0 };
-    function contPortrait() { return (window.innerWidth || 1) <= (window.innerHeight || 1); }
-    function contPlate(el, p) {
-      if (!el) return;
-      if (p < 1 || p > TOTAL) { el.style.display = 'none'; return; }
-      el.style.display = 'flex';
-      var im = el.querySelector('img');
-      if (!im) { im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; el.appendChild(im); }
-      if (im.getAttribute('data-p') !== String(p)) { im.setAttribute('data-p', String(p)); im.src = src(p); }
-      im.style.cssText = 'display:block;width:' + CONT.w + 'px;height:' + CONT.ph + 'px;max-width:none;max-height:none;margin:0';
-    }
-    function contBuild() {
-      var fit = q('mvi-fit'), stg = q('mvi-stage');
-      if (!fit || !CONT.ph) return;
-      ['mih-cont-head', 'mih-cont-tail'].forEach(function (id) {
-        var n = q(id);
-        if (!n) { n = document.createElement('div'); n.id = id; n.setAttribute('aria-hidden', 'true'); fit.appendChild(n); }
-        n.style.cssText = 'position:absolute;left:0;right:0;height:' + CONT.ph + 'px;display:flex;justify-content:center;' +
-          'align-items:flex-start;overflow:hidden;pointer-events:none;margin:0';
-      });
-      var head = q('mih-cont-head'), tail = q('mih-cont-tail');
-      if (head) { head.style.top = (CONT.base - CONT.ph) + 'px'; contPlate(head, page() - 1); }
-      if (tail) { tail.style.top = (CONT.base + CONT.ph) + 'px'; contPlate(tail, page() + 1); }
-      var stgH = (stg && stg.clientHeight) || CONT.ph;
-      fit.style.setProperty('height', (CONT.base + CONT.ph + Math.max(stgH, CONT.ph)) + 'px', 'important');
-      fit.style.setProperty('overflow', 'visible', 'important');
-      if (stg) { stg.style.setProperty('--mih-cont-ph', CONT.ph + 'px'); stg.style.setProperty('--mih-cont-top', CONT.base + 'px'); }
-    }
-    function contOff() {
-      var stg = q('mvi-stage'), fit = q('mvi-fit');
-      CONT.on = 0; CONT.lock = 0;
-      if (stg) { stg.classList.remove('is-cont'); stg.style.removeProperty('--mih-cont-ph'); stg.style.removeProperty('--mih-cont-top'); }
-      if (fit) { fit.style.removeProperty('height'); fit.style.removeProperty('overflow'); }
-      ['mih-cont-head', 'mih-cont-tail'].forEach(function (id) { var n = q(id); if (n) n.remove(); });
-    }
-    function contSync() {
-      var stg = q('mvi-stage'), fit = q('mvi-fit');
-      if (!stg || !fit) return;
-      if (st().mode !== 'page' || !contPortrait()) { if (CONT.on) contOff(); return; }
-      var img = visiblePlate();
-      if (!img || !img.naturalWidth) return;
-      var r = img.getBoundingClientRect();
-      if (!r.height) return;
-      var ph = Math.round(r.height), w = Math.round(r.width);
-      if (!ph) return;
-      /* where the plate already sits on the screen is where it stays: the band above the paper
-         and the size are the ones he has now, only the column around it grows */
-      var fresh = !CONT.on || CONT.ph !== ph;
-      CONT.ph = ph; CONT.w = w;
-      if (fresh) {
-        /* read the band above the paper from the page as it is drawn now, with the stacked
-           column switched off for that one measurement, so the plate does not move a pixel */
-        var was = stg.classList.contains('is-cont');
-        if (was) { stg.classList.remove('is-cont'); stg.scrollTop = 0; }
-        var rr = img.getBoundingClientRect(), ss = stg.getBoundingClientRect();
-        var top = Math.max(0, Math.round(rr.top - ss.top));
-        CONT.base = top; CONT.pg = page(); CONT.on = 1;
-        stg.classList.add('is-cont');
-      }
-      CONT.pg = page();
-      contBuild();
-      if (!stg.__contScroll) { stg.__contScroll = 1; stg.addEventListener('scroll', contScroll, { passive: true }); }
-    }
-    function advanceCont(dir) {
-      var p = page() + dir, img = visiblePlate();
-      if (!img || p < 1 || p > TOTAL) { CONT.lock = 0; return; }
-      img.setAttribute('data-p', String(p));
-      img.src = src(p);
-      setPage(p);
-      paint();
-      contBuild();
-      setTimeout(function () { CONT.lock = 0; try { contSync(); } catch (e) { } }, 60);
-    }
-    setInterval(function () { try { contSync(); contScroll(); rotSync(); } catch (e) { } }, 400);
-    function contScroll() {
-      var stg = q('mvi-stage');
-      if (!stg || !CONT.on || CONT.lock || !CONT.ph) return;
-      var s = stg.scrollTop;
-      if (s >= CONT.base + CONT.ph - 2 && page() < TOTAL) { CONT.lock = 1; CONT.base += CONT.ph; advanceCont(1); }
-      else if (s <= CONT.base - CONT.ph + 2 && page() > 1 && s > 0) { CONT.lock = 1; CONT.base -= CONT.ph; advanceCont(-1); }
-    }
-    /* ---------------- landscape: the page on its side ----------------
-       In landscape the plate is drawn rotated a quarter turn, so its length runs along the
-       screen and the words are large enough to read. The stage scrolls along the page; the
-       next button turns the page and the new page arrives the same way. */
-    var ROT = { on: 0, wid: 0, len: 0, sc: 1 };
-    function rotWanted() { return st().mode === 'page' && !contPortrait(); }
-    function rotOff() {
-      var stg = q('mvi-stage'), fit = q('mvi-fit');
-      if (!stg) return;
-      ROT.on = 0;
-      stg.classList.remove('is-rot');
-      stg.style.removeProperty('--mih-rot-w'); stg.style.removeProperty('--mih-rot-h');
-      if (fit) { fit.style.position = ''; fit.style.left = ''; fit.style.top = ''; fit.style.width = ''; fit.style.height = ''; fit.style.transform = ''; fit.style.transformOrigin = ''; }
-      var sp = q('mih-rot-space'); if (sp) sp.remove();
-    }
-    function rotSync() {
-      var stg = q('mvi-stage'), fit = q('mvi-fit');
-      if (!stg || !fit) return;
-      if (!rotWanted()) { if (ROT.on) rotOff(); return; }
-      var img = visiblePlate();
-      if (!img || !img.naturalWidth) return;
-      var nw = img.naturalWidth, nh = img.naturalHeight;
-      var len = stg.clientWidth, sc = len / nh, wid = Math.round(nw * sc);
-      ROT.on = 1; ROT.wid = wid; ROT.len = len; ROT.sc = sc;
-      stg.classList.add('is-rot');
-      stg.style.setProperty('--mih-rot-w', wid + 'px');
-      stg.style.setProperty('--mih-rot-h', len + 'px');
-      fit.style.position = 'absolute'; fit.style.left = '0'; fit.style.top = '0';
-      fit.style.width = wid + 'px'; fit.style.height = len + 'px';
-      fit.style.transformOrigin = '0 0';
-      fit.style.transform = 'translateY(' + wid + 'px) rotate(-90deg)';
-      /* a spacer so the stage knows how far it can scroll: the page's own width on screen */
-      var sp = q('mih-rot-space');
-      if (!sp) { sp = document.createElement('div'); sp.id = 'mih-rot-space'; sp.setAttribute('aria-hidden', 'true'); stg.appendChild(sp); }
-      sp.style.cssText = 'width:1px;height:' + wid + 'px;pointer-events:none;opacity:0';
-    }
-    /* the finger, mapped back through the quarter turn into the page's own coordinates */
-    function rotPoint(cx, cy) {
-      var fit = q('mvi-fit'); if (!fit || !ROT.on) return null;
-      var fr = fit.getBoundingClientRect();
-      var sx = cx - fr.left, sy = cy - fr.top;
-      return { x: ROT.wid - sy, y: sx };
-    }
-    /* the app's auto-browse drives this column instead of turning pages: one continuous
-       motion down the paper, and the page changes underneath it with no jump and no restart */
-    MIH.contScroll = {
-      on: function () { return !!CONT.on; },
-      pageH: function () { return CONT.ph; },
-      reset: function () { CONT.acc = 0; },
-      run: function (dt, pageDur) {
-        var stg = q('mvi-stage');
-        if (!stg || !CONT.on || !CONT.ph) return false;
-        var max = stg.scrollHeight - stg.clientHeight;
-        if (page() >= TOTAL && stg.scrollTop >= max - 2) return 'end';
-        CONT.acc = (CONT.acc || 0) + (CONT.ph / Math.max(1, pageDur)) * dt;
-        if (CONT.acc >= 1) { var whole = Math.floor(CONT.acc); CONT.acc -= whole; stg.scrollTop = stg.scrollTop + whole; }
-        return true;
-      }
     };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
     MIH.__mvi = {
