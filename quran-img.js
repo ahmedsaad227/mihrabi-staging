@@ -669,7 +669,7 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    function natSize(p) { return { w: 750, h: 1073 }; }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
