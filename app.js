@@ -4253,10 +4253,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         '</div>' +
         '<div class="qibla-head"><span class="small muted">' + esc(t('qiblaHeading')) + '</span><span class="badge" id="compass-state"></span></div>' +
     '<p class="small muted center" id="compass-hint" style="margin:6px 0 0"></p>' +
-        '<div class="q-unav" id="qibla-unavail" hidden><b>' + esc(ar0 ? 'مفيش مستشعر بوصلة في الجهاز — استخدم الزاوية اللي فوق مع أي بوصلة عادية.' : 'No compass sensor on this phone - use the angle above with any ordinary compass.') + '</b></div>' +
-    (window.MihrabiNative ? '' : '<div class="rowflex mt-16"><button class="btn btn-sm" data-action="qibla-enable" id="qibla-enable">' + esc(t('qiblaEnable')) + '</button></div>') +
+
+    '' +
     '<p class="small muted center" id="qibla-soft" style="margin:8px 0 0"></p>' +
-    '<details class="q-help" id="qibla-help" hidden><summary>' + esc(ar0 ? 'كيف أعالجها' : 'How to fix it') + '</summary><div class="small muted" id="qibla-help-body"></div></details>' +
+
           '</div>' +
       
         
@@ -6406,6 +6406,18 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
       e.preventDefault();
       window.location.hash = '#/search';
+    }
+    /* his 23/12: "سورة آل عمران آية 50" written and Enter opens the ayah itself,
+       not a list of results. The parser is local, so this works offline. */
+    if (e.target && e.target.id === 'mx-q' && (e.key === 'Enter' || e.keyCode === 13)) {
+      var raw = e.target.value || '';
+      e.preventDefault();
+      var I2 = MIH.intent ? MIH.intent(raw) : null;
+      if (I2 && I2.items && I2.items.length && I2.items[0].href) { window.location.hash = I2.items[0].href; return; }
+      var r3 = MIH.mxSearch ? MIH.mxSearch(raw) : null;
+      if (r3 && r3.ref) { window.location.hash = '#/quran/' + r3.ref.s + '/' + r3.ref.a; return; }
+      if (r3 && r3.surahs && r3.surahs.length === 1) { window.location.hash = '#/quran/' + r3.surahs[0].s; return; }
+      if (r3 && r3.ayahs && r3.ayahs.length === 1) { window.location.hash = '#/quran/' + r3.ayahs[0].s + '/' + r3.ayahs[0].a; return; }
     }
   });
 
@@ -18391,13 +18403,23 @@ MIH.render = render;
   function qSetHint(msg) {
     var hint = document.getElementById('compass-hint');
     if (!hint) return;
-    if (qLongText(msg)) { qHelp(msg); hint.textContent = qShortFor(msg); return; }
+    /* only the aiming lines stay; every line about permissions, sensors or calibration is dropped */
+    var silent = [t('qiblaCalibrate8'), t('qiblaDenied'), t('qiblaEnableHint'), t('qiblaNoSensor'), t('qiblaNoEvents'), t('qiblaLimit'), t('qiblaAskAgain'), t('qiblaHeading'), t('qiblaOff')];
+    for (var i = 0; i < silent.length; i++) { if (msg && msg === silent[i]) { hint.textContent = ''; return; } }
+    if (qLongText(msg)) { hint.textContent = ''; return; }
     hint.textContent = msg || '';
   }
   /* no heading can be read here: say so plainly and keep the numbers as the way to face the qibla */
   function qUnavailable(reason) {
     if (qHeading != null) return;
     qNoHeading = true;
+    /* his 23/12: no talk about the sensor at all. The dial keeps the qibla bearing and the
+       heading badge stays empty until a real heading arrives. */
+    var badge0 = document.getElementById('compass-state');
+    if (badge0) { badge0.className = 'badge'; badge0.textContent = ''; }
+    var hint0 = document.getElementById('compass-hint'); if (hint0) hint0.textContent = '';
+    qSoft('');
+    return;
     var ar = MIH.isAr();
     /* the dial stays: with no heading the needle simply holds the qibla bearing */
     var box = document.getElementById('qibla-unavail'); if (box) box.hidden = false;
@@ -18417,7 +18439,7 @@ MIH.render = render;
   }
   /* what the phone itself reports, and a dial that can be turned by hand */
   var qDomCount = 0, qNativeOk = null;
-  function qDiag() {
+  function qDiag() { return;
     var ar = MIH.isAr();
     var host = document.getElementById('qibla-unavail');
     var box = document.getElementById('qibla-diag');
@@ -18632,8 +18654,16 @@ MIH.render = render;
     if (qAuto) return;
     qAuto = true;
     var needTap = !(window.MihrabiNative && typeof window.MihrabiNative.startCompass === 'function') && window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function';
-    if (!needTap) qiblaEnable();
-    else qSetHint(t('qiblaAskAgain'));
+    if (!needTap) { qiblaEnable(); return; }
+    /* iOS only releases the sensor inside a gesture: the first touch on the page does it,
+       silently, so the screen opens straight into the compass with nothing to press. */
+    var once = function () {
+      document.removeEventListener('pointerdown', once, true);
+      document.removeEventListener('touchstart', once, true);
+      qiblaEnable();
+    };
+    document.addEventListener('pointerdown', once, true);
+    document.addEventListener('touchstart', once, true);
   }
   function stopCompass() {
     qAuto = false; qHeading = null; qSensorMsg = ''; qSoft(''); qNativeNo = false;
