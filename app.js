@@ -1,4 +1,4 @@
-window.MIH_BUILD='c4d9a71e';
+window.MIH_BUILD='e8b2f5a1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -1100,7 +1100,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'BY: AHMED SAAD' };
-  MIH.VERSION = 'v244';
+  MIH.VERSION = 'v245';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5709,16 +5709,35 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     zkSaveCache({ cur: cur, g24: g, sp: sv, at: (j.price_as_of || j.updated_at || new Date().toISOString()) });
     return true;
   };
+  /* the price request is optional: the page must open and calculate without it, so the
+     request carries its own short deadline and the card says so when it does not arrive */
+  function zkPriceFail() {
+    try {
+      var s2 = document.getElementById('z-psrc');
+      if (s2) s2.textContent = MIH.isAr() ? 'السعر مش متاح دلوقتي، دوس «تحديث السعر»' : 'Price unavailable now, tap Refresh price';
+    } catch (e) { }
+  }
   MIH.zakFetch = function () {
     var z = zakatState();
     var cur = z.cur || 'EGP';
-    if (typeof fetch !== 'function') return;
+    if (typeof fetch !== 'function') { zkPriceFail(); return; }
     var url = 'https://xaus.com/api/v1/spot?currency=' + encodeURIComponent(cur) + '&unit=gram';
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) { ctl = null; }
+    var done = false;
+    var tm = setTimeout(function () { done = true; if (ctl) { try { ctl.abort(); } catch (e) { } } zkPriceFail(); }, 5000);
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(tm);
+      if (!ok) zkPriceFail();
+    }
     try {
-      fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        if (MIH.zakApplyPrice(j, cur)) MIH.zakatRefresh();
-      }).catch(function () { /* offline or blocked: the manual fields and the last cached price stay */ });
-    } catch (e) { }
+      fetch(url, ctl ? { cache: 'no-store', signal: ctl.signal } : { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (done) return;
+        if (MIH.zakApplyPrice(j, cur)) { finish(true); MIH.zakatRefresh(); } else { finish(false); }
+      }).catch(function () { finish(false); });
+    } catch (e) { finish(false); }
   };
   MIH.zakMaybeFetch = function () { zkMaybeFetch(); };
   function zkMaybeFetch() {
@@ -18209,7 +18228,7 @@ MIH.render = render;
     if (what === 'anType') { z.anType = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'crWater') { z.crWater = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
     if (what === 'nisabOn') { z.nisabOn = b.getAttribute('data-v'); MIH.save(); MIH.render(); return; }
-    if (what === 'refresh') { z.pManual = false; MIH.save(); MIH.zakFetch(); if (MIH.toast) MIH.toast(MIH.isAr() ? 'جار تحديث السعر' : 'Refreshing the price'); }
+    if (what === 'refresh') { z.pManual = false; MIH.save(); MIH.zakFetch(); if (MIH.toast) MIH.toast(MIH.isAr() ? 'بنجيب السعر…' : 'Fetching the price…'); }
   });
   document.addEventListener('change', function (e) {
     var el = e.target;
