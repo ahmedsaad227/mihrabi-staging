@@ -6407,18 +6407,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       e.preventDefault();
       window.location.hash = '#/search';
     }
-    /* his 23/12: "سورة آل عمران آية 50" written and Enter opens the ayah itself,
-       not a list of results. The parser is local, so this works offline. */
-    if (e.target && e.target.id === 'mx-q' && (e.key === 'Enter' || e.keyCode === 13)) {
-      var raw = e.target.value || '';
-      e.preventDefault();
-      var I2 = MIH.intent ? MIH.intent(raw) : null;
-      if (I2 && I2.items && I2.items.length && I2.items[0].href) { window.location.hash = I2.items[0].href; return; }
-      var r3 = MIH.mxSearch ? MIH.mxSearch(raw) : null;
-      if (r3 && r3.ref) { window.location.hash = '#/quran/' + r3.ref.s + '/' + r3.ref.a; return; }
-      if (r3 && r3.surahs && r3.surahs.length === 1) { window.location.hash = '#/quran/' + r3.surahs[0].s; return; }
-      if (r3 && r3.ayahs && r3.ayahs.length === 1) { window.location.hash = '#/quran/' + r3.ayahs[0].s + '/' + r3.ayahs[0].a; return; }
-    }
   });
 
   /* the card is painted after the view is in the DOM */
@@ -18524,7 +18512,8 @@ MIH.render = render;
     if (dot) dot.setAttribute('transform', 'rotate(' + (h == null ? bearing : bearing - h).toFixed(1) + ' 150 150)');
     if (state) {
       if (h == null) {
-        if (!qNoHeading) { state.className = 'badge'; state.textContent = MIH.isAr() ? 'بنقرا المستشعر…' : 'Reading the sensor…'; if (qSensorMsg) qSetHint(qSensorMsg); }
+        /* nothing is written while waiting for a heading: no sensor talk on this screen */
+        if (!qNoHeading) { state.className = 'badge'; state.textContent = ''; }
       } else { state.className = 'badge badge-green'; state.textContent = Math.round((h % 360 + 360) % 360) + '°'; }
     }
     if (h != null) {
