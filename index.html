@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c5b">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c5b">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c5c">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c5c">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c5b" defer></script>
-<script src="improve22.js?v=f3a91c5b" defer></script>
-<script src="improve23.js?v=f3a91c5b" defer></script>
-<script src="improve25.js?v=f3a91c5b" defer></script>
+<script src="app.js?v=f3a91c5c" defer></script>
+<script src="improve22.js?v=f3a91c5c" defer></script>
+<script src="improve23.js?v=f3a91c5c" defer></script>
+<script src="improve25.js?v=f3a91c5c" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c5b" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c5c" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c5b"></script>
+<script src="quran-img.js?v=f3a91c5c"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c5b"></script>
+<script src="tajweed-check.js?v=f3a91c5c"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c5b',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c5c',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4738,6 +4738,8 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '#mvi .mvi-dw *:not(.on),#mvi .mvi-sheet *:not(.on),#mvi .mvi-card *:not(.on){color:#FFFFFF !important}',
     '#mvi .mvi-dw .mvi-dh b,#mvi .mvi-dw .mvi-cx{color:#FFFFFF !important;border-color:rgba(255,255,255,.38) !important}',
     '#mih-ab-cfgpanel{color:#FFFFFF !important}',
+    /* the ayah card must never sit under the window the run draws over the page */
+    '#mp-ayah-sheet{z-index:9500 !important}',
     '#mih-ab-cfgpanel button{width:30px !important;height:30px !important;border-radius:9px !important;padding:0 !important;',
     '  background:#1E3A30 !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.45) !important;',
     '  font-size:16px !important;line-height:1 !important;display:grid !important;place-items:center !important}'
@@ -4774,13 +4776,19 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
      the same offset, so the motion continues from where his hand left it. */
   var dragOn = null;
   function plateClip() { return document.getElementById('mih-ab-scroll'); }
+  function plateStack() { var c = plateClip(); return c ? c.firstElementChild : null; }
+  function pageHeight() {
+    var img = document.getElementById('mvi-img');
+    var h = img ? img.getBoundingClientRect().height : 0;
+    return h || 600;
+  }
   window.addEventListener('touchstart', function (e) {
     var m = M(); if (!m || !m._abOn || m._abPaused) return;
     var t = e.touches && e.touches[0]; if (!t) return;
     if (!e.target || !e.target.closest || !e.target.closest('#mvi-stage,#mvi')) return;
-    var clip = plateClip(); if (!clip) return;
-    var r = clip.getBoundingClientRect();
-    dragOn = { y0: t.clientY, top: r.top, h: r.height, moved: 0 };
+    var stk = plateStack(); if (!stk) return;
+    var cur = /translateY\((-?[\d.]+)px\)/.exec(stk.style.transform || '');
+    dragOn = { y0: t.clientY, base: cur ? Math.abs(parseFloat(cur[1])) : 0, h: pageHeight(), moved: 0, stk: stk };
     try { m.abPause(); } catch (er) { }
   }, true);
   window.addEventListener('touchmove', function (e) {
@@ -4788,43 +4796,38 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var t = e.touches && e.touches[0]; if (!t) return;
     var dy = t.clientY - dragOn.y0;
     dragOn.moved = dy;
-    var off = Math.max(0, Math.min(dragOn.h * 0.9, -dy));
-    var clip = plateClip(); if (!clip) return;
-    clip.style.top = (dragOn.top - off) + 'px';
-    clip.style.height = (dragOn.h - off) + 'px';
+    /* the page itself moves inside its own window: the window never changes size, so the
+       area under it is always the page and never an empty strip */
+    var off = Math.max(0, Math.min(dragOn.h * 0.85, -dy));
+    dragOn.stk.style.transform = 'translateY(' + (-(dragOn.base + off)).toFixed(1) + 'px)';
     if (e.cancelable) e.preventDefault();
   }, { capture: true, passive: false });
   window.addEventListener('touchend', function () {
     if (!dragOn) return;
     var d = dragOn; dragOn = null;
     var m = M(); if (!m) return;
-    var clip = plateClip();
-    var off = Math.max(0, Math.min(d.h * 0.9, -d.moved));
-    if (clip) { clip.style.top = d.top + 'px'; clip.style.height = d.h + 'px'; }
-    if (Math.abs(d.moved) < 14) { try { m.abResume(); } catch (er) { } return; }
-    /* Continue from the new place: the run is restarted on the same page and its window is put
-       back at the offset his hand reached, so the page keeps moving from there. The tap that ends
-       a drag also fires a click, and that click stops a run: abStop is held shut for a moment so
-       the click cannot undo the restart. */
+    var off = Math.max(0, Math.min(d.h * 0.85, -d.moved));
+    if (Math.abs(d.moved) < 30) { try { m.abResume(); } catch (er) { } return; }  /* a tap, not a drag */
     try { m.abStop(true); } catch (er2) { }
     var realStop = m.abStop;
     try { m.abStop = function () { }; } catch (er3) { }
     try { m.abStart(); } catch (er4) { }
-    /* the click that ends the drag lands in the next few milliseconds and pauses the run it just
-       started; once that window has passed the run is put back on and the window is placed at the
-       offset his hand reached, so the page carries on from there */
     setTimeout(function () {
       var mm = M(); if (!mm) return;
       if (!mm._abOn) { try { mm.abStart(); } catch (e6) { } }
       else if (mm._abPaused) { try { mm.abResume(); } catch (e7) { } }
     }, 330);
+    /* the page is put back at the place his hand reached by moving the stack inside the same
+       window, so the run carries on from there with no gap and no white */
     setTimeout(function () {
-      var c2 = plateClip();
-      if (c2) {
-        var r = c2.getBoundingClientRect();
-        c2.style.top = (r.top - off) + 'px';
-        c2.style.height = Math.max(120, r.height - off) + 'px';
-      }
+      var clip = plateClip(), stk = plateStack();
+      if (!clip || !stk || stk.getAttribute('data-mihwrapped') === '1') return;
+      var w = document.createElement('div');
+      w.setAttribute('data-mihwrapped', '1');
+      w.style.cssText = 'position:absolute;left:0;top:0;width:100%;will-change:transform';
+      w.style.transform = 'translateY(' + (-off).toFixed(1) + 'px)';
+      clip.appendChild(w);
+      w.appendChild(stk);
     }, 430);
     setTimeout(function () { try { m.abStop = realStop; } catch (er5) { } }, 700);
   }, true);
