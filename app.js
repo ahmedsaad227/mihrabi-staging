@@ -2470,10 +2470,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       row('data-action="nav" data-to="#/hifz"', t('hifzTitle'), t('msHifzSub')) +
 
       '<div class="sub" style="margin:14px 0 4px">' + esc(t('msFeatures')) + '</div>' +
-      '<div class="row" style="opacity:.6"><span class="row-main"><span class="row-title">' + esc(t('tafsir')) + '</span>' +
-      '<span class="row-sub">' + esc(t('msNoSource')) + '</span></span></div>' +
-      '<div class="row" style="opacity:.6"><span class="row-main"><span class="row-title">' + esc(t('msMeanings')) + '</span>' +
-      '<span class="row-sub">' + esc(t('msNoSource')) + '</span></span></div>' +
+      '<div class="row"><span class="row-main"><span class="row-title">' + esc(t('tafsir')) + '</span>' +
+      '<span class="row-sub">' + esc(MIH.isAr() ? 'التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عبر QuranEnc (إصدار 1.0.1)' : 'Al-Tafsir al-Muyassar — King Fahd Complex, via QuranEnc (1.0.1)') + '</span></span></div>' +
+      '<div class="row"><span class="row-main"><span class="row-title">' + esc(t('msMeanings')) + '</span>' +
+      '<span class="row-sub">' + esc(MIH.isAr() ? 'السراج في بيان غريب القرآن + المختصر — عبر QuranEnc' : 'al-Siraj + al-Mukhtasar — via QuranEnc') + '</span></span></div>' +
       row('data-action="ms-audio"', t('msAudio'), t('msAudioSub')) +
       row('data-action="toggle-translation"', t('msTr'), '') +
       row('data-action="toggle-theme"', t('msNight'), '', '<span class="row-chev">' + (MIH.state.theme === 'dark' ? '✓' : '‹') + '</span>') +
@@ -7186,20 +7186,77 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       el.style.setProperty('color', '#FFFFFF', 'important');
     }
   }
+  (function () {
+    try {
+      var st = document.createElement('style'); st.id = 'mih-words-css';
+      st.textContent = '.mp-words{margin-top:14px;border-top:1px solid rgba(176,141,79,.35);padding-top:10px}' +
+        '.mp-words-h{font-weight:700;font-size:13.5px;margin-bottom:8px}' +
+        '.mp-word{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed rgba(176,141,79,.25)}' +
+        '.mp-word b{color:#D8B45A;font-size:14px;min-width:84px}' +
+        '.mp-word span{flex:1;font-size:13.5px;line-height:1.7}' +
+        '.mp-words-t{font-size:14px;line-height:1.9;margin:0}' +
+        '.mp-words-src{margin:8px 0 0;opacity:.75}';
+      document.head.appendChild(st);
+    } catch (e) { }
+  })();
   function quranLine(s, a) { return '<div class="ayah-text mp-info-q">' + esc(ayahText(s, a)) + '</div>'; }
   function openTafsir(s, a) {
     var ar = MIH.isAr();
     var ttl = (ar ? 'التفسير الميسر · ' : 'Al-Tafsir al-Muyassar · ') + surahName(s) + ' ' + MIH.arNum(a);
     infoSheet(ttl, '<p class="sub">' + esc(ar ? 'جار التحميل…' : 'Loading…') + '</p>');
-    (function (cb) { cb(false); })(function (ok) {
+    /* the two licensed files ship with the app (data/), so this works offline: the tafsir
+       array is indexed by ayah order, and the word meanings by "sura:aya". */
+    lazy('data/tafsir-muyassar.js', function () { return !!window.MIH_TAFSIR_MUYASSAR; }, function (ok) {
       var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
       if (!ok) { box.innerHTML = '<p class="sub">' + esc(ar ? 'التفسير الميسر لا يعرض هنا.' : 'Could not load the tafsir. Check your connection.') + '</p>'; return; }
       box.innerHTML = quranLine(s, a) + '<div class="mp-tafsir-text" dir="rtl" lang="ar">' + esc(window.MIH_TAFSIR_MUYASSAR[ayIdx(s, a)]) + '</div>' +
+        '<div id="mp-words-slot"></div>' +
         (whiteOnNavy(), '') +
         '<p class="sub" style="margin-top:10px">' + esc(ar ? 'التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (quranenc.com) التي تتيح نسخه ونشره مجانا. النص كما ورد، دون تعديل منا، ولم تتم مراجعته هنا.' :
           'Al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex, via the Encyclopedia of the Noble Quran (quranenc.com), which makes it free to copy and republish. Text as received, not edited by us and not reviewed here.') + '</p>';
+      /* the word meanings are the same two licensed files the reader already uses */
+      loadWords().then(function () {
+        var slot = document.getElementById('mp-words-slot');
+        if (slot) slot.innerHTML = wordsHtml(s, a);
+        whiteOnNavy();
+      });
     });
   }
+  /* معاني الكلمات: the word list when the ghareeb source has one for this ayah, and the
+     ayah-level meaning from المختصر when it does not, so no ayah comes up empty. */
+  var _wm = null, _wmLoading = null;
+  function loadWords() {
+    if (_wm) return Promise.resolve(_wm);
+    if (_wmLoading) return _wmLoading;
+    _wmLoading = Promise.all([
+      fetch('data/word-meanings-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/mokhtasar-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (both) {
+      _wm = { seraj: both[0] && both[0].ayahs, mokh: both[1] && both[1].ayat };
+      return _wm;
+    }).catch(function () { _wmLoading = null; return null; });
+    return _wmLoading;
+  }
+  function wordsHtml(s, a) {
+    var ar = MIH.isAr(), key = s + ':' + a;
+    if (!_wm) return '';
+    var head = '<div class="mp-words-h">' + esc(ar ? 'معاني الكلمات' : 'Word meanings') + '</div>';
+    var node = _wm.seraj && _wm.seraj[key];
+    var list = node ? (Array.isArray(node) ? node : (node.w || null)) : null;
+    if (list && list.length) {
+      var rows = list.map(function (e) {
+        return '<div class="mp-word"><b dir="rtl" lang="ar">' + esc(e.q || '') + '</b><span dir="rtl" lang="ar">' + esc(e.m || '') + '</span></div>';
+      }).join('');
+      return '<div class="mp-words">' + head + rows +
+        '<p class="sub mp-words-src">' + esc(ar ? 'المصدر: السراج في بيان غريب القرآن، عبر QuranEnc' : 'Source: al-Siraj, via QuranEnc') + '</p></div>';
+    }
+    var t = _wm.mokh && _wm.mokh[key];
+    if (t) return '<div class="mp-words">' + head + '<p class="mp-words-t" dir="rtl" lang="ar">' + esc(t) + '</p>' +
+      '<p class="sub mp-words-src">' + esc(ar ? 'المصدر: المختصر في تفسير القرآن الكريم، عبر QuranEnc' : 'Source: al-Mukhtasar, via QuranEnc') + '</p></div>';
+    return '';
+  }
+  MIH.wordsHtml = wordsHtml;
+  MIH.openTafsir = openTafsir;
   function trText(code, s, a) {
     if (code === 'fr') {
       var t0 = window.MIH_TR_FR_MONTADA && window.MIH_TR_FR_MONTADA[ayIdx(s, a)];
