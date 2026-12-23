@@ -29,7 +29,7 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    function src(n) { return BASE + 'p/' + pad(n) + '.webp'; }
+    function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -102,7 +102,7 @@
     function loadGeometry() {
       if (GEO || geometryLoading) return;
       geometryLoading = true;
-      fetch('data/framed-ayahs-kfg1441-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
@@ -669,7 +669,7 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    function natSize(p) { return { w: 750, h: 1073 }; }
+    function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
@@ -720,22 +720,6 @@
     }
     function dots(layer, p, img) {
       /* the ayah whose menu is open keeps a soft highlight behind its words */
-      var abBands = function (n) {
-        var a2 = MIH._abAyah;
-        if (!a2 || +a2.p !== +p || !MIH._abOn) return '';
-        var rows2 = pageAyahs(p), out2 = '';
-        for (var i2 = 0; i2 < rows2.length; i2++) {
-          var r2 = rows2[i2];
-          if (r2.s !== a2.s || r2.a !== a2.a) continue;
-          for (var k2 = 0; k2 < r2.bands.length; k2++) {
-            var b2 = r2.bands[k2];
-            var pad2 = n.w * 0.015;
-            var bx2 = b2[0] + pad2, bw2 = Math.max(1, b2[2] - pad2 * 2);
-            out2 += '<b class="mvi-ab-band" aria-hidden="true" style="left:' + (bx2/n.w*100).toFixed(4) + '%;top:' + (b2[1]/n.h*100).toFixed(4) + '%;width:' + (bw2/n.w*100).toFixed(4) + '%;height:' + (b2[3]/n.h*100).toFixed(4) + '%"></b>';
-          }
-        }
-        return out2;
-      };
       var selBands = function (n) {
         var sel = MIH.mpSel;
         if (!sel) return '';
@@ -763,7 +747,7 @@
         });
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
-      html = abBands(n) + selBands(n) + html;
+      html = selBands(n) + html;
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 
@@ -1709,33 +1693,6 @@
       } catch (e) { return null; }
     };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
-    /* ---- the ayah highlight that walks with the auto-browse (his 7 Dec ask) ----
-       In the page view the ayahs are not elements, so the highlight is drawn from the
-       geometry: one soft band over the ayah being read, moving ayah by ayah through the
-       page at the same pace the run uses, and starting again at the top of the next page. */
-    var HL = { p: 0, i: -1, t0: 0 };
-    function hlTick() {
-      try {
-        if (!MIH._abOn) { if (HL.i !== -1) { HL.i = -1; MIH._abAyah = null; if (MIH.mviRepaint) MIH.mviRepaint(); } return; }
-        if ((window.location.hash || '').indexOf('#/mushaf-img') !== 0) return;
-        var p = page(), rows = pageAyahs(p);
-        if (!rows || !rows.length) return;
-        var now = Date.now();
-        if (p !== HL.p) { HL.p = p; HL.i = 0; HL.t0 = now; }
-        var mins = (MIH.abMinutes ? MIH.abMinutes() : 30) || 30;
-        var pageMs = (mins * 60000) / 20;
-        var per = pageMs / rows.length;
-        var i = Math.min(rows.length - 1, Math.floor((now - HL.t0) / per));
-        if (i !== HL.i || !MIH._abAyah) {
-          HL.i = i;
-          var r = rows[i];
-          MIH._abAyah = r ? { p: p, s: r.s, a: r.a } : null;
-          if (MIH.mviRepaint) MIH.mviRepaint();
-        }
-      } catch (e) { }
-    }
-    setInterval(hlTick, 400);
-
     MIH.__mvi = {
       ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },
       geometry: function () { return !!GEO; },
