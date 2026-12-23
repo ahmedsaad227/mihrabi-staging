@@ -1,4 +1,4 @@
-window.MIH_BUILD='e8b2f5a1';
+window.MIH_BUILD='f2a7c3d9';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -1100,7 +1100,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      copy is easy to spot */
   /* the app's name in one place: the splash reads it */
   MIH.BRAND = { ar: 'محرابي', en: 'MIHRABI', by: 'BY: AHMED SAAD' };
-  MIH.VERSION = 'v245';
+  MIH.VERSION = 'v246';
   /* a dhikr from the app's own Hisn al-Muslim data, with the book's chapter title and its
      own source line. No explanation is written here: the data has none, so none is shown. */
   MIH.zikrFacts = function (cIdx, iIdx) {
@@ -5713,8 +5713,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      request carries its own short deadline and the card says so when it does not arrive */
   function zkPriceFail() {
     try {
+      var cell = document.getElementById('z-pg') || document.getElementById('z-ps');
+      var shown = cell && cell.textContent && cell.textContent.replace(/\s/g, '') !== '\u2014';
       var s2 = document.getElementById('z-psrc');
-      if (s2) s2.textContent = MIH.isAr() ? 'السعر مش متاح دلوقتي، دوس «تحديث السعر»' : 'Price unavailable now, tap Refresh price';
+      if (!s2) return;
+      s2.textContent = shown
+        ? (MIH.isAr() ? 'آخر سعر محفوظ' : 'Last saved price')
+        : (MIH.isAr() ? 'السعر مش متاح دلوقتي، دوس «تحديث السعر»' : 'Price unavailable now, tap Refresh price');
     } catch (e) { }
   }
   MIH.zakFetch = function () {
