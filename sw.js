@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'f3a91c35';
+const BUILD = 'f3a91c36';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -15,7 +15,7 @@ const SHELL_FILES = [
   './auth-mod.js',
   './corrector.js',
   './data/framed-ayahs-p12.json',
-  './data/framed-ayahs-v1.json',
+  './data/framed-ayahs-kfg1441-v1.json',
   './data/mokhtasar-v1.json',
   './data/mushaf-lines-c0.js',
   './data/mushaf-lines-c1.js',
@@ -48,9 +48,9 @@ const SHELL_FILES = [
   './data/word-meanings-v1.provenance.json',
   './download/worker.js',
   './fiqh/reader.html',
-  './improve22.js?v=f3a91c35',
-  './improve23.js?v=f3a91c35',
-  './improve25.js?v=f3a91c35',
+  './improve22.js?v=f3a91c36',
+  './improve23.js?v=f3a91c36',
+  './improve25.js?v=f3a91c36',
   './firebase-bundle.js',
   './fonts/amiri-quran-full.woff2',
   './fonts/amiri_quran-arabic-400.woff2',
@@ -123,7 +123,7 @@ self.addEventListener('activate', event => {
       const batch = [];
       for (let k = n; k < n + 8 && k <= 604; k++) batch.push(k);
       await Promise.all(batch.map(async k => {
-        const url = PLATE_BASE + String(k).padStart(3, '0') + '.jpg';
+        const url = PLATE_BASE + String(k).padStart(3, '0') + '.webp';
         try {
           if (await cache.match(url)) return;
           const res = await fetch(url, { mode: 'cors' });
@@ -229,7 +229,7 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(PLATES);
     for (const n of d.pages) {
-      const url = PLATE_BASE + String(n).padStart(3, '0') + '.jpg';
+      const url = PLATE_BASE + String(n).padStart(3, '0') + '.webp';
       try {
         const hit = await cache.match(url);
         if (hit) { done.push(n); continue; }

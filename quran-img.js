@@ -29,7 +29,7 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
+    function src(n) { return BASE + 'p/' + pad(n) + '.webp'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -102,7 +102,7 @@
     function loadGeometry() {
       if (GEO || geometryLoading) return;
       geometryLoading = true;
-      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+      fetch('data/framed-ayahs-kfg1441-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
