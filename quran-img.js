@@ -1693,6 +1693,62 @@
       } catch (e) { return null; }
     };
     /* read-only diagnostics, same spirit as window.__MIH_DBG: nothing on screen */
+    /* ---- the ayah highlight that walks with the auto-browse (his 7 Dec ask) ----
+       In the page view the ayahs are not elements, so the highlight is drawn from the
+       geometry: one soft band over the ayah being read, moving ayah by ayah through the
+       page at the same pace the run uses, and starting again at the top of the next page. */
+    var HL = { p: 0, i: -1, t0: 0, layer: null };
+    function hlLayer() {
+      if (HL.layer && HL.layer.parentNode) return HL.layer;
+      var d = document.createElement('div');
+      d.id = 'mvi-hl';
+      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3';
+      document.body.appendChild(d);
+      HL.layer = d;
+      return d;
+    }
+    function hlClear() {
+      var d = HL.layer;
+      if (d) { while (d.firstChild) d.removeChild(d.firstChild); }
+    }
+    function hlDraw(idx) {
+      var p = page(), rows = pageAyahs(p);
+      var row = rows[idx];
+      if (!row) { hlClear(); return; }
+      var img = visiblePlate(); if (!img) { hlClear(); return; }
+      var r = plateRect(img, p, true); if (!r) { hlClear(); return; }
+      var n = natSize(p), sc = r.width / n.w;
+      var d = hlLayer(); hlClear();
+      var bands = (row.bands && row.bands.length) ? row.bands : null;
+      if (!bands) { hlClear(); return; }
+      bands.forEach(function (b) {
+        var e = document.createElement('div');
+        e.style.cssText = 'position:fixed;pointer-events:none;border-radius:8px;' +
+          'background:rgba(216,180,90,.20);box-shadow:inset 0 0 0 1.5px rgba(176,141,79,.55);' +
+          'left:' + (r.left + b[0] * sc) + 'px;top:' + (r.top + b[1] * sc) + 'px;' +
+          'width:' + (b[2] * sc) + 'px;height:' + (b[3] * sc) + 'px';
+        d.appendChild(e);
+      });
+    }
+    function hlTick() {
+      try {
+        if (!MIH._abOn) { if (HL.i !== -1) { HL.i = -1; hlClear(); } return; }
+        if ((window.location.hash || '').indexOf('#/mushaf-img') !== 0) { hlClear(); return; }
+        var p = page(), rows = pageAyahs(p);
+        if (!rows || !rows.length) return;
+        var now = Date.now();
+        if (p !== HL.p) { HL.p = p; HL.i = 0; HL.t0 = now; }
+        /* the run's own pace: minutes per juz, twenty pages to the juz */
+        var mins = (MIH.abMinutes ? MIH.abMinutes() : 30) || 30;
+        var pageMs = (mins * 60000) / 20;
+        var per = pageMs / rows.length;
+        var i = Math.min(rows.length - 1, Math.floor((now - HL.t0) / per));
+        if (i !== HL.i) { HL.i = i; hlDraw(i); }
+        else if (!HL.layer || !HL.layer.childNodes.length) hlDraw(i);
+      } catch (e) { }
+    }
+    setInterval(hlTick, 350);
+
     MIH.__mvi = {
       ay: function () { return GEO ? Object.keys(GEO).length : AY ? Object.keys(AY).length : 0; },
       geometry: function () { return !!GEO; },

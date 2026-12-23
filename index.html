@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c3c">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c3c">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c3d">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c3d">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c3c" defer></script>
-<script src="improve22.js?v=f3a91c3c" defer></script>
-<script src="improve23.js?v=f3a91c3c" defer></script>
-<script src="improve25.js?v=f3a91c3c" defer></script>
+<script src="app.js?v=f3a91c3d" defer></script>
+<script src="improve22.js?v=f3a91c3d" defer></script>
+<script src="improve23.js?v=f3a91c3d" defer></script>
+<script src="improve25.js?v=f3a91c3d" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c3c" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c3d" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c3c"></script>
+<script src="quran-img.js?v=f3a91c3d"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c3c"></script>
+<script src="tajweed-check.js?v=f3a91c3d"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c3c',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c3d',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4631,6 +4631,75 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     start();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
+<script id="mih-dl-native">
+/* the APK's download service: one button starts the whole mushaf, the service keeps going
+   after the app is closed, and the list is read back from the service itself. */
+(function () {
+  'use strict';
+  var tries = 0;
+  function boot() {
+    var MIH = window.MIH;
+    if (!MIH || !MIH.views) { if (tries++ < 100) setTimeout(boot, 150); return; }
+    if (!window.MihrabiDl) return;                    /* the web build: nothing to add */
+    var esc = MIH.esc;
+    function ar() { return MIH.isAr(); }
+    function files() {
+      var out = [], n = 0;
+      for (var s = 1; s <= 114; s++) {
+        var cnt = 0;
+        try { cnt = MIH.ayahCount ? MIH.ayahCount(s) : 0; } catch (e) { }
+        for (var a = 1; a <= cnt; a++) {
+          out.push({ u: MIH.ayahAudioUrl(s, a), n: 'a' + s + '_' + a + '.mp3' });
+          n++;
+        }
+      }
+      return out;
+    }
+    function status() { try { return JSON.parse(window.MihrabiDl.status()); } catch (e) { return null; } }
+    MIH.dlNative = { files: files, status: status, startAll: function () { window.MihrabiDl.start(JSON.stringify(files())); },
+      stop: function () { try { window.MihrabiDl.stop(); } catch (e) { } } };
+    var base = MIH.views.library;
+    if (typeof base === 'function' && !base.__dlNative) {
+      var wrapped = function () {
+        var html = base.apply(this, arguments);
+        var st = status() || { count: 0, done: 0, bytes: 0 };
+        var mb = (st.bytes / 1048576).toFixed(1);
+        var card = '<div class="card" id="mih-dln-card" style="padding:12px 14px;margin:10px 0">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' +
+          esc(ar() ? 'تحميل المصحف كامل' : 'Download the whole mushaf') + '</b>' +
+          '<span class="badge badge-gold">' + esc(ar() ? 'يكمّل بعد إغلاق التطبيق' : 'keeps running') + '</span></div>' +
+          '<p class="sub" style="margin:6px 0 8px">' + esc(ar() ? '٦٢٣٦ ملف · يتحمّل في الخلفية بإشعار تقدّم، ولو قفلت التطبيق يكمّل من حيث وقف.'
+            : '6,236 files, in the background with a progress notification; closing the app does not stop it.') + '</p>' +
+          '<div class="rowflex" style="gap:8px"><button class="btn btn-sm" data-dln="start">' +
+          esc(ar() ? 'حمّل الكل' : 'Download all') + '</button>' +
+          '<button class="btn btn-sm btn-ghost" data-dln="stop">' + esc(ar() ? 'إيقاف' : 'Stop') + '</button>' +
+          '<span class="sub" id="mih-dln-stat">' + esc(st.done + '/' + st.count + ' · ' + mb + ' MB') + '</span></div></div>';
+        if (html && html.indexOf('</div>') > 0) {
+          var i = html.lastIndexOf('</div>');
+          html = html.slice(0, i) + card + html.slice(i);
+        }
+        return html;
+      };
+      wrapped.__dlNative = true;
+      MIH.views.library = wrapped;
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-dln]') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-dln');
+      if (a === 'start') { MIH.dlNative.startAll(); if (MIH.toast) MIH.toast(ar() ? 'بدأ التحميل في الخلفية' : 'Downloading in the background'); }
+      else { MIH.dlNative.stop(); if (MIH.toast) MIH.toast(ar() ? 'اتوقف' : 'Stopped'); }
+    });
+    setInterval(function () {
+      var el = document.getElementById('mih-dln-stat');
+      if (!el) return;
+      var st = status(); if (!st) return;
+      el.textContent = st.done + '/' + st.count + ' · ' + (st.bytes / 1048576).toFixed(1) + ' MB';
+    }, 3000);
+  }
+  boot();
 })();
 </script>
 </body>
