@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c5e">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c5e">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c5f">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c5f">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c5e" defer></script>
-<script src="improve22.js?v=f3a91c5e" defer></script>
-<script src="improve23.js?v=f3a91c5e" defer></script>
-<script src="improve25.js?v=f3a91c5e" defer></script>
+<script src="app.js?v=f3a91c5f" defer></script>
+<script src="improve22.js?v=f3a91c5f" defer></script>
+<script src="improve23.js?v=f3a91c5f" defer></script>
+<script src="improve25.js?v=f3a91c5f" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c5e" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c5f" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c5e"></script>
+<script src="quran-img.js?v=f3a91c5f"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c5e"></script>
+<script src="tajweed-check.js?v=f3a91c5f"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c5e',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c5f',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4774,6 +4774,54 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
      and when he lets go it carries on from the new place. The window the run draws is moved with
      him (top and height), then the run is restarted on the same page and the window is put back at
      the same offset, so the motion continues from where his hand left it. */
+  /* ---------- his hand on the page while it runs ----------
+     Only a real movement starts this: there is no touchstart handler, so a plain tap never
+     passes through here and the ayah card keeps the touch path it was tested with. When the
+     finger does move, the page moves inside its window; the window itself keeps the plate's
+     own height the whole time, so no empty strip is ever left under the page. */
+  var dragOn = null;
+  function plateClip() { return document.getElementById('mih-ab-scroll'); }
+  function plateStack() { var c = plateClip(); return c ? c.firstElementChild : null; }
+  function plateBase(stk) {
+    var m = /translateY\((-?[\d.]+)px\)/.exec((stk && stk.style.transform) || '');
+    return m ? Math.abs(parseFloat(m[1])) : 0;
+  }
+  window.addEventListener('touchmove', function (e) {
+    var m = M(); if (!m || !m._abOn) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    if (!e.target || !e.target.closest || !e.target.closest('#mvi-stage,#mvi')) return;
+    var stk = plateStack(); if (!stk) return;
+    var img = document.getElementById('mvi-img');
+    var h = img ? img.getBoundingClientRect().height : 0; if (!h) return;
+    if (!dragOn) {
+      dragOn = { y0: t.clientY, base: plateBase(stk), h: h, moved: 0, top: null, ch: null };
+      var c0 = plateClip(); var r0 = c0.getBoundingClientRect();
+      dragOn.top = r0.top; dragOn.ch = r0.height;
+      try { if (!m._abPaused) m.abPause(); } catch (er) { }
+    }
+    var dy = t.clientY - dragOn.y0;
+    dragOn.moved = dy;
+    var off = Math.max(0, Math.min(dragOn.h * 0.85, -dy));
+    stk.style.transform = 'translateY(' + (-(dragOn.base + off)).toFixed(1) + 'px)';
+    if (e.cancelable) e.preventDefault();
+  }, { capture: true, passive: false });
+  window.addEventListener('touchend', function () {
+    if (!dragOn) return;                       /* a tap: not ours, not touched */
+    var d = dragOn; dragOn = null;
+    var m = M(); if (!m) return;
+    if (Math.abs(d.moved) < 30) { try { m.abResume(); } catch (er) { } return; }
+    /* the run carries on from the place his hand reached: the window is shifted up by the same
+       amount and made taller by the same amount, so its bottom edge never moves and the page
+       under it stays the page */
+    var clip = plateClip();
+    var off = Math.max(0, Math.min(d.h * 0.85, -d.moved));
+    if (clip) {
+      clip.style.top = (d.top - off) + 'px';
+      clip.style.height = (d.ch + off) + 'px';
+    }
+    try { m.abResume(); } catch (er2) { }
+  }, true);
+
   /* ---------- «المعاني»: word meanings, from the two editions the app ships ---------- */
   var MAANI = null, maaniAsked = false;
   function loadMaani() {
