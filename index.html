@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c30">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c30">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c31">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c31">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c30" defer></script>
-<script src="improve22.js?v=f3a91c30" defer></script>
-<script src="improve23.js?v=f3a91c30" defer></script>
-<script src="improve25.js?v=f3a91c30" defer></script>
+<script src="app.js?v=f3a91c31" defer></script>
+<script src="improve22.js?v=f3a91c31" defer></script>
+<script src="improve23.js?v=f3a91c31" defer></script>
+<script src="improve25.js?v=f3a91c31" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c30" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c31" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c30"></script>
+<script src="quran-img.js?v=f3a91c31"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c30"></script>
+<script src="tajweed-check.js?v=f3a91c31"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4410,7 +4410,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c30',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c31',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4438,7 +4438,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
 (function () {
   'use strict';
   var KEY = 'mih.tips.v3';
-  var TIPS = {"القرآن": "يفتح المصحف من آخر صفحة وقفت عندها", "قصص من نور": "قصص الأنبياء والصحابة بلغة سهلة", "المؤذن": "اختار صوت الأذان ومتى ينبهك", "التجويد": "أحكام التجويد بالأمثلة", "القبلة": "بوصلة بتلف معاك لحد ما تبقى قصاد الكعبة", "الدعاء": "أدعية القرآن والسنة مقسمة بالموضوع", "الختمة": "قسّم المصحف على أيام وتابع نسبة إتمامك", "الزكاة": "احسب زكاة المال والذهب والأنعام", "الحفظ": "خطة حفظ ومراجعة بمواعيد", "التقويم": "التاريخ الهجري والمناسبات", "عمل اليوم": "أعمال يومية تتسجل لك", "الصدقات": "سجل صدقاتك", "إمساكية رمضان": "مواعيد السحور والإفطار", "تقدمي": "كل أرقامك في مكان واحد", "بحث فقهي": "اسأل عن حكم واقرأ من كتب معتمدة", "المواريث": "احسب نصيب كل وارث", "صلاتي": "سجل صلواتك وحافظ على الاستمرار", "قضاء الصلوات": "عدّاد الصلوات اللي عليك", "الذكر الآلي": "تذكير بالأذكار على فترات"};
+  var TIPS = {"القرآن": "يفتح المصحف من آخر صفحة وقفت عندها", "المصحف الصوتي": "تسمع السورة كاملة بصوت القارئ اللي تختاره", "التجويد": "أحكام التجويد بالأمثلة", "الحفظ والتسميع": "خطة حفظ ومراجعة، واختبار لنفسك", "الأذكار": "أذكار الصباح والمساء وأذكار اليوم", "السبحة": "عدّاد تسبيح بلمسة", "القبلة": "بوصلة بتلف معاك لحد ما تبقى قصاد الكعبة", "الدعاء": "أدعية القرآن والسنة مقسمة بالموضوع", "الحج والعمرة": "خطوات العمرة والحج وعداد الطواف والسعي", "المواريث": "احسب نصيب كل وارث", "قصص من نور": "قصص الأنبياء والصحابة بلغة سهلة", "الحديث": "أحاديث مختارة بالبحث", "المساعد": "اسأل عن أي حاجة في التطبيق"};
   var running = false;
   try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
   function tiles() { return [].slice.call(document.querySelectorAll('#home-quick .quick-btn')); }
@@ -4451,13 +4451,18 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if (all) { try { localStorage.setItem(KEY, '1'); } catch (e) { } }
   }
   var waits = 0;
+  function labelsNow() {
+    var out = [];
+    tiles().forEach(function (t) { var k = (t.textContent || '').trim(); if (TIPS[k] && out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
   function run() {
     if (running) return;
-    var list = tiles().filter(function (t) { return TIPS[(t.textContent || '').trim()]; });
+    var order = labelsNow();
     /* the home grid is painted a moment after the view: wait for it instead of touring a
-       half-drawn screen, and never end early because the list was short at that instant */
-    if (list.length < 6 && waits < 12) { waits++; setTimeout(run, 400); return; }
-    if (!list.length) return;
+       half-drawn screen */
+    if (order.length < 6 && waits < 12) { waits++; setTimeout(run, 400); return; }
+    if (!order.length) return;
     running = true;
     var bub = document.createElement('div'); bub.id = 'mih-tip-bub'; bub.className = 'tip-bub'; document.body.appendChild(bub);
     var skip = document.createElement('button'); skip.id = 'mih-tip-skip'; skip.className = 'tip-skip'; skip.type = 'button';
@@ -4466,14 +4471,15 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var i = 0;
     function step() {
       if (!running) return;
-      var cur = tiles().filter(function (x) { return TIPS[(x.textContent || '').trim()]; });
-      if (i >= cur.length || !onHome()) { stop(true); return; }
-      var t = cur[i];
-      if (!t) { stop(true); return; }
+      if (i >= order.length || !onHome()) { stop(true); return; }
+      /* the label is the identity: the grid is repainted while the tour runs, so the element
+         is looked up fresh every step instead of holding on to a detached node */
+      var label = order[i], t = null, all = tiles();
+      for (var k = 0; k < all.length; k++) { if ((all[k].textContent || '').trim() === label) { t = all[k]; break; } }
+      if (!t) { i++; setTimeout(step, 250); return; }
       [].forEach.call(document.querySelectorAll('.tip-ring'), function (e) { e.classList.remove('tip-ring'); });
       t.classList.add('tip-ring');
       try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { t.scrollIntoView(); } catch (e2) { } }
-      var label = (t.textContent || '').trim();
       bub.innerHTML = '<b></b><span></span>';
       bub.firstChild.textContent = label;
       bub.lastChild.textContent = TIPS[label];
