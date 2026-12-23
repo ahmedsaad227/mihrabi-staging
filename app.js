@@ -2302,6 +2302,31 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('azkar')) + '</h1>' +
       '<p class="sub">' + esc(MIH.isAr() ? 'من حصن المسلم' : 'From Hisn al-Muslim') + ' · ' + MIH.azkar.length + '</p></div>' +
       '<span class="badge badge-green">' + esc(t('offlineReady')) + '</span></div>' +
+      (function () {
+        /* his 23/12: one bar for the whole day's adhkar, so he can see how much is left
+           without opening every category. Counts reset at midnight with the rest. */
+        var doneAll = 0, totalAll = 0;
+        MIH.azkar.forEach(function (cat, idx) {
+          var cts = MIH.state.azkarCounts[idx];
+          cat.i.forEach(function (z, i) {
+            totalAll++;
+            var left = cts && cts[i] != null ? cts[i] : z.c;
+            if (left <= 0) doneAll++;
+          });
+        });
+        if (!totalAll) return '';
+        var pct = Math.round((doneAll / totalAll) * 100);
+        return '<div class="card" style="margin-top:14px;padding:14px 16px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+            '<b style="font-size:14.5px">' + esc(MIH.isAr() ? 'أذكار اليوم' : "Today's adhkar") + '</b>' +
+            '<span class="num" style="font-weight:700;color:var(--gold-600,#B08D4F)">' + doneAll + ' / ' + totalAll + ' · ' + pct + '%</span>' +
+          '</div>' +
+          '<div style="height:9px;border-radius:99px;background:rgba(176,141,79,.18);overflow:hidden;margin-top:10px">' +
+            '<span style="display:block;height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,#B08D4F,#D8B45A)"></span>' +
+          '</div>' +
+          (doneAll === totalAll ? '<p class="sub" style="margin:8px 0 0">' + esc(MIH.isAr() ? 'خلصت أذكار النهارده كلها ✓' : "All of today's adhkar are done ✓") + '</p>' : '') +
+        '</div>';
+      })() +
       (MIH.listsSection ? MIH.listsSection() : '') +
       '<div style="position:relative;margin-top:16px"><input type="search" aria-label="' + esc(t('azkarSearch')) + '" placeholder="' + esc(t('azkarSearch')) + '" value="' + esc(q) + '" data-action="azkar-search"></div>' +
       '<a class="card" href="#/ruqyah" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;text-decoration:none;color:inherit">' +
@@ -17551,7 +17576,12 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     /* statistics */
     var pages = 0;
     d.forEach(function (j2) { var pg = juzPages(j2); if (pg) pages += (pg.b - pg.a + 1); });
-    var statsHtml = '<div class="md-row"><span>أجزاء مقروءة</span><b class="num">' + n + ' من 30</b></div>' +
+    /* his 23/12: today's own wird, the running total and the completion percent, all visible */
+    var todayK = dayKey(Date.now()), todayJ = byDay[todayK] || [], todayPages = 0;
+    todayJ.forEach(function (j3) { var pg3 = juzPages(j3); if (pg3) todayPages += (pg3.b - pg3.a + 1); });
+    var statsHtml = '<div class="md-row"><span>ورد النهارده</span><b class="num">' + todayPages + ' صفحة · ' + todayJ.length + ' جزء</b></div>' +
+      '<div class="md-row"><span>إجمالي اللي اتقرأ</span><b class="num">' + pages + ' صفحة · ' + n + ' من 30 جزء</b></div>' +
+      '<div class="md-row"><span>نسبة الإتمام</span><b class="num">' + pct + '%</b></div>' +
       '<div class="md-row"><span>صفحات مقروءة</span><b class="num">' + pages + '</b></div>' +
       '<div class="md-row"><span>أيام فيها قراءة</span><b class="num">' + days.length + '</b></div>' +
       '<div class="md-row"><span>الخطة</span><b class="num">' + a.plan + ' يوما · ' + (Math.round(perDay * 10) / 10) + ' جزء يوميا</b></div>' +
@@ -17590,6 +17620,11 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
           '<div id="khatma-bar" style="height:100%;width:' + pct + '%;background:var(--green-700);transition:width .25s"></div>' +
         '</div>' +
         '<div class="row-sub" style="margin-top:10px">' + esc(t('khatmaCount')) + ' ' + n + ' / 30</div>' +
+        '<div class="row-sub" style="margin-top:4px" id="khatma-today">ورد النهارده: ' + (function () {
+          var tk = dayKey(Date.now()), tj = byDay[tk] || [], tp = 0;
+          tj.forEach(function (j4) { var pg4 = juzPages(j4); if (pg4) tp += (pg4.b - pg4.a + 1); });
+          return tp + ' صفحة · ' + tj.length + ' جزء';
+        })() + '</div>' +
       '</div>' +
       '<div class="kh-grid" id="khatma-grid">' + cells.join('') + '</div>' +
       '<div class="rowflex" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">' +
