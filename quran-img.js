@@ -1721,7 +1721,7 @@
       row.bands.forEach(function (b) {
         var e = document.createElement('div');
         e.className = 'mvi-hlbox';
-        e.style.cssText = 'position:absolute;pointer-events:none;border-radius:8px;z-index:5;' +
+        e.style.cssText = 'position:absolute;pointer-events:none;border-radius:8px;z-index:5;visibility:visible!important;' +
           'background:rgba(255,206,84,.50);box-shadow:inset 0 0 0 2px rgba(140,100,30,.85);' +
           'left:' + ((ir.left - hr.left) + b[0] * sc) + 'px;' +
           'top:' + ((ir.top - hr.top) + b[1] * sc) + 'px;' +
