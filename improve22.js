@@ -478,7 +478,7 @@
                              : (n + ' of ' + TOTAL_PAGES + ' pages stored on this device');
       btns.innerHTML = '';
       if (dl) {
-        state.textContent = (ar ? 'جارٍ التنزيل… ' : 'Downloading… ') + dlNum(dl.done) + ' / ' + dlNum(TOTAL_PAGES) +
+        state.textContent = (ar ? 'بننزّل… ' : 'Downloading… ') + dlNum(dl.done) + ' / ' + dlNum(TOTAL_PAGES) +
           (dl.failed ? (ar ? ' · ' + dlNum(dl.failed) + ' فشلت وستُعاد' : ' · ' + dl.failed + ' failed, will retry') : '');
         btns.appendChild(dlButton(ar ? 'إيقاف (يبقى اللي نزل)' : 'Stop (keeps what downloaded)', stopDownload));
       } else {

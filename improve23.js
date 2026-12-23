@@ -16,12 +16,12 @@
   function copy(txt, okMsg) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, function () { toast(L('تعذر النسخ', 'Could not copy')); });
+        navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, function () { toast(L('معرفناش ننسخ', 'Could not copy')); });
       } else {
         var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
         document.execCommand('copy'); ta.remove(); toast(okMsg);
       }
-    } catch (e) { toast(L('تعذر النسخ', 'Could not copy')); }
+    } catch (e) { toast(L('معرفناش ننسخ', 'Could not copy')); }
   }
   function anchor(before, el) { if (before && before.parentNode) before.parentNode.insertBefore(el, before); }
 
@@ -73,7 +73,7 @@
         document.body.appendChild(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1200);
         toast(L('اتعمل ملف السجل', 'The log file is ready'));
-      } catch (e) { toast(L('تعذر التصدير', 'Could not export')); }
+      } catch (e) { toast(L('معرفناش نصدّر الملف', 'Could not export')); }
     });
     csvBtn.id = 'mih-trk-csv';
     box.appendChild(csvBtn);
