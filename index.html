@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c59">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c59">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c5a">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c5a">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c59" defer></script>
-<script src="improve22.js?v=f3a91c59" defer></script>
-<script src="improve23.js?v=f3a91c59" defer></script>
-<script src="improve25.js?v=f3a91c59" defer></script>
+<script src="app.js?v=f3a91c5a" defer></script>
+<script src="improve22.js?v=f3a91c5a" defer></script>
+<script src="improve23.js?v=f3a91c5a" defer></script>
+<script src="improve25.js?v=f3a91c5a" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c59" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c5a" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c59"></script>
+<script src="quran-img.js?v=f3a91c5a"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c59"></script>
+<script src="tajweed-check.js?v=f3a91c5a"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4366,7 +4366,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c59',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c5a',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4802,18 +4802,23 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var off = Math.max(0, Math.min(d.h * 0.9, -d.moved));
     if (clip) { clip.style.top = d.top + 'px'; clip.style.height = d.h + 'px'; }
     if (Math.abs(d.moved) < 14) { try { m.abResume(); } catch (er) { } return; }
-    /* continue from the new place: same page, window at the offset his hand reached */
-    try { m.abStop(true); m.abStart(); } catch (er2) { }
+    /* Continue from the new place: the run is restarted on the same page and its window is put
+       back at the offset his hand reached, so the page keeps moving from there. The tap that ends
+       a drag also fires a click, and that click stops a run: abStop is held shut for a moment so
+       the click cannot undo the restart. */
+    try { m.abStop(true); } catch (er2) { }
+    var realStop = m.abStop;
+    try { m.abStop = function () { }; } catch (er3) { }
+    try { m.abStart(); } catch (er4) { }
     setTimeout(function () {
-      var c2 = plateClip(); if (!c2) return;
-      var r = c2.getBoundingClientRect();
-      c2.style.top = (r.top - off) + 'px';
-      c2.style.height = Math.max(120, r.height - off) + 'px';
-      var mm = M();
-      /* the tap that ends a drag also fires a click, and that click pauses a run: let it land,
-         then carry on from where the hand left the page */
-      if (mm) { mm._abPaused = true; setTimeout(function () { try { mm.abResume(); } catch (e) { } }, 170); }
-    }, 130);
+      var c2 = plateClip();
+      if (c2) {
+        var r = c2.getBoundingClientRect();
+        c2.style.top = (r.top - off) + 'px';
+        c2.style.height = Math.max(120, r.height - off) + 'px';
+      }
+    }, 150);
+    setTimeout(function () { try { m.abStop = realStop; } catch (er5) { } }, 450);
   }, true);
 
   /* ---------- «المعاني»: word meanings, from the two editions the app ships ---------- */
@@ -4862,7 +4867,8 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var m = M();
     /* the meanings belong to the ayah he chose; with none chosen he is told to choose one
        instead of being shown a page of something else */
-    var sel = (m && m.mpSel) ? m.mpSel : null;
+    var sh = document.getElementById('mp-ayah-sheet');
+    var sel = (m && m.mpSel && sh && !sh.hidden) ? m.mpSel : null;
     if (!sel) { if (m && m.toast) m.toast('دوس على آية الأول عشان تشوف معانيها'); return; }
     try { if (m.mpSheetClose) m.mpSheetClose(true); } catch (e3) { }
     var dr = document.querySelector('#mvi .mvi-dw'); if (dr) dr.style.transform = 'translateX(100%)';
