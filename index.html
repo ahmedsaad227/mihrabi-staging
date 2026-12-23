@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2c">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2c">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c2d">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c2d">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,13 +3166,13 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c2c" defer></script>
-<script src="improve22.js?v=f3a91c2c" defer></script>
-<script src="improve23.js?v=f3a91c2c" defer></script>
-<script src="improve25.js?v=f3a91c2c" defer></script>
+<script src="app.js?v=f3a91c2d" defer></script>
+<script src="improve22.js?v=f3a91c2d" defer></script>
+<script src="improve23.js?v=f3a91c2d" defer></script>
+<script src="improve25.js?v=f3a91c2d" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c2c" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c2d" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3824,10 +3824,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c2c"></script>
+<script src="quran-img.js?v=f3a91c2d"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c2c"></script>
+<script src="tajweed-check.js?v=f3a91c2d"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4410,7 +4410,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c2c',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c2d',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4491,6 +4491,124 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   window.addEventListener('hashchange', function () { if (!running) maybe(); });
   if (document.readyState === 'complete' || document.readyState === 'interactive') maybe(); else document.addEventListener('DOMContentLoaded', maybe);
   window.addEventListener('load', maybe);
+})();
+</script>
+<style id="mih-travel-css">
+#travel-card{border:1px solid rgba(176,141,79,.35)}
+.tv-list{max-height:52vh;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.tv-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;padding:11px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:right;cursor:pointer}
+.tv-row small{color:var(--muted,#7b8794);font-size:12px}
+</style>
+<script id="mih-travel-js">
+/* his 23/12: travel mode - pick the city you are in and the prayer times, the adhan and the
+   hijri date follow it; one tap puts you back on your own city. Nothing else changes. */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.travel.v1', MIH = null, tries = 0;
+  function ready() {
+    MIH = window.MIH;
+    if (!MIH || !MIH.views || !MIH.views.settings) {
+      if (tries++ < 60) { setTimeout(ready, 200); return; }
+      return;
+    }
+    start();
+  }
+  function start() {
+  var esc = MIH.esc;
+  function st() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function put(o) { try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) { } }
+  function ar() { try { return MIH.isAr(); } catch (e) { return true; } }
+  function card() {
+    var t = st(), A = ar();
+    if (t && t.city) {
+      return '<div class="card" id="travel-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + (A ? 'وضع السفر' : 'Travel mode') + '</b>' +
+        '<span class="badge badge-gold">' + (A ? 'مفعّل' : 'On') + '</span></div>' +
+        '<p class="sub" style="margin:8px 0 0">' + (A ? 'المواقيت والأذان على ' : 'Prayer times follow ') + '<b>' + esc(t.city.ar || t.city.en) + '</b></p>' +
+        '<div class="rowflex" style="gap:8px;margin-top:10px">' +
+          '<button class="btn btn-sm" data-action="travel-off">' + (A ? 'ارجع لمدينتي' : 'Back to my city') + '</button>' +
+          '<button class="btn btn-sm btn-ghost" data-action="travel-pick">' + (A ? 'غيّر المدينة' : 'Change city') + '</button></div></div>';
+    }
+    return '<div class="card" id="travel-card">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + (A ? 'وضع السفر' : 'Travel mode') + '</b>' +
+      '<span class="badge">' + (A ? 'متوقف' : 'Off') + '</span></div>' +
+      '<p class="sub" style="margin:8px 0 0">' + (A ? 'مسافر؟ اختار المدينة والمواقيت والأذان يتحولوا عليها، وترجع لمدينتك بضغطة.' : 'Travelling? Pick a city and the times follow it; one tap brings you back.') + '</p>' +
+      '<button class="btn btn-sm" data-action="travel-pick" style="margin-top:10px">' + (A ? 'اختار مدينة السفر' : 'Choose travel city') + '</button></div>';
+  }
+  /* the settings screen is rendered by the app's own router, so the card is placed into the
+     screen after it is drawn rather than by wrapping the view function */
+  function inject() {
+    if ((location.hash || '').replace(/^#\/?/, '').split('/')[0] !== 'settings') return;
+    var v = document.querySelector('.view');
+    if (!v) return;
+    var old = document.getElementById('travel-card');
+    if (old) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.innerHTML = card();
+    var el = box.firstChild;
+    var first = v.querySelector('.card');
+    if (first && first.parentNode) first.parentNode.insertBefore(el, first);
+    else v.appendChild(el);
+  }
+  function hook() { setTimeout(inject, 60); setTimeout(inject, 350); }
+  window.addEventListener('hashchange', hook);
+  var r0 = MIH.render;
+  MIH.render = function () { var x = r0.apply(this, arguments); hook(); return x; };
+  function picker() {
+    var A = ar(), list = MIH.cities || [];
+    var rows = list.map(function (c, i) {
+      return '<button class="tv-row" data-tv="' + i + '"><span>' + esc(A ? c.ar : c.en) + '</span><small dir="ltr">' + esc(c.tz || '') + '</small></button>';
+    }).join('');
+    MIH.sheet(A ? 'مدينة السفر' : 'Travel city',
+      '<input type="search" id="tv-q" placeholder="' + (A ? 'ابحث عن مدينة' : 'Search a city') + '" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit">' +
+      '<div class="tv-list" id="tv-list">' + rows + '</div>');
+    var q = document.getElementById('tv-q');
+    if (q) {
+      q.addEventListener('input', function () {
+        var v = (q.value || '').trim().toLowerCase();
+        [].forEach.call(document.querySelectorAll('#tv-list .tv-row'), function (b) {
+          b.style.display = !v || (b.textContent || '').toLowerCase().indexOf(v) >= 0 ? '' : 'none';
+        });
+      });
+      setTimeout(function () { try { q.focus(); } catch (e) { } }, 60);
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action="travel-pick"],[data-action="travel-off"],[data-tv]');
+    if (!b) return;
+    if (b.getAttribute('data-tv') != null) {
+      var c = (MIH.cities || [])[parseInt(b.getAttribute('data-tv'), 10)];
+      if (!c) return;
+      var t0 = st() || {};
+      if (!t0.home) t0.home = { ar: MIH.state.city.ar, en: MIH.state.city.en, lat: MIH.state.city.lat, lon: MIH.state.city.lon, tz: MIH.state.city.tz };
+      t0.city = { ar: c.ar, en: c.en, lat: c.lat, lon: c.lon, tz: c.tz };
+      put(t0);
+      MIH.state.city = { ar: c.ar, en: c.en, lat: c.lat, lon: c.lon, tz: c.tz };
+      try { MIH.save(); } catch (er) { }
+      try { MIH.closeSheet && MIH.closeSheet(); } catch (er2) { }
+      try { MIH.toast((ar() ? 'وضع السفر: ' : 'Travel mode: ') + (ar() ? c.ar : c.en)); } catch (er3) { }
+      MIH.render();
+      return;
+    }
+    var a = b.getAttribute('data-action');
+    if (a === 'travel-pick') { picker(); return; }
+    if (a === 'travel-off') {
+      var t = st();
+      if (t && t.home) { MIH.state.city = t.home; try { MIH.save(); } catch (e2) { } }
+      put(null);
+      try { MIH.toast(ar() ? 'رجعت لمدينتك' : 'Back to your city'); } catch (e3) { }
+      MIH.render();
+    }
+  }, true);
+  /* a trip that was left on keeps the saved city after a reload */
+  try {
+    var t1 = st();
+    if (t1 && t1.city && MIH.state && MIH.state.city && (Math.abs((MIH.state.city.lat || 0) - t1.city.lat) > 0.001 || Math.abs((MIH.state.city.lon || 0) - t1.city.lon) > 0.001)) {
+      MIH.state.city = t1.city;
+    }
+  } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
 </body>
