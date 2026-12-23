@@ -1702,7 +1702,7 @@
       if (HL.layer && HL.layer.parentNode) return HL.layer;
       var d = document.createElement('div');
       d.id = 'mvi-hl';
-      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3';
+      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483000';
       document.body.appendChild(d);
       HL.layer = d;
       return d;
