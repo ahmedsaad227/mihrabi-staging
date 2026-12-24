@@ -176,21 +176,40 @@
     toast('الملف اتنزّل — افتحه يضيف المناسبة لتقويمك');
   }
 
-  /* ---------- 9. today's gold and silver prices, kept ---------- */
-  function zakatRemember() {
+  /* ---------- 9. the nisab in his own money, from the day's gram price ---------- */
+  function fmtMoney(n) {
+    try { return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(n); }
+    catch (e) { return String(Math.round(n * 100) / 100); }
+  }
+  function nisabLine() {
+    var out = el('x26-nisab'); if (!out) return;
+    var g = parseFloat((el('x26-gp') || {}).value || '') || 0;
+    var s = parseFloat((el('x26-sp') || {}).value || '') || 0;
+    var cur = el('z-cur'); var code = cur ? cur.value : 'EGP';
+    var parts = [];
+    if (g > 0) parts.push('نصاب الذهب (٨٥ جرام): <b>' + fmtMoney(85 * g) + ' ' + esc(code) + '</b>');
+    if (s > 0) parts.push('نصاب الفضة (٥٩٥ جرام): <b>' + fmtMoney(595 * s) + ' ' + esc(code) + '</b>');
+    out.innerHTML = parts.length ? parts.join('<br>') : 'لسه مفيش سعر — اكتب سعر الجرام فوق.';
+  }
+  function zakatNisab() {
     var root = document.querySelector('#app .view');
     if (!root || el('x26-zak')) return;
-    var gp = el('z-gp'), sp = el('z-sp');
-    if (!gp && !sp) return;
-    var saved = store('mihrabi.zakPrices') || null;
+    var saved = store('mihrabi.gramPrice') || {};
     var mark = document.createElement('div'); mark.id = 'x26-zak';
-    mark.innerHTML = '<div class="rowflex" style="gap:8px;align-items:center;margin:10px 2px 0;flex-wrap:wrap">' +
-      '<button class="btn btn-sm" data-x26="save-prices">احفظ أسعار اليوم</button>' +
-      (saved ? '<button class="btn btn-sm btn-ghost" data-x26="use-prices">استخدم المحفوظة</button>' +
-        '<span class="sub">محفوظة ' + esc(saved.at) + '</span>' : '<span class="sub">لسه مفيش أسعار محفوظة</span>') +
+    mark.innerHTML = '<div class="card" style="margin-top:14px">' +
+      '<div class="h3">النصاب بعملتك</div>' +
+      '<div class="sub">اكتب سعر جرام الذهب أو الفضة النهارده، والتطبيق يقولك النصاب بعملتك.</div>' +
+      '<div class="rowflex" style="gap:10px;margin-top:10px;flex-wrap:wrap">' +
+        '<label class="sub" style="display:flex;gap:6px;align-items:center">الذهب <input id="x26-gp" class="input" inputmode="decimal" style="width:90px;text-align:center" value="' + esc(saved.g || '') + '" placeholder="0"></label>' +
+        '<label class="sub" style="display:flex;gap:6px;align-items:center">الفضة <input id="x26-sp" class="input" inputmode="decimal" style="width:90px;text-align:center" value="' + esc(saved.s || '') + '" placeholder="0"></label>' +
+      '</div>' +
+      '<div id="x26-nisab" class="sub" style="margin-top:10px;line-height:2"></div>' +
       '</div>';
-    var host = gp ? gp.closest('.card') || gp.parentNode : sp.parentNode;
-    host.parentNode.insertBefore(mark, host.nextSibling);
+    var cash = el('z-cash');
+    var host = cash ? (cash.closest('.card') || cash.parentNode) : null;
+    if (host && host.parentNode) host.parentNode.insertBefore(mark, host.nextSibling);
+    else root.appendChild(mark);
+    nisabLine();
   }
 
   /* ---------- 10. tell someone about the app ---------- */
@@ -232,7 +251,7 @@
     if (r === 'search') recentSearches();
     if (r === 'azkar' || r === 'azkarCat') azkarCopy();
     if (r === 'mxEvents' || r === 'events') icsButton();
-    if (r === 'zakat') zakatRemember();
+    if (r === 'zakat') zakatNisab();
     if (r === 'more' || r === 'settings') shareApp();
   }
 
@@ -252,18 +271,6 @@
       return;
     }
     if (a === 'ics') { downloadIcs(t.getAttribute('data-title') || 'مناسبة', t.getAttribute('data-day') || ''); return; }
-    if (a === 'save-prices') {
-      var gp = el('z-gp'), sp = el('z-sp');
-      store('mihrabi.zakPrices', { g: gp ? gp.value : '', s: sp ? sp.value : '', at: new Date().toLocaleDateString('ar-EG') });
-      toast('اتحفظت أسعار اليوم'); last = ''; apply(); return;
-    }
-    if (a === 'use-prices') {
-      var p = store('mihrabi.zakPrices') || {};
-      var g2 = el('z-gp'), s2 = el('z-sp');
-      if (g2 && p.g) { g2.value = p.g; g2.dispatchEvent(new Event('input', { bubbles: true })); }
-      if (s2 && p.s) { s2.value = p.s; s2.dispatchEvent(new Event('input', { bubbles: true })); }
-      toast('اتستخدمت الأسعار المحفوظة'); return;
-    }
     if (a === 'share-app') {
       var url = location.href.split('#')[0];
       if (navigator.share) navigator.share({ title: 'محرابي', url: url }).catch(function () { });
@@ -274,7 +281,15 @@
 
   /* the search box remembers what he looked for */
   document.addEventListener('input', function (e) {
-    if (!e.target || e.target.id !== 'mx-q') return;
+    if (!e.target) return;
+    if (e.target.id === 'x26-gp' || e.target.id === 'x26-sp') {
+      var sv = store('mihrabi.gramPrice') || {};
+      if (e.target.id === 'x26-gp') sv.g = e.target.value; else sv.s = e.target.value;
+      store('mihrabi.gramPrice', sv);
+      nisabLine();
+      return;
+    }
+    if (e.target.id !== 'mx-q') return;
     var q = (e.target.value || '').trim();
     if (q.length < 3) return;
     clearTimeout(window.__x26t);
