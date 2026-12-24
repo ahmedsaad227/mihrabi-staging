@@ -4740,12 +4740,20 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '#mih-ab-cfgpanel{color:#FFFFFF !important}',
     /* the ayah card must never sit under the window the run draws over the page */
     '#mp-ayah-sheet{z-index:9500 !important}',
-    '#mvi-stage{touch-action:none !important}',
+    /* his ask (24 Dec morning): the page must scroll inside its own frame instead of jumping a
+       whole page on every pull. A vertical pull belongs to the browser, so the page moves under
+       his hand; a sideways pull is left to the reader, so it still turns the page. */
+    '#mvi-stage{touch-action:pan-y !important}',
     /* his reference: the page fills the screen edge to edge - the frame sits on the screen edges,
        the lines stay whole, and nothing is stretched: the page keeps its own ratio and only the
-       side ornament goes past the edge */
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom){align-items:stretch !important;overflow:hidden !important}',
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{height:100% !important;overflow:hidden !important}',
+       side ornament goes past the edge. Whatever does not fit the screen height scrolls. */
+    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom){align-items:flex-start !important;overflow-y:auto !important;',
+    '  overflow-x:hidden !important;-webkit-overflow-scrolling:touch !important;overscroll-behavior-y:contain !important}',
+    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-fit{height:auto !important;min-height:100% !important;overflow:visible !important}',
+    /* the page he is on takes its own height, so the frame scrolls to its last line; the other
+       cell stays an overlay, which is what the sideways page turn slides in */
+    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell.on{position:relative !important;inset:auto !important;height:auto !important;overflow:visible !important;align-items:flex-start !important}',
+    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell:not(.on){overflow:visible !important;align-items:flex-start !important}',
     /* His reference: as large as the page can be with every letter and the whole frame kept.
        The printed text of every page starts at 10% of its width, so a page drawn 125% of the
        screen puts the text exactly edge to edge and only the side ornament goes past the edge.
@@ -4759,6 +4767,29 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '  font-size:16px !important;line-height:1 !important;display:grid !important;place-items:center !important}'
   ].join('');
   document.head.appendChild(st);
+
+  /* a new page starts at its top: scrolling is per page, so a sideways pull while he is halfway
+     down must not drop him halfway down the next one. Only a real page change moves it. */
+  (function () {
+    var seen = null;
+    function watch() {
+      var img = document.getElementById('mvi-img');
+      if (!img) { setTimeout(watch, 400); return; }
+      var read = function () {
+        var p = img.getAttribute('data-p');
+        if (p && p !== seen) {
+          var first = seen === null;
+          seen = p;
+          if (first) return;
+          var stage = document.getElementById('mvi-stage');
+          if (stage) stage.scrollTop = 0;
+        }
+      };
+      read();
+      try { new MutationObserver(read).observe(img, { attributes: true, attributeFilter: ['data-p'] }); } catch (e) { }
+    }
+    watch();
+  })();
 
   /* The app pauses on any tap while a run is on, and it swallows the tap while doing it.
      The ayah card is not "any tap": its rows must keep working, so a capture click listener
