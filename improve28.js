@@ -10,6 +10,8 @@
   var TX0 = 48, TX1 = 757, TY0 = 143, TY1 = 1131, NW = 807, NH = 1205;
   function variant() { return 'B'; }
   function pageMode() {
+    /* portrait only: the landscape view keeps exactly what it has today */
+    if (window.innerWidth > window.innerHeight) return null;
     if ((location.hash || '').indexOf('#/mushaf') !== 0) return null;
     var mvi = document.getElementById('mvi');
     if (!mvi || mvi.getAttribute('data-mode') !== 'page') return null;
