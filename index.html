@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c96">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c96">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c97">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c97">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,67 +3166,40 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c96" defer></script>
-<script src="improve22.js?v=f3a91c96" defer></script>
-<script src="improve23.js?v=f3a91c96" defer></script>
-<script src="improve25.js?v=f3a91c96" defer></script>
-<script src="improve26.js?v=f3a91c96" defer></script>
-<script src="improve27.js?v=f3a91c96" defer></script>
+<script src="app.js?v=f3a91c97" defer></script>
+<script src="improve22.js?v=f3a91c97" defer></script>
+<script src="improve23.js?v=f3a91c97" defer></script>
+<script src="improve25.js?v=f3a91c97" defer></script>
+<script src="improve26.js?v=f3a91c97" defer></script>
+<script src="improve27.js?v=f3a91c97" defer></script>
 <script>
-/* his ask (25 Dec): two very thin pen lines down the sides of the text block only - from the
-   first ayah to the last, inside the white panel, never over the ornament. The box is measured
-   from the plate itself, so it follows every page. */
+/* his ask (25 Dec): two very thin pen lines beside the text block only - from the first ayah to
+   the last, inside the white panel, never over the ornament. The block comes from the ayah
+   geometry the app already ships for this mushaf, so it is exact on every page. */
 (function () {
-  var cache = {};
-  function measure(img) {
-    var p = img.getAttribute('data-p') || '';
-    if (cache[p]) return cache[p];
-    try {
-      var w = img.naturalWidth, h = img.naturalHeight;
-      if (!w || !h) return null;
-      var cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      var cx = cv.getContext('2d');
-      cx.drawImage(img, 0, 0, w, h);
-      var x0 = Math.round(w * 0.20), x1 = Math.round(w * 0.80);
-      var y0 = Math.round(h * 0.04), y1 = Math.round(h * 0.96);
-      var W = x1 - x0, H = y1 - y0;
-      var d = cx.getImageData(x0, y0, W, H).data;
-      function lum(i) { return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; }
-      function bright(i) { return d[i] > 215 && d[i + 1] > 200 && d[i + 2] > 175; }
-      /* the white panel: the columns and rows where most pixels are bright */
-      var colOK = [], rowOK = [];
-      for (var xx = 0; xx < W; xx++) {
-        var c = 0;
-        for (var yy = 0; yy < H; yy += 3) { if (bright((yy * W + xx) * 4)) c++; }
-        colOK.push(c > (H / 3) * 0.45);
+  var GEO = null, asked = false;
+  function load() {
+    if (GEO || asked) return;
+    asked = true;
+    fetch('data/framed-ayahs-kfg1441-v1.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.pages) GEO = j.pages; }).catch(function () { });
+  }
+  function boxFor(page) {
+    if (!GEO) { load(); return null; }
+    var pg = GEO[page]; if (!pg || !pg.rows) return null;
+    var minX = 1e9, maxX = -1, minY = 1e9, maxY = -1;
+    for (var i = 0; i < pg.rows.length; i++) {
+      var segs = pg.rows[i][4] || [];
+      for (var j = 0; j < segs.length; j++) {
+        var q = segs[j];
+        if (q[0] < minX) minX = q[0];
+        if (q[0] + q[2] > maxX) maxX = q[0] + q[2];
+        if (q[1] < minY) minY = q[1];
+        if (q[1] + q[3] > maxY) maxY = q[1] + q[3];
       }
-      for (var yy2 = 0; yy2 < H; yy2++) {
-        var c2 = 0;
-        for (var xx2 = 0; xx2 < W; xx2 += 3) { if (bright((yy2 * W + xx2) * 4)) c2++; }
-        rowOK.push(c2 > (W / 3) * 0.35);
-      }
-      var pl = -1, pr = -1, pt = -1, pb = -1;
-      for (var i1 = 0; i1 < W; i1++) { if (colOK[i1]) { if (pl < 0) pl = i1; pr = i1; } }
-      for (var i2 = 0; i2 < H; i2++) { if (rowOK[i2]) { if (pt < 0) pt = i2; pb = i2; } }
-      if (pl < 0 || pt < 0) return null;
-      /* the text: the dark ink inside that panel */
-      var minX = 1e9, maxX = -1, minY = 1e9, maxY = -1;
-      for (var yb = pt; yb <= pb; yb++) {
-        for (var xb = pl; xb <= pr; xb++) {
-          var i3 = (yb * W + xb) * 4;
-          if (lum(i3) < 120) {
-            if (xb < minX) minX = xb; if (xb > maxX) maxX = xb;
-            if (yb < minY) minY = yb; if (yb > maxY) maxY = yb;
-          }
-        }
-      }
-      if (maxX < 0) return null;
-      var box = { l: x0 + minX, r: x0 + maxX, t: y0 + minY, b: y0 + maxY, w: w, h: h,
-                  pl: x0 + pl, pr: x0 + pr };
-      cache[p] = box;
-      return box;
-    } catch (e) { return null; }
+    }
+    if (maxX < 0) return null;
+    return { l: minX, r: maxX, t: minY, b: maxY, iw: pg.image[0], ih: pg.image[1] };
   }
   function pen() {
     var on = (window.location.hash || '').indexOf('#/mushaf-img') === 0;
@@ -3237,31 +3210,34 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
       return;
     }
     var img = document.getElementById('mvi-img');
-    if (!img || !img.complete) return;
-    var box = measure(img);
-    if (!box) return;
+    if (!img || !img.complete || !img.naturalWidth) return;
+    var page = img.getAttribute('data-p') || (window.MIH && MIH.__mvi && MIH.__mvi.page ? String(MIH.__mvi.page()) : '');
+    if (!page) return;
+    var b = boxFor(page);
+    if (!b) return;
     var q = img.getBoundingClientRect();
     if (!q.height) return;
-    var sx = q.width / box.w, sy = q.height / box.h;
+    var kx = q.width / b.iw, ky = q.height / b.ih;
     if (!l) { l = document.createElement('div'); l.id = 'mih-pen-l'; document.body.appendChild(l); }
     if (!r) { r = document.createElement('div'); r.id = 'mih-pen-r'; document.body.appendChild(r); }
     var base = 'position:fixed;width:2px;pointer-events:none;z-index:8999;background:rgba(16,36,30,.9);';
-    var gap = 7;
-    var top = q.top + box.t * sy, hgt = Math.max(20, (box.b - box.t) * sy);
-    var lx = q.left + box.l * sx - gap - 2;
-    var rx = q.left + box.r * sx + gap;
+    var gap = 8;
+    var top = q.top + b.t * ky, hgt = Math.max(24, (b.b - b.t) * ky);
+    var lx = q.left + b.l * kx - gap - 2;
+    var rx = q.left + b.r * kx + gap;
     l.style.cssText = base + 'left:' + Math.round(lx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
     r.style.cssText = base + 'left:' + Math.round(rx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
   }
+  load();
   setInterval(pen, 700);
-  window.addEventListener('hashchange', function () { setTimeout(pen, 150); });
+  window.addEventListener('hashchange', function () { setTimeout(pen, 200); });
   window.addEventListener('resize', pen);
   setTimeout(pen, 900);
 })();
 </script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c96" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c97" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3913,10 +3889,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c96"></script>
+<script src="quran-img.js?v=f3a91c97"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c96"></script>
+<script src="tajweed-check.js?v=f3a91c97"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4455,7 +4431,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c96',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c97',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
