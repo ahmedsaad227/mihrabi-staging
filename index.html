@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c94">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c94">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c95">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c95">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,16 +3166,48 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c94" defer></script>
-<script src="improve22.js?v=f3a91c94" defer></script>
-<script src="improve23.js?v=f3a91c94" defer></script>
-<script src="improve25.js?v=f3a91c94" defer></script>
-<script src="improve26.js?v=f3a91c94" defer></script>
-<script src="improve27.js?v=f3a91c94" defer></script>
+<script src="app.js?v=f3a91c95" defer></script>
+<script src="improve22.js?v=f3a91c95" defer></script>
+<script src="improve23.js?v=f3a91c95" defer></script>
+<script src="improve25.js?v=f3a91c95" defer></script>
+<script src="improve26.js?v=f3a91c95" defer></script>
+<script src="improve27.js?v=f3a91c95" defer></script>
 <script>
-/* his ask (25 Dec): two very thin pen lines down the two sides of the mushaf page. They sit on
-   the page's own outer margin, outside the ornament, and never over a letter. */
+/* his ask (25 Dec): two very thin pen lines down the sides of the text block only - from the
+   first ayah to the last, inside the white panel, never over the ornament. The box is measured
+   from the plate itself, so it follows every page. */
 (function () {
+  var cache = {};
+  function measure(img) {
+    var p = img.getAttribute('data-p') || '';
+    if (cache[p]) return cache[p];
+    try {
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return null;
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0, w, h);
+      var x0 = Math.round(w * 0.18), x1 = Math.round(w * 0.82);
+      var y0 = Math.round(h * 0.10), y1 = Math.round(h * 0.92);
+      var d = cx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      var W = x1 - x0, minX = 1e9, maxX = -1, minY = 1e9, maxY = -1;
+      for (var yy = 0; yy < (y1 - y0); yy++) {
+        for (var xx = 0; xx < W; xx++) {
+          var i = (yy * W + xx) * 4;
+          var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum < 110) {
+            if (xx < minX) minX = xx; if (xx > maxX) maxX = xx;
+            if (yy < minY) minY = yy; if (yy > maxY) maxY = yy;
+          }
+        }
+      }
+      if (maxX < 0) return null;
+      var box = { l: x0 + minX, r: x0 + maxX, t: y0 + minY, b: y0 + maxY, w: w, h: h };
+      cache[p] = box;
+      return box;
+    } catch (e) { return null; }
+  }
   function pen() {
     var on = (window.location.hash || '').indexOf('#/mushaf-img') === 0;
     var l = document.getElementById('mih-pen-l'), r = document.getElementById('mih-pen-r');
@@ -3184,28 +3216,32 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
       if (r && r.parentNode) r.parentNode.removeChild(r);
       return;
     }
-    var st = document.getElementById('mvi-stage');
-    if (!st) return;
-    var q = st.getBoundingClientRect();
+    var img = document.getElementById('mvi-img');
+    if (!img || !img.complete) return;
+    var box = measure(img);
+    if (!box) return;
+    var q = img.getBoundingClientRect();
     if (!q.height) return;
+    var sx = q.width / box.w, sy = q.height / box.h;
     if (!l) { l = document.createElement('div'); l.id = 'mih-pen-l'; document.body.appendChild(l); }
     if (!r) { r = document.createElement('div'); r.id = 'mih-pen-r'; document.body.appendChild(r); }
     var base = 'position:fixed;width:2px;pointer-events:none;z-index:8999;background:rgba(16,36,30,.9);';
-    var top = Math.round(q.top), h = Math.round(q.height);
-    /* inside the screen, on the band just outside the text panel: beside the text block,
-       over the plain margin, never on a letter and never on the ornament */
-    l.style.cssText = base + 'left:24vw;top:' + top + 'px;height:' + h + 'px';
-    r.style.cssText = base + 'right:24vw;top:' + top + 'px;height:' + h + 'px';
+    var gap = 7;
+    var top = q.top + box.t * sy, hgt = Math.max(20, (box.b - box.t) * sy);
+    var lx = q.left + box.l * sx - gap - 2;
+    var rx = q.left + box.r * sx + gap;
+    l.style.cssText = base + 'left:' + Math.round(lx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
+    r.style.cssText = base + 'left:' + Math.round(rx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
   }
-  setInterval(pen, 600);
-  window.addEventListener('hashchange', function () { setTimeout(pen, 120); });
+  setInterval(pen, 700);
+  window.addEventListener('hashchange', function () { setTimeout(pen, 150); });
   window.addEventListener('resize', pen);
   setTimeout(pen, 900);
 })();
 </script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c94" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c95" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3857,10 +3893,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c94"></script>
+<script src="quran-img.js?v=f3a91c95"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c94"></script>
+<script src="tajweed-check.js?v=f3a91c95"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4399,7 +4435,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c94',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c95',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
