@@ -148,7 +148,16 @@
     if (!strip) return;
     var txt = (strip.innerText || '').replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ').trim();
     var city = '';
-    try { city = (M().state && M().state.city) || ''; } catch (e) { }
+    try {
+      var st2 = M().state || {};
+      var cc = st2.city;
+      city = typeof cc === 'string' ? cc : (cc && (cc.name || cc.label || cc.ar || cc.title)) || st2.cityName || '';
+    } catch (e) { }
+    if (typeof city !== 'string') city = '';
+    var seg = txt.split(' · ').map(function (x) { return x.trim(); }).filter(Boolean);
+    var pair = [];
+    for (var i2 = 0; i2 < seg.length; i2 += 2) pair.push(seg[i2] + (seg[i2 + 1] ? ' ' + seg[i2 + 1] : ''));
+    txt = pair.join(' · ');
     var b2 = document.createElement('button');
     b2.id = 'x26-pt';
     b2.className = 'btn btn-sm btn-ghost';
