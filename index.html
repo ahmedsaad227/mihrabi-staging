@@ -1522,7 +1522,6 @@ html[dir="ltr"] .ab-fill { transform-origin: left center; }
 
 .linky{border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
 
-
 /* ---------- mushaf: framed surah header, rosette ayah marks, juz markers ---------- */
 .mp-suraframe{display:flex;align-items:center;gap:4px;margin:14px 0 10px}
 .mp-fl{width:16px;height:40px;flex:0 0 auto;color:currentColor;opacity:.75}
@@ -1546,7 +1545,6 @@ html[dir="ltr"] .ab-fill { transform-origin: left center; }
 .mp-flowview .mp-nav{position:static}
 .mp-flowview{padding-bottom:92px}
 .mp-flowview .mp-sheet-flow{display:flex;flex-direction:column;justify-content:center}
-
 
 /* ---------- أذكار: one dhikr at a time (views-azkar-reader.js) ---------- */
 .az-reader{padding:0 14px calc(130px + env(safe-area-inset-bottom,0px))}
@@ -2036,7 +2034,6 @@ select option { background: var(--surface); color: var(--ink); }
   .az-dock{bottom:16px}
   .az-reader{padding-bottom:230px}
 }
-
 
 /* tasmee' */
 .tsm{padding-bottom:90px}
@@ -2986,8 +2983,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c98">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c98">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c99">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c99">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,78 +3163,18 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c98" defer></script>
-<script src="improve22.js?v=f3a91c98" defer></script>
-<script src="improve23.js?v=f3a91c98" defer></script>
-<script src="improve25.js?v=f3a91c98" defer></script>
-<script src="improve26.js?v=f3a91c98" defer></script>
-<script src="improve27.js?v=f3a91c98" defer></script>
+<script src="app.js?v=f3a91c99" defer></script>
+<script src="improve22.js?v=f3a91c99" defer></script>
+<script src="improve23.js?v=f3a91c99" defer></script>
+<script src="improve25.js?v=f3a91c99" defer></script>
+<script src="improve26.js?v=f3a91c99" defer></script>
+<script src="improve27.js?v=f3a91c99" defer></script>
+<script src="improve28.js?v=f3a91c99" defer></script>
 <script>
-/* his ask (25 Dec): two very thin pen lines beside the text block only - from the first ayah to
-   the last, inside the white panel, never over the ornament. The block comes from the ayah
-   geometry the app already ships for this mushaf, so it is exact on every page. */
-(function () {
-  var GEO = null, asked = false;
-  function load() {
-    if (GEO || asked) return;
-    asked = true;
-    fetch('data/framed-ayahs-kfg1441-v1.json').then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.pages) GEO = j.pages; }).catch(function () { });
-  }
-  function boxFor(page) {
-    if (!GEO) { load(); return null; }
-    var pg = GEO[page]; if (!pg || !pg.rows) return null;
-    var minX = 1e9, maxX = -1, minY = 1e9, maxY = -1;
-    for (var i = 0; i < pg.rows.length; i++) {
-      var segs = pg.rows[i][4] || [];
-      for (var j = 0; j < segs.length; j++) {
-        var q = segs[j];
-        if (q[0] < minX) minX = q[0];
-        if (q[0] + q[2] > maxX) maxX = q[0] + q[2];
-        if (q[1] < minY) minY = q[1];
-        if (q[1] + q[3] > maxY) maxY = q[1] + q[3];
-      }
-    }
-    if (maxX < 0) return null;
-    return { l: minX, r: maxX, t: minY, b: maxY, iw: pg.image[0], ih: pg.image[1] };
-  }
-  function pen() {
-    var on = (window.location.hash || '').indexOf('#/mushaf-img') === 0;
-    var l = document.getElementById('mih-pen-l'), r = document.getElementById('mih-pen-r');
-    if (!on) {
-      if (l && l.parentNode) l.parentNode.removeChild(l);
-      if (r && r.parentNode) r.parentNode.removeChild(r);
-      return;
-    }
-    var img = document.getElementById('mvi-img');
-    if (!img || !img.complete || !img.naturalWidth) return;
-    var page = img.getAttribute('data-p') || (window.MIH && MIH.__mvi && MIH.__mvi.page ? String(MIH.__mvi.page()) : '');
-    if (!page) return;
-    var b = boxFor(page);
-    if (!b) return;
-    var q = img.getBoundingClientRect();
-    if (!q.height) return;
-    var kx = q.width / b.iw, ky = q.height / b.ih;
-    if (!l) { l = document.createElement('div'); l.id = 'mih-pen-l'; document.body.appendChild(l); }
-    if (!r) { r = document.createElement('div'); r.id = 'mih-pen-r'; document.body.appendChild(r); }
-    var base = 'position:fixed;width:2px;pointer-events:none;z-index:8999;background:rgba(16,36,30,.9);';
-    var gap = 8;
-    var top = q.top + b.t * ky, hgt = Math.max(24, (b.b - b.t) * ky);
-    var lx = q.left + b.l * kx - gap - 2;
-    var rx = q.left + b.r * kx + gap;
-    l.style.cssText = base + 'left:' + Math.round(lx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
-    r.style.cssText = base + 'left:' + Math.round(rx) + 'px;top:' + Math.round(top) + 'px;height:' + Math.round(hgt) + 'px';
-  }
-  load();
-  setInterval(pen, 700);
-  window.addEventListener('hashchange', function () { setTimeout(pen, 200); });
-  window.addEventListener('resize', pen);
-  setTimeout(pen, 900);
-})();
-</script>
+
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c98" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c99" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3267,10 +3204,6 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
 
 
 
-
-
-
-
 <style id="qibla-plain">#compass-hint,#qibla-enable,#qibla-help,.qibla-head{display:none!important}#qibla-unavail b{font-weight:600}</style>
 <style id="qibla-compass">#qibla-dialwrap{display:block!important}</style>
 
@@ -3286,15 +3219,6 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   background:#1c4a3a;color:#f5f6f2;border:1px solid rgba(255,255,255,.14);border-radius:12px}
 html:root:root:not([data-theme="dark"]) .mp-juzbar{background:#F8F4EC;color:#2D5877;border-color:#B8C7D4}
 </style>
-
-
-
-
-
-
-
-
-
 
 
 
@@ -3340,7 +3264,6 @@ html:root:root[data-theme="dark"] .lic,html:root:root[data-theme="dark"] .eyebro
 html:root:root .tasbih-label{color:#EDF5EF!important}
 html:root:root[data-theme="dark"] .ab-label{color:#DCE9E1!important}
 </style>
-
 
 
 <style id="ab-perf">
@@ -3613,7 +3536,6 @@ html:root:root .az-tap-s{position:relative}
 html:root:root .az-tap-s .az-tap-ok{width:20px;height:20px;font-size:11px;border-width:2px}
 </style>
 
-
 <style id="mih-adhkar-mut-css">
 /* الأذكار المتنوعة: the list and the tasbih reader (Ahmed's screenshots, MIHRABI's own style) */
 .am-rows{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -3695,7 +3617,6 @@ html[dir=ltr] .am-row{text-align:left}
   border:0;border-radius:14px;padding:13px;cursor:pointer}
 </style>
 
-
 <style id="mih-videos-css">
 .vd-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;margin-top:12px;-webkit-overflow-scrolling:touch}
 .vd-chip{flex:0 0 auto;border:1px solid rgba(176,141,79,.45);background:transparent;color:inherit;
@@ -3753,8 +3674,6 @@ html[dir=ltr] .am-row{text-align:left}
 </style>
 
 <!-- azkar-advance removed: the reader owns its own counting (patch-adhkar-daily) -->
-
-
 
 
 
@@ -3889,10 +3808,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c98"></script>
+<script src="quran-img.js?v=f3a91c99"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c98"></script>
+<script src="tajweed-check.js?v=f3a91c99"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4431,7 +4350,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c98',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c99',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5189,7 +5108,6 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
 })();
 </script>
 </body>
-
 
 
 
