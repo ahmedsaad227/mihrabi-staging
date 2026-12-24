@@ -139,41 +139,24 @@
     });
   }
 
-  /* ---------- 8. an event into the phone's calendar ---------- */
-  function icsButton() {
-    var root = document.querySelector('#app .view');
-    if (!root || el('x26-ics')) return;
-    var list = [];
-    try { list = M().mxEvents ? M().mxEvents() : []; } catch (e) { list = []; }
-    if (!list.length) return;
-    var mark = document.createElement('div'); mark.id = 'x26-ics'; mark.style.display = 'none'; root.appendChild(mark);
-    var rows = root.querySelectorAll('.rowflex');
-    Array.prototype.forEach.call(rows, function (r, i) {
-      var ev = list[i];
-      if (!ev) return;
-      var d = ev.date instanceof Date ? ev.date : new Date(ev.date);
-      if (isNaN(d.getTime())) return;
-      var b = document.createElement('button');
-      b.className = 'btn btn-sm btn-ghost';
-      b.textContent = 'أضف للتقويم';
-      b.style.margin = '6px 0 0';
-      b.setAttribute('data-x26', 'ics');
-      b.setAttribute('data-title', (ev.ar || ev.en || 'مناسبة'));
-      b.setAttribute('data-day', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
-      r.appendChild(b);
-    });
-  }
-  function downloadIcs(title, day) {
-    var d = day.replace(/-/g, '');
-    var body = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MIHRABI//AR//EN\r\nBEGIN:VEVENT\r\n' +
-      'UID:' + d + '-' + Math.random().toString(36).slice(2) + '@mihrabi\r\n' +
-      'DTSTAMP:' + d + 'T090000Z\r\nDTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + d + '\r\n' +
-      'SUMMARY:' + title.replace(/[\r\n,;]/g, ' ') + '\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
-    var a = document.createElement('a');
-    a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body);
-    a.download = 'mihrabi-' + d + '.ics';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('الملف اتنزّل — افتحه يضيف المناسبة لتقويمك');
+  /* ---------- 8. copy today's prayer times as a message ---------- */
+  function copyTimes() {
+    var host = document.querySelector('#app .view .section-head');
+    if (!host || el('x26-pt')) return;
+    if (!/مواقيت/.test(host.innerText || '')) return;
+    var strip = document.querySelector('#app .view .pt-strip');
+    if (!strip) return;
+    var txt = (strip.innerText || '').replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+    var city = '';
+    try { city = (M().state && M().state.city) || ''; } catch (e) { }
+    var b2 = document.createElement('button');
+    b2.id = 'x26-pt';
+    b2.className = 'btn btn-sm btn-ghost';
+    b2.textContent = 'انسخ المواقيت';
+    b2.style.marginInlineStart = '6px';
+    b2.setAttribute('data-x26', 'copy-times');
+    b2.setAttribute('data-txt', 'مواقيت اليوم' + (city ? ' — ' + city : '') + '\n' + txt);
+    host.appendChild(b2);
   }
 
   /* ---------- 9. the nisab in his own money, from the day's gram price ---------- */
@@ -247,7 +230,7 @@
     }
     if (r === 'search') recentSearches();
     if (r === 'azkar' || r === 'azkarCat') azkarCopy();
-    if (r === 'mxEvents' || r === 'events') icsButton();
+    if (r === 'home') copyTimes();
     if (r === 'zakat') zakatNisab();
     if (r === 'more' || r === 'settings') shareApp();
   }
@@ -267,7 +250,12 @@
       else toast('تعذر النسخ');
       return;
     }
-    if (a === 'ics') { downloadIcs(t.getAttribute('data-title') || 'مناسبة', t.getAttribute('data-day') || ''); return; }
+    if (a === 'copy-times') {
+      var tx = t.getAttribute('data-txt') || '';
+      if (navigator.clipboard) navigator.clipboard.writeText(tx).then(function () { toast('اتنسخت مواقيت اليوم'); }, function () { toast('تعذر النسخ'); });
+      else toast('تعذر النسخ');
+      return;
+    }
     if (a === 'share-app') {
       var url = location.href.split('#')[0];
       if (navigator.share) navigator.share({ title: 'محرابي', url: url }).catch(function () { });
