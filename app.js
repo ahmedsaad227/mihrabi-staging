@@ -26092,7 +26092,9 @@ window.MP_NOFIT = 1;
       if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
       /* page view: 10% of the plate's width off each side, the rest of the height filled.
          capped by the stage height so a wide screen still shows the whole plate. */
-      var pwp = Math.min(st2.clientWidth * 1.25, st2.clientHeight * nw0 / nh0);
+      /* his ask (25 Dec): 112% of the screen instead of 120%, so the ayah block fits with room
+         for the two pen lines beside it */
+      var pwp = Math.min(st2.clientWidth * 1.165, st2.clientHeight * nw0 / nh0);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
