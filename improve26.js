@@ -236,16 +236,13 @@
     offlineChip();
     if (r === 'home') {
       var host = document.querySelector('#app .view');
-      if (host && !el('x26-khatma')) {
+      if (host && !el('x26-home')) {
         var wrap = document.createElement('div');
-        wrap.id = 'x26-block';
+        wrap.id = 'x26-home';
         wrap.innerHTML = khatmaCard() + wirdRing() + weekStrip() + backupCard();
-        var anchor = el('zikr-home-card');
-        if (anchor && anchor.parentNode) {
-          while (wrap.firstChild) anchor.parentNode.insertBefore(wrap.firstChild, anchor.nextSibling);
-        } else {
-          while (wrap.firstChild) host.appendChild(wrap.firstChild);
-        }
+        var legacy = host.querySelector('.home-legacy');
+        if (legacy && legacy.parentNode) legacy.parentNode.insertBefore(wrap, legacy);
+        else host.appendChild(wrap);
       }
     }
     if (r === 'search') recentSearches();
