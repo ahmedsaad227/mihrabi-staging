@@ -86,8 +86,9 @@
   }
 
   /* ---------- 5. offline, said plainly ---------- */
+  var offFlag = false;
   function offlineChip() {
-    var on = !navigator.onLine;
+    var on = offFlag || !navigator.onLine;
     var c = el('x26-offline');
     if (!on) { if (c) c.remove(); return; }
     if (c) return;
@@ -142,20 +143,23 @@
   function icsButton() {
     var root = document.querySelector('#app .view');
     if (!root || el('x26-ics')) return;
-    var rows = root.querySelectorAll('.card, .row');
-    if (!rows.length) return;
+    var list = [];
+    try { list = M().mxEvents ? M().mxEvents() : []; } catch (e) { list = []; }
+    if (!list.length) return;
     var mark = document.createElement('div'); mark.id = 'x26-ics'; mark.style.display = 'none'; root.appendChild(mark);
-    Array.prototype.forEach.call(rows, function (r) {
-      var t = (r.innerText || '').trim();
-      var m = /(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{4})/.exec(t);
-      if (!m) return;
+    var rows = root.querySelectorAll('.rowflex');
+    Array.prototype.forEach.call(rows, function (r, i) {
+      var ev = list[i];
+      if (!ev) return;
+      var d = ev.date instanceof Date ? ev.date : new Date(ev.date);
+      if (isNaN(d.getTime())) return;
       var b = document.createElement('button');
       b.className = 'btn btn-sm btn-ghost';
       b.textContent = 'أضف للتقويم';
-      b.style.marginTop = '8px';
+      b.style.margin = '6px 0 0';
       b.setAttribute('data-x26', 'ics');
-      b.setAttribute('data-title', t.split('\n')[0].slice(0, 80));
-      b.setAttribute('data-day', m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'));
+      b.setAttribute('data-title', (ev.ar || ev.en || 'مناسبة'));
+      b.setAttribute('data-day', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
       r.appendChild(b);
     });
   }
@@ -176,7 +180,7 @@
   function zakatRemember() {
     var root = document.querySelector('#app .view');
     if (!root || el('x26-zak')) return;
-    var gp = el('gp'), sp = el('sp');
+    var gp = el('z-gp'), sp = el('z-sp');
     if (!gp && !sp) return;
     var saved = store('mihrabi.zakPrices') || null;
     var mark = document.createElement('div'); mark.id = 'x26-zak';
@@ -214,11 +218,14 @@
     if (r === 'home') {
       var host = document.querySelector('#app .view');
       if (host && !el('x26-khatma')) {
-        var anchor = el('zikr-home-card') || host.lastElementChild;
         var wrap = document.createElement('div');
+        wrap.id = 'x26-block';
         wrap.innerHTML = khatmaCard() + wirdRing() + weekStrip() + backupCard();
+        var anchor = el('zikr-home-card');
         if (anchor && anchor.parentNode) {
           while (wrap.firstChild) anchor.parentNode.insertBefore(wrap.firstChild, anchor.nextSibling);
+        } else {
+          while (wrap.firstChild) host.appendChild(wrap.firstChild);
         }
       }
     }
@@ -246,13 +253,13 @@
     }
     if (a === 'ics') { downloadIcs(t.getAttribute('data-title') || 'مناسبة', t.getAttribute('data-day') || ''); return; }
     if (a === 'save-prices') {
-      var gp = el('gp'), sp = el('sp');
+      var gp = el('z-gp'), sp = el('z-sp');
       store('mihrabi.zakPrices', { g: gp ? gp.value : '', s: sp ? sp.value : '', at: new Date().toLocaleDateString('ar-EG') });
       toast('اتحفظت أسعار اليوم'); last = ''; apply(); return;
     }
     if (a === 'use-prices') {
       var p = store('mihrabi.zakPrices') || {};
-      var g2 = el('gp'), s2 = el('sp');
+      var g2 = el('z-gp'), s2 = el('z-sp');
       if (g2 && p.g) { g2.value = p.g; g2.dispatchEvent(new Event('input', { bubbles: true })); }
       if (s2 && p.s) { s2.value = p.s; s2.dispatchEvent(new Event('input', { bubbles: true })); }
       toast('اتستخدمت الأسعار المحفوظة'); return;
@@ -284,8 +291,8 @@
     if (t) store('mihrabi.backupAt', Date.now());
   }, true);
 
-  window.addEventListener('online', function () { offlineChip(); });
-  window.addEventListener('offline', function () { offlineChip(); });
+  window.addEventListener('online', function () { offFlag = false; offlineChip(); });
+  window.addEventListener('offline', function () { offFlag = true; offlineChip(); });
 
   var tries = 0;
   (function boot() {
