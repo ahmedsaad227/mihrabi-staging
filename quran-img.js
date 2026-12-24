@@ -1418,6 +1418,7 @@
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
+            if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
             if (st().mode==='flow' && st().autoRun) autoPause();
           }
 
@@ -1430,8 +1431,9 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          /* his rule (24 Dec): the page is turned by the buttons and the run, never by a pull.
-             A sideways pull does nothing at all - the page stays exactly where it is. */
+          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
+            turn(dx * TURN_DIR > 0 ? 1 : -1);
+          }
           return;
         }
         if (interruptedFlow) return;

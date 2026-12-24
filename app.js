@@ -3543,15 +3543,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     }
     var h = plateOverlay.h;
     platePos += (h / Math.max(1, pageDur)) * dt;
-    if (platePos >= h) {
-      /* the run ends with the page he is on: it stops at the bottom instead of carrying on
-         into the next page, and the page stays where the run left it */
-      var stEnd = plateStage();
-      platePos = 0; elapsed = 0; lastTs = 0;
-      finish();
-      try { if (stEnd) stEnd.scrollTop = stEnd.scrollHeight; } catch (eEnd) { }
-      return;
-    }
+    if (platePos >= h) { platePos = 0; elapsed = 0; lastTs = 0; advance(); return; }
     try { plateOverlay.stack.style.transform = 'translateY(' + (-platePos).toFixed(1) + 'px)'; } catch (e) { }
   }
 

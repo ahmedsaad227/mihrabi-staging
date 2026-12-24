@@ -2986,8 +2986,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c90">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c90">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91c91">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91c91">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3166,14 +3166,15 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91c90" defer></script>
-<script src="improve22.js?v=f3a91c90" defer></script>
-<script src="improve23.js?v=f3a91c90" defer></script>
-<script src="improve25.js?v=f3a91c90" defer></script>
-<script src="improve26.js?v=f3a91c90" defer></script>
+<script src="app.js?v=f3a91c91" defer></script>
+<script src="improve22.js?v=f3a91c91" defer></script>
+<script src="improve23.js?v=f3a91c91" defer></script>
+<script src="improve25.js?v=f3a91c91" defer></script>
+<script src="improve26.js?v=f3a91c91" defer></script>
+<script src="improve27.js?v=f3a91c91" defer></script>
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91c90" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91c91" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3825,11 +3826,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91c90"></script>
+<script src="quran-img.js?v=f3a91c91"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91c90"></script>
-<script src="improve27.js?v=f3a91c90"></script>
+<script src="tajweed-check.js?v=f3a91c91"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4368,7 +4368,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91c90',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91c91',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -4717,21 +4717,14 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '.mvi-mode,#ms-mode,#mp-mode,#mvi-mode{display:none !important}',
     /* the light play button and the module's own small control are gone: only two dark ones stay */
     'body #mih-ab-fab,body #mih-ab-mini,body #mih-ab-panel{display:none !important}',
-    '#mih-ab-toggle{position:fixed !important;right:12px !important;left:auto !important;top:auto !important;',
-    '  bottom:calc(env(safe-area-inset-bottom,0px) + 4px) !important;opacity:.55 !important;',
+    '#mih-ab-toggle{position:fixed !important;right:14px !important;left:auto !important;top:auto !important;',
+    '  bottom:calc(env(safe-area-inset-bottom,0px) + 18px) !important;',
     '  width:48px !important;height:48px !important;border-radius:50% !important;z-index:9002 !important;',
     '  display:grid !important;place-items:center !important;font-size:19px !important;line-height:1 !important;',
     '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
     '  box-shadow:0 6px 18px rgba(0,0,0,.35) !important;padding:0 !important}',
-    '#mih-pg-prev,#mih-pg-next{position:fixed !important;left:14px !important;right:auto !important;top:auto !important;',
-    '  bottom:calc(env(safe-area-inset-bottom,0px) + 4px) !important;opacity:.6 !important;',
-    '  width:44px !important;height:44px !important;border-radius:50% !important;z-index:9002 !important;',
-    '  display:grid !important;place-items:center !important;font-size:21px !important;line-height:1 !important;',
-    '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
-    '  box-shadow:0 6px 18px rgba(0,0,0,.35) !important;padding:0 !important}',
-    '#mih-pg-next{left:64px !important}',
-    '#mih-ab-cfg{position:fixed !important;right:64px !important;left:auto !important;top:auto !important;',
-    '  bottom:calc(env(safe-area-inset-bottom,0px) + 9px) !important;opacity:.55 !important;',
+    '#mih-ab-cfg{position:fixed !important;right:70px !important;left:auto !important;top:auto !important;',
+    '  bottom:calc(env(safe-area-inset-bottom,0px) + 23px) !important;',
     '  width:38px !important;height:38px !important;border-radius:50% !important;z-index:9002 !important;',
     '  display:grid !important;place-items:center !important;font-size:17px !important;line-height:1 !important;',
     '  background:#12241E !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.55) !important;',
@@ -4747,58 +4740,11 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     '#mvi .mvi-dw *:not(.on),#mvi .mvi-sheet *:not(.on),#mvi .mvi-card *:not(.on){color:#FFFFFF !important}',
     '#mvi .mvi-dw .mvi-dh b,#mvi .mvi-dw .mvi-cx{color:#FFFFFF !important;border-color:rgba(255,255,255,.38) !important}',
     '#mih-ab-cfgpanel{color:#FFFFFF !important}',
-    /* the ayah card must never sit under the window the run draws over the page */
-    '#mp-ayah-sheet{z-index:9500 !important}',
-    /* his ask (24 Dec morning): the page must scroll inside its own frame instead of jumping a
-       whole page on every pull. A vertical pull belongs to the browser, so the page moves under
-       his hand; a sideways pull is left to the reader, so it still turns the page. */
-    '#mvi-stage{touch-action:pan-y !important}',
-    /* his reference: the page fills the screen edge to edge - the frame sits on the screen edges,
-       the lines stay whole, and nothing is stretched: the page keeps its own ratio and only the
-       side ornament goes past the edge. Whatever does not fit the screen height scrolls. */
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom){align-items:flex-start !important;overflow-y:auto !important;',
-    '  overflow-x:hidden !important;-webkit-overflow-scrolling:touch !important;overscroll-behavior-y:contain !important}',
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-fit{height:auto !important;min-height:100% !important;overflow:visible !important}',
-    /* the page he is on takes its own height, so the frame scrolls to its last line; the other
-       cell stays an overlay, which is what the sideways page turn slides in */
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell.on{position:relative !important;inset:auto !important;height:auto !important;overflow:visible !important;align-items:flex-start !important}',
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell:not(.on){overflow:visible !important;align-items:flex-start !important}',
-    /* His reference: as large as the page can be with every letter and the whole frame kept.
-       The printed text of every page starts at 10% of its width, so a page drawn 125% of the
-       screen puts the text exactly edge to edge and only the side ornament goes past the edge.
-       Anything larger starts cutting letters - measured on 360x800: 125% = 450 wide, no cut;
-       filling the height would need 557 and would cut 23px into the text on each side. */
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom){--mvi-pagew:108vw !important}',
-    '#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{width:108vw !important;',
-    '  height:auto !important;max-width:none !important;max-height:none !important}',
     '#mih-ab-cfgpanel button{width:30px !important;height:30px !important;border-radius:9px !important;padding:0 !important;',
     '  background:#1E3A30 !important;color:#E8C888 !important;border:1px solid rgba(216,180,90,.45) !important;',
     '  font-size:16px !important;line-height:1 !important;display:grid !important;place-items:center !important}'
   ].join('');
   document.head.appendChild(st);
-
-  /* a new page starts at its top: scrolling is per page, so a sideways pull while he is halfway
-     down must not drop him halfway down the next one. Only a real page change moves it. */
-  (function () {
-    var seen = null;
-    function watch() {
-      var img = document.getElementById('mvi-img');
-      if (!img) { setTimeout(watch, 400); return; }
-      var read = function () {
-        var p = img.getAttribute('data-p');
-        if (p && p !== seen) {
-          var first = seen === null;
-          seen = p;
-          if (first) return;
-          var stage = document.getElementById('mvi-stage');
-          if (stage) stage.scrollTop = 0;
-        }
-      };
-      read();
-      try { new MutationObserver(read).observe(img, { attributes: true, attributeFilter: ['data-p'] }); } catch (e) { }
-    }
-    watch();
-  })();
 
   /* The app pauses on any tap while a run is on, and it swallows the tap while doing it.
      The ayah card is not "any tap": its rows must keep working, so a capture click listener
@@ -4823,37 +4769,137 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     return _ael(type, fn, opts);
   };
 
-  /* A tap on the page opens the ayah card on the ayah he touched, whether the run is on or not.
-     It is a click, not a touch: a click is what every phone sends for a tap. While the run is on
-     the page is paused for the card and taken off the app's books, so the card's own rows work. */
-  window.addEventListener('click', function (e) {
+  /* ---------- his hand on the page while it runs ----------
+     He can grab the page and pull it up or down; the run gives way, the page follows his finger,
+     and when he lets go it carries on from the new place. The window the run draws is moved with
+     him (top and height), then the run is restarted on the same page and the window is put back at
+     the same offset, so the motion continues from where his hand left it. */
+  var dragOn = null;
+  function plateClip() { return document.getElementById('mih-ab-scroll'); }
+  window.addEventListener('touchstart', function (e) {
+    var m = M(); if (!m || !m._abOn || m._abPaused) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    if (!e.target || !e.target.closest || !e.target.closest('#mvi-stage,#mvi')) return;
+    var clip = plateClip(); if (!clip) return;
+    var r = clip.getBoundingClientRect();
+    dragOn = { y0: t.clientY, top: r.top, h: r.height, moved: 0 };
+    try { m.abPause(); } catch (er) { }
+  }, true);
+  window.addEventListener('touchmove', function (e) {
+    if (!dragOn) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    var dy = t.clientY - dragOn.y0;
+    dragOn.moved = dy;
+    var off = Math.max(0, Math.min(dragOn.h * 0.9, -dy));
+    var clip = plateClip(); if (!clip) return;
+    clip.style.top = (dragOn.top - off) + 'px';
+    clip.style.height = (dragOn.h - off) + 'px';
+    if (e.cancelable) e.preventDefault();
+  }, { capture: true, passive: false });
+  window.addEventListener('touchend', function () {
+    if (!dragOn) return;
+    var d = dragOn; dragOn = null;
     var m = M(); if (!m) return;
+    var clip = plateClip();
+    var off = Math.max(0, Math.min(d.h * 0.9, -d.moved));
+    if (clip) { clip.style.top = d.top + 'px'; clip.style.height = d.h + 'px'; }
+    if (Math.abs(d.moved) < 14) { try { m.abResume(); } catch (er) { } return; }
+    /* Continue from the new place: the run is restarted on the same page and its window is put
+       back at the offset his hand reached, so the page keeps moving from there. The tap that ends
+       a drag also fires a click, and that click stops a run: abStop is held shut for a moment so
+       the click cannot undo the restart. */
+    try { m.abStop(true); } catch (er2) { }
+    var realStop = m.abStop;
+    try { m.abStop = function () { }; } catch (er3) { }
+    try { m.abStart(); } catch (er4) { }
+    /* the click that ends the drag lands in the next few milliseconds and pauses the run it just
+       started; once that window has passed the run is put back on and the window is placed at the
+       offset his hand reached, so the page carries on from there */
+    setTimeout(function () {
+      var mm = M(); if (!mm) return;
+      if (!mm._abOn) { try { mm.abStart(); } catch (e6) { } }
+      else if (mm._abPaused) { try { mm.abResume(); } catch (e7) { } }
+    }, 330);
+    setTimeout(function () {
+      var c2 = plateClip();
+      if (c2) {
+        var r = c2.getBoundingClientRect();
+        c2.style.top = (r.top - off) + 'px';
+        c2.style.height = Math.max(120, r.height - off) + 'px';
+      }
+    }, 430);
+    setTimeout(function () { try { m.abStop = realStop; } catch (er5) { } }, 700);
+  }, true);
+
+  /* ---------- «المعاني»: word meanings, from the two editions the app ships ---------- */
+  var MAANI = null, maaniAsked = false;
+  function loadMaani() {
+    if (MAANI) return Promise.resolve(MAANI);
+    if (maaniAsked) return MAANI_P;
+    maaniAsked = true;
+    MAANI_P = Promise.all([
+      fetch('data/word-meanings-v1.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch('data/mokhtasar-v1.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (both) {
+      if (both[0] || both[1]) MAANI = { seraj: both[0] && both[0].ayahs, mokh: both[1] && both[1].ayat };
+      return MAANI;
+    });
+    return MAANI_P;
+  }
+  var MAANI_P = null;
+  function showMaani(s, a) {
+    var m = M(); if (!m || !m.sheet) return;
+    m.sheet('المعاني', '<div class="mvi-hint">جار التحميل…</div>');
+    loadMaani().then(function (j) {
+      var box = document.querySelector('#sheet .sheet-body'); if (!box) return;
+      if (!j) { box.innerHTML = '<p class="sub">معاني الكلمات مش متاحة دلوقتي.</p>'; return; }
+      var node = j.seraj ? j.seraj[s + ':' + a] : null;
+      var words = node ? (Array.isArray(node) ? node : (node.w || null)) : null;
+      var ayah = j.mokh ? j.mokh[s + ':' + a] : null;
+      var body = '';
+      if (words && words.length) {
+        body = '<h4 class="mvi-mnh">معاني الكلمات</h4><div class="mvi-maani">' +
+          words.map(function (e) { return '<div class="mvi-mn"><b>' + (e.q || '') + '</b><span>' + (e.m || '') + '</span></div>'; }).join('') + '</div>';
+      } else if (ayah) {
+        body = '<h4 class="mvi-mnh">معنى الآية</h4><div class="mvi-maani"><div class="mvi-mt">' + ayah + '</div></div>';
+      } else {
+        body = '<p class="sub">المصدر مفيش عنده ملاحظة للآية دي.</p>';
+      }
+      box.innerHTML = body;
+    });
+  }
+  window.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#mih-ab-toggle,#mih-ab-cfg,#mih-ab-cfgpanel,#mp-ayah-sheet,#sheet,.mvi-top,.mvi-bars,.mvi-dw,.mvi-sheet,.mvi-card')) return;
-    if (!t.closest('#mvi-stage,#mvi')) return;
+    var b = t.closest('[data-mvi="d-maani"]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var m = M();
+    /* the meanings belong to the ayah he chose; with none chosen he is told to choose one
+       instead of being shown a page of something else */
+    var sh = document.getElementById('mp-ayah-sheet');
+    var sel = (m && m.mpSel && sh && !sh.hidden) ? m.mpSel : null;
+    if (!sel) { if (m && m.toast) m.toast('دوس على آية الأول عشان تشوف معانيها'); return; }
+    try { if (m.mpSheetClose) m.mpSheetClose(true); } catch (e3) { }
+    var dr = document.querySelector('#mvi .mvi-dw'); if (dr) dr.style.transform = 'translateX(100%)';
+    showMaani(sel.s, sel.a);
+  }, true);
+
+  /* A tap on the page while the run is on: the run stops where it is and the ayah card opens
+     on the ayah he touched. Handled here, before the page's own touch handling, because while a
+     run is on that handling never gets as far as the card. */
+  window.addEventListener('touchend', function (e) {
+    var m = M();
+    if (!m || !m._abOn) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
     var h = null;
-    try { h = (m.__mvi && m.__mvi.hit) ? m.__mvi.hit(e.clientX, e.clientY) : null; } catch (e0) { }
-    if (!h || h.outside) return;
-    if (h.rosette) {
-      /* the ayah's number is the bookmark, and it must work whether the run is on or not */
-      e.preventDefault(); e.stopImmediatePropagation();
-      var bm = (m.state && m.state.bookmarks) || [];
-      var had = -1;
-      for (var z = 0; z < bm.length; z++) if (bm[z] && bm[z].s === h.s && bm[z].a === h.a) { had = z; break; }
-      /* the number saves the place. It never removes it: taking a bookmark off is the card's own
-         row, so a tap on the number can only ever mean "save this one" */
-      if (had < 0) { bm.push({ s: h.s, a: h.a }); }
-      try { m.state.bookmarks = bm; if (m.save) m.save(); } catch (e5) { }
-      if (m.toast) m.toast(had >= 0 ? 'الآية محفوظة في العلامات' : 'حُفظت الآية في العلامات');
-      if (m.mviRepaint) { try { m.mviRepaint(); } catch (e6) { } }
-      return;
-    }
-    e.preventDefault(); e.stopImmediatePropagation();
+    try { h = (m.__mvi && m.__mvi.hit) ? m.__mvi.hit(t.clientX, t.clientY) : null; } catch (e0) { }
+    if (!h || h.outside || h.rosette) return;   /* the number keeps its own bookmark behaviour */
+    e.preventDefault(); e.stopPropagation();
     justOpenedAt = Date.now();
-    try {
-      if (m._abOn) { if (!m._abPaused) m.abPause(); m._abOn = false; pausedByCard = true; }
-    } catch (e1) { }
+    try { if (!m._abPaused) m.abPause(); } catch (e1) { }
+    try { m._abOn = false; pausedByCard = true; } catch (e2) { }
     var anc = document.getElementById('mih-tapanchor');
     if (!anc) {
       anc = document.createElement('div');
@@ -4861,31 +4907,19 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       anc.style.cssText = 'position:fixed;width:1px;height:1px;pointer-events:none';
       document.body.appendChild(anc);
     }
-    anc.style.left = Math.round(e.clientX) + 'px';
-    anc.style.top = Math.round(e.clientY) + 'px';
+    anc.style.left = Math.round(t.clientX) + 'px';
+    anc.style.top = Math.round(t.clientY) + 'px';
+    /* the card's own markup is only built by the page's touch path, which we just stood aside
+       from: build it here so the card has something to open */
     try {
       if (!document.getElementById('mp-ayah-sheet') && m.mpSheet) {
         var dv = document.createElement('div');
         dv.innerHTML = m.mpSheet();
         if (dv.firstElementChild) document.body.appendChild(dv.firstElementChild);
       }
-    } catch (e2) { }
-    try { if (m.mpSheetOpen) m.mpSheetOpen(h.s, h.a, anc, { x: e.clientX, y: e.clientY }); } catch (e3) { }
-    /* if the app's own opener did not manage to put the card on screen, it is put there here:
-       the selection and the markup are enough for its five rows to work */
-    setTimeout(function () {
-      var w = document.getElementById('mp-ayah-sheet');
-      if (!w) return;
-      if (w.hidden) {
-        if (!m.mpSel) m.mpSel = { s: h.s, a: h.a };
-        w.hidden = false;
-        var tt = document.getElementById('mp-sheet-title');
-        if (tt && !tt.textContent) tt.textContent = (m.surahName ? m.surahName(h.s) : h.s) + ' · الآية ' + (m.arNum ? m.arNum(h.a) : h.a);
-        var cd = document.getElementById('mp-ayah-card');
-        if (cd) { cd.style.left = '10px'; cd.style.top = '96px'; cd.style.maxHeight = '70vh'; }
-      }
-    }, 80);
-    try { clearBand(); } catch (e4) { }
+    } catch (e5) { }
+    try { if (m.mpSheetOpen) m.mpSheetOpen(h.s, h.a, anc, { x: t.clientX, y: t.clientY }); } catch (e3) { }
+    try { drawBand(h.s, h.a); } catch (e4) { }
     lastSel = { s: h.s, a: h.a };
   }, true);
 
@@ -4907,7 +4941,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   function on() { try { return !!M()._abOn; } catch (e) { return false; } }
   function paused() { try { return !!(M()._abOn && M()._abPaused); } catch (e) { return false; } }
   function here() { return (window.location.hash || '').indexOf('#/mushaf-img') === 0; }
-  var IDS = ['mih-ab-toggle', 'mih-ab-cfg', 'mih-ab-cfgpanel', 'mih-pg-prev', 'mih-pg-next'];
+  var IDS = ['mih-ab-toggle', 'mih-ab-cfg', 'mih-ab-cfgpanel'];
   function kill(id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); }
 
   function addToggle() {
@@ -4934,35 +4968,8 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       cfg.setAttribute('aria-label', 'إعدادات التصفح: دقائق الجزء');
       document.body.appendChild(cfg);
     }
-    /* the page is turned by a button now that a pull no longer turns it: two small round
-       keys in the same bottom margin as the run control, one page each way */
-    if (!document.getElementById('mih-pg-prev')) {
-      var pv = document.createElement('button');
-      pv.id = 'mih-pg-prev'; pv.setAttribute('data-ab-plate', '1');
-      pv.textContent = '\u203A'; pv.setAttribute('aria-label', 'الصفحة السابقة');
-      document.body.appendChild(pv);
-    }
-    if (!document.getElementById('mih-pg-next')) {
-      var nx = document.createElement('button');
-      nx.id = 'mih-pg-next'; nx.setAttribute('data-ab-plate', '1');
-      nx.textContent = '\u2039'; nx.setAttribute('aria-label', 'الصفحة التالية');
-      document.body.appendChild(nx);
-    }
     if (document.getElementById('mih-ab-cfgpanel')) paintPanel();
   }
-
-  /* one page each way, from the page the plate is showing */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var b2 = t.closest('#mih-pg-prev,#mih-pg-next');
-    if (!b2) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    var m2 = M(); if (!m2 || !m2.mushafImgGo) return;
-    var im = document.getElementById('mvi-img');
-    var cur = parseInt((im && im.getAttribute('data-p')) || '1', 10) || 1;
-    m2.mushafImgGo(Math.max(1, Math.min(604, cur + (b2.id === 'mih-pg-next' ? 1 : -1))));
-  }, true);
 
   function paintPanel() {
     var m = M(); if (!m) return;
@@ -5016,7 +5023,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
         var mod = document.querySelector('#mvi .mvi-card.on');
         if (mod) mod.classList.remove('on');
         m.abResume();
-      } else { try { m.abStop(); } catch (e6) { } }
+      } else { m.abPause(); }
     } catch (err) { }
     setTimeout(addToggle, 80);
   }, true);
@@ -5061,61 +5068,25 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var ir = img.getBoundingClientRect();
     if (!ir.width || !ir.height) return 'no-rect';
     var sc = Math.max(ir.width / n.w, ir.height / n.h);
-    var padx = (ir.width - n.w * sc) / 2, pady = (ir.height - n.h * sc) / 2;
-    /* The bands this dataset holds are line regions, not the ayah's own extent: they run the whole
-       line, so a box round them covers the ayat beside it. The ayah's own number is its last mark
-       on each line, and the number before it is where its neighbour starts - so each line's box is
-       cut to the space between the two numbers, and nothing of the neighbouring ayah is inside it. */
-    var ros = [];
-    for (var z = 0; z < g.rows.length; z++) {
-      var rr = g.rows[z];
-      if (rr[2] == null || rr[3] == null) continue;
-      ros.push({ s: rr[0], a: rr[1], x: rr[2], y: rr[3] });
-    }
-    var segs = [];
-    for (var q = 0; q < bands.length; q++) {
-      var b = bands[q];
-      var top = b[1], bot = b[1] + b[3], lx = b[0], rx = b[0] + b[2];
-      var mine = null, prev = null;
-      for (var k2 = 0; k2 < ros.length; k2++) {
-        var ro = ros[k2];
-        if (ro.y < top || ro.y > bot) continue;
-        if (ro.s === s && ro.a === a) { mine = ro; continue; }
-        if (ro.x > (mine ? mine.x : -1) && (prev === null || ro.x < prev.x)) prev = ro;
-      }
-      var right = rx;
-      if (mine && prev && prev.x < rx) right = prev.x;
-      else if (mine && !prev) right = rx;
-      var left = lx;
-      if (mine) left = Math.min(mine.x, right);
-      if (right - left < 12) { left = lx; right = rx; }
-      segs.push([left, top, right - left, bot - top]);
-    }
-    var clip0 = document.getElementById('mih-ab-scroll');
-    var stk0 = clip0 && clip0.firstElementChild;
+    var ox = ir.left + (ir.width - n.w * sc) / 2, oy = ir.top + (ir.height - n.h * sc) / 2;
+    if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
+    var cr = cell.getBoundingClientRect();
     var host = document.createElement('div');
     host.id = 'mih-selband';
     host.setAttribute('data-mihband', '1');
-    host.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:9';
-    var cellRel = null;
-    if (!stk0) {
-      if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
-      var cr0 = cell.getBoundingClientRect();
-      cellRel = { x: ir.left - cr0.left + padx, y: ir.top - cr0.top + pady };
-    } else { cellRel = { x: padx, y: pady }; }
-    for (var q2 = 0; q2 < segs.length; q2++) {
-      var sg = segs[q2];
+    host.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4';
+    for (var k = 0; k < bands.length; k++) {
+      var b = bands[k];
       var el = document.createElement('i');
       el.setAttribute('data-mihband', '1');
-      el.style.cssText = 'position:absolute;display:block;pointer-events:none;border-radius:5px;' +
-        'background:rgba(232,200,136,.20);border:1.5px solid rgba(176,141,79,.85);box-sizing:border-box;' +
-        'left:' + (cellRel.x + sg[0] * sc - 2).toFixed(1) + 'px;' +
-        'top:' + (cellRel.y + sg[1] * sc - 2).toFixed(1) + 'px;' +
-        'width:' + (sg[2] * sc + 4).toFixed(1) + 'px;' +
-        'height:' + (sg[3] * sc + 4).toFixed(1) + 'px';
+      el.style.cssText = 'position:absolute;display:block;pointer-events:none;border-radius:6px;' +
+        'background:rgba(232,200,136,.45);box-shadow:0 0 0 1.5px rgba(176,141,79,.9) inset;' +
+        'left:' + (ox - cr.left + b[0] * sc).toFixed(1) + 'px;' +
+        'top:' + (oy - cr.top + b[1] * sc).toFixed(1) + 'px;' +
+        'width:' + (b[2] * sc).toFixed(1) + 'px;' +
+        'height:' + (b[3] * sc).toFixed(1) + 'px';
       host.appendChild(el);
     }
-    if (stk0) { stk0.appendChild(host); return 'ok:' + segs.length; }
     cell.appendChild(host);
     return 'ok:' + bands.length;
   }
@@ -5128,7 +5099,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
         var out;
         try { out = orig.apply(this, arguments); } catch (e) { throw e; }
         lastSel = { s: s, a: a };
-        try { clearBand(); } catch (e2) { }
+        try { drawBand(s, a); } catch (e2) { }
         /* The card and the run must not fight. The page stops exactly where it is, and the run is
            taken off the app's books for as long as the card is open: while _abOn is true every tap
            outside the card's own rows is swallowed by the "tap pauses the run" listener, which is
@@ -5153,7 +5124,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     var sheet = document.getElementById('mp-ayah-sheet');
     var openNow = !!(sheet && !sheet.hidden);
     if (openNow && lastSel && !document.getElementById('mih-selband')) {
-      try { clearBand(); } catch (e3) { }
+      try { drawBand(lastSel.s, lastSel.a); } catch (e3) { }
     }
     if (!openNow && document.getElementById('mih-selband')) clearBand();
   }
@@ -5168,22 +5139,6 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
       if (m.state.mvi.auto) { m.state.mvi.auto = 0; m.state.mvi.autoRun = 0; }
     } catch (e) { }
   }
-  /* A phone that has been on an older build can hold a cached script that does not match this
-     page, and then the mushaf never leaves its loading line. If that happens, the stale copies are
-     thrown away once and the page is fetched again - one attempt only, so nothing can loop. */
-  setTimeout(function () {
-    try {
-      if (window.MIH && window.MIH.views) return;
-      if (sessionStorage.getItem('mih-hardreset') === '1') return;
-      sessionStorage.setItem('mih-hardreset', '1');
-      var jobs = [];
-      if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-      }
-      Promise.all(jobs).catch(function () { }).then(function () { location.reload(); });
-    } catch (e) { }
-  }, 18000);
   var tries = 0;
   (function boot() {
     if (!M() || !M().views) { if (tries++ < 200) setTimeout(boot, 150); return; }
