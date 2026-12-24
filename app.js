@@ -26092,10 +26092,7 @@ window.MP_NOFIT = 1;
       if (pw > 0) root.style.setProperty('--mvi-plw', pw + 'px');
       /* page view: 10% of the plate's width off each side, the rest of the height filled.
          capped by the stage height so a wide screen still shows the whole plate. */
-      /* his reference (build 197d3072): the page is the width of the screen, so the printed frame
-         shows whole on both sides and nothing is cut. Portrait only - the landscape view keeps its
-         own zoom and never reads this number. */
-      var pwp = Math.min(st2.clientWidth, st2.clientHeight * nw0 / nh0);
+      var pwp = Math.min(st2.clientWidth * 1.25, st2.clientHeight * nw0 / nh0);
       if (pwp > 0) root.style.setProperty('--mvi-pagew', pwp.toFixed(1) + 'px');
     }
   }
