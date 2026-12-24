@@ -37,11 +37,11 @@
     var r = 26, c = 2 * Math.PI * r;
     return '<div class="card" id="x26-wird" style="margin-top:14px;display:flex;gap:14px;align-items:center">' +
       '<svg width="66" height="66" viewBox="0 0 66 66" aria-hidden="true" style="flex:0 0 auto">' +
-        '<circle cx="33" cy="33" r="' + r + '" fill="none" stroke="rgba(36,75,105,.14)" stroke-width="7"></circle>' +
+        '<circle cx="33" cy="33" r="' + r + '" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"></circle>' +
         '<circle cx="33" cy="33" r="' + r + '" fill="none" stroke="#D8B45A" stroke-width="7" stroke-linecap="round" ' +
           'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - pct / 100)).toFixed(1) + '" ' +
           'transform="rotate(-90 33 33)"></circle>' +
-        '<text x="33" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#244B69">' + pct + '٪</text></svg>' +
+        '<text x="33" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#F3EFE4">' + pct + '٪</text></svg>' +
       '<div><div class="h3">ورد اليوم</div><div class="sub">' + ar(done) + ' من ' + ar(target) + ' — الورد بيتصفّر كل يوم</div></div>' +
       '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/wird" style="margin-inline-start:auto">افتح</button></div>';
   }
@@ -60,7 +60,7 @@
       days.push({ k: k, n: filled, d: d });
     }
     var cells = days.map(function (x) {
-      var col = x.n >= 5 ? '#244B69' : x.n >= 3 ? '#7FA3BF' : x.n >= 1 ? '#C8D6E2' : 'rgba(36,75,105,.10)';
+      var col = x.n >= 5 ? '#D8B45A' : x.n >= 3 ? '#9DBBD4' : x.n >= 1 ? '#DCE6EF' : 'rgba(255,255,255,.16)';
       return '<span title="' + esc(x.k) + ' · ' + ar(x.n) + '/٥" style="flex:1;height:26px;border-radius:7px;background:' + col + '"></span>';
     }).join('');
     var total = days.reduce(function (a, b) { return a + b.n; }, 0);
@@ -68,7 +68,7 @@
       '<div class="rowflex" style="justify-content:space-between;align-items:center">' +
         '<div class="h3">صلوات آخر ٧ أيام</div><div class="sub">' + ar(total) + ' من ٣٥</div></div>' +
       '<div class="rowflex" style="gap:6px;margin-top:10px">' + cells + '</div>' +
-      '<div class="sub" style="margin-top:8px">كل مربع يوم: مايل للكحلي يعني خمس صلوات، والفاتح يعني أقل.</div></div>';
+      '<div class="sub" style="margin-top:8px">كل مربع يوم: الدهبي يعني الخمس صلوات كاملة، والفاتح يعني أقل.</div></div>';
   }
 
   /* ---------- 4. the backup, and how old it is ---------- */
