@@ -514,6 +514,9 @@
     document.head.appendChild(st);
   }
   function chip() {
+    /* no reciter name on the page at all: the reader picks his reciter from the ☰ menu */
+    var gone = document.getElementById('mih-recchip'); if (gone) gone.remove();
+    return;
     var name = document.getElementById('mvi-recname');
     var btn = document.querySelector('.mvi-rec');
     var txt = name ? (name.textContent || '').trim() : '';
@@ -846,45 +849,4 @@
     last = null; render();
   }, true);
   setInterval(function () { if (document.getElementById('dr')) render(); }, 900);
-})();
-
-/* 11) the paper around the page is the page's paper: the cream of the plate's own border in the
-   light theme, the navy in the night theme. Every layer under the plate is painted, not one element,
-   because the app draws white on the cell, the stage, main and the body in turn. */
-(function () {
-  'use strict';
-  var CREAM = '#F0DFDA', NAVY = '#0B1622';
-  function dark() { try { return document.documentElement.getAttribute('data-theme') === 'dark'; } catch (e) { return false; } }
-  var last = '';
-  function paint() {
-    var c = dark() ? NAVY : CREAM;
-    var same = (c === last);
-    last = c;
-    document.documentElement.classList.add('mih-paper-on');
-    var st = document.getElementById('mih-paper-css');
-    if (!st) { st = document.createElement('style'); st.id = 'mih-paper-css'; document.head.appendChild(st); }
-    if (same && st.textContent) { /* keep the inline copy in place on every pass */ }
-    var sel = ['html.mih-paper-on', 'html.mih-paper-on body', 'html.mih-paper-on body #app',
-      'html.mih-paper-on body #app main', 'html.mih-paper-on #mvi', 'html.mih-paper-on #mvi .mvi-stage',
-      'html.mih-paper-on #mvi .mvi-fit', 'html.mih-paper-on #mvi .mvi-cell',
-      'html.mih-paper-on #mvi .mvi-stage::before', 'html.mih-paper-on #mvi .mvi-stage::after',
-      'html.mih-paper-on #mvi .mvi-cell::before', 'html.mih-paper-on #mvi .mvi-cell::after'];
-    st.textContent = sel.join(',') + '{background:' + c + ' !important;background-color:' + c + ' !important;background-image:none !important}';
-    /* the app also paints some of these inline, so the inline value is set with importance too */
-    var nodes = [document.documentElement, document.body];
-    ['app', 'mvi', 'mvi-stage'].forEach(function (id) { var e = document.getElementById(id); if (e) nodes.push(e); });
-    Array.prototype.forEach.call(document.querySelectorAll('#mvi .mvi-fit, #mvi .mvi-cell, main'), function (e) { nodes.push(e); });
-    nodes.forEach(function (e) {
-      if (!e || !e.style) return;
-      try {
-        e.style.setProperty('background', c, 'important');
-        e.style.setProperty('background-color', c, 'important');
-        e.style.setProperty('background-image', 'none', 'important');
-      } catch (x) { }
-    });
-  }
-  paint();
-  setInterval(paint, 700);
-  window.addEventListener('hashchange', function () { setTimeout(paint, 250); });
-  try { new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { }
 })();
