@@ -486,30 +486,25 @@
       } catch (e) { return 0; }
     }
     function pageSize(stage, p, z) {
+      /* zoom 1 is the whole printed page: nothing cut at the sides, nothing under the ☰.
+         Above that he can pinch in to read, and the plate pans while it is bigger than the screen. */
       var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight - topReserve(stage);
-      var fitHeight = h / n.h, fitWhole = Math.min(w / n.w, fitHeight);
-      var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
+      var fitWhole = Math.min(w / n.w, h / n.h);
+      var scale = fitWhole * clamp(z, 1, 4);
       var iw = n.w * scale, ih = n.h * scale;
-      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
+      return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:1};
     }
-    function viewScale() { return Number(st().plateZoom) || 0; } /* default to the complete framed page */
+    function viewScale() { return Number(st().plateZoom) || 1; } /* 1 = the complete framed page */
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      /* his ask (25 Dec): the whole printed page, every letter and every ayah number inside the
-         screen. The page is fitted to the smaller of the width and the height that is really
-         there, so nothing is cut at the sides and nothing runs under the ☰ at the top. */
-      var nat = natSize(p);
-      var availW = stage.clientWidth, availH = stage.clientHeight - topReserve(stage);
-      var whole = Math.min(availW / nat.w, availH / nat.h);
-      var zw = clamp(v.plateZoom || 1, 1, 3);
-      whole = whole * zw;
-      img.style.setProperty('width', (nat.w * whole) + 'px', 'important');
-      img.style.setProperty('height', (nat.h * whole) + 'px', 'important');
+      var box = pageSize(stage,p,viewScale());
+      img.style.setProperty('width', box.w + 'px', 'important');
+      img.style.setProperty('height', box.h + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
       img.style.marginTop = topReserve(stage) + 'px';
-      img.style.transform = 'translate3d(0,0,0)';
+      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
     }
     /* the visible height changes when a browser's bar comes or goes: fit the page again */
     try {
@@ -1473,10 +1468,24 @@
         if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
           if (nowT - (stage.__lastTap || 0) < 320) {
             stage.__lastTap = 0;
+            clearTimeout(stage.__tapOpen);
             var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
             applyZoom(); paintMarks();
             return;
           }
+          stage.__lastTap = nowT;
+        } else if (nowT - (stage.__lastTap || 0) < 320) {
+          /* double tap on the fitted page: zoom in where he put his finger, so the line he wants
+             to read fills the screen; a second double tap brings the whole page back */
+          stage.__lastTap = 0;
+          clearTimeout(stage.__tapOpen);
+          var vv2 = st(); vv2.plateZoom = 2.2;
+          var rr2 = stage.getBoundingClientRect();
+          vv2.plateX = clamp(((t.clientX - rr2.left) / Math.max(1, rr2.width)) * 2 - 1, -1, 1);
+          vv2.plateY = clamp(((t.clientY - rr2.top) / Math.max(1, rr2.height)) * 2 - 1, -1, 1);
+          save(); applyZoom(); paintMarks();
+          return;
+        } else {
           stage.__lastTap = nowT;
         }
         if (st().auto) { autoToggleRun(); return; }
@@ -1497,7 +1506,10 @@
         /* a tap that stopped auto-scroll must not also open the ayah card */
         if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
         TAPX = t.clientX; TAPY = t.clientY;
-        openCard(h.s, h.a, h.p);
+        /* the ayah menu waits a moment: if the second tap of a double tap is coming, the
+           zoom wins and the menu never flashes open */
+        clearTimeout(stage.__tapOpen);
+        stage.__tapOpen = setTimeout(function () { try { openCard(h.s, h.a, h.p); } catch (e0) { } }, 260);
       }, { passive: true });
       stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
     }
