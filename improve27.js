@@ -436,10 +436,11 @@
   }
   function reader() { return document.getElementById('az-reader') || document.querySelector('.az-reader'); }
   function nextBtn() {
-    var b = document.querySelector('.az-nav-b[data-az="next"]');
-    if (b) return b;
-    var all = document.querySelectorAll('.az-nav-b');
-    return all.length ? all[all.length - 1] : null;
+    return document.querySelector('.az-nav-b[data-az="next"]');
+  }
+  function clear() {
+    var b = document.getElementById('azp-next'); if (b) b.remove();
+    var bar = document.getElementById('azp-bar'); if (bar) bar.remove();
   }
   function paint() {
     var r = reader(); if (!r) return;
@@ -463,11 +464,8 @@
     paint();
   }
   function tick() {
-    if (!/^#\/(azkar|adhkar)/.test(location.hash || '')) {
-      var b = document.getElementById('azp-next'); if (b) b.remove();
-      var bar = document.getElementById('azp-bar'); if (bar) bar.remove();
-      return;
-    }
+    if (!/^#\/(azkar|adhkar)/.test(location.hash || '')) { clear(); return; }
+    if (!nextBtn()) { clear(); return; }
     build(); paint();
   }
   window.addEventListener('hashchange', function () { setTimeout(tick, 200); setTimeout(tick, 700); });
