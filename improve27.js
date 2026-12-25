@@ -542,7 +542,8 @@
       host.appendChild(box);
     }
     /* the plate is wider than the screen, so the rules sit at the visible edges of the text block */
-    var vl = Math.max(r.left, 0), vr = Math.min(r.right, window.innerWidth);
+    var cw = document.documentElement.clientWidth || window.innerWidth;
+    var vl = Math.max(r.left, 0), vr = Math.min(r.right, cw - 16);
     var vt = Math.max(r.top, 0), vb = Math.min(r.bottom, document.documentElement.clientHeight || window.innerHeight);
     var vw = vr - vl, vh = vb - vt;
     var x1 = vl - hr.left + vw * INSET;
