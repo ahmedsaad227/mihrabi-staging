@@ -499,67 +499,19 @@
   setInterval(tick, 1200);
 })();
 
-/* 7) the printed page: a thin rule at each edge of the text block, and a reciter chip that opens the audio list */
+/* 7) the printed page: the paper keeps its own white around it, and a reciter chip on a tap */
 (function () {
   'use strict';
   var PV = ((location.search.match(/mihpv=([ABC])/) || [])[1]) || '';
-  var INSET = 0.0055;   /* measured from his reference picture: the rule sits 4px in on a 713px page */   /* share of the plate width kept clear inside the frame */
-  var TOP = 0.004, BOT = 0.004;
   function css() {
-    if (document.getElementById('mih-rules-css')) return;
-    var st = document.createElement('style'); st.id = 'mih-rules-css';
+    if (document.getElementById('mih-page-css')) return;
+    var st = document.createElement('style'); st.id = 'mih-page-css';
     st.textContent =
-      '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
-      '#mih-rules i{position:absolute;width:1.6px;background:rgba(40,34,28,.62)}' +
-      (PV === 'C' ? '#mvi img[src*="mushaf-pages"]{height:100vh!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;margin:0 auto}' : '') +
-      (PV ? 'html body{background:#FFFFFF!important}#mvi,#mvi .mvi-stage,#mvi .mvi-cell{background:#FFFFFF!important}#mvi .mvi-stage{height:100vh!important}#mvi .mvi-cell{height:100%!important;display:flex;align-items:center;justify-content:center}' : '') +
-      '#mih-recchip{position:fixed;left:8px;top:9px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#mih-recchip{opacity:0;pointer-events:none;transition:opacity .18s}' +
+      'body.mih-paper,body.mih-paper #mvi,body.mih-paper #mvi .mvi-stage,body.mih-paper #mvi .mvi-cell{background:#FFFFFF!important}' +
+      '#mih-recchip{position:fixed;left:8px;top:9px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s}' +
       '#mih-recchip.on{opacity:1;pointer-events:auto}' +
       '#mih-recchip b{color:#e8c877;font-weight:700}';
     document.head.appendChild(st);
-  }
-  function plate() {
-    var im = document.getElementById('mvi-img');
-    if (im && im.tagName === 'IMG') return im;
-    var best = null;
-    document.querySelectorAll('#mvi img, img').forEach(function (i) {
-      if ((i.src || '').indexOf('mushaf-pages') >= 0 && i.naturalWidth > 200) {
-        if (!best || i.getBoundingClientRect().width > best.getBoundingClientRect().width) best = i;
-      }
-    });
-    return best;
-  }
-  function draw() {
-    if (!/^#\/mushaf/.test(location.hash || '')) { clear(); return; }
-    css();
-    var im = plate(); if (!im) { clear(); return; }
-    var host = im.parentNode;
-    if (!host) return;
-    var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
-    if (!r.width) return;
-    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    var box = document.getElementById('mih-rules');
-    if (!box || box.parentNode !== host) {
-      if (box && box.parentNode) box.parentNode.removeChild(box);
-      box = document.createElement('div'); box.id = 'mih-rules';
-      box.innerHTML = '<i></i><i></i>';
-      host.appendChild(box);
-    }
-    /* the plate is wider than the screen, so the rules sit at the visible edges of the text block */
-    var cw = document.documentElement.clientWidth || window.innerWidth;
-    var vl = Math.max(r.left, 0), vr = Math.min(r.right, cw - 16);
-    var vt = Math.max(r.top, 0), vb = Math.min(r.bottom, document.documentElement.clientHeight || window.innerHeight);
-    var vw = vr - vl, vh = vb - vt;
-    var x1 = vl - hr.left + vw * INSET;
-    var x2 = vr - hr.left - vw * INSET;
-    var y1 = vt - hr.top + vh * TOP;
-    var y2 = vb - hr.top - vh * BOT;
-    if (PV === 'A') { y1 = vt - hr.top + vh * 0.075; y2 = vb - hr.top - vh * 0.085; }
-    var ls = box.querySelectorAll('i');
-    ls[0].style.cssText = 'left:' + x1.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
-    ls[1].style.cssText = 'left:' + x2.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
-    chip();
   }
   function chip() {
     var name = document.getElementById('mvi-recname');
@@ -569,10 +521,7 @@
     if (!txt || !btn) { if (el) el.remove(); return; }
     if (!el) {
       el = document.createElement('button'); el.id = 'mih-recchip'; el.type = 'button';
-      el.onclick = function () {
-        var b = document.querySelector('.mvi-rec');
-        if (b) b.click();
-      };
+      el.onclick = function () { var b = document.querySelector('.mvi-rec'); if (b) b.click(); };
       document.body.appendChild(el);
     }
     if (el.getAttribute('data-n') !== txt) { el.setAttribute('data-n', txt); el.innerHTML = '<b>' + txt + '</b> ▾'; }
@@ -589,12 +538,14 @@
       }, true);
     }
   }
-  function clear() {
-    var b = document.getElementById('mih-rules'); if (b) b.remove();
-    var c = document.getElementById('mih-recchip'); if (c) c.remove();
+  function tick() {
+    css();
+    var onPage = /^#\/mushaf/.test(location.hash || '');
+    document.body.classList.toggle('mih-paper', onPage);
+    if (onPage) chip();
+    else { var c = document.getElementById('mih-recchip'); if (c) c.remove(); }
   }
-  window.addEventListener('hashchange', function () { setTimeout(draw, 300); setTimeout(draw, 900); });
-  window.addEventListener('resize', function () { setTimeout(draw, 200); });
-  setTimeout(draw, 900); setTimeout(draw, 1800);
-  setInterval(draw, 1200);
+  window.addEventListener('hashchange', function () { setTimeout(tick, 300); setTimeout(tick, 900); });
+  setTimeout(tick, 900); setTimeout(tick, 1800);
+  setInterval(tick, 1200);
 })();
