@@ -502,15 +502,15 @@
 /* 7) the printed page: a thin rule at each edge of the text block, and a reciter chip that opens the audio list */
 (function () {
   'use strict';
-  var INSET = 0.086;   /* share of the plate width kept clear inside the frame */
-  var TOP = 0.045, BOT = 0.045;
+  var INSET = 0.045;   /* share of the plate width kept clear inside the frame */
+  var TOP = 0.055, BOT = 0.085;
   function css() {
     if (document.getElementById('mih-rules-css')) return;
     var st = document.createElement('style'); st.id = 'mih-rules-css';
     st.textContent =
       '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
       '#mih-rules i{position:absolute;width:1px;background:rgba(24,38,56,.30)}' +
-      '#mih-recchip{position:fixed;left:10px;top:96px;z-index:9000;border:1px solid rgba(201,162,74,.6);background:rgba(18,34,52,.92);color:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:12.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#mih-recchip{position:fixed;left:8px;top:44px;z-index:9000;border:1px solid rgba(201,162,74,.6);background:rgba(18,34,52,.92);color:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:12.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#mih-recchip b{color:#e8c877;font-weight:700}';
     document.head.appendChild(st);
   }
@@ -541,10 +541,14 @@
       box.innerHTML = '<i></i><i></i>';
       host.appendChild(box);
     }
-    var x1 = r.left - hr.left + r.width * INSET;
-    var x2 = r.left - hr.left + r.width * (1 - INSET);
-    var y1 = r.top - hr.top + r.height * TOP;
-    var y2 = r.bottom - hr.top - r.height * BOT;
+    /* the plate is wider than the screen, so the rules sit at the visible edges of the text block */
+    var vl = Math.max(r.left, 0), vr = Math.min(r.right, window.innerWidth);
+    var vt = Math.max(r.top, 0), vb = Math.min(r.bottom, window.innerHeight);
+    var vw = vr - vl, vh = vb - vt;
+    var x1 = vl - hr.left + vw * INSET;
+    var x2 = vr - hr.left - vw * INSET;
+    var y1 = vt - hr.top + vh * TOP;
+    var y2 = vb - hr.top - vh * BOT;
     var ls = box.querySelectorAll('i');
     ls[0].style.cssText = 'left:' + x1.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
     ls[1].style.cssText = 'left:' + x2.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
