@@ -472,8 +472,21 @@
       PRE[n] = 1; var im = new Image(); im.decoding = 'async'; im.src = src(n);
     }
     function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi,n)); }
+    /* the ☰ floats at the top of the page view: when the page would run under it (a browser with
+       its own bar on screen), the page gives up just that strip, so the button never covers a letter
+       and the page still fits whole. When the page already clears the button this is zero. */
+    function topReserve(stage) {
+      try {
+        var t = document.querySelector('#mvi .mvi-top');
+        if (!t || !stage) return 0;
+        var tr = t.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        if (!tr.height || !sr.height) return 0;
+        var need = Math.round(tr.bottom + 4 - sr.top);
+        return need > 2 ? need : 0;
+      } catch (e) { return 0; }
+    }
     function pageSize(stage, p, z) {
-      var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight;
+      var n = natSize(p), w = stage.clientWidth, h = stage.clientHeight - topReserve(stage);
       var fitHeight = h / n.h, fitWhole = Math.min(w / n.w, fitHeight);
       var scale = clamp(z, fitHeight ? fitWhole / fitHeight : 1, 3) * fitHeight;
       var iw = n.w * scale, ih = n.h * scale;
@@ -483,10 +496,28 @@
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      var box = pageSize(stage,p,viewScale());
-      img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
-      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+      /* his ask (25 Dec): the whole printed page, every letter and every ayah number inside the
+         screen. The page is fitted to the smaller of the width and the height that is really
+         there, so nothing is cut at the sides and nothing runs under the ☰ at the top. */
+      var nat = natSize(p);
+      var availW = stage.clientWidth, availH = stage.clientHeight - topReserve(stage);
+      var whole = Math.min(availW / nat.w, availH / nat.h);
+      var zw = clamp(v.plateZoom || 1, 1, 3);
+      whole = whole * zw;
+      img.style.setProperty('width', (nat.w * whole) + 'px', 'important');
+      img.style.setProperty('height', (nat.h * whole) + 'px', 'important');
+      img.style.setProperty('max-width', 'none', 'important');
+      img.style.setProperty('max-height', 'none', 'important');
+      img.style.marginTop = topReserve(stage) + 'px';
+      img.style.transform = 'translate3d(0,0,0)';
     }
+    /* the visible height changes when a browser's bar comes or goes: fit the page again */
+    try {
+      var refit = function () { try { fitImg(q('mvi-img'), page()); fitImg(q('mvi-img2'), page()); } catch (e) { } };
+      window.addEventListener('resize', refit);
+      window.addEventListener('orientationchange', refit);
+      if (window.visualViewport) { window.visualViewport.addEventListener('resize', refit); }
+    } catch (e0) { }
     /* drag the enlarged plate with two fingers: only plateX/plateY change */
     function panBy(dx, dy) {
       var stage = q('mvi-stage'), v = st();
