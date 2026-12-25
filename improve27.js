@@ -625,11 +625,23 @@
     });
     s.classList.add('on');
   }
+  function appMark(ay, on) {
+    /* the same mark has to land in the app's own bookmarks, the list the marks panel reads */
+    try {
+      if (!window.MIH || !MIH.state) return;
+      var b = MIH.state.bookmarks || (MIH.state.bookmarks = []);
+      var i = -1;
+      for (var k = 0; k < b.length; k++) { if (b[k] && b[k].s === ay.s && b[k].a === ay.a) { i = k; break; } }
+      if (on && i < 0) b.push({ s: ay.s, a: ay.a });
+      if (!on && i >= 0) b.splice(i, 1);
+      if (MIH.save) MIH.save();
+    } catch (e) { }
+  }
   function act(kind, ay) {
     if (kind === 'mark') {
       var m = marks(), id = ay.s + ':' + ay.a;
       if (m[id]) delete m[id]; else m[id] = 1;
-      saveMarks(m);
+      saveMarks(m); appMark(ay, !!m[id]);
       toast(m[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
       closeSheet(); return;
     }
@@ -721,7 +733,7 @@
       if (h.atEnd) {
         var m = marks(), id = h.s + ':' + h.a;
         if (m[id]) delete m[id]; else m[id] = 1;
-        saveMarks(m);
+        saveMarks(m); appMark(h, !!m[id]);
         toast(m[id] ? ('حفظت علامة على ' + h.s + ':' + h.a) : ('أزيلت العلامة من ' + h.s + ':' + h.a));
         return;
       }
