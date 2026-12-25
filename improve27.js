@@ -440,7 +440,7 @@
     st.textContent =
       '#azp-bar{position:sticky;top:0;z-index:60;height:5px;background:rgba(255,255,255,.12)}' +
       '#azp-bar i{display:block;height:100%;width:0;background:#c9a24a;transition:width .2s}' +
-      '#azp-next{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);z-index:9000;border:1px solid #c9a24a;background:#1d3a4d;color:#fff;border-radius:99px;padding:10px 20px;font:inherit;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+      '#azp-next{position:fixed;left:12px;top:94px;z-index:9000;border:1px solid #c9a24a;background:#1d3a4d;color:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
       '#azp-next:disabled{opacity:.4}';
     document.head.appendChild(st);
   }
