@@ -362,10 +362,10 @@
   setInterval(tick, 1500);
 })();
 
-/* 5) tasbih: haptic and a clear note when the count reaches the goal */
+/* 5) tasbih: a bar for the round, and a haptic plus a clear note when the round closes */
 (function () {
   'use strict';
-  var GOAL = 100, armed = true, last = -1;
+  var armed = true, last = -1, target = 33;
   function css() {
     if (document.getElementById('tsg-css')) return;
     var st = document.createElement('style'); st.id = 'tsg-css';
@@ -377,48 +377,58 @@
       '#tsg-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d3a4d;color:#fff;border:1px solid #c9a24a;border-radius:14px;padding:11px 18px;font-size:14px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.4)}';
     document.head.appendChild(st);
   }
-  function val() {
+  function num() {
     var e = document.getElementById('tasbih-num'); if (!e) return null;
     var m = String(e.textContent || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).match(/\d+/);
     return m ? parseInt(m[0], 10) : null;
+  }
+  function readTarget() {
+    var els = document.querySelectorAll('.tasbih-label,#tasbih-label');
+    for (var i = 0; i < els.length; i++) {
+      var t = String(els[i].textContent || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+      var m = t.match(/\d+\s*\/\s*(\d+)/);
+      if (m && +m[1] > 1) return +m[1];
+    }
+    return 33;
   }
   function toast(t) {
     var old = document.getElementById('tsg-toast'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'tsg-toast'; d.textContent = t;
     document.body.appendChild(d);
-    setTimeout(function () { if (d.parentNode) d.remove(); }, 3200);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 3400);
   }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { } }
   function paint(n) {
     var bar = document.querySelector('#tsg-bar i'); if (!bar) return;
-    bar.style.width = Math.min(100, (n / GOAL) * 100) + '%';
+    bar.style.width = Math.min(100, (n / target) * 100) + '%';
     var t = document.getElementById('tsg-txt');
-    if (t) t.textContent = n >= GOAL ? 'وصلت الهدف ' + GOAL + ' — تقبل الله' : 'الهدف ' + GOAL + ' — هزّة عند الوصول';
+    if (t) t.textContent = 'الجولة: ' + n + ' من ' + target + ' — هزّة لما تخلص';
   }
   function build() {
     if (document.getElementById('tsg-wrap')) return;
-    var num = document.getElementById('tasbih-num'); if (!num) return;
+    var numEl = document.getElementById('tasbih-num'); if (!numEl) return;
     var w = document.createElement('div'); w.id = 'tsg-wrap';
     w.innerHTML = '<div id="tsg-bar"><i></i></div><div id="tsg-txt"></div>';
-    num.parentNode.insertBefore(w, num.nextSibling);
-    paint(val() || 0);
+    numEl.parentNode.insertBefore(w, numEl.nextSibling);
+    target = readTarget();
+    paint(num() || 0);
   }
   function check() {
     if (!/^#\/tasbih/.test(location.hash || '')) return;
     css(); build();
-    var n = val(); if (n === null) return;
+    var n = num(); if (n === null) return;
     if (n === last) return;
-    last = n;
+    var prev = last; last = n;
     paint(n);
-    if (n >= GOAL && armed) {
-      armed = false;
-      try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { }
-      toast('تم الهدف: ' + GOAL + ' تسبيحة');
+    if (prev >= target - 1 && n < prev && armed) {
+      buzz(); toast('خلصت جولة ' + target + ' — تقبل الله');
+      armed = false; setTimeout(function () { armed = true; }, 2500);
     }
     if (n === 0) armed = true;
   }
   window.addEventListener('hashchange', function () { setTimeout(check, 250); setTimeout(check, 800); });
   setTimeout(check, 900); setTimeout(check, 1800);
-  setInterval(check, 900);
+  setInterval(check, 600);
 })();
 
 /* 6) azkar: a progress bar for the section and a next button that stays in reach */
