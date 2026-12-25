@@ -277,3 +277,200 @@
   setTimeout(tick, 800); setTimeout(tick, 1700);
   setInterval(tick, 1500);
 })();
+
+/* 4) khatma: a finish-date forecast, from the reading rate the user picks */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.khatma.rate.v1';
+  var RATES = [{ k: '1', j: 1, t: 'جزء / يوم' }, { k: '0.5', j: 0.5, t: 'نصف جزء' }, { k: '0.25', j: 0.25, t: 'ربع جزء' }];
+  function readRate() { try { return localStorage.getItem(KEY) || '1'; } catch (e) { return '1'; } }
+  function writeRate(k) { try { localStorage.setItem(KEY, k); } catch (e) { } }
+  function arDigits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function css() {
+    if (document.getElementById('khf-css')) return;
+    var st = document.createElement('style'); st.id = 'khf-css';
+    st.textContent =
+      '#khf-card{padding:14px 16px;margin:10px 0}' +
+      '#khf-card .khf-h{font-size:15px;font-weight:700;margin-bottom:4px}' +
+      '#khf-card .khf-sub{font-size:13px;opacity:.75;margin-bottom:10px}' +
+      '#khf-chips{display:flex;gap:8px;flex-wrap:wrap}' +
+      '#khf-chips button{border:1px solid rgba(201,162,74,.5);background:transparent;color:inherit;border-radius:99px;padding:7px 13px;font:inherit;font-size:13px}' +
+      '#khf-chips button.on{background:rgba(201,162,74,.18);border-color:#c9a24a}' +
+      '#khf-out{margin-top:11px;font-size:14px;line-height:1.9}' +
+      '#khf-out b{color:#e8c877}';
+    document.head.appendChild(st);
+  }
+  function pct() {
+    var e = document.getElementById('khatma-pct');
+    if (!e) return null;
+    var m = arDigits(e.textContent || '').match(/\d+(\.\d+)?/);
+    if (!m) return null;
+    var v = parseFloat(m[0]);
+    if (v > 100) v = v / 100;
+    return Math.max(0, Math.min(100, v));
+  }
+  function fmt(d) {
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var mon = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    return days[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + mon[d.getMonth()];
+  }
+  function out() {
+    var el = document.getElementById('khf-out'); if (!el) return;
+    var p = pct(); if (p === null) { el.textContent = 'افتح الختمة الأولى عشان أحسب لك الباقي.'; return; }
+    var left = 30 * (100 - p) / 100;
+    var rk = readRate();
+    var r = RATES.filter(function (x) { return x.k === rk; })[0] || RATES[0];
+    if (left <= 0.02) { el.innerHTML = 'خلصت الختمة كلها — <b>تقبل الله</b>.'; return; }
+    var days = Math.ceil(left / r.j);
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days);
+    el.innerHTML = 'باقي <b>' + arNum(left.toFixed(left < 1 ? 1 : 0)) + '</b> جزء من ٣٠ — بمعدل <b>' + r.t +
+      '</b> تخلص في <b>' + fmt(d) + '</b> (' + arNum(days) + ' يوم).';
+  }
+  function build() {
+    var grid = document.getElementById('khatma-grid');
+    var bar = document.getElementById('khatma-bar');
+    var anchor = grid || bar;
+    if (!anchor || document.getElementById('khf-card')) return;
+    var card = document.createElement('div');
+    card.id = 'khf-card'; card.className = 'card';
+    var h = document.createElement('div'); h.className = 'khf-h'; h.textContent = 'توقع الختمة';
+    var sub = document.createElement('div'); sub.className = 'khf-sub'; sub.textContent = 'اختر معدلك اليومي وأنا أحسب يوم الختام.';
+    var chips = document.createElement('div'); chips.id = 'khf-chips';
+    RATES.forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = r.t; b.setAttribute('data-khf', r.k);
+      b.onclick = function () { writeRate(r.k); paint(); };
+      chips.appendChild(b);
+    });
+    var o = document.createElement('div'); o.id = 'khf-out';
+    card.appendChild(h); card.appendChild(sub); card.appendChild(chips); card.appendChild(o);
+    if (grid) anchor.parentNode.insertBefore(card, grid);
+    else anchor.parentNode.insertBefore(card, anchor.nextSibling);
+  }
+  function paint() {
+    var rk = readRate();
+    var bs = document.querySelectorAll('#khf-chips button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-khf') === rk);
+    out();
+  }
+  function tick() {
+    if (!/^#\/khatma/.test(location.hash || '')) return;
+    css(); build(); paint();
+  }
+  window.addEventListener('hashchange', function () { setTimeout(tick, 200); setTimeout(tick, 700); });
+  setTimeout(tick, 800); setTimeout(tick, 1700);
+  setInterval(tick, 1500);
+})();
+
+/* 5) tasbih: haptic and a clear note when the count reaches the goal */
+(function () {
+  'use strict';
+  var GOAL = 100, armed = true, last = -1;
+  function css() {
+    if (document.getElementById('tsg-css')) return;
+    var st = document.createElement('style'); st.id = 'tsg-css';
+    st.textContent =
+      '#tsg-wrap{margin:8px auto 0;max-width:260px;text-align:center}' +
+      '#tsg-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}' +
+      '#tsg-bar i{display:block;height:100%;width:0;background:#c9a24a;transition:width .2s}' +
+      '#tsg-txt{font-size:12px;opacity:.75;margin-top:6px}' +
+      '#tsg-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d3a4d;color:#fff;border:1px solid #c9a24a;border-radius:14px;padding:11px 18px;font-size:14px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.4)}';
+    document.head.appendChild(st);
+  }
+  function val() {
+    var e = document.getElementById('tasbih-num'); if (!e) return null;
+    var m = String(e.textContent || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).match(/\d+/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+  function toast(t) {
+    var old = document.getElementById('tsg-toast'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'tsg-toast'; d.textContent = t;
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 3200);
+  }
+  function paint(n) {
+    var bar = document.querySelector('#tsg-bar i'); if (!bar) return;
+    bar.style.width = Math.min(100, (n / GOAL) * 100) + '%';
+    var t = document.getElementById('tsg-txt');
+    if (t) t.textContent = n >= GOAL ? 'وصلت الهدف ' + GOAL + ' — تقبل الله' : 'الهدف ' + GOAL + ' — هزّة عند الوصول';
+  }
+  function build() {
+    if (document.getElementById('tsg-wrap')) return;
+    var num = document.getElementById('tasbih-num'); if (!num) return;
+    var w = document.createElement('div'); w.id = 'tsg-wrap';
+    w.innerHTML = '<div id="tsg-bar"><i></i></div><div id="tsg-txt"></div>';
+    num.parentNode.insertBefore(w, num.nextSibling);
+    paint(val() || 0);
+  }
+  function check() {
+    if (!/^#\/tasbih/.test(location.hash || '')) return;
+    css(); build();
+    var n = val(); if (n === null) return;
+    if (n === last) return;
+    last = n;
+    paint(n);
+    if (n >= GOAL && armed) {
+      armed = false;
+      try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) { }
+      toast('تم الهدف: ' + GOAL + ' تسبيحة');
+    }
+    if (n === 0) armed = true;
+  }
+  window.addEventListener('hashchange', function () { setTimeout(check, 250); setTimeout(check, 800); });
+  setTimeout(check, 900); setTimeout(check, 1800);
+  setInterval(check, 900);
+})();
+
+/* 6) azkar: a progress bar for the section and a next button that stays in reach */
+(function () {
+  'use strict';
+  function css() {
+    if (document.getElementById('azp-css')) return;
+    var st = document.createElement('style'); st.id = 'azp-css';
+    st.textContent =
+      '#azp-bar{position:sticky;top:0;z-index:60;height:5px;background:rgba(255,255,255,.12)}' +
+      '#azp-bar i{display:block;height:100%;width:0;background:#c9a24a;transition:width .2s}' +
+      '#azp-next{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9000;border:1px solid #c9a24a;background:#1d3a4d;color:#fff;border-radius:99px;padding:10px 20px;font:inherit;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+      '#azp-next:disabled{opacity:.4}';
+    document.head.appendChild(st);
+  }
+  function reader() { return document.getElementById('az-reader') || document.querySelector('.az-reader'); }
+  function nextBtn() {
+    var b = document.querySelector('.az-nav-b[data-az="next"]');
+    if (b) return b;
+    var all = document.querySelectorAll('.az-nav-b');
+    return all.length ? all[all.length - 1] : null;
+  }
+  function paint() {
+    var r = reader(); if (!r) return;
+    var bar = document.querySelector('#azp-bar i');
+    var h = r.scrollHeight - r.clientHeight;
+    var p = h > 8 ? Math.min(100, Math.max(0, (r.scrollTop / h) * 100)) : 100;
+    if (bar) bar.style.width = p + '%';
+    var nb = document.getElementById('azp-next');
+    var src = nextBtn();
+    if (nb && src) nb.disabled = !!src.disabled;
+  }
+  function build() {
+    var r = reader(); if (!r || document.getElementById('azp-bar')) return;
+    css();
+    var bar = document.createElement('div'); bar.id = 'azp-bar'; bar.innerHTML = '<i></i>';
+    r.parentNode.insertBefore(bar, r);
+    var nb = document.createElement('button'); nb.id = 'azp-next'; nb.type = 'button'; nb.textContent = 'التالي ←';
+    nb.onclick = function () { var b = nextBtn(); if (b && !b.disabled) b.click(); };
+    document.body.appendChild(nb);
+    r.addEventListener('scroll', paint);
+    paint();
+  }
+  function tick() {
+    if (!/^#\/(azkar|adhkar)/.test(location.hash || '')) {
+      var b = document.getElementById('azp-next'); if (b) b.remove();
+      var bar = document.getElementById('azp-bar'); if (bar) bar.remove();
+      return;
+    }
+    build(); paint();
+  }
+  window.addEventListener('hashchange', function () { setTimeout(tick, 200); setTimeout(tick, 700); });
+  setTimeout(tick, 800); setTimeout(tick, 1600);
+  setInterval(tick, 1200);
+})();
