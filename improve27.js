@@ -722,3 +722,36 @@
   setTimeout(draw, 1000); setTimeout(draw, 2000);
   setInterval(draw, 1500);
 })();
+
+/* 9) auto-browse: a stop leaves the page exactly where it was, and the parked window is released on the next touch */
+(function () {
+  'use strict';
+  function parked() { return document.getElementById('mih-ab-scroll'); }
+  function offsetOf(el) {
+    var t = (el && el.style.transform) || '';
+    var m = t.match(/translateY?\(([-\d.]+)px\)/);
+    if (m) return Math.abs(parseFloat(m[1]));
+    var m2 = t.match(/matrix\([^)]*,\s*([-\d.]+)\)/);
+    return m2 ? Math.abs(parseFloat(m2[1])) : 0;
+  }
+  function release() {
+    var clip = parked(); if (!clip) return;
+    var stack = clip.firstChild;
+    var y = stack ? offsetOf(stack) : 0;
+    var h = clip.getBoundingClientRect().height || 1;
+    var first = clip.querySelector('img');
+    var n = 0;
+    if (first) { var m = (first.src || '').match(/p\/(\d+)\./); if (m) n = parseInt(m[1], 10); }
+    var cell = document.querySelector('#mvi .mvi-cell');
+    if (cell) cell.style.visibility = '';
+    clip.parentNode.removeChild(clip);
+    window.__mihParked = false;
+    if (n && y >= h * 0.5) location.hash = '#/mushaf/' + (n + 1);
+  }
+  document.addEventListener('click', function (e) {
+    if (!parked()) return;
+    var mvi = document.getElementById('mvi');
+    if (mvi && mvi.contains(e.target)) release();
+  }, true);
+  window.addEventListener('hashchange', function () { if (parked()) release(); });
+})();

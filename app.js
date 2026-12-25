@@ -3471,6 +3471,11 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(settle); }); else settle();
   }
   function plateStop() {
+    /* his words 25 Dec: stopping auto-browse must leave the page exactly where it was.
+       The moving window is the only thing on screen while a run is on, so a stop that
+       removed it would snap back to the top of the page. Freeze it instead, and take it
+       away the moment he touches the page or the page changes. */
+    if (plateOverlay && plateOverlay.freeze) return;
     if (plateOverlay) {
       try { if (plateOverlay.clip.parentNode) plateOverlay.clip.parentNode.removeChild(plateOverlay.clip); } catch (e) { }
       try { plateOverlay.cell.style.visibility = ''; } catch (e) { }
@@ -3857,6 +3862,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();
     screenLock(false);
+    if (plateOverlay && plateOverlay.stack) {
+      /* freeze where it is: the window keeps its transform, so the page does not move a pixel */
+      plateOverlay.freeze = true;
+      plateOverlay.parkY = plateOverlay.stack.style.transform;
+      window.__mihParked = true;
+    }
     plateStop();
     MIH.abRefreshBar();
     plateUi();
