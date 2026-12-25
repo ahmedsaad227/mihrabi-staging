@@ -565,28 +565,27 @@
       try { applyPalette(); } catch (e) { }
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
-      var box = pageSize(stage,p,viewScale());
-      /* the vector page fills the box it is given and slices the overflow into the frame margin,
-         so the frame reaches every edge instead of leaving a band */
-      var hasSvg = !!img.querySelector('svg');
-      if (hasSvg) {
-        /* the stage is the screen itself: size it from the live viewport, not from a css unit that
-           a browser or a test harness may resolve differently from innerHeight */
-        try {
-          var vw = Math.round((window.visualViewport && window.visualViewport.width) || window.innerWidth);
-          var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
-          stage.style.setProperty('width', vw + 'px', 'important');
-          stage.style.setProperty('height', vh + 'px', 'important');
-          var mviEl = q('mvi');
-          if (mviEl) { mviEl.style.setProperty('width', vw + 'px', 'important'); mviEl.style.setProperty('height', vh + 'px', 'important'); }
-          box.w = vw; box.h = Math.max(200, vh - topReserve(stage));
-        } catch (eV) { box.w = stage.clientWidth; box.h = Math.max(200, stage.clientHeight - topReserve(stage)); }
-      }
-      img.style.setProperty('width', box.w + 'px', 'important');
-      img.style.setProperty('height', box.h + 'px', 'important');
+      /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
+         plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
+         all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
+      var vw = Math.round((window.visualViewport && window.visualViewport.width) || window.innerWidth);
+      var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+      try {
+        stage.style.setProperty('width', vw + 'px', 'important');
+        stage.style.setProperty('height', vh + 'px', 'important');
+        var mviEl = q('mvi');
+        if (mviEl) { mviEl.style.setProperty('width', vw + 'px', 'important'); mviEl.style.setProperty('height', vh + 'px', 'important'); }
+      } catch (eV) { }
+      var reserve = topReserve(stage);
+      var box = pageSize(stage, p, viewScale());
+      img.style.setProperty('width', Math.round(box.w) + 'px', 'important');
+      img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      img.style.marginTop = topReserve(stage) + 'px';
+      var freeW = vw - box.w, freeH = (vh - reserve) - box.h;
+      img.style.marginLeft = Math.round(freeW / 2 - box.x * clamp(v.plateX || 0, -1, 1)) + 'px';
+      img.style.marginTop = Math.round(reserve + freeH / 2 - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
+      img.style.transform = 'none';
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
          painted the page's own paper, never white */
       try {
@@ -595,7 +594,6 @@
         stage.style.setProperty('background', paper, 'important');
         img.style.setProperty('background', paper, 'important');
       } catch (eP) { }
-      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
     }
     /* the visible height changes when a browser's bar comes or goes: fit the page again */
     try {
@@ -1840,6 +1838,15 @@
       page: function () { return page(); },
       state: function () { return st(); },
       hit: function (x, y) { return hitTest(x, y); },
+      dbg: function (x, y) { var im = visiblePlate(); var p = page(); var rows = pageAyahs(p);
+        var r = im ? im.getBoundingClientRect() : null; var n = natSize(p);
+        var sc = r ? Math.max(r.width / n.w, r.height / n.h) : 1;
+        var dw = n.w * sc, dh = n.h * sc;
+        var ox = r ? r.left + (r.width - dw) / 2 : 0, oy = r ? r.top + (r.height - dh) / 2 : 0;
+        return { turning: !!turning, vis: im ? im.getAttribute('data-p') : null, z: viewScale(), framed: FRAMED_GEO,
+          nat: [n.w, n.h], rows: rows.length, geoImg: GEO && GEO[p] ? GEO[p].image : null,
+          sc: Math.round(sc * 1000) / 1000, ox: Math.round(ox), oy: Math.round(oy),
+          ix: x != null ? Math.round((x - ox) / sc) : null, iy: y != null ? Math.round((y - oy) / sc) : null }; },
       zoom: function (z, x, y) { zoomTo(z, x, y); return st().mode === 'page' ? viewScale() : st().zoom; }
     };
     try {
