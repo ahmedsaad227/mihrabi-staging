@@ -440,7 +440,7 @@
     st.textContent =
       '#azp-bar{position:sticky;top:0;z-index:60;height:5px;background:rgba(255,255,255,.12)}' +
       '#azp-bar i{display:block;height:100%;width:0;background:#c9a24a;transition:width .2s}' +
-      '#azp-next{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9000;border:1px solid #c9a24a;background:#1d3a4d;color:#fff;border-radius:99px;padding:10px 20px;font:inherit;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+      '#azp-next{position:fixed;left:50%;bottom:172px;transform:translateX(-50%);z-index:9000;border:1px solid #c9a24a;background:#1d3a4d;color:#fff;border-radius:99px;padding:10px 20px;font:inherit;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
       '#azp-next:disabled{opacity:.4}';
     document.head.appendChild(st);
   }
@@ -452,11 +452,27 @@
     var b = document.getElementById('azp-next'); if (b) b.remove();
     var bar = document.getElementById('azp-bar'); if (bar) bar.remove();
   }
+  function counter() {
+    var ar = function (t) { return String(t).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
+    var els = document.querySelectorAll('span,div,b,strong');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].children.length) continue;
+      var t = ar(els[i].textContent || '').trim();
+      var m = t.match(/^(\d{1,3})\s*\/\s*(\d{1,3})$/);
+      if (m && +m[2] > 1) return { done: +m[1], total: +m[2] };
+    }
+    return null;
+  }
   function paint() {
     var r = reader(); if (!r) return;
     var bar = document.querySelector('#azp-bar i');
-    var h = r.scrollHeight - r.clientHeight;
-    var p = h > 8 ? Math.min(100, Math.max(0, (r.scrollTop / h) * 100)) : 100;
+    var c = counter();
+    var p;
+    if (c) p = Math.min(100, (c.done / c.total) * 100);
+    else {
+      var h = r.scrollHeight - r.clientHeight;
+      p = h > 8 ? Math.min(100, Math.max(0, (r.scrollTop / h) * 100)) : 100;
+    }
     if (bar) bar.style.width = p + '%';
     var nb = document.getElementById('azp-next');
     var src = nextBtn();
