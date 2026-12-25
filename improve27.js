@@ -498,3 +498,80 @@
   setTimeout(tick, 800); setTimeout(tick, 1600);
   setInterval(tick, 1200);
 })();
+
+/* 7) the printed page: a thin rule at each edge of the text block, and a reciter chip that opens the audio list */
+(function () {
+  'use strict';
+  var INSET = 0.086;   /* share of the plate width kept clear inside the frame */
+  var TOP = 0.045, BOT = 0.045;
+  function css() {
+    if (document.getElementById('mih-rules-css')) return;
+    var st = document.createElement('style'); st.id = 'mih-rules-css';
+    st.textContent =
+      '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
+      '#mih-rules i{position:absolute;width:1px;background:rgba(24,38,56,.30)}' +
+      '#mih-recchip{position:fixed;left:10px;top:96px;z-index:9000;border:1px solid rgba(201,162,74,.6);background:rgba(18,34,52,.92);color:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:12.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#mih-recchip b{color:#e8c877;font-weight:700}';
+    document.head.appendChild(st);
+  }
+  function plate() {
+    var im = document.getElementById('mvi-img');
+    if (im && im.tagName === 'IMG') return im;
+    var best = null;
+    document.querySelectorAll('#mvi img, img').forEach(function (i) {
+      if ((i.src || '').indexOf('mushaf-pages') >= 0 && i.naturalWidth > 200) {
+        if (!best || i.getBoundingClientRect().width > best.getBoundingClientRect().width) best = i;
+      }
+    });
+    return best;
+  }
+  function draw() {
+    if (!/^#\/mushaf/.test(location.hash || '')) { clear(); return; }
+    css();
+    var im = plate(); if (!im) { clear(); return; }
+    var host = im.parentNode;
+    if (!host) return;
+    var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
+    if (!r.width) return;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var box = document.getElementById('mih-rules');
+    if (!box || box.parentNode !== host) {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      box = document.createElement('div'); box.id = 'mih-rules';
+      box.innerHTML = '<i></i><i></i>';
+      host.appendChild(box);
+    }
+    var x1 = r.left - hr.left + r.width * INSET;
+    var x2 = r.left - hr.left + r.width * (1 - INSET);
+    var y1 = r.top - hr.top + r.height * TOP;
+    var y2 = r.bottom - hr.top - r.height * BOT;
+    var ls = box.querySelectorAll('i');
+    ls[0].style.cssText = 'left:' + x1.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
+    ls[1].style.cssText = 'left:' + x2.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
+    chip();
+  }
+  function chip() {
+    var name = document.getElementById('mvi-recname');
+    var btn = document.querySelector('.mvi-rec');
+    var txt = name ? (name.textContent || '').trim() : '';
+    var el = document.getElementById('mih-recchip');
+    if (!txt || !btn) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('button'); el.id = 'mih-recchip'; el.type = 'button';
+      el.onclick = function () {
+        var b = document.querySelector('.mvi-rec');
+        if (b) b.click();
+      };
+      document.body.appendChild(el);
+    }
+    if (el.getAttribute('data-n') !== txt) { el.setAttribute('data-n', txt); el.innerHTML = 'القارئ: <b>' + txt + '</b> ▾'; }
+  }
+  function clear() {
+    var b = document.getElementById('mih-rules'); if (b) b.remove();
+    var c = document.getElementById('mih-recchip'); if (c) c.remove();
+  }
+  window.addEventListener('hashchange', function () { setTimeout(draw, 300); setTimeout(draw, 900); });
+  window.addEventListener('resize', function () { setTimeout(draw, 200); });
+  setTimeout(draw, 900); setTimeout(draw, 1800);
+  setInterval(draw, 1200);
+})();
