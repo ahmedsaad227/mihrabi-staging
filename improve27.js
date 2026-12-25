@@ -511,7 +511,7 @@
     st.textContent =
       '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
       '#mih-rules i{position:absolute;width:1.6px;background:rgba(40,34,28,.62)}' +
-      (PV ? '#mvi img[src*="mushaf-pages"],#mvi-img{height:100vh!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;margin:0 auto}' : '') +
+      (PV ? 'html body{background:#FFFFFF!important}#mvi,#mvi .mvi-stage,#mvi .mvi-cell{background:#FFFFFF!important}#mvi .mvi-stage{height:100vh!important}#mvi .mvi-cell{height:100%!important;display:flex;align-items:center;justify-content:center}' : '') +
       '#mih-recchip{position:fixed;left:8px;top:9px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#mih-recchip{opacity:0;pointer-events:none;transition:opacity .18s}' +
       '#mih-recchip.on{opacity:1;pointer-events:auto}' +
