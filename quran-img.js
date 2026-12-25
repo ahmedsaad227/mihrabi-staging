@@ -21,7 +21,8 @@
   }
 
   function start(MIH) {
-    var BASE = 'mushaf-plates/';
+    /* the vector pages live in the plates mirror; the APK build substitutes this for the bundled copy */
+    var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null, SVGT = {};
