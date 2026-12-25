@@ -139,3 +139,86 @@
 
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 })();
+
+/* 2) hadith: a star on every hadith and a «المفضلة» filter, kept on the device */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.hadith.fav.v1';
+  function read() {
+    try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function write(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } }
+  function here() { return (location.hash || '').indexOf('#/hadith') === 0; }
+  function keyOf(box) {
+    var host = box.closest('#hadith-nawawi') ? 'n' : 'q';
+    var n = box.querySelector('.hadith-num .num');
+    return host + ':' + (n ? n.textContent.trim() : '');
+  }
+  function paint() {
+    var on = document.getElementById('hd-fav-only') && document.getElementById('hd-fav-only').getAttribute('data-on') === '1';
+    var favs = read();
+    var items = document.querySelectorAll('details.hadith-item');
+    for (var i = 0; i < items.length; i++) {
+      var b = items[i];
+      var k = keyOf(b);
+      var isFav = favs.indexOf(k) > -1;
+      var st = b.querySelector('.hd-star');
+      if (!st) {
+        st = document.createElement('button');
+        st.type = 'button';
+        st.className = 'hd-star';
+        st.setAttribute('aria-label', 'مفضلة');
+        var sum = b.querySelector('summary');
+        if (sum) sum.appendChild(st);
+        (function (box, btn) {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            var kk = keyOf(box), arr = read(), j = arr.indexOf(kk);
+            if (j > -1) arr.splice(j, 1); else arr.push(kk);
+            write(arr); paint();
+          });
+        })(b, st);
+      }
+      st.textContent = isFav ? '★' : '☆';
+      st.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      b.style.display = (on && !isFav) ? 'none' : '';
+    }
+    var c = document.getElementById('hd-fav-count');
+    if (c) c.textContent = favs.length;
+  }
+  function bar() {
+    var v = document.querySelector('#hadith-view, .view');
+    if (!v) return;
+    var host = document.querySelector('h1.h1');
+    if (!host) return;
+    if (document.getElementById('hd-fav-bar')) return;
+    var d = document.createElement('div');
+    d.id = 'hd-fav-bar';
+    d.className = 'hd-fav-bar';
+    d.innerHTML = '<button type="button" class="chip on" data-f="0">الكل</button>' +
+      '<button type="button" class="chip" data-f="1">★ المفضلة (<span id="hd-fav-count">0</span>)</button>';
+    var head = host.closest('.section-head') || host.parentNode;
+    if (head && head.parentNode) head.parentNode.insertBefore(d, head.nextSibling);
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-f]'); if (!b) return;
+      var on = b.getAttribute('data-f') === '1';
+      var only = document.getElementById('hd-fav-only');
+      if (!only) { only = document.createElement('span'); only.id = 'hd-fav-only'; only.style.display = 'none'; d.appendChild(only); }
+      only.setAttribute('data-on', on ? '1' : '0');
+      [].forEach.call(d.querySelectorAll('[data-f]'), function (x) { x.classList.toggle('on', x === b); });
+      paint();
+    });
+    paint();
+  }
+  var css = document.createElement('style');
+  css.textContent = '.hd-fav-bar{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}' +
+    '.hd-fav-bar .chip{border:1px solid rgba(201,162,74,.5);background:transparent;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px}' +
+    '.hd-fav-bar .chip.on{background:rgba(201,162,74,.18);border-color:#c9a24a}' +
+    'details.hadith-item summary{display:flex;align-items:center;gap:8px}' +
+    '.hd-star{margin-inline-start:auto;background:none;border:0;font-size:19px;line-height:1;color:#c9a24a;padding:2px 6px;cursor:pointer}';
+  document.head.appendChild(css);
+  function tick() { if (!here()) return; bar(); paint(); }
+  window.addEventListener('hashchange', function () { setTimeout(tick, 150); setTimeout(tick, 600); });
+  setTimeout(tick, 700); setTimeout(tick, 1600);
+  setInterval(tick, 1200);
+})();
