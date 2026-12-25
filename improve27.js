@@ -655,6 +655,8 @@
   }
   function draw() {
     css();
+    /* off unless asked for: the dataset does not line up with these plates yet */
+    if (!/mihayah=1/.test(location.search)) { var h0 = document.getElementById('mih-hots'); if (h0) h0.remove(); closeSheet(); return; }
     if (!/^#\/mushaf/.test(location.hash || '')) { var h = document.getElementById('mih-hots'); if (h) h.remove(); closeSheet(); return; }
     var im = plate(); if (!im) { var h2 = document.getElementById('mih-hots'); if (h2) h2.remove(); return; }
     var pg = curPage(); if (!pg) return;
