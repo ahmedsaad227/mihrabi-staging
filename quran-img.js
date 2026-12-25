@@ -99,12 +99,30 @@
       return G2S[g] || null;
     }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
+    /* the shipped file keeps per-ayah boxes in the framed page space:
+       pages[p] = {viewBox:[0,0,390,844], ayahs:[{s,a,bbox,bands,marker}]}. The reader works in rows. */
+    function adaptFramed(j) {
+      var out = {};
+      Object.keys(j.pages).forEach(function (p) {
+        var pg = j.pages[p]; if (!pg || !pg.ayahs) return;
+        var vb = pg.viewBox || [0, 0, 390, 844];
+        out[p] = {
+          image: [vb[2], vb[3]],
+          rows: pg.ayahs.map(function (a) {
+            var m = a.marker || [a.bbox[0] + a.bbox[2] / 2, a.bbox[1] + a.bbox[3] / 2];
+            return [a.s, a.a, m[0], m[1], a.bands || []];
+          })
+        };
+      });
+      return Object.keys(out).length === TOTAL ? out : null;
+    }
     function loadGeometry() {
       if (GEO || geometryLoading) return;
       geometryLoading = true;
-      fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
+      fetch('data/mushaf-ayah-boxes.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
-        GEO = j.pages;
+        GEO = adaptFramed(j);
+        if (GEO) FRAMED_GEO = true;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
         if (q('mvi')) paint();
         /* the two opening pages are so heavily ornamented that the base dataset could not
@@ -773,7 +791,9 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    /* the framed vector plate is 390x844 in its own space, whatever the older JPEG rasters were */
+    var FRAMED_GEO = false;
+    function natSize(p) { return FRAMED_GEO ? { w: 390, h: 844 } : (p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }); }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
