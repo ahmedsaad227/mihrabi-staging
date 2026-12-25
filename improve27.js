@@ -502,6 +502,7 @@
 /* 7) the printed page: a thin rule at each edge of the text block, and a reciter chip that opens the audio list */
 (function () {
   'use strict';
+  var PV = ((location.search.match(/mihpv=([AB])/) || [])[1]) || '';
   var INSET = 0.0055;   /* measured from his reference picture: the rule sits 4px in on a 713px page */   /* share of the plate width kept clear inside the frame */
   var TOP = 0.004, BOT = 0.004;
   function css() {
@@ -510,6 +511,7 @@
     st.textContent =
       '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
       '#mih-rules i{position:absolute;width:1.6px;background:rgba(40,34,28,.62)}' +
+      (PV ? '#mvi img[src*="mushaf-pages"],#mvi-img{height:100vh!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;margin:0 auto}' : '') +
       '#mih-recchip{position:fixed;left:8px;top:9px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#mih-recchip{opacity:0;pointer-events:none;transition:opacity .18s}' +
       '#mih-recchip.on{opacity:1;pointer-events:auto}' +
@@ -552,6 +554,7 @@
     var x2 = vr - hr.left - vw * INSET;
     var y1 = vt - hr.top + vh * TOP;
     var y2 = vb - hr.top - vh * BOT;
+    if (PV === 'A') { y1 = vt - hr.top + vh * 0.075; y2 = vb - hr.top - vh * 0.085; }
     var ls = box.querySelectorAll('i');
     ls[0].style.cssText = 'left:' + x1.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
     ls[1].style.cssText = 'left:' + x2.toFixed(1) + 'px;top:' + y1.toFixed(1) + 'px;height:' + (y2 - y1).toFixed(1) + 'px';
