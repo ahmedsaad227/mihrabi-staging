@@ -815,11 +815,21 @@
         }
         return;
       }
-      var layer2 = q('mvi-mk'), stage2 = q('mvi-fit'), img = visiblePlate();
-      if (!layer2 || !stage2 || !img) return;
-      if (turning || !img || !img.innerHTML) { layer2.style.visibility = 'hidden'; return; }
+      /* the overlay lives INSIDE the page node, so it is scaled and panned by the same box as the
+         plate itself: there is no independent position that can drift when the page zooms */
+      var img = visiblePlate(), stray = q('mvi-mk');
+      if (stray && (!img || stray.parentElement !== img)) stray.style.visibility = 'hidden';
+      if (!img) return;
+      if (turning || !img.innerHTML) { var l0 = img.querySelector('.mvi-mk'); if (l0) l0.style.visibility = 'hidden'; return; }
+      var layer2 = img.querySelector('.mvi-mk');
+      if (!layer2) {
+        layer2 = document.createElement('div');
+        layer2.className = 'mvi-mk'; layer2.id = 'mvi-mk'; layer2.setAttribute('aria-hidden', 'true');
+        img.appendChild(layer2);
+      }
       layer2.style.visibility = '';
-      if (positionMarkLayer(layer2, img, page(), stage2, false)) dots(layer2, page(), img);
+      layer2.style.left = '0'; layer2.style.top = '0'; layer2.style.width = '100%'; layer2.style.height = '100%';
+      dots(layer2, page(), img);
     }
     function visiblePlate() { var cell = q(curCell ? 'mvi-c1' : 'mvi-c0'); return cell && cell.querySelector('[data-p]'); }
     function plateRect(img, p, contain) {
