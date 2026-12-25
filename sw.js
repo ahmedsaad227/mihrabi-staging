@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'f3a91cb0';
+const BUILD = 'f3a91cb1';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v1';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
@@ -48,10 +48,10 @@ const SHELL_FILES = [
   './data/word-meanings-v1.provenance.json',
   './download/worker.js',
   './fiqh/reader.html',
-  './improve22.js?v=f3a91cb0',
-  './improve23.js?v=f3a91cb0',
-  './improve25.js?v=f3a91cb0',
-  './improve26.js?v=f3a91cb0',
+  './improve22.js?v=f3a91cb1',
+  './improve23.js?v=f3a91cb1',
+  './improve25.js?v=f3a91cb1',
+  './improve26.js?v=f3a91cb1',
   './firebase-bundle.js',
   './fonts/amiri-quran-full.woff2',
   './fonts/amiri_quran-arabic-400.woff2',
@@ -90,8 +90,8 @@ const SHELL_FILES = [
   './quran-v2/quran-v2.js?v=8ce423b2',
   './sw-recovered.js',
   './sw.js',
-  './tajweed-check.js?v=f3a91cb0',
-  './improve27.js?v=f3a91cb0',
+  './tajweed-check.js?v=f3a91cb1',
+  './improve27.js?v=f3a91cb1',
   './tajweed-engine.js',
   './terms.html',
   './version.json'
