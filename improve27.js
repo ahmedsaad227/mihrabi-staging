@@ -555,7 +555,7 @@
    against the lines detected in our own plate images; a page whose counts disagree gets no touch. */
 (function () {
   'use strict';
-  var ON = /mihayah=1/.test(location.search);
+  var ON = !/mihayah=0/.test(location.search); /* on by default; ?mihayah=0 turns it off */
   var DBG = /mihboxes=1/.test(location.search);
   var DATA = null, LOADING = false;
   function css() {
