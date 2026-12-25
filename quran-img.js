@@ -21,7 +21,7 @@
   }
 
   function start(MIH) {
-    var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    var BASE = 'mushaf-plates/';
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null, SVGT = {};
@@ -201,7 +201,24 @@
           if (!valid()) return;
           node.innerHTML = t;
           var sv = node.querySelector('svg');
-          if (sv) { sv.style.width = '100%'; sv.style.height = '100%'; sv.style.display = 'block'; }
+          if (sv) {
+            sv.style.width = '100%'; sv.style.height = '100%'; sv.style.display = 'block';
+            /* the frame fills the box: any aspect mismatch crops a sliver of frame margin
+               instead of leaving a white band. The text block sits inside the safe area. */
+            sv.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            /* the plate draws its page number a few units below its declared box: widen the box to the
+               artwork's real ink so nothing on the page is ever clipped by the screen edge */
+            try {
+              var vb = sv.viewBox.baseVal, bb = sv.getBBox();
+              var x0 = Math.min(vb.x, bb.x), y0 = Math.min(vb.y, bb.y);
+              var x1 = Math.max(vb.x + vb.width, bb.x + bb.width), y1 = Math.max(vb.y + vb.height, bb.y + bb.height);
+              if (x1 - x0 > vb.width + 0.5 || y1 - y0 > vb.height + 0.5) {
+                sv.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].join(' '));
+              }
+            } catch (eBB) { }
+            /* fit in the same task the markup lands in: no timer, so no flicker on a page turn */
+            try { if (node.id === 'mvi-img') fitImg(node, pg); } catch (eF) { }
+          }
           done = true; clearTimeout(timer);
           var n = node.parentElement && node.parentElement.querySelector('.mvi-plate-fail');
           if (n) n.remove();
@@ -369,8 +386,8 @@
       var p = page();
       stage.innerHTML =
         '<div class="mvi-fit" id="mvi-fit">' +
-        '<div class="mvi-cell on" id="mvi-c0"><img id="mvi-img" data-p="' + p + '" alt=""></div>' +
-        '<div class="mvi-cell" id="mvi-c1"><img id="mvi-img2" alt=""></div>' +
+        '<div class="mvi-cell on" id="mvi-c0"><div id="mvi-img" class="mvi-page" data-p="' + p + '" role="img"></div></div>' +
+        '<div class="mvi-cell" id="mvi-c1"><div id="mvi-img2" class="mvi-page" role="img"></div></div>' +
         '<div class="mvi-mk" id="mvi-mk"></div>' +
         '</div>' +
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
@@ -502,8 +519,8 @@
         if (!t || !stage) return 0;
         var tr = t.getBoundingClientRect(), sr = stage.getBoundingClientRect();
         if (!tr.height || !sr.height) return 0;
-        var need = Math.round(tr.bottom + 4 - sr.top);
-        return need > 2 ? need : 0;
+        /* the ☰ floats over the page in this view, so the page keeps the whole screen */
+        return 0;
       } catch (e) { return 0; }
     }
     function pageSize(stage, p, z) {
@@ -518,7 +535,9 @@
     function viewScale() { return Number(st().plateZoom) || 1; } /* 1 = the complete framed page */
     function applyPalette() {
       var stage = q('mvi-stage'); if (!stage) return;
-      var v = st(), night = (v.tint === 'navy');
+      var v = st();
+      /* the palette follows the app's own theme, so light is light on the first paint */
+      var night = (document.documentElement.getAttribute('data-theme') === 'dark');
       var set = night
         ? { paper:'#12263A', panel:'#16304A', ink:'#F7F2E6', navy:'#F7F2E6', gold:'#C9A063', 'gold-soft':'#8A6E42' }
         : { paper:'#FBF7EE', panel:'#F6EFE1', ink:'#1F2F40', navy:'#244B69', gold:'#B88B48', 'gold-soft':'#DCC49A' };
@@ -529,11 +548,35 @@
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
       var box = pageSize(stage,p,viewScale());
+      /* the vector page fills the box it is given and slices the overflow into the frame margin,
+         so the frame reaches every edge instead of leaving a band */
+      var hasSvg = !!img.querySelector('svg');
+      if (hasSvg) {
+        /* the stage is the screen itself: size it from the live viewport, not from a css unit that
+           a browser or a test harness may resolve differently from innerHeight */
+        try {
+          var vw = Math.round((window.visualViewport && window.visualViewport.width) || window.innerWidth);
+          var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
+          stage.style.setProperty('width', vw + 'px', 'important');
+          stage.style.setProperty('height', vh + 'px', 'important');
+          var mviEl = q('mvi');
+          if (mviEl) { mviEl.style.setProperty('width', vw + 'px', 'important'); mviEl.style.setProperty('height', vh + 'px', 'important'); }
+          box.w = vw; box.h = Math.max(200, vh - topReserve(stage));
+        } catch (eV) { box.w = stage.clientWidth; box.h = Math.max(200, stage.clientHeight - topReserve(stage)); }
+      }
       img.style.setProperty('width', box.w + 'px', 'important');
       img.style.setProperty('height', box.h + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
       img.style.marginTop = topReserve(stage) + 'px';
+      /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
+         painted the page's own paper, never white */
+      try {
+        var paper = getComputedStyle(stage).getPropertyValue('--mihrabi-paper').trim()
+          || (document.documentElement.getAttribute('data-theme') === 'dark' ? '#12263A' : '#FBF7EE');
+        stage.style.setProperty('background', paper, 'important');
+        img.style.setProperty('background', paper, 'important');
+      } catch (eP) { }
       img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
     }
     /* the visible height changes when a browser's bar comes or goes: fit the page again */
@@ -542,6 +585,11 @@
       window.addEventListener('resize', refit);
       window.addEventListener('orientationchange', refit);
       if (window.visualViewport) { window.visualViewport.addEventListener('resize', refit); }
+      /* the app's own theme control flips data-theme: the plate has to follow it in the same beat */
+      try {
+        new MutationObserver(function () { try { applyPalette(); refit(); } catch (eM) { } })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      } catch (eObs) { }
     } catch (e0) { }
     /* drag the enlarged plate with two fingers: only plateX/plateY change */
     function panBy(dx, dy) {

@@ -3053,6 +3053,23 @@ sw.getRegistration(scope).then(function(r){return r&&r.scope===scope?r.update():
 html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::before,
 html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B47A;opacity:.9}
 </style>
+
+<style id="mih-mushaf-fullscreen">
+/* his ask: the mushaf is the page and nothing else - the page view takes the whole screen,
+   the app's own bar and bottom nav step out of the way, and the ☰ floats over the page */
+/* the app carries a global 1.04 text zoom: inside the full-screen mushaf it must go, or the page
+   is drawn 4% wider than the screen and its foot (medallion, bottom rule) falls off the edge */
+html:root body.mp-on{zoom:1!important}
+html:root body.mp-on #nav,
+html:root body.mp-on .topbar,
+html:root body.mp-on .appbar,
+html:root body.mp-on header.app-head {display:none!important}
+html:root body.mp-on #app{height:100dvh!important;max-height:100dvh!important;min-height:0!important}
+html:root body.mp-on .mp-view{height:100dvh!important;max-height:100dvh!important}
+html:root body.mp-on #mvi,html:root body.mp-on #mvi-stage{height:100dvh!important;max-height:100dvh!important;min-height:0!important}
+html:root body.mp-on #mvi-stage{padding:0!important;background:var(--mihrabi-paper,#FBF7EE)!important}
+html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi-paper,#FBF7EE)!important}
+</style>
 </head>
 <body>
 <!-- splash removed: the app opens straight to home -->
