@@ -222,3 +222,58 @@
   setTimeout(tick, 700); setTimeout(tick, 1600);
   setInterval(tick, 1200);
 })();
+
+/* 3) settings: the size of the reading text, three steps, remembered on the device */
+(function () {
+  'use strict';
+  var KEY = 'mihrabi.readfs.v1';
+  var STEPS = [{ k: 's', px: 17, t: 'صغير' }, { k: 'm', px: 20, t: 'متوسط' }, { k: 'l', px: 24, t: 'كبير' }];
+  function read() { try { return localStorage.getItem(KEY) || 'm'; } catch (e) { return 'm'; } }
+  function write(k) { try { localStorage.setItem(KEY, k); } catch (e) { } }
+  function apply() {
+    var k = read();
+    var s = STEPS.filter(function (x) { return x.k === k; })[0] || STEPS[1];
+    document.documentElement.style.setProperty('--reading-fs', s.px + 'px');
+  }
+  function css() {
+    if (document.getElementById('rfs-css')) return;
+    var st = document.createElement('style');
+    st.id = 'rfs-css';
+    st.textContent =
+      '.hadith-ar,.hadith-en{font-size:var(--reading-fs,20px) !important;line-height:2 !important}' +
+      '.sto-p{font-size:var(--reading-fs,20px) !important}' +
+      '.az-text,.azkar-text,.dhikr-text{font-size:var(--reading-fs,20px) !important}' +
+      '#rfs-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}' +
+      '#rfs-row button{border:1px solid rgba(201,162,74,.5);background:transparent;color:inherit;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px}' +
+      '#rfs-row button.on{background:rgba(201,162,74,.18);border-color:#c9a24a}' +
+      '#rfs-card{padding:14px 16px}' +
+      '#rfs-card .rfs-lab{font-size:14px;opacity:.8;margin-bottom:8px}' +
+      '#rfs-card .rfs-demo{margin-top:10px;font-size:var(--reading-fs,20px);line-height:2;opacity:.9}';
+    document.head.appendChild(st);
+  }
+  function build() {
+    if ((location.hash || '').indexOf('#/settings') !== 0) return;
+    if (document.getElementById('rfs-card')) return;
+    var h1 = document.querySelector('h1.h1');
+    if (!h1) return;
+    var host = h1.closest('.section-head') || h1.parentNode;
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'rfs-card';
+    card.innerHTML = '<div class="rfs-lab">حجم خط القراءة — يطبّق على الحديث والأذكار والقصص</div>' +
+      '<div id="rfs-row">' + STEPS.map(function (s) {
+        return '<button type="button" data-rfs="' + s.k + '" class="' + (read() === s.k ? 'on' : '') + '">' + s.t + '</button>';
+      }).join('') + '</div>' +
+      '<div class="rfs-demo">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ — نموذج للنص بالحجم المختار.</div>';
+    if (host && host.parentNode) host.parentNode.insertBefore(card, host.nextSibling);
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rfs]'); if (!b) return;
+      write(b.getAttribute('data-rfs')); apply();
+      [].forEach.call(card.querySelectorAll('[data-rfs]'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  }
+  function tick() { css(); apply(); build(); }
+  window.addEventListener('hashchange', function () { setTimeout(tick, 200); setTimeout(tick, 700); });
+  setTimeout(tick, 800); setTimeout(tick, 1700);
+  setInterval(tick, 1500);
+})();
