@@ -554,7 +554,7 @@
 (function () {
   'use strict';
   var DBG = /mihboxes=1/.test(location.search);
-  var BOX = null, LOADING = false;
+  var BOX = null, LOADING = false, CAL = null;
   function css() {
     if (document.getElementById('mih-ayah-css')) return;
     var st = document.createElement('style'); st.id = 'mih-ayah-css';
@@ -579,8 +579,11 @@
     if (BOX) return cb();
     if (LOADING) return setTimeout(function () { load(cb); }, 300);
     LOADING = true;
-    fetch('data/mushaf-ayah-boxes.json').then(function (r) { return r.json(); }).then(function (j) {
-      BOX = j.pages || {}; LOADING = false; cb();
+    Promise.all([
+      fetch('data/mushaf-ayah-boxes.json').then(function (r) { return r.json(); }),
+      fetch('data/mushaf-ayah-calib.json').then(function (r) { return r.json(); }).catch(function () { return { pages: {} }; })
+    ]).then(function (res) {
+      BOX = res[0].pages || {}; CAL = (res[1] && res[1].pages) || {}; LOADING = false; cb();
     }).catch(function () { LOADING = false; });
   }
   function curPage() {
@@ -666,6 +669,10 @@
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
       if (!r.width) return;
+      var c = CAL[String(pg)];
+      var mapX, mapY;
+      if (c) { mapX = function (x) { return offX + (x * c[0] + c[2]) * r.width; }; mapY = function (y) { return offY + (y * c[1] + c[3]) * r.height; }; }
+      else { mapX = function (x) { return offX + (x / 1000) * r.width; }; mapY = function (y) { return offY + (y / 1594) * r.height; }; }
       var sx = r.width / 1000, sy = r.height / 1594;
       var box = document.getElementById('mih-hots');
       if (!box || box.getAttribute('data-p') !== String(pg) || box.parentNode !== host) {
@@ -683,9 +690,13 @@
       var bs = box.querySelectorAll('b'), is = box.querySelectorAll('i');
       page.ayahs.forEach(function (ay, k) {
         var bb = ay.bbox || (ay.bands && ay.bands[0]);
-        if (bb && bs[k]) bs[k].style.cssText = 'left:' + (offX + bb[0] * sx).toFixed(1) + 'px;top:' + (offY + bb[1] * sy).toFixed(1) + 'px;width:' + (bb[2] * sx).toFixed(1) + 'px;height:' + (bb[3] * sy).toFixed(1) + 'px';
+        if (bb && bs[k]) {
+          var L = mapX(bb[0]), T = mapY(bb[1]);
+          var R = mapX(bb[0] + bb[2]), B = mapY(bb[1] + bb[3]);
+          bs[k].style.cssText = 'left:' + L.toFixed(1) + 'px;top:' + T.toFixed(1) + 'px;width:' + Math.max(6, R - L).toFixed(1) + 'px;height:' + Math.max(6, B - T).toFixed(1) + 'px';
+        }
         var mk = ay.marker;
-        if (mk && is[k]) is[k].style.cssText = 'left:' + (offX + mk[0] * sx - 11).toFixed(1) + 'px;top:' + (offY + mk[1] * sy - 11).toFixed(1) + 'px;width:22px;height:22px';
+        if (mk && is[k]) is[k].style.cssText = 'left:' + (mapX(mk[0]) - 11).toFixed(1) + 'px;top:' + (mapY(mk[1]) - 11).toFixed(1) + 'px;width:22px;height:22px';
       });
     });
   }
