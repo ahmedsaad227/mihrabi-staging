@@ -23821,7 +23821,13 @@ window.mihTapOk = function (btn, on) {
     var z = 1;
     try { z = parseFloat(getComputedStyle(document.body).zoom) || 1; } catch (e) { z = 1; }
     var nav = document.querySelector('.tabbar') || document.querySelector('.nav') || document.getElementById('nav');
-    var navTop = window.innerHeight - 65;
+    /* the height that is really on screen: in a browser the address bar takes part of the window,
+       so the page fits the visible height instead of being cut at the top */
+    var vph = window.innerHeight;
+    try {
+      if (window.visualViewport && window.visualViewport.height > 200) vph = Math.min(vph, Math.round(window.visualViewport.height + (window.visualViewport.offsetTop || 0)));
+    } catch (e0) { }
+    var navTop = vph - 65;
     if (nav) {
       var nr = nav.getBoundingClientRect();
       if (nr.height > 20 && nr.top > 100) navTop = nr.top;
@@ -23895,6 +23901,16 @@ window.mihTapOk = function (btn, on) {
     build();
     buildAutoPill();
     measure();
+    /* the browser's bars come and go: measure again whenever the visible height changes */
+    try {
+      var remeasure = function () { try { measure(); } catch (e2) { } };
+      window.addEventListener('resize', remeasure);
+      window.addEventListener('orientationchange', remeasure);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', remeasure);
+        window.visualViewport.addEventListener('scroll', remeasure);
+      }
+    } catch (e1) { }
     syncMode();
     bootAuto();
     document.documentElement.setAttribute('data-mp-layout', layout());
