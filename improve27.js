@@ -510,7 +510,7 @@
     st.textContent =
       '#mih-rules{position:absolute;inset:0;pointer-events:none;z-index:5}' +
       '#mih-rules i{position:absolute;width:1.5px;background:rgba(58,44,30,.55);border-radius:1px}' +
-      '#mih-recchip{position:fixed;left:8px;top:42px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#mih-recchip{position:fixed;left:8px;top:9px;z-index:9000;border:1px solid rgba(201,162,74,.55);background:rgba(18,34,52,.80);color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#mih-recchip b{color:#e8c877;font-weight:700}';
     document.head.appendChild(st);
   }
