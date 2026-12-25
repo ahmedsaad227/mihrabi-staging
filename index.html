@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="light">
 <!-- patch-no-retry-ai --><head><script>(function(){try{document.documentElement.setAttribute('data-theme','light');}catch(e){}})()</script>
+<script>/* mih-guard: the opening screen must never sit there forever.
+   A stalled download, a slow line or a broken script all end in one of two places: the app,
+   or a clear card with a Try again button. Never a frozen logo. */
+(function(){try{
+var T0=Date.now(),KEY='mih.guard.v1',ARMED=false;
+window.MIH_BOOT_READY=false;
+function card(msg){
+  if(document.getElementById('mih-guard-card'))return;
+  var d=document.createElement('div');d.id='mih-guard-card';
+  d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#244B69;color:#F5F0E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Cairo,sans-serif;padding:26px;text-align:center;direction:rtl');
+  d.innerHTML='<div style="font-size:26px;letter-spacing:.5px">\u0645\u0650\u062d\u0631\u0627\u0628\u064a</div>'+
+    '<div style="font-size:14px;line-height:1.9;color:#C9D5DF;max-width:300px">'+msg+'</div>'+
+    '<button id="mih-guard-btn" type="button" style="padding:13px 24px;border:0;border-radius:12px;background:#D7B47A;color:#12241E;font-size:15px;font-weight:700;font-family:Cairo,sans-serif">\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u00b7 Try again</button>';
+  (document.body||document.documentElement).appendChild(d);
+  var b=document.getElementById('mih-guard-btn');
+  if(b)b.onclick=function(){try{sessionStorage.removeItem(KEY);}catch(e){}location.replace(location.pathname+'?fresh='+Date.now());};
+}
+function ready(){
+  window.MIH_BOOT_READY=true;
+  try{var c=document.getElementById('mih-guard-card');if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}
+  try{sessionStorage.removeItem(KEY);}catch(e){}
+  try{var sp=document.getElementById('splash');if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}
+}
+window.MIH_GUARD_READY=ready;
+function say(t){try{var m=document.getElementById('boot-msg');if(m&&m.textContent!==t)m.textContent=t;}catch(e){}}
+setInterval(function(){
+  if(window.MIH_BOOT_READY)return;
+  var el=(Date.now()-T0)/1000;
+  if(el>8&&el<40)say('\u062c\u0627\u0631\u064a \u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u0645\u0635\u062d\u0641\u2026 \u00b7 Preparing the mushaf\u2026');
+  if(el>40)say('\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0637\u064a\u0621 \u0648\u0627\u0644\u062a\u062d\u0645\u064a\u0644 \u0645\u0633\u062a\u0645\u0631\u2026 \u00b7 Slow connection, still loading\u2026');
+},2000);
+setTimeout(function(){
+  if(window.MIH_BOOT_READY)return;
+  if(document.readyState!=='complete'){
+    if(!ARMED){ARMED=true;try{sessionStorage.setItem(KEY,'1');}catch(e){}location.replace(location.pathname+'?fresh='+Date.now());return;}
+    card('\u0627\u0644\u062a\u062d\u0645\u064a\u0644 \u0648\u0642\u0641 \u0641\u064a \u0627\u0644\u0646\u0635. \u0627\u0636\u063a\u0637 \u0644\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629. \u00b7 Loading stopped halfway. Tap to try again.');
+    return;
+  }
+  card('\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0645\u0627 \u0641\u062a\u062d\u0634. \u0627\u0636\u063a\u0637 \u0644\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629. \u00b7 The app did not open. Tap to try again.');
+},30000);
+}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محرابي · MIHRABI</title>
@@ -2983,8 +3024,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91cc2">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91cc2">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91cc3">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91cc3">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3052,6 +3093,7 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   function say(t) { if (msg && msg.textContent !== t) msg.textContent = t; }
   function hide() {
     if (done) return; done = true;
+    try { if (window.MIH_GUARD_READY) window.MIH_GUARD_READY(); } catch (e) { }
     try { shell.className = 'mih-off'; } catch (e) { }
     setTimeout(function () { try { if (shell.parentNode) shell.parentNode.removeChild(shell); } catch (e) { } }, 450);
   }
@@ -3079,14 +3121,14 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
     Promise.all(jobs).then(go, go);
     setTimeout(go, 4000);
   }
+  /* one download of app.js at a time: on a slow line the old retry started a second
+     copy of a 1.2 MB script while the first was still coming, and the two froze the page.
+     A retry now starts over cleanly, once, and only after the first attempt has clearly
+     had more than enough time. */
   function retryApp() {
     if (retried) return; retried = true;
-    say('إعادة تحميل التطبيق… · Loading the app again…');
-    var s = document.createElement('script');
-    s.src = 'app.js?v=' + BUILD + '&retry=1';
-    s.async = false;
-    s.onerror = function () { say('تعذر تحميل التطبيق · The app did not load'); };
-    (document.head || document.documentElement).appendChild(s);
+    say('إعادة المحاولة… · Retrying…');
+    try { location.replace(location.pathname + '?r=' + Date.now()); } catch (e) { }
   }
   setInterval(function () {
     if (done) return;
@@ -3095,7 +3137,7 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
     if (el > 75) say('التحميل بياخد وقت أطول من المعتاد · Taking longer than usual');
     else if (el > 16) say('الاتصال بطيء والتحميل مستمر… · Slow connection, still loading…');
     else if (el > 5) say('جاري تجهيز المصحف… · Preparing the mushaf…');
-    if (el > 16 && !window.MIH) retryApp();
+    if (el > 55 && !window.MIH) retryApp();
     if (el > 75 && !fixed) {
       fixed = true;
       var b = document.createElement('button');
@@ -3163,15 +3205,15 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91cc2" defer></script>
-<script src="improve22.js?v=f3a91cc2" defer></script>
-<script src="improve23.js?v=f3a91cc2" defer></script>
-<script src="improve25.js?v=f3a91cc2" defer></script>
-<script src="improve26.js?v=f3a91cc2" defer></script>
-<script src="improve27.js?v=f3a91cc2" defer></script>
-<script src="improve28.js?v=f3a91cc2" defer></script>
+<script src="app.js?v=f3a91cc3" defer></script>
+<script src="improve22.js?v=f3a91cc3" defer></script>
+<script src="improve23.js?v=f3a91cc3" defer></script>
+<script src="improve25.js?v=f3a91cc3" defer></script>
+<script src="improve26.js?v=f3a91cc3" defer></script>
+<script src="improve27.js?v=f3a91cc3" defer></script>
+<script src="improve28.js?v=f3a91cc3" defer></script>
 <!-- the line layout is fetched when the mushaf opens (data/mushaf-lines.json) -->
-<script src="quran-v2/quran-v2.js?v=f3a91cc2" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91cc3" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3805,10 +3847,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91cc2" defer></script>
+<script src="quran-img.js?v=f3a91cc3" defer></script>
 <script src="tajweed-engine.js" defer></script>
 <script src="corrector.js" defer></script>
-<script src="tajweed-check.js?v=f3a91cc2" defer></script>
+<script src="tajweed-check.js?v=f3a91cc3" defer></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4347,7 +4389,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91cc2',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91cc3',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);

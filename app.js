@@ -16991,6 +16991,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     MIH.applyChrome();
     if (MIH.mushafZoomApply) MIH.mushafZoomApply();
     var bs = document.getElementById('boot-shell'); if (bs) bs.parentNode.removeChild(bs);
+    try { if (window.MIH_GUARD_READY) window.MIH_GUARD_READY(); } catch (eG) { }
     var h = (window.location.hash || '#/home').replace(/^#\/?/, '');
     var parts = h.split('/').filter(Boolean);
     var view = 'home', html = '';
