@@ -592,6 +592,10 @@
     return 0;
   }
   function plate() {
+    /* the page he is looking at is the one in the live cell; during a run a second copy rides
+       inside the moving window, and that copy is not the page his finger is on */
+    var live = document.querySelector('#mvi .mvi-cell.on img');
+    if (live && live.naturalWidth > 200 && live.getBoundingClientRect().width > 40) return live;
     var best = null;
     document.querySelectorAll('#mvi img, img').forEach(function (i) {
       if ((i.src || '').indexOf('mushaf-p') >= 0 && i.naturalWidth > 200) {
@@ -699,6 +703,12 @@
     var wd = words[idx];
     return { s: wd[0], a: wd[1], lastLine: page.lines.indexOf(line) === page.lines.length - 1, atEnd: (frac > 0.93) };
   }
+  window.__mihDbg = function (x, y) {
+    var im = plate(); if (!im) return 'noim';
+    var r = im.getBoundingClientRect();
+    var h = null; try { h = DATA ? hit(im, x, y) : 'nodata'; } catch (e) { h = 'ERR' + e; }
+    return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], h: h, data: !!DATA, on: !!(window.MIH && MIH._abOn), src: (im.src || '').slice(-24), vis: getComputedStyle(im).visibility };
+  };
   function drawDbg(im) {
     var pg = curPage(); var page = DATA && DATA[String(pg)];
     var host = im.parentNode; if (!host) return;
@@ -720,16 +730,20 @@
     var im = plate(); if (!im) return;
     load(function () { drawDbg(im); });
   }
-  document.addEventListener('click', function (e) {
+  window.addEventListener('click', function (e) {
     if (!ON) return;
     var mvi = document.getElementById('mvi');
     if (!mvi || !mvi.contains(e.target)) return;
     var im = plate(); if (!im) return;
     var r = im.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    load(function () {
-      var h = hit(im, e.clientX, e.clientY);
-      if (!h) return;
+    /* decide before anything else sees the tap: on an ayah it is the ayah's tap, not the page's */
+    if (!DATA) { load(function () { }); return; }
+    var h = hit(im, e.clientX, e.clientY);
+    if (!h) return;
+    e.preventDefault(); e.stopPropagation();
+    if (window.MIH && MIH._abOn) { try { MIH.abStop(true); } catch (eR) { } }
+    (function () {
       if (h.atEnd) {
         var m = marks(), id = h.s + ':' + h.a;
         if (m[id]) delete m[id]; else m[id] = 1;
@@ -738,7 +752,7 @@
         return;
       }
       sheet(h);
-    });
+    })();
   }, true);
   window.addEventListener('hashchange', function () { setTimeout(tick, 400); setTimeout(tick, 1100); });
   setTimeout(tick, 1000); setTimeout(tick, 2000);
@@ -776,4 +790,60 @@
     if (mvi && mvi.contains(e.target)) release();
   }, true);
   window.addEventListener('hashchange', function () { if (parked()) release(); });
+})();
+
+/* 10) auto-browse leaves the page and moves into the ☰ menu, beside the mushaf row:
+   one block holds the pace and start/stop. The page keeps no control of its own. */
+(function () {
+  'use strict';
+  function mins() { try { return MIH.abMinutes(); } catch (e) { return 10; } }
+  function arn(n) { try { return MIH.arNum(n); } catch (e) { return String(n); } }
+  function running() { try { return !!MIH.abRunning(); } catch (e) { return false; } }
+  var last = null;
+  function render() {
+    var host = document.getElementById('mih-ab-drawer'); if (!host) return;
+    var on = running(), sig = on + ':' + mins();
+    if (sig === last) return;
+    last = sig;
+    host.innerHTML = '<div class="dr-ab">' +
+      '<div class="dr-ab-h">التصفح التلقائي</div>' +
+      '<div class="dr-ab-step"><button type="button" data-mab="dec" aria-label="أقل">−</button>' +
+      '<span>الجزء في ' + arn(mins()) + ' دقيقة</span>' +
+      '<button type="button" data-mab="inc" aria-label="أكثر">+</button></div>' +
+      '<button type="button" class="dr-ab-go' + (on ? ' on' : '') + '" data-mab="go">' +
+      (on ? '❚❚ إيقاف التصفح' : '▶ ابدأ التصفح') + '</button></div>';
+  }
+  function inject() {
+    var dr = document.getElementById('dr'); if (!dr) return;
+    if (!document.getElementById('mih-ab-drawer')) {
+      var card = document.createElement('div');
+      card.className = 'dr-card'; card.id = 'mih-ab-drawer';
+      var row = null;
+      Array.prototype.forEach.call(dr.querySelectorAll('.dr-row'), function (b) {
+        if (!row && (b.textContent || '').indexOf('المصحف بالصفحات') >= 0) row = b;
+      });
+      if (row && row.parentNode) row.parentNode.insertBefore(card, row.nextSibling);
+      else dr.appendChild(card);
+      last = null;
+    }
+    render();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-action="drawer-open"]') : null;
+    if (!b) return;
+    setTimeout(inject, 50); setTimeout(inject, 300);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-mab]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var a = b.getAttribute('data-mab');
+    try {
+      if (a === 'go') { if (running()) MIH.abStop(); else { MIH.abStart(); try { MIH._abPaused = false; } catch (eP) { } } }
+      else if (a === 'inc') MIH.abSetSpeed(1);
+      else if (a === 'dec') MIH.abSetSpeed(-1);
+    } catch (e0) { }
+    last = null; render();
+  }, true);
+  setInterval(function () { if (document.getElementById('dr')) render(); }, 900);
 })();

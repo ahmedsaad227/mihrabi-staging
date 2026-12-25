@@ -2983,8 +2983,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="f3a91cba">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91cba">
+<script src="data/rub.js"></script><meta name="mih-build" content="f3a91cbb">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f3a91cbb">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3163,17 +3163,17 @@ html[data-theme="dark"] #mvi[data-mode="page"] .mvi-stage::after{background:#D7B
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=f3a91cba" defer></script>
-<script src="improve22.js?v=f3a91cba" defer></script>
-<script src="improve23.js?v=f3a91cba" defer></script>
-<script src="improve25.js?v=f3a91cba" defer></script>
-<script src="improve26.js?v=f3a91cba" defer></script>
-<script src="improve27.js?v=f3a91cba" defer></script>
+<script src="app.js?v=f3a91cbb" defer></script>
+<script src="improve22.js?v=f3a91cbb" defer></script>
+<script src="improve23.js?v=f3a91cbb" defer></script>
+<script src="improve25.js?v=f3a91cbb" defer></script>
+<script src="improve26.js?v=f3a91cbb" defer></script>
+<script src="improve27.js?v=f3a91cbb" defer></script>
 <script>
 
 <script src="data/mushaf-lines.js" defer></script>
 
-<script src="quran-v2/quran-v2.js?v=f3a91cba" defer></script>
+<script src="quran-v2/quran-v2.js?v=f3a91cbb" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3807,10 +3807,10 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=f3a91cba"></script>
+<script src="quran-img.js?v=f3a91cbb"></script>
 <script src="tajweed-engine.js"></script>
 <script src="corrector.js"></script>
-<script src="tajweed-check.js?v=f3a91cba"></script>
+<script src="tajweed-check.js?v=f3a91cbb"></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4193,6 +4193,20 @@ body:not(:has(#mvi[data-mode="page"])) #mih-ab-fab{display:none !important}
 body:has(#mvi[data-mode="page"]) #mih-ab-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 8px) !important}
 body:has(#mvi[data-mode="page"]) #mih-ab-mini{bottom:calc(env(safe-area-inset-bottom,0px) + 16px) !important}
 </style>
+<style id="mih-page-clean">
+/* the page keeps no control of its own: auto-browse lives in the ☰ menu now */
+#mih-ab-fab,#mih-ab-mini,#mih-ab-toggle,#mih-ab-cfg{display:none !important}
+/* a small equal margin left and right, so the first and last word of a line are not flush with the edge */
+#mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img{width:calc(100% - 24px) !important;height:auto !important;max-width:none !important;max-height:none !important}
+/* the auto-browse row inside the drawer */
+.dr-ab{display:flex;flex-direction:column;gap:8px;padding:2px 2px 8px}
+.dr-ab-h{font-size:12.5px;opacity:.8;margin:8px 4px 0}
+.dr-ab-step{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dr-ab-step button{width:34px;height:34px;border-radius:10px;border:1px solid #C9A24A;background:rgba(255,255,255,.06);color:inherit;font-size:17px;line-height:1}
+.dr-ab-step span{font-size:13px;opacity:.85}
+.dr-ab-go{min-height:40px;border-radius:12px;border:1px solid #C9A24A;background:rgba(201,162,74,.16);color:inherit;font:600 14px/1 inherit}
+.dr-ab-go.on{background:rgba(201,162,74,.32)}
+</style>
 <style id="mih-flow-hide-fit">
 /* the page-mode plate must not sit on top of the flow: one of them is the page, the other is not */
 #mvi[data-mode="flow"] .mvi-fit{display:none!important}
@@ -4349,7 +4363,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=f3a91cba',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f3a91cbb',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
