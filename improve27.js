@@ -680,14 +680,14 @@
     var line = null;
     for (var i = 0; i < page.lines.length; i++) {
       var L = page.lines[i];
-      if (py >= L[0] - 10 && py <= L[1] + 10) { line = L; break; }
+      if (py >= L[0] - 4 && py <= L[1] + 4) { line = L; break; }
     }
     /* a tap that is not on a printed line is a tap on paper, ornament or frame: it does nothing */
     if (!line) return null;
     var words = line[4];
     if (!words || !words.length) return null;
     var x0 = line[2], x1 = line[3], w = x1 - x0;
-    if (px < x0 - 10 || px > x1 + 10) return null;
+    if (px < x0 || px > x1) return null;
     var total = 0; words.forEach(function (x) { total += x[2]; });
     var frac = (x1 - px) / w;            /* right to left */
     if (frac < 0) frac = 0; if (frac > 1) frac = 1;
@@ -854,27 +854,4 @@
     });
   }
   noPageButtons(); setInterval(noPageButtons, 700);
-})();
-
-/* 12) one fixed size and place for the printed page: the plate is drawn from its cell width so the
-   text keeps the same margin on every page, the ornament at both sides is cropped to a thin edge,
-   and nothing of a letter or an ayah number is cut (the widest page's text runs 4% to 96%). */
-(function () {
-  'use strict';
-  var MARGIN = 20;      /* 10px of paper on each side of the text */
-  var TEXT = 0.86;      /* the paper inside the ornament, as a share of the plate width */
-  function apply() {
-    if (!/^#\/mushaf/.test(location.hash || '')) return;
-    var im = document.querySelector('#mvi .mvi-cell.on img') || document.querySelector('#mvi .mvi-cell img');
-    if (!im) return;
-    var cell = im.closest('.mvi-cell') || im.parentElement;
-    var cw = cell ? cell.clientWidth : 0;
-    if (!cw) return;
-    var w = Math.round((cw - MARGIN) / TEXT);
-    if (im.style.width !== w + 'px') { im.style.setProperty('width', w + 'px', 'important'); }
-  }
-  setInterval(apply, 700);
-  window.addEventListener('hashchange', function () { setTimeout(apply, 300); setTimeout(apply, 1200); });
-  window.addEventListener('resize', apply);
-  window.addEventListener('orientationchange', function () { setTimeout(apply, 400); });
 })();
