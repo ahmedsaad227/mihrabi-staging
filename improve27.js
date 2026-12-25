@@ -550,20 +550,21 @@
   setInterval(tick, 1200);
 })();
 
-/* 8) the printed page: an ayah menu and a bookmark, from the page's own ayah geometry */
+/* 8) the printed page: tap an ayah for its menu, tap its number for a mark.
+   Line layout comes from the quran.com word-by-word line data, matched page by page
+   against the lines detected in our own plate images; a page whose counts disagree gets no touch. */
 (function () {
   'use strict';
+  var ON = /mihayah=1/.test(location.search);
   var DBG = /mihboxes=1/.test(location.search);
-  var BOX = null, LOADING = false, CAL = null;
+  var DATA = null, LOADING = false;
   function css() {
     if (document.getElementById('mih-ayah-css')) return;
     var st = document.createElement('style'); st.id = 'mih-ayah-css';
     st.textContent =
-      '#mih-hots{position:absolute;inset:0;z-index:6}' +
-      '#mih-hots b{position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;' +
-        (DBG ? 'background:rgba(200,60,60,.18);outline:1px solid rgba(200,60,60,.5)' : 'background:transparent') + '}' +
-      '#mih-hots i{position:absolute;display:block;cursor:pointer;border-radius:50%;' +
-        (DBG ? 'background:rgba(40,120,200,.55)' : 'background:transparent') + '}' +
+      '#mih-dbg{position:absolute;inset:0;z-index:6;pointer-events:none}' +
+      '#mih-dbg b{position:absolute;display:block;background:rgba(200,60,60,.10);outline:1px solid rgba(200,60,60,.35)}' +
+      '#mih-dbg i{position:absolute;display:block;background:rgba(40,120,200,.35)}' +
       '#mih-ayahsheet{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:#122234;color:#fff;border-top:1px solid #C9A24A;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .18s}' +
       '#mih-ayahsheet.on{transform:none}' +
       '#mih-ayahsheet .ah{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid rgba(215,180,122,.2);margin-bottom:8px}' +
@@ -571,25 +572,21 @@
       '#mih-ayahsheet .ah button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px}' +
       '#mih-ayahsheet .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
       '#mih-ayahsheet .ab button{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:600}' +
-      '#mih-ayahsheet .ab button:disabled{opacity:.45}' +
       '#mih-toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1d3a4d;color:#fff;border:1px solid #c9a24a;border-radius:14px;padding:10px 16px;font-size:13.5px;z-index:9999}';
     document.head.appendChild(st);
   }
   function load(cb) {
-    if (BOX) return cb();
-    if (LOADING) return setTimeout(function () { load(cb); }, 300);
+    if (DATA) return cb();
+    if (LOADING) return setTimeout(function () { load(cb); }, 250);
     LOADING = true;
-    Promise.all([
-      fetch('data/mushaf-ayah-boxes.json').then(function (r) { return r.json(); }),
-      fetch('data/mushaf-ayah-calib.json').then(function (r) { return r.json(); }).catch(function () { return { pages: {} }; })
-    ]).then(function (res) {
-      BOX = res[0].pages || {}; CAL = (res[1] && res[1].pages) || {}; LOADING = false; cb();
+    fetch('data/mushaf-lines.json').then(function (r) { return r.json(); }).then(function (j) {
+      DATA = j || {}; LOADING = false; cb();
     }).catch(function () { LOADING = false; });
   }
   function curPage() {
-    try { if (window.MIH && MIH.__mvi && MIH.__mvi.page) return MIH.__mvi.page() | 0; } catch (e) { }
     var m = (location.hash || '').match(/#\/mushaf\/(\d+)/);
     if (m) return parseInt(m[1], 10);
+    try { if (window.MIH && MIH.__mvi && MIH.__mvi.page) return MIH.__mvi.page() | 0; } catch (e) { }
     var im = document.querySelector('img[src*="mushaf-pages"],img[src*="mushaf-plates"]');
     if (im) { var mm = (im.src || '').match(/p\/(\d+)\./); if (mm) return parseInt(mm[1], 10); }
     return 0;
@@ -603,12 +600,14 @@
     });
     return best;
   }
-  function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
   function toast(t) {
     var o = document.getElementById('mih-toast'); if (o) o.remove();
     var d = document.createElement('div'); d.id = 'mih-toast'; d.textContent = t; document.body.appendChild(d);
     setTimeout(function () { if (d.parentNode) d.remove(); }, 2400);
   }
+  function marks() { try { return JSON.parse(localStorage.getItem('mihrabi.ayah.marks.v1') || '{}'); } catch (e) { return {}; } }
+  function saveMarks(m) { try { localStorage.setItem('mihrabi.ayah.marks.v1', JSON.stringify(m)); } catch (e) { } }
+  function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
   function sheet(ay) {
     var s = document.getElementById('mih-ayahsheet');
     if (!s) {
@@ -617,7 +616,7 @@
       s.querySelector('[data-x]').onclick = closeSheet;
       document.body.appendChild(s);
     }
-    s.querySelector('.ah b').textContent = 'الآية ' + ay.a + ' · سورة ' + (ay.s || '');
+    s.querySelector('.ah b').textContent = 'الآية ' + ay.a + ' · سورة ' + ay.s;
     var box = s.querySelector('.ab'); box.innerHTML = '';
     [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['علامة على الآية', 'mark']].forEach(function (b) {
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b[0];
@@ -628,19 +627,15 @@
   }
   function act(kind, ay) {
     if (kind === 'mark') {
-      try {
-        var key = 'mihrabi.ayah.marks.v1';
-        var all = JSON.parse(localStorage.getItem(key) || '{}');
-        var id = ay.s + ':' + ay.a;
-        if (all[id]) delete all[id]; else all[id] = { s: ay.s, a: ay.a, t: Date.now() };
-        localStorage.setItem(key, JSON.stringify(all));
-        toast(all[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
-      } catch (e) { toast('مقدرتش أحفظ العلامة'); }
+      var m = marks(), id = ay.s + ':' + ay.a;
+      if (m[id]) delete m[id]; else m[id] = 1;
+      saveMarks(m);
+      toast(m[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
       closeSheet(); return;
     }
     if (kind === 'audio') {
-      var b = document.querySelector('.mvi-pb2[aria-label*="تشغيل"],.mvi-aplay,.a-p');
       closeSheet();
+      var b = document.querySelector('.mvi-pb,.mvi-aplay,.a-p');
       if (b) { b.click(); toast('بيشغل الصوت'); } else toast('مفيش زرار تشغيل على الصفحة');
       return;
     }
@@ -656,71 +651,86 @@
     closeSheet();
     toast(kind === 'tafsir' ? 'التفسير مش متوفر على الجهاز' : 'معنى الكلمات مش متوفر على الجهاز');
   }
-  function draw() {
-    css();
-    /* off unless asked for: the dataset does not line up with these plates yet */
-    if (!/mihayah=1/.test(location.search)) { var h0 = document.getElementById('mih-hots'); if (h0) h0.remove(); closeSheet(); return; }
-    if (!/^#\/mushaf/.test(location.hash || '')) { var h = document.getElementById('mih-hots'); if (h) h.remove(); closeSheet(); return; }
-    var im = plate(); if (!im) { var h2 = document.getElementById('mih-hots'); if (h2) h2.remove(); return; }
-    var pg = curPage(); if (!pg) return;
-    load(function () {
-      var page = BOX[String(pg)]; if (!page) return;
-      var host = im.parentNode; if (!host) return;
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
-      if (!r.width) return;
-      var c = CAL[String(pg)];
-      var mapX, mapY;
-      if (c) { mapX = function (x) { return offX + (x * c[0] + c[2]) * r.width; }; mapY = function (y) { return offY + (y * c[1] + c[3]) * r.height; }; }
-      else { mapX = function (x) { return offX + (x / 1000) * r.width; }; mapY = function (y) { return offY + (y / 1594) * r.height; }; }
-      var sx = r.width / 1000, sy = r.height / 1594;
-      var box = document.getElementById('mih-hots');
-      if (!box || box.getAttribute('data-p') !== String(pg) || box.parentNode !== host) {
-        if (box && box.parentNode) box.parentNode.removeChild(box);
-        box = document.createElement('div'); box.id = 'mih-hots'; box.setAttribute('data-p', String(pg));
-        page.ayahs.forEach(function (ay) {
-          var b = document.createElement('b');
-          b.setAttribute('data-s', ay.s); b.setAttribute('data-a', ay.a);
-          box.appendChild(b);
-          if (ay.marker) { var i = document.createElement('i'); i.setAttribute('data-s', ay.s); i.setAttribute('data-a', ay.a); box.appendChild(i); }
-        });
-        host.appendChild(box);
-      }
-      var offX = r.left - hr.left, offY = r.top - hr.top;
-      var bs = box.querySelectorAll('b'), is = box.querySelectorAll('i');
-      page.ayahs.forEach(function (ay, k) {
-        var bb = ay.bbox || (ay.bands && ay.bands[0]);
-        if (bb && bs[k]) {
-          var L = mapX(bb[0]), T = mapY(bb[1]);
-          var R = mapX(bb[0] + bb[2]), B = mapY(bb[1] + bb[3]);
-          bs[k].style.cssText = 'left:' + L.toFixed(1) + 'px;top:' + T.toFixed(1) + 'px;width:' + Math.max(6, R - L).toFixed(1) + 'px;height:' + Math.max(6, B - T).toFixed(1) + 'px';
-        }
-        var mk = ay.marker;
-        if (mk && is[k]) is[k].style.cssText = 'left:' + (mapX(mk[0]) - 11).toFixed(1) + 'px;top:' + (mapY(mk[1]) - 11).toFixed(1) + 'px;width:22px;height:22px';
+  function hit(im, cx, cy) {
+    var r = im.getBoundingClientRect();
+    if (!r.width) return null;
+    var pg = curPage(); var page = DATA[String(pg)];
+    if (!page) return null;
+    var px = (cx - r.left) / r.width * page.W;
+    var py = (cy - r.top) / r.height * page.H;
+    var line = null;
+    for (var i = 0; i < page.lines.length; i++) {
+      var L = page.lines[i];
+      if (py >= L[0] - 4 && py <= L[1] + 4) { line = L; break; }
+    }
+    if (!line) {
+      var best = null, bd = 1e9;
+      page.lines.forEach(function (L) {
+        var d = py < L[0] ? L[0] - py : (py > L[1] ? py - L[1] : 0);
+        if (d < bd) { bd = d; best = L; }
       });
+      if (!best || bd > 30) return null;
+      line = best;
+    }
+    var words = line[4];
+    if (!words || !words.length) return null;
+    var x0 = line[2], x1 = line[3], w = x1 - x0;
+    if (px < x0 - 10 || px > x1 + 10) return null;
+    var total = 0; words.forEach(function (x) { total += x[2]; });
+    var frac = (x1 - px) / w;            /* right to left */
+    if (frac < 0) frac = 0; if (frac > 1) frac = 1;
+    var acc = 0, idx = words.length - 1;
+    for (var k = 0; k < words.length; k++) {
+      acc += words[k][2] / total;
+      if (frac <= acc) { idx = k; break; }
+    }
+    var wd = words[idx];
+    return { s: wd[0], a: wd[1], lastLine: page.lines.indexOf(line) === page.lines.length - 1, atEnd: (frac > 0.93) };
+  }
+  function drawDbg(im) {
+    var pg = curPage(); var page = DATA && DATA[String(pg)];
+    var host = im.parentNode; if (!host) return;
+    var old = document.getElementById('mih-dbg'); if (old) old.remove();
+    if (!DBG || !page) return;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
+    var box = document.createElement('div'); box.id = 'mih-dbg';
+    page.lines.forEach(function (L) {
+      var b = document.createElement('b');
+      b.style.cssText = 'left:' + (r.left - hr.left + L[2] / page.W * r.width).toFixed(1) + 'px;top:' + (r.top - hr.top + L[0] / page.H * r.height).toFixed(1) + 'px;width:' + ((L[3] - L[2]) / page.W * r.width).toFixed(1) + 'px;height:' + ((L[1] - L[0]) / page.H * r.height).toFixed(1) + 'px';
+      box.appendChild(b);
     });
+    host.appendChild(box);
+  }
+  function tick() {
+    css();
+    if (!ON || !/^#\/mushaf/.test(location.hash || '')) { var d = document.getElementById('mih-dbg'); if (d) d.remove(); closeSheet(); return; }
+    var im = plate(); if (!im) return;
+    load(function () { drawDbg(im); });
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('#mih-hots b,#mih-hots i') : null;
-    if (!t) return;
-    var s = +t.getAttribute('data-s'), a = +t.getAttribute('data-a');
-    if (t.tagName === 'I') {
-      try {
-        var key = 'mihrabi.ayah.marks.v1';
-        var all = JSON.parse(localStorage.getItem(key) || '{}');
-        var id = s + ':' + a;
-        if (all[id]) delete all[id]; else all[id] = { s: s, a: a, t: Date.now() };
-        localStorage.setItem(key, JSON.stringify(all));
-        toast(all[id] ? ('حفظت علامة على ' + s + ':' + a) : ('أزيلت العلامة من ' + s + ':' + a));
-      } catch (er) { toast('مقدرتش أحفظ العلامة'); }
-      return;
-    }
-    sheet({ s: s, a: a });
+    if (!ON) return;
+    var mvi = document.getElementById('mvi');
+    if (!mvi || !mvi.contains(e.target)) return;
+    var im = plate(); if (!im) return;
+    var r = im.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    load(function () {
+      var h = hit(im, e.clientX, e.clientY);
+      if (!h) return;
+      if (h.atEnd) {
+        var m = marks(), id = h.s + ':' + h.a;
+        if (m[id]) delete m[id]; else m[id] = 1;
+        saveMarks(m);
+        toast(m[id] ? ('حفظت علامة على ' + h.s + ':' + h.a) : ('أزيلت العلامة من ' + h.s + ':' + h.a));
+        return;
+      }
+      sheet(h);
+    });
   }, true);
-  window.addEventListener('hashchange', function () { setTimeout(draw, 400); setTimeout(draw, 1100); });
-  window.addEventListener('resize', function () { setTimeout(draw, 250); });
-  setTimeout(draw, 1000); setTimeout(draw, 2000);
-  setInterval(draw, 1500);
+  window.addEventListener('hashchange', function () { setTimeout(tick, 400); setTimeout(tick, 1100); });
+  setTimeout(tick, 1000); setTimeout(tick, 2000);
+  setInterval(tick, 1500);
 })();
 
 /* 9) auto-browse: a stop leaves the page exactly where it was, and the parked window is released on the next touch */
