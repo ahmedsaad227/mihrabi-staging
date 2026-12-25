@@ -549,3 +549,163 @@
   setTimeout(tick, 900); setTimeout(tick, 1800);
   setInterval(tick, 1200);
 })();
+
+/* 8) the printed page: an ayah menu and a bookmark, from the page's own ayah geometry */
+(function () {
+  'use strict';
+  var DBG = /mihboxes=1/.test(location.search);
+  var BOX = null, LOADING = false;
+  function css() {
+    if (document.getElementById('mih-ayah-css')) return;
+    var st = document.createElement('style'); st.id = 'mih-ayah-css';
+    st.textContent =
+      '#mih-hots{position:absolute;inset:0;z-index:6}' +
+      '#mih-hots b{position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;' +
+        (DBG ? 'background:rgba(200,60,60,.18);outline:1px solid rgba(200,60,60,.5)' : 'background:transparent') + '}' +
+      '#mih-hots i{position:absolute;display:block;cursor:pointer;border-radius:50%;' +
+        (DBG ? 'background:rgba(40,120,200,.55)' : 'background:transparent') + '}' +
+      '#mih-ayahsheet{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:#122234;color:#fff;border-top:1px solid #C9A24A;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .18s}' +
+      '#mih-ayahsheet.on{transform:none}' +
+      '#mih-ayahsheet .ah{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px;border-bottom:1px solid rgba(215,180,122,.2);margin-bottom:8px}' +
+      '#mih-ayahsheet .ah b{font-size:14.5px}' +
+      '#mih-ayahsheet .ah button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px}' +
+      '#mih-ayahsheet .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+      '#mih-ayahsheet .ab button{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:600}' +
+      '#mih-ayahsheet .ab button:disabled{opacity:.45}' +
+      '#mih-toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1d3a4d;color:#fff;border:1px solid #c9a24a;border-radius:14px;padding:10px 16px;font-size:13.5px;z-index:9999}';
+    document.head.appendChild(st);
+  }
+  function load(cb) {
+    if (BOX) return cb();
+    if (LOADING) return setTimeout(function () { load(cb); }, 300);
+    LOADING = true;
+    fetch('data/mushaf-ayah-boxes.json').then(function (r) { return r.json(); }).then(function (j) {
+      BOX = j.pages || {}; LOADING = false; cb();
+    }).catch(function () { LOADING = false; });
+  }
+  function curPage() {
+    try { if (window.MIH && MIH.__mvi && MIH.__mvi.page) return MIH.__mvi.page() | 0; } catch (e) { }
+    var m = (location.hash || '').match(/#\/mushaf\/(\d+)/);
+    if (m) return parseInt(m[1], 10);
+    var im = document.querySelector('img[src*="mushaf-pages"],img[src*="mushaf-plates"]');
+    if (im) { var mm = (im.src || '').match(/p\/(\d+)\./); if (mm) return parseInt(mm[1], 10); }
+    return 0;
+  }
+  function plate() {
+    var best = null;
+    document.querySelectorAll('#mvi img, img').forEach(function (i) {
+      if ((i.src || '').indexOf('mushaf-p') >= 0 && i.naturalWidth > 200) {
+        if (!best || i.getBoundingClientRect().width > best.getBoundingClientRect().width) best = i;
+      }
+    });
+    return best;
+  }
+  function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
+  function toast(t) {
+    var o = document.getElementById('mih-toast'); if (o) o.remove();
+    var d = document.createElement('div'); d.id = 'mih-toast'; d.textContent = t; document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 2400);
+  }
+  function sheet(ay) {
+    var s = document.getElementById('mih-ayahsheet');
+    if (!s) {
+      s = document.createElement('div'); s.id = 'mih-ayahsheet';
+      s.innerHTML = '<div class="ah"><b></b><button type="button" data-x="1">إغلاق</button></div><div class="ab"></div>';
+      s.querySelector('[data-x]').onclick = closeSheet;
+      document.body.appendChild(s);
+    }
+    s.querySelector('.ah b').textContent = 'الآية ' + ay.a + ' · سورة ' + (ay.s || '');
+    var box = s.querySelector('.ab'); box.innerHTML = '';
+    [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['علامة على الآية', 'mark']].forEach(function (b) {
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b[0];
+      btn.onclick = function () { act(b[1], ay); };
+      box.appendChild(btn);
+    });
+    s.classList.add('on');
+  }
+  function act(kind, ay) {
+    if (kind === 'mark') {
+      try {
+        var key = 'mihrabi.ayah.marks.v1';
+        var all = JSON.parse(localStorage.getItem(key) || '{}');
+        var id = ay.s + ':' + ay.a;
+        if (all[id]) delete all[id]; else all[id] = { s: ay.s, a: ay.a, t: Date.now() };
+        localStorage.setItem(key, JSON.stringify(all));
+        toast(all[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
+      } catch (e) { toast('مقدرتش أحفظ العلامة'); }
+      closeSheet(); return;
+    }
+    if (kind === 'audio') {
+      var b = document.querySelector('.mvi-pb2[aria-label*="تشغيل"],.mvi-aplay,.a-p');
+      closeSheet();
+      if (b) { b.click(); toast('بيشغل الصوت'); } else toast('مفيش زرار تشغيل على الصفحة');
+      return;
+    }
+    if (kind === 'share') {
+      closeSheet();
+      var u = location.origin + location.pathname + '#/mushaf/' + curPage();
+      try {
+        if (navigator.share) navigator.share({ title: 'محرابي', text: 'سورة ' + ay.s + ' آية ' + ay.a, url: u });
+        else { navigator.clipboard.writeText(u); toast('اتنسخ رابط الصفحة'); }
+      } catch (e) { toast('مقدرتش أشارك'); }
+      return;
+    }
+    closeSheet();
+    toast(kind === 'tafsir' ? 'التفسير مش متوفر على الجهاز' : 'معنى الكلمات مش متوفر على الجهاز');
+  }
+  function draw() {
+    css();
+    if (!/^#\/mushaf/.test(location.hash || '')) { var h = document.getElementById('mih-hots'); if (h) h.remove(); closeSheet(); return; }
+    var im = plate(); if (!im) { var h2 = document.getElementById('mih-hots'); if (h2) h2.remove(); return; }
+    var pg = curPage(); if (!pg) return;
+    load(function () {
+      var page = BOX[String(pg)]; if (!page) return;
+      var host = im.parentNode; if (!host) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      var hr = host.getBoundingClientRect(), r = im.getBoundingClientRect();
+      if (!r.width) return;
+      var sx = r.width / 1000, sy = r.height / 1594;
+      var box = document.getElementById('mih-hots');
+      if (!box || box.getAttribute('data-p') !== String(pg) || box.parentNode !== host) {
+        if (box && box.parentNode) box.parentNode.removeChild(box);
+        box = document.createElement('div'); box.id = 'mih-hots'; box.setAttribute('data-p', String(pg));
+        page.ayahs.forEach(function (ay) {
+          var b = document.createElement('b');
+          b.setAttribute('data-s', ay.s); b.setAttribute('data-a', ay.a);
+          box.appendChild(b);
+          if (ay.marker) { var i = document.createElement('i'); i.setAttribute('data-s', ay.s); i.setAttribute('data-a', ay.a); box.appendChild(i); }
+        });
+        host.appendChild(box);
+      }
+      var offX = r.left - hr.left, offY = r.top - hr.top;
+      var bs = box.querySelectorAll('b'), is = box.querySelectorAll('i');
+      page.ayahs.forEach(function (ay, k) {
+        var bb = ay.bbox || (ay.bands && ay.bands[0]);
+        if (bb && bs[k]) bs[k].style.cssText = 'left:' + (offX + bb[0] * sx).toFixed(1) + 'px;top:' + (offY + bb[1] * sy).toFixed(1) + 'px;width:' + (bb[2] * sx).toFixed(1) + 'px;height:' + (bb[3] * sy).toFixed(1) + 'px';
+        var mk = ay.marker;
+        if (mk && is[k]) is[k].style.cssText = 'left:' + (offX + mk[0] * sx - 11).toFixed(1) + 'px;top:' + (offY + mk[1] * sy - 11).toFixed(1) + 'px;width:22px;height:22px';
+      });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#mih-hots b,#mih-hots i') : null;
+    if (!t) return;
+    var s = +t.getAttribute('data-s'), a = +t.getAttribute('data-a');
+    if (t.tagName === 'I') {
+      try {
+        var key = 'mihrabi.ayah.marks.v1';
+        var all = JSON.parse(localStorage.getItem(key) || '{}');
+        var id = s + ':' + a;
+        if (all[id]) delete all[id]; else all[id] = { s: s, a: a, t: Date.now() };
+        localStorage.setItem(key, JSON.stringify(all));
+        toast(all[id] ? ('حفظت علامة على ' + s + ':' + a) : ('أزيلت العلامة من ' + s + ':' + a));
+      } catch (er) { toast('مقدرتش أحفظ العلامة'); }
+      return;
+    }
+    sheet({ s: s, a: a });
+  }, true);
+  window.addEventListener('hashchange', function () { setTimeout(draw, 400); setTimeout(draw, 1100); });
+  window.addEventListener('resize', function () { setTimeout(draw, 250); });
+  setTimeout(draw, 1000); setTimeout(draw, 2000);
+  setInterval(draw, 1500);
+})();
