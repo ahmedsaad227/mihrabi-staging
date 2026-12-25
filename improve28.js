@@ -59,7 +59,11 @@
     '#/settings': 1, '#/more': 1, '#/tasbih': 1, '#/tasbih-focus': 1, '#/calendar': 1, '#/mosques': 1,
     '#/audio': 1, '#/mushaf': 1, '#/mushaf-img': 1, '#/mushaf-flow': 1, '#/credits': 1, '#/status': 1,
     '#/videos': 1, '#/sadaqah': 1, '#/wird': 1, '#/dua-journal': 1, '#/weekly': 1, '#/car': 1, '#/plan': 1 };
-  function allowNoText() { return !!NO_TEXT[routeOf(location.hash || '#/home')]; }
+  function allowNoText() {
+    var h = location.hash || '';
+    if (!h || h === '#/' || h === '#' || h === '#/home') return true;   /* the app opens on home */
+    return !!NO_TEXT[routeOf(h)];
+  }
 
   var patched = false;
   function patch() {
