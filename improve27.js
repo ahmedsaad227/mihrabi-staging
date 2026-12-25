@@ -680,17 +680,10 @@
     var line = null;
     for (var i = 0; i < page.lines.length; i++) {
       var L = page.lines[i];
-      if (py >= L[0] - 4 && py <= L[1] + 4) { line = L; break; }
+      if (py >= L[0] - 10 && py <= L[1] + 10) { line = L; break; }
     }
-    if (!line) {
-      var best = null, bd = 1e9;
-      page.lines.forEach(function (L) {
-        var d = py < L[0] ? L[0] - py : (py > L[1] ? py - L[1] : 0);
-        if (d < bd) { bd = d; best = L; }
-      });
-      if (!best || bd > 30) return null;
-      line = best;
-    }
+    /* a tap that is not on a printed line is a tap on paper, ornament or frame: it does nothing */
+    if (!line) return null;
     var words = line[4];
     if (!words || !words.length) return null;
     var x0 = line[2], x1 = line[3], w = x1 - x0;
@@ -704,7 +697,10 @@
       if (frac <= acc) { idx = k; break; }
     }
     var wd = words[idx];
-    return { s: wd[0], a: wd[1], lastLine: page.lines.indexOf(line) === page.lines.length - 1, atEnd: (frac > 0.93) };
+    /* the number of the ayah is printed at the end of its text: a tap on the last tenth of the run,
+       or on the line that closes the ayah, is a tap on the number and it marks the ayah */
+    var nearEnd = (px <= x0 + w * 0.12);
+    return { s: wd[0], a: wd[1], lastLine: page.lines.indexOf(line) === page.lines.length - 1, atEnd: nearEnd };
   }
   window.__mihDbg = function (x, y) {
     var im = plate(); if (!im) return 'noim';
@@ -751,6 +747,7 @@
         var m = marks(), id = h.s + ':' + h.a;
         if (m[id]) delete m[id]; else m[id] = 1;
         saveMarks(m); appMark(h, !!m[id]);
+        try { if (m[id] && window.MIH && MIH.state) { MIH.state.lastRead = { s: h.s, a: h.a }; MIH.save && MIH.save(); } } catch (eLR) { }
         toast(m[id] ? ('حفظت علامة على ' + h.s + ':' + h.a) : ('أزيلت العلامة من ' + h.s + ':' + h.a));
         return;
       }
@@ -849,4 +846,35 @@
     last = null; render();
   }, true);
   setInterval(function () { if (document.getElementById('dr')) render(); }, 900);
+  /* the page carries no control of its own, whatever else tries to bring one back */
+  function noPageButtons() {
+    ['mih-ab-toggle', 'mih-ab-cfg', 'mih-ab-fab', 'mih-ab-mini'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) { try { e.style.setProperty('display', 'none', 'important'); } catch (x) { } }
+    });
+  }
+  noPageButtons(); setInterval(noPageButtons, 700);
+})();
+
+/* 12) one fixed size and place for the printed page: the plate is drawn from its cell width so the
+   text keeps the same margin on every page, the ornament at both sides is cropped to a thin edge,
+   and nothing of a letter or an ayah number is cut (the widest page's text runs 4% to 96%). */
+(function () {
+  'use strict';
+  var MARGIN = 20;      /* 10px of paper on each side of the text */
+  var TEXT = 0.86;      /* the paper inside the ornament, as a share of the plate width */
+  function apply() {
+    if (!/^#\/mushaf/.test(location.hash || '')) return;
+    var im = document.querySelector('#mvi .mvi-cell.on img') || document.querySelector('#mvi .mvi-cell img');
+    if (!im) return;
+    var cell = im.closest('.mvi-cell') || im.parentElement;
+    var cw = cell ? cell.clientWidth : 0;
+    if (!cw) return;
+    var w = Math.round((cw - MARGIN) / TEXT);
+    if (im.style.width !== w + 'px') { im.style.setProperty('width', w + 'px', 'important'); }
+  }
+  setInterval(apply, 700);
+  window.addEventListener('hashchange', function () { setTimeout(apply, 300); setTimeout(apply, 1200); });
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function () { setTimeout(apply, 400); });
 })();
