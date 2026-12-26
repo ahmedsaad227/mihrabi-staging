@@ -401,7 +401,24 @@
     });
     go(p);
   }
+  /* the offline pack warms itself in the background; there is nothing to tap */
+  function warmOffline() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(function (r) {
+      if (r.active) r.active.postMessage({ type: 'warm' });
+    }).catch(function () { });
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type !== 'warm') return;
+      var el = $('warmline');
+      if (!el) return;
+      if (d.complete || d.total <= 1) { el.textContent = 'جاهز للقراءة دون اتصال'; setTimeout(function () { el.remove(); }, 2600); }
+      else if (d.total) el.textContent = 'تنزيل المصحف للقراءة دون اتصال — ' + arNum(Math.round(d.done / d.total * 100)) + '٪';
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(warmOffline, 1200);
   window.MIH2 = { go: go, fit: fit, page: function () { return cur; },
     zoom: function (z) { setZoom(z === undefined ? zoom : z, true); return zoom; },
     night: function (v) { if (v !== undefined) { night = !!v; LS.set('mih2.night', night); applyTheme(); } return night; } };
