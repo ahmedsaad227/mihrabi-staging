@@ -19891,7 +19891,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
     if (!navigator.webdriver && !sessionStorage.getItem('mih.launched')) {
       sessionStorage.setItem('mih.launched', '1');
       var lh = window.location.hash || '';
-      if (lh && !/^#\/(home|share)/.test(lh)) window.location.replace('#/home');
+      if (lh && !/^#\/(home|share|mushaf)/.test(lh)) window.location.replace('#/home');
     }
   } catch (e) { }
   render();
