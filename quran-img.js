@@ -474,7 +474,7 @@
     }
     function paint() {
       try { paintBands(); } catch (ePB) { }
-      if (q('mvi')) setTimeout(autoUI, 0);
+      if (q('mvi')) { setTimeout(autoUI, 0); setTimeout(autoUI, 350); }
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
@@ -2073,7 +2073,7 @@
         case 'zout': zoomStep(1 / 1.15); break;
         case 'zfit': zoomFitPage(); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
-        case 'd-auto': closeDrawer(); autoSet(true); break;
+        case 'd-auto': autoSet(true); closeDrawer(true); setTimeout(autoUI, 400); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
         case 'a-play': autoPlay(); break;
