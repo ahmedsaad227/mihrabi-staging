@@ -421,6 +421,7 @@
         '#mvi .mvi-hjuz,#mvi .mvi-hrub{font-size:13px;color:#7a6a4f!important;white-space:nowrap;min-width:70px;line-height:1.25;direction:rtl}' +
         '#mvi .mvi-hjuz{grid-column:1;text-align:right}#mvi .mvi-hrub{grid-column:3;text-align:left}' +
         '.mvi-band-mid{display:none!important}' +
+        '#mvi .mvi-cell .mvi-page{flex:0 0 auto!important;flex-shrink:0!important;flex-basis:auto!important;max-width:none!important}' +
         '.mvi-star{font-style:normal;font-size:10px;color:#d4b475;line-height:1}' +
         '.mvi-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
         'border:1px solid rgba(212,180,117,.25);border-radius:12px;padding:4px 22px;background:rgba(212,180,117,.06)}' +
@@ -896,11 +897,11 @@
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
       /* one scale only: whatever was stored from the zoom era is dropped here */
-      v.plateZoom = 1; v.zm = 1; v.plateX = 0; v.plateY = 0;
+      v.plateZoom = 1; v.zm = 1;
       /* a page change starts fitted at the top, whatever route brought us here: the zoom
          level is kept, the position does not carry over from the previous page */
-      if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = -1; }
-      v.plateY = -1;
+      if (img.__fitPage !== p) { img.__fitPage = p; }
+      if (v.plateY == null) v.plateY = -1;
       /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
          plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
          all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
@@ -959,10 +960,14 @@
       }
       if (!nw || !nh) { nw = (gi && gi[0]) || img.naturalWidth || 0; nh = (gi && gi[1]) || img.naturalHeight || 0; }
       var box;
+      var bandB = 0;    /* no footer: the page may use the foot of the screen */
       if (nw && nh) {
-        var zf = zoomFactor();
-        var bw = vw * zf, bh = bw * nh / nw;
-        box = { w: bw, h: bh, x: Math.max(0, (bw - vw) / 2), y: Math.max(0, (bh - (vh - reserve)) / 2), min: 1 };
+        /* the page fills the height between the header text and the foot of the screen,
+           keeping its own ratio; it is therefore wider than the screen and pans sideways */
+        var availH0 = vh - reserve - bandB;
+        var bh = availH0, bw = bh * nw / nh;
+        /* never taller than the space between the header and the foot of the screen */
+        box = { w: bw, h: bh, x: Math.max(0, (bw - vw) / 2), y: Math.max(0, (bh - availH0) / 2), min: 1 };
       } else {
         box = pageSize(stage, p, viewScale());
       }
@@ -970,7 +975,6 @@
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      var bandB = 0;    /* no footer: the page may use the foot of the screen */
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
@@ -982,7 +986,7 @@
       var availH = vh - reserve - bandB;
       var cellH = (img.parentElement && img.parentElement.clientHeight) || vh;
       var py = clamp(v.plateY || 0, -1, 1);
-      var wantTop = reserve + (availH - box.h) / 2 * (1 + py);
+      var wantTop = reserve + Math.max(0, (availH - box.h)) / 2 * (1 + py);
       if (wantTop < reserve) wantTop = reserve;
       /* "at the top" means the page's own top edge sits just under the header band, never
          behind it: the band is 56px tall and the page must not start underneath */
@@ -1031,7 +1035,12 @@
     function panBy(dx, dy) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || v.mode !== 'page') return;
-      var box = pageSize(stage, page(), viewScale());
+      /* the pan range is the real overshoot of the drawn page, not a fitted box */
+      var img0 = visiblePlate();
+      var box = {
+        x: img0 ? Math.max(0, (img0.offsetWidth - stage.clientWidth) / 2) : 0,
+        y: img0 ? Math.max(0, (img0.offsetHeight - stage.clientHeight) / 2) : 0
+      };
       if (!box.x && !box.y) return;
       if (box.x) v.plateX = clamp((v.plateX || 0) - dx / box.x, -1, 1);
       if (box.y) v.plateY = clamp((v.plateY || 0) - dy / box.y, -1, 1);
@@ -1655,6 +1664,11 @@
       d.innerHTML =
         '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<div class="mvi-dsec"><h4>' + esc(T('الصفحة', 'This page')) + '</h4>' +
+        '<button data-mvi="aplay"><span>' + esc(T('تشغيل الصوت', 'Play audio')) + '</span><i>\u25B6</i></button>' +
+        '<button data-mvi="bm"><span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</span><i>\u2691</i></button>' +
+        '<button data-mvi="reciter"><span>' + esc(T('القارئ', 'Reciter')) + '</span><i>' + esc(recName()) + '</i></button>' +
+        '</div>' +
         '<div class="mvi-mode">' +
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
@@ -2076,11 +2090,21 @@
         }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
-          /* zoomed in: one finger drags the page, it does not turn it */
-          if (st().mode === 'page' && viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+          /* the page is wider than the screen: a sideways drag pans it, and only an
+             up-or-down drag is left for turning the page */
+          var wide0 = visiblePlate() && visiblePlate().offsetWidth > stage.clientWidth + 1;
+          if (st().mode === 'page' && wide0) {
+            if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
+              moved = true; axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+              if (axis === 'x') closeCard();
+            }
+            if (axis === 'x') {
+              if (e.cancelable) e.preventDefault();
+              panBy(dx, dy);
+              x0 = t2.clientX; y0 = t2.clientY; return;
+            }
             if (e.cancelable) e.preventDefault();
-            panBy(dx, dy);
-            x0 = t2.clientX; y0 = t2.clientY; moved = true; return;
+            return;
           }
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
@@ -2103,7 +2127,10 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
+          var wide1 = visiblePlate() && visiblePlate().offsetWidth > stage.clientWidth + 1;
+          if (st().mode === 'page' && wide1 && axis === 'y' && Math.abs(dy) > 45 && !turning) {
+            turn(dy > 0 ? -1 : 1);
+          } else if (st().mode === 'page' && !wide1 && axis === 'x' && Math.abs(dx) > 45 && !turning) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
           return;
