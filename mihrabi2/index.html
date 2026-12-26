@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<title>مِحرابي ٢ — مصحف</title>
+<meta name="theme-color" content="#122234">
+<style>
+  :root{
+    --paper:#FBF7EE; --ink:#1F2F40; --gold:#B88B48; --gold-soft:#DCC49A;
+    --navy:#122234; --band:#18314A;
+    --pageW:390; --pageH:844;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;height:100dvh}
+  header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;
+    background:var(--navy);color:#F4E9CC;border-bottom:1px solid rgba(215,180,122,.5)}
+  header .t{flex:1 1 auto;text-align:center;font-size:13px;line-height:1.25;font-weight:600}
+  header .t small{display:block;font-weight:400;opacity:.75;font-size:11px;margin-top:2px}
+  header button{appearance:none;border:1px solid rgba(215,180,122,.55);background:transparent;
+    color:#F4E9CC;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:600}
+  header button:disabled{opacity:.35}
+  #stage{flex:1 1 auto;position:relative;overflow:hidden;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+  #pg{position:relative;transform-origin:center center;background:var(--paper);
+    padding:14px 16px;border:1px solid var(--gold);box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold-soft)}
+  #pg .ln{display:flex;white-space:nowrap;direction:rtl;align-items:baseline;
+    font-family:var(--pgfont,serif);line-height:normal}
+  #pg .ln.just{justify-content:space-between}
+  #pg .ln.cent{justify-content:center}
+  #pg .ln .w{cursor:pointer;margin:0 .045em}
+  #pg .hdr{font-family:'QCF4_QBSML',serif}
+  #foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:6px 12px 10px;background:var(--paper)}
+  #foot .num{font-size:12px;color:#6C7A88}
+  #sheet{position:fixed;inset:0;background:rgba(10,20,30,.42);display:none;z-index:50}
+  #sheet.on{display:block}
+  #sheet .box{position:absolute;left:12px;right:12px;bottom:14px;background:var(--navy);
+    color:#F4E9CC;border:1px solid rgba(215,180,122,.5);border-radius:16px;padding:10px;
+    box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  #sheet .ref{font-size:12px;opacity:.8;padding:4px 8px 8px}
+  #sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #sheet .row button{appearance:none;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.04);
+    color:#F4E9CC;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:600}
+  #boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#6C7A88}
+</style>
+</head>
+<body>
+<header>
+  <button id="prev" aria-label="السابق">‹</button>
+  <div class="t"><span id="h1">مِحرابي ٢</span><small id="h2">مصحف المدينة — نص</small></div>
+  <button id="next" aria-label="التالي">›</button>
+</header>
+<div id="stage"><div id="boot">…</div><div id="pg" hidden></div></div>
+<div id="foot"><span class="num" id="num"></span></div>
+<div id="sheet"><div class="box">
+  <div class="ref" id="ref"></div>
+  <div class="row">
+    <button data-a="tafsir">التفسير</button>
+    <button data-a="trans">الترجمة</button>
+    <button data-a="listen">الاستماع</button>
+    <button data-a="book">أضف للمفضلة</button>
+    <button data-a="note">ملاحظة</button>
+    <button data-a="copy">نسخ</button>
+  </div>
+</div></div>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function () {});
+  }
+</script>
+</body>
+</html>

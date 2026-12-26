@@ -1,0 +1,156 @@
+/* مِحرابي ٢ — QCF4 text mushaf.
+   One font per page, words carry their own glyph codes, so the printed line break,
+   the justification and the ayah medallions all come from the data + the font. */
+(function () {
+  'use strict';
+  var TOTAL = 604;
+  var FONT_OF = null;          // page -> font name
+  var cachePages = {}, loadedFonts = {};
+  var cur = 1, sheetVk = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function pad(n) { return ('000' + n).slice(-3); }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
+  /* ---------- fonts ---------- */
+  function ensureFont(name) {
+    if (loadedFonts[name]) return loadedFonts[name];
+    loadedFonts[name] = new Promise(function (res, rej) {
+      var ttf = !!window.MIH2_TTF;
+      var file = name === 'QCF4_QBSML' ? (ttf ? 'QCF4_QBSML.ttf' : 'QCF4_QBSML.woff2') : (name + '_W.' + (ttf ? 'ttf' : 'woff2'));
+      var f = new FontFace(name, 'url(fonts/' + file + ')');
+      f.load().then(function (lf) { document.fonts.add(lf); res(name); }).catch(rej);
+    });
+    return loadedFonts[name];
+  }
+  function fontMap() {
+    if (FONT_OF) return Promise.resolve(FONT_OF);
+    return fetch('font-map.json').then(function (r) { return r.json(); }).then(function (m) { FONT_OF = m; return m; });
+  }
+
+  /* ---------- data ---------- */
+  function pageData(p) {
+    if (cachePages[p]) return Promise.resolve(cachePages[p]);
+    return fetch('pages/' + pad(p) + '.json').then(function (r) { return r.json(); }).then(function (d) { cachePages[p] = d; return d; });
+  }
+
+  /* ---------- render ---------- */
+  function render(d) {
+    var pg = $('pg');
+    var font = d.font || 'QCF4_Hafs_01';
+    var html = '';
+    d.lines.forEach(function (ln) {
+      html += '<div class="ln" data-line="' + ln.line + '">';
+      ln.words.forEach(function (w, wi) {
+        var cls = 'w' + (w.type && w.type !== 'word' ? ' hdr' : '');
+        var attrs = ' data-t="' + (w.type || 'word') + '"';
+        if (w.verse_key) attrs += ' data-vk="' + w.verse_key + '"';
+        if (w.position != null) attrs += ' data-pos="' + w.position + '"';
+        html += '<span class="' + cls + '"' + attrs + '>' + w.char + '</span>';
+      });
+      html += '</div>';
+    });
+    pg.style.setProperty('--pgfont', '"' + font + '"');
+    pg.innerHTML = html;
+    pg.hidden = false;
+    $('boot') && $('boot').remove();
+    fit();
+    paintHead(d);
+  }
+
+  /* the page keeps the printed proportion: size the type from the widest line, then
+     scale the whole page into the stage without cropping or distortion */
+  function fit() {
+    var pg = $('pg'), stage = $('stage');
+    var W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    var targetW = W * 0.92;
+    pg.style.transform = 'none';
+    pg.style.width = 'auto';
+    pg.style.fontSize = '40px';
+    var lns = pg.querySelectorAll('.ln');
+    /* natural width of every line at a reference size */
+    var nat = [], maxNat = 0;
+    for (var i = 0; i < lns.length; i++) {
+      lns[i].classList.remove('just'); lns[i].classList.add('cent');
+      var w = lns[i].scrollWidth;
+      nat.push(w);
+      if (w > maxNat) maxNat = w;
+    }
+    if (!maxNat) return;
+    /* the type size that makes the widest line fill the page width */
+    var inner = targetW - 34;                       // page padding + frame
+    /* the glyph advances carry the letters, not the word gaps: leave room for the printed gaps */
+    var fs = 40 * (inner * 0.87 / maxNat);
+    pg.style.fontSize = fs.toFixed(2) + 'px';
+    pg.style.width = targetW.toFixed(0) + 'px';
+    /* the printed page justifies its full lines and centres the short ones */
+    for (var j = 0; j < lns.length; j++) {
+      var full = nat[j] >= maxNat * 0.88;
+      lns[j].classList.toggle('just', full);
+      lns[j].classList.toggle('cent', !full);
+    }
+    var r = pg.getBoundingClientRect();
+    var s = Math.min(1, (H * 0.97) / Math.max(1, r.height));
+    if (s < 1) pg.style.transform = 'scale(' + s.toFixed(4) + ')';
+  }
+
+  function paintHead(d) {
+    var su = (d.surahs && d.surahs[0]) || null;
+    var names = (d.surahs || []).map(function (s) { return 'سورة ' + (s.name_arabic || s.name); }).join(' · ');
+    $('h1').textContent = names || 'مصحف';
+    $('h2').textContent = 'صفحة ' + arNum(d.page) + ' من ' + arNum(TOTAL);
+    $('num').textContent = arNum(d.page);
+    document.title = 'مِحرابي ٢ — صفحة ' + d.page;
+  }
+
+  /* ---------- navigation ---------- */
+  function go(p) {
+    p = Math.max(1, Math.min(TOTAL, p | 0));
+    cur = p;
+    try { history.replaceState(null, '', '#' + p); } catch (e) { }
+    $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
+    return fontMap().then(function (m) {
+      return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
+    }).then(function () { return pageData(p); }).then(render).catch(function (e) {
+      $('h1').textContent = 'تعذّر تحميل الصفحة';
+      console.error(e);
+    });
+  }
+
+  /* ---------- tap a word -> the ayah ---------- */
+  function onTap(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var w = t.closest('.w');
+    if (!w || !w.getAttribute('data-vk')) return;
+    openSheet(w.getAttribute('data-vk'), w.getAttribute('data-pos'));
+  }
+  function openSheet(vk, pos) {
+    sheetVk = vk;
+    $('ref').textContent = 'الآية ' + vk + (pos ? ' — الكلمة ' + pos : '');
+    $('sheet').classList.add('on');
+  }
+  function closeSheet() { $('sheet').classList.remove('on'); sheetVk = null; }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var p = parseInt((location.hash || '').replace('#', ''), 10) || 1;
+    $('prev').onclick = function () { go(cur - 1); };
+    $('next').onclick = function () { go(cur + 1); };
+    $('pg').addEventListener('click', onTap);
+    $('sheet').addEventListener('click', function (e) {
+      if (e.target.id === 'sheet') return closeSheet();
+      var b = e.target.closest && e.target.closest('button[data-a]');
+      if (b) { closeSheet(); }
+    });
+    window.addEventListener('resize', function () { clearTimeout(boot._t); boot._t = setTimeout(fit, 120); });
+    window.addEventListener('hashchange', function () {
+      var q = parseInt((location.hash || '').replace('#', ''), 10) || 1;
+      if (q !== cur) go(q);
+    });
+    go(p);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.MIH2 = { go: go, fit: fit, page: function () { return cur; } };
+})();
