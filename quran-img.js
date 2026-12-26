@@ -474,7 +474,16 @@
     }
     function paint() {
       try { paintBands(); } catch (ePB) { }
-      if (q('mvi')) { setTimeout(autoUI, 0); setTimeout(autoUI, 350); }
+      if (q('mvi')) {
+        setTimeout(autoUI, 0); setTimeout(autoUI, 350);
+        if (WANT.run) {
+          setTimeout(function () {
+            if (!q('mvi') || !WANT.run) return;
+            if (st().mode !== 'flow') { st().mode = 'flow'; closeCard(); setMode(); }
+            autoApply(); autoUI(); autoArm(); crawlStart();
+          }, 400);
+        }
+      }
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
@@ -1307,7 +1316,10 @@
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
       if (!flow || !stage) return;
-      flow.style.width = Math.round((stage.clientWidth - 8) * (v.zoom || 1)) + 'px';
+      /* no zoom of any kind: the vertical view is always the width of the screen,
+         a leftover zoom factor from an older build must not widen it */
+      if (v.zoom && v.zoom !== 1) { v.zoom = 1; save(); }
+      flow.style.width = Math.round(stage.clientWidth - 8) + 'px';
     }
     function flowSync() {
       var flow = q('mvi-flow'), stage = flowBox();
@@ -2073,15 +2085,37 @@
         case 'zout': zoomStep(1 / 1.15); break;
         case 'zfit': zoomFitPage(); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
-        case 'd-auto': autoSet(true); closeDrawer(true); setTimeout(autoUI, 400); break;
-        case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
-        case 'atog': autoToggleRun(); break;
-        case 'a-play': autoPlay(); break;
-        case 'a-close': autoSet(false); break;
+        case 'd-auto':
+          /* the app already owns a continuous auto-browse (speed, pause, its own bar);
+             the plate reader hands the request over instead of keeping a second one */
+          closeDrawer(true);
+          try {
+            /* the app's auto-browse scrolls the flow column itself, so the reader
+               must be in the vertical view for it to move */
+            if (st().mode !== 'flow') { st().mode = 'flow'; closeCard(); setMode(); save(); }
+            if (window.MIH && MIH.abStart) {
+              if (MIH.abRunning && MIH.abRunning()) MIH.abStop(); else MIH.abStart();
+            }
+          } catch (eA) { }
+          ABOPEN = 1;
+          setTimeout(abBarSync, 250); setTimeout(abBarSync, 900);
+          break;
+        case 'a-minus': if (window.MIH && MIH.abSetSpeed) { MIH.abSetSpeed(-5); abBarSync(); } else autoMin(-1); break;
+        case 'a-plus': if (window.MIH && MIH.abSetSpeed) { MIH.abSetSpeed(5); abBarSync(); } else autoMin(1); break;
+        case 'a-play':
+          if (window.MIH && MIH.abToggle) { MIH.abToggle(); abBarSync(); break; }
+          if (st().autoRun) { WANT.run = 0; autoToggleRun(); } else { WANT.on = 1; WANT.run = 1; autoToggleRun(); }
+          WANT.bar = 1; st().autoBar = 1; wantSave(); save(); autoUI();
+          if (WANT.run) autoArm();
+          break;
+        case 'a-close':
+          WANT.on = 0; WANT.run = 0; WANT.bar = 0; wantSave();
+          try { if (window.MIH && MIH.abStop) MIH.abStop(); } catch (eC) { }
+          autoSet(false); autoUI();
+          var bx0 = q('mvi-auto'); if (bx0) bx0.hidden = true;
+          break;
         case 'a-prev': autoAdvance(-1); break;
         case 'a-next': autoAdvance(1); break;
-        case 'a-minus': autoMin(-1); break;
-        case 'a-plus': autoMin(1); break;
         case 'd-index': sheetIndex(); break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
         case 'd-home': closeDrawer(true); location.hash = '#/home'; break;
@@ -2124,6 +2158,14 @@
       var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
+        /* a tap inside the auto bar belongs to the bar, even though the column paints over it */
+        var barEl = q('mvi-auto');
+        if (barEl && !barEl.hidden) {
+          var br0 = barEl.getBoundingClientRect(), tp0 = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (tp0 && tp0.clientX >= br0.left && tp0.clientX <= br0.right && tp0.clientY >= br0.top && tp0.clientY <= br0.bottom) { x0 = null; return; }
+        }
+
+        if (e.target.closest && e.target.closest('#mvi-dw,#mvi-auto,#mvi-af,#mvi-sheet,#mvi-card,#mvi-veil,#mvi-toast,.mvi-dw,.mvi-auto,.mvi-af,.mvi-sheet,.mvi-card,.mvi-veil')) { x0 = null; return; }
         if (e.touches.length === 2) {
           /* zoom removed: two fingers are ignored, and the browser's own page zoom is blocked */
           x0 = null; pinchAnchor = null; pinch = 0; pinchMid = null;
@@ -2189,6 +2231,14 @@
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#mvi-dw,#mvi-auto,#mvi-af,#mvi-sheet,#mvi-card,#mvi-veil,#mvi-toast,.mvi-dw,.mvi-auto,.mvi-af,.mvi-sheet,.mvi-card,.mvi-veil')) { x0 = null; return; }
+        /* a tap inside the auto bar belongs to the bar, even though the column paints over it */
+        var barEl = q('mvi-auto');
+        if (barEl && !barEl.hidden) {
+          var br0 = barEl.getBoundingClientRect(), tp0 = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (tp0 && tp0.clientX >= br0.left && tp0.clientX <= br0.right && tp0.clientY >= br0.top && tp0.clientY <= br0.bottom) { x0 = null; return; }
+        }
+
         if (e.touches.length) return;
         if (pinch) {
           pinch = 0; pinchMid = null; x0 = null;
@@ -2249,12 +2299,34 @@
        minutes per juz / 20 pages is the pace; the turn itself is the same paper
        turn as a swipe, so nothing new can hitch. */
     var autoT = null;
+    /* the plate keeps its own intent here: a re-render or a reload of the saved
+       state must not silently drop a running auto-browse */
+    /* one live instance only: a re-mount leaves the old instance's timers running,
+       and two instances writing the same state made the bar flicker and stop */
+    var MYTOKEN = {};
+    try { window.__MVI_TOKEN = MYTOKEN; } catch (e) { }
+    function isCurrent() { try { return window.__MVI_TOKEN === MYTOKEN; } catch (e) { return true; } }
+    var WANT = (function () {
+      try { var j = JSON.parse(localStorage.getItem('mihrabi.mvi.auto') || '{}');
+        return { on: +j.on || 0, run: +j.run || 0, bar: +j.bar || 0, min: +j.min || 0 }; } catch (e) { }
+      return { on: 0, run: 0, bar: 0, min: 0 };
+    })();
+    function wantSave() { try { localStorage.setItem('mihrabi.mvi.auto', JSON.stringify(WANT)); } catch (e) { } }
+    function autoApply() {
+      if (!isCurrent()) return;
+      var v = st();
+      v.auto = WANT.on ? 1 : 0; v.autoRun = WANT.run ? 1 : 0; v.autoBar = WANT.bar ? 1 : 0;
+      if (WANT.min) v.autoMin = WANT.min;
+    }
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
     function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
     function autoUI() {
+      if (WANT.on || WANT.run || WANT.bar) autoApply();
       var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
       var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
-      if (bar) bar.hidden = !(on && barOn);
+      if (bar) bar.hidden = !barOn;
+      var pb = bar && bar.querySelector('[data-mvi="a-play"]');
+      if (pb) pb.textContent = run ? '\u23F8' : '\u25B6';
       if (af) af.hidden = !(on && !barOn);
       if (tg) tg.hidden = !run;
       if (lb) lb.textContent = ar(autoMinPer()) + ' ' + T('دقيقة للجزء', 'min / juz');
@@ -2272,7 +2344,9 @@
       if (autoGeo) return;
       autoGeo = setInterval(function () {
         var bar = q('mvi-auto'), af = q('mvi-af');
-        if (!q('mvi') || (!bar || bar.hidden) && (!af || af.hidden)) { clearInterval(autoGeo); autoGeo = null; return; }
+        if (!isCurrent() || !q('mvi') || (!bar || bar.hidden) && (!af || af.hidden)) { clearInterval(autoGeo); autoGeo = null; return; }
+        if (WANT.on || WANT.run || WANT.bar) autoApply();
+        if (WANT.run && !crawlFrame) crawlStart();
         autoPlace();
       }, 400);
     }
@@ -2310,16 +2384,17 @@
     }
     function autoArm() {
       autoStopTimer();
-      if (!st().auto || !st().autoRun) { autoProg(); return; }
+      if (!st().auto || !st().autoRun) { autoProg(); crawlStop(); return; }
       var delay = autoPerPage() * 1000;
       var dbg = window.__MIH_AUTO = window.__MIH_AUTO || { ticks: 0 };
       dbg.delay = delay; dbg.armedAt = Date.now(); dbg.ticks = dbg.ticks || 0;
       autoNextAt = Date.now() + delay;
       autoProg();
       autoTick = setInterval(autoCheck, 1000);
+      if (st().mode === 'flow') crawlStart(); else crawlStop();
     }
     function autoCheck() {
-      if (!st().auto || !st().autoRun || !q('mvi')) { autoStopTimer(); return; }
+      if (!isCurrent() || !st().auto || !st().autoRun || !q('mvi')) { autoStopTimer(); return; }
       var now = Date.now();
       if (now < autoNextAt) return;
       if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
@@ -2356,6 +2431,35 @@
       i.style.transition = 'width ' + autoPerPage() + 's linear';
       i.style.width = '100%';
     }
+    /* continuous vertical crawl: the flow view moves at a steady pace, and the
+       bar's - / + changes the pace while it runs */
+    var crawlFrame = null, crawlLast = 0, crawlPx = 0;
+    function crawlStop() { if (crawlFrame) { cancelAnimationFrame(crawlFrame); crawlFrame = null; } crawlLast = 0; }
+    function crawlSpeed() {
+      var stage = flowBox(); if (!stage) return 0;
+      return (stage.clientHeight * 0.92) / autoPerPage();
+    }
+    function crawlStart() {
+      crawlStop();
+      var stage = flowBox(); if (!stage) return;
+      /* start from the page being read, never from wherever the column was left */
+      var flow = q('mvi-flow'), blk = flow && flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
+      if (blk) {
+        var want = Math.min(blk.offsetTop, Math.max(0, stage.scrollHeight - stage.clientHeight));
+        if (stage.scrollTop > want + 4) stage.scrollTop = want;
+      }
+      crawlPx = crawlSpeed();
+      function step(ts) {
+        if (!isCurrent() || !WANT.on || !WANT.run || !stage.isConnected) { crawlFrame = null; return; }
+        if (!crawlLast) crawlLast = ts;
+        var dt = Math.min(0.25, (ts - crawlLast) / 1000); crawlLast = ts;
+        var max = stage.scrollHeight - stage.clientHeight;
+        if (stage.scrollTop >= max - 0.5) { crawlFrame = null; autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
+        stage.scrollTop = Math.min(max, stage.scrollTop + crawlPx * dt);
+        crawlFrame = requestAnimationFrame(step);
+      }
+      crawlFrame = requestAnimationFrame(step);
+    }
     var autoFlowFrame = null;
     function stopFlowAuto() {
       if (autoFlowFrame==null) return;
@@ -2387,24 +2491,83 @@
       if (p<1 || p>TOTAL) return;
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
-    function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
-    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
+    function autoPause() { WANT.run = 0; st().autoRun=0; autoStopTimer(); crawlStop(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
+    function autoPlay() { WANT.on = 1; WANT.run = 1; var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
+    /* the plate's small bar is the app auto-browse's control surface: speed, pause, stop */
+    var ABT = null, ABOPEN = 0;
+    function abRun() { try { return !!(window.MIH && MIH.abRunning && MIH.abRunning()); } catch (e) { return false; } }
+    /* the bar lives inside the page, not the drawer, so its taps are taken at the
+       document in the capture phase: the reader's own page handlers never see them */
+    try {
+      if (!window.__MVI_BAR_BOUND) {
+        window.__MVI_BAR_BOUND = 1;
+        document.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('#mvi-auto [data-mvi]') : null;
+          if (!b) return;
+          var k = b.getAttribute('data-mvi');
+          try {
+            if (k === 'a-plus' && window.MIH && MIH.abSetSpeed) MIH.abSetSpeed(5);
+            else if (k === 'a-minus' && window.MIH && MIH.abSetSpeed) MIH.abSetSpeed(-5);
+            else if (k === 'a-play' && window.MIH && MIH.abToggle) MIH.abToggle();
+            else if (k === 'a-close') { ABOPEN = 0; if (window.MIH && MIH.abStop) MIH.abStop(); }
+          } catch (x) { }
+          try { abBarSync(); } catch (x2) { }
+          e.stopPropagation(); e.preventDefault();
+        }, true);
+      }
+    } catch (eB) { }
+    function abBarSync() {
+      var bar = q('mvi-auto'); if (!bar) return;
+      var run = abRun();
+      if (run && st().mode !== 'flow') {
+        st().mode = 'flow';
+        var rt = q('mvi'); if (rt) rt.setAttribute('data-mode', 'flow');
+        try { ensureFlow(); } catch (e0) { }
+      }
+      bar.hidden = !(run || ABOPEN);
+      /* the flow column is painted later in the DOM, so the bar must be lifted above it
+         or the page swallows its taps */
+      try {
+        /* it lives outside #mvi, so it carries its own look */
+        ['display:flex', 'gap:6px', 'align-items:center', 'justify-content:center',
+         'padding:6px 10px', 'border-radius:999px', 'background:#122234', 'color:#F3E4C6',
+         'box-shadow:0 6px 18px rgba(0,0,0,.28)', 'left:9px', 'right:9px', 'width:auto',
+         'min-height:42px', 'box-sizing:border-box'].forEach(function (d) {
+          var i = d.indexOf(':');
+          bar.style.setProperty(d.slice(0, i), d.slice(i + 1), 'important');
+        });
+        bar.style.setProperty('z-index', '2147482400', 'important');
+        bar.style.setProperty('position', 'fixed', 'important');
+        /* outside the reader entirely: the page column paints over anything inside it,
+           and the app's own page-tap handler would otherwise pause the run */
+        if (bar.parentElement !== document.body) document.body.appendChild(bar);
+      } catch (eZ) { }
+      var lb = q('mvi-albl');
+      if (lb && window.MIH && MIH.abMinutes) lb.textContent = ar(MIH.abMinutes()) + ' ' + T('دقيقة للجزء', 'min / juz');
+      var pb = bar.querySelector('[data-mvi="a-play"]');
+      if (pb) pb.textContent = run ? '\u23F8' : '\u25B6';
+      if (run) { try { autoPlace(); } catch (e1) { } if (!ABT) ABT = setInterval(abBarSync, 500); }
+      else if (ABT) { clearInterval(ABT); ABT = null; }
+    }
     function autoSet(on) {
       var v = st();
+      if (on) { WANT.on = 1; WANT.run = 1; } else { WANT.on = 0; WANT.run = 0; WANT.bar = 0; }
       v.auto = !!on;
       v.autoRun = on ? 1 : 0;
       keepAwake(!!on);
       autoStopTimer();
       stopFlowAuto();
       v.autoBar = on ? 1 : 0;
+      if (!on) crawlStop();
+      wantSave();
       if (!on && autoT) { clearTimeout(autoT); autoT = null; }
       save();
       if (on) { closeCard(); autoArm(); } else { closeCard(); }
       paint(); drawDrawer(); autoUI(); setTimeout(autoUI, 300);
     }
     function autoMin(d) {
-      var v = st(); v.autoMin = Math.min(50, Math.max(10, autoMinPer() + d)); save();
+      var v = st(); v.autoMin = Math.min(50, Math.max(10, autoMinPer() + d)); WANT.min = v.autoMin; wantSave(); save();
       if (v.autoRun) autoArm();
       autoUI();
     }
