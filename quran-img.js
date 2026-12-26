@@ -21,6 +21,28 @@
   }
 
   function start(MIH) {
+    /* every plate carries a different margin: these are each page's own text block, measured
+       from the drawn page, so the fit can put line one under the header on every page */
+    var INK = {}, INK_S = 0;
+    (function () {
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', 'data/page-ink.json', true);
+        x.onload = function () {
+          try { INK = JSON.parse(x.responseText) || {}; } catch (e) { INK = {}; }
+          try {
+            var hs = [];
+            Object.keys(INK).forEach(function (k) { var v = INK[k]; if (v && v[3] > v[1]) hs.push(v[3] - v[1]); });
+            hs.sort(function (a, b) { return a - b; });
+            INK_S = hs.length ? hs[Math.floor(hs.length / 2)] : 0;
+          } catch (eM) { }
+          try { if (typeof applyZoom === 'function') applyZoom(); } catch (e2) { }
+          try { if (typeof fitImg === 'function') { fitImg(q('mvi-img'), page()); fitImg(q('mvi-img2'), page()); } } catch (e3) { }
+        };
+        x.send();
+      } catch (e) { }
+    })();
+
     /* the vector pages live in the plates mirror; the APK build substitutes this for the bundled copy */
     var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
@@ -422,6 +444,7 @@
         '#mvi .mvi-hjuz{grid-column:1;text-align:right}#mvi .mvi-hrub{grid-column:3;text-align:left}' +
         '.mvi-band-mid{display:none!important}' +
         '#mvi .mvi-cell .mvi-page{flex:0 0 auto!important;flex-shrink:0!important;flex-basis:auto!important;max-width:none!important}' +
+        '#mvi-stage,#mvi-img{touch-action:none!important;-ms-touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}' +
         '.mvi-star{font-style:normal;font-size:10px;color:#d4b475;line-height:1}' +
         '.mvi-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
         'border:1px solid rgba(212,180,117,.25);border-radius:12px;padding:4px 22px;background:rgba(212,180,117,.06)}' +
@@ -965,7 +988,19 @@
         /* the page fills the height between the header text and the foot of the screen,
            keeping its own ratio; it is therefore wider than the screen and pans sideways */
         var availH0 = vh - reserve - bandB;
+        var ink = INK && INK[String(p)];
         var bh = availH0, bw = bh * nw / nh;
+        if (false && ink && ink[3] > ink[1] && INK_S) {
+          /* one scale for the whole book, taken from the median text block, so the page he
+             lands on is exactly the size of the page he left; only a page whose text would
+             not fit at that scale gets its own */
+          var sMed = availH0 / (INK_S * nh);
+          var sInk = availH0 / Math.max(0.25, (ink[3] - ink[1])) / nh;
+          var sUse = sMed;
+          var sCap = (1.9 * vw) / nw;
+          if (sUse > sCap) sUse = sCap;
+          bw = nw * sUse; bh = nh * sUse;
+        }
         /* never taller than the space between the header and the foot of the screen */
         box = { w: bw, h: bh, x: Math.max(0, (bw - vw) / 2), y: Math.max(0, (bh - availH0) / 2), min: 1 };
       } else {
@@ -978,7 +1013,11 @@
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
-      img.style.marginLeft = Math.round((vw - box.w) * clamp(v.plateX || 0, -1, 1)) + 'px';
+      var ink2 = null;
+      var inkCx = ink2 ? (ink2[0] + ink2[2]) / 2 : 0.5;
+      var baseLeft = ink2 ? (vw / 2 - inkCx * box.w) : ((vw - box.w) / 2);
+      var staticLeft = (vw - box.w) / 2;
+      img.style.marginLeft = Math.round(2 * (baseLeft - staticLeft) + (vw - box.w) * clamp(v.plateX || 0, -1, 1)) + 'px';
       /* the vertical position is written as `top` on the relatively positioned page: a
          margin here was being absorbed differently from the horizontal one, which left the
          zoomed page 245px higher than its own margin said */
@@ -986,11 +1025,11 @@
       var availH = vh - reserve - bandB;
       var cellH = (img.parentElement && img.parentElement.clientHeight) || vh;
       var py = clamp(v.plateY || 0, -1, 1);
-      var wantTop = reserve + Math.max(0, (availH - box.h)) / 2 * (1 + py);
+      var wantTop = ink2 ? (reserve - ink2[1] * box.h) : (reserve + Math.max(0, (availH - box.h)) / 2 * (1 + py));
       if (wantTop < reserve) wantTop = reserve;
       /* "at the top" means the page's own top edge sits just under the header band, never
          behind it: the band is 56px tall and the page must not start underneath */
-      if (py < -0.5) {
+      if (!ink2 && py < -0.5) {
         var tb = q('mvi-band-t'), tbh = (tb && tb.offsetHeight) || 0;
         if (tbh && wantTop < tbh + 2) wantTop = tbh + 2;
       }
@@ -1694,9 +1733,7 @@
         '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
         '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
         '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
-        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>';
+        '';
       dressRows(d);
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
@@ -1991,6 +2028,7 @@
         case 'reciter': sheetAudio(); break;
         case 'pset': sheetAudio(); break;
         case 'aplay':
+          try { if (q('mvi') && q('mvi').__dw) closeDrawer(); } catch (eDWC) { }
           var pl = MIH.ayahPlaying && MIH.ayahPlaying();
           if (pl) { MIH.pauseAyah(); setTimeout(paint, 60); } else playPage();
           break;
@@ -2094,7 +2132,7 @@
              up-or-down drag is left for turning the page */
           var wide0 = visiblePlate() && visiblePlate().offsetWidth > stage.clientWidth + 1;
           if (st().mode === 'page' && wide0) {
-            if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
+            if (!axis && Math.max(Math.abs(dx), Math.abs(dy)) > 14) {
               moved = true; axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
               if (axis === 'x') closeCard();
             }
@@ -2136,31 +2174,7 @@
           return;
         }
         if (interruptedFlow) return;
-        /* double tap anywhere on the page: back to the whole framed page from any zoom */
-        var nowT = Date.now();
-        if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
-          if (nowT - (stage.__lastTap || 0) < 320) {
-            stage.__lastTap = 0;
-            clearTimeout(stage.__tapOpen);
-            var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
-            applyZoom(); paintMarks();
-            return;
-          }
-          stage.__lastTap = nowT;
-        } else if (nowT - (stage.__lastTap || 0) < 320) {
-          /* double tap on the fitted page: zoom in where he put his finger, so the line he wants
-             to read fills the screen; a second double tap brings the whole page back */
-          stage.__lastTap = 0;
-          clearTimeout(stage.__tapOpen);
-          var vv2 = st(); vv2.plateZoom = 2.2;
-          var rr2 = stage.getBoundingClientRect();
-          vv2.plateX = clamp(((t.clientX - rr2.left) / Math.max(1, rr2.width)) * 2 - 1, -1, 1);
-          vv2.plateY = clamp(((t.clientY - rr2.top) / Math.max(1, rr2.height)) * 2 - 1, -1, 1);
-          save(); applyZoom(); paintMarks();
-          return;
-        } else {
-          stage.__lastTap = nowT;
-        }
+        /* double tap does nothing: the page is a fixed size, no zoom anywhere */
         if (st().auto) { autoToggleRun(); return; }
         var h = null;
         try {
