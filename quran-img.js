@@ -827,7 +827,10 @@
           finished=true; from.classList.remove('on'); curCell=1-old; turning=false;
           moving.forEach(function (a) { a.cancel(); }); moving=[];
           to.style.transform=''; from.style.transform='';
-          setPage(p); paintChromeOnly();
+          setPage(p);
+          /* the new page takes the pan reset with it: refit the plate that is now in front */
+          try { fitImg(visiblePlate(), p); } catch (eRF) { }
+          paintChromeOnly();
           if (window.requestIdleCallback) requestIdleCallback(warmAround,{timeout:300}); else setTimeout(warmAround,30);
         }
         if (to.animate) {
@@ -952,7 +955,9 @@
       img.style.setProperty('max-height', 'none', 'important');
       var bandB = 60;   /* the bottom band's height: the page never sits under it */
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
-      img.style.marginLeft = Math.round(freeW / 2 - box.x * clamp(v.plateX || 0, -1, 1)) + 'px';
+      /* the page is a centred flex item, so a margin counts twice: half of it lands on each
+         side. The pan is written as the margin that produces the wanted left edge. */
+      img.style.marginLeft = Math.round((vw - box.w) * clamp(v.plateX || 0, -1, 1)) + 'px';
       img.style.marginTop = Math.round(reserve + freeH / 2 - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
       img.style.transform = 'none';
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
