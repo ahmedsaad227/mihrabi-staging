@@ -52,7 +52,7 @@
       p = Math.max(1, Math.min(TOTAL, p));
       st().page = p; S.mushafImgPage = p;
       /* a new page opens fitted: the zoom level is kept, the position starts at its top */
-      var v = st(); v.plateX = 0; v.plateY = 0;
+      var v = st(); v.plateX = 0; v.plateY = -1;
       save();
     }
 
@@ -888,7 +888,7 @@
       if (!stage || !img || v.mode !== 'page' || !p) return;
       /* a page change starts fitted at the top, whatever route brought us here: the zoom
          level is kept, the position does not carry over from the previous page */
-      if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = 0; }
+      if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = -1; }
       /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
          plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
          all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
@@ -958,7 +958,22 @@
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
       img.style.marginLeft = Math.round((vw - box.w) * clamp(v.plateX || 0, -1, 1)) + 'px';
-      img.style.marginTop = Math.round(reserve + freeH / 2 - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
+      /* the vertical position is written as `top` on the relatively positioned page: a
+         margin here was being absorbed differently from the horizontal one, which left the
+         zoomed page 245px higher than its own margin said */
+      img.style.marginTop = '0px';
+      var availH = vh - reserve - bandB;
+      var cellH = (img.parentElement && img.parentElement.clientHeight) || vh;
+      var py = clamp(v.plateY || 0, -1, 1);
+      var wantTop = reserve + (availH - box.h) / 2 * (1 + py);
+      /* "at the top" means the page's own top edge sits just under the header band, never
+         behind it: the band is 56px tall and the page must not start underneath */
+      if (py < -0.5) {
+        var tb = q('mvi-band-t'), tbh = (tb && tb.offsetHeight) || 0;
+        if (tbh && wantTop < tbh + 2) wantTop = tbh + 2;
+      }
+      var staticTop = (cellH - box.h) / 2;
+      img.style.top = Math.round(wantTop - staticTop) + 'px';
       img.style.transform = 'none';
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
          painted the page's own paper, never white */
