@@ -354,10 +354,10 @@
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
         '<div class="mvi-band mvi-band-t" id="mvi-band-t">' +
-        '<button class="mvi-pill" data-mvi="menu"><span>\u2630</span>' + esc(T('المصحف', 'Mushaf')) + '</button>' +
-        '<div class="mvi-band-mid"><i class="mvi-star">\u2726</i><span class="mvi-badge"><b id="mvi-band-sura"></b><span id="mvi-band-juz"></span></span><i class="mvi-star">\u2726</i></div>' +
-        '<button class="mvi-pill" data-mvi="menu"><span>\u2699</span>' + esc(T('الإعدادات', 'Settings')) + '</button>' +
-        '<i class="mvi-prog" id="mvi-prog"></i>' +
+        '<button class="mvi-menu" data-mvi="menu" aria-label="' + esc(T('القائمة', 'Menu')) + '"><i>\u2630</i></button>' +
+        '<span class="mvi-hjuz" id="mvi-band-juz"></span>' +
+        '<b class="mvi-hsura" id="mvi-band-sura"></b>' +
+        '<span class="mvi-hrub" id="mvi-band-rub"></span>' +
         '</div>' +
         '<div class="mvi-band mvi-band-b" id="mvi-band-b">' +
         '<button class="mvi-bb" data-mvi="stepf"><i>\u2039</i><span>' + esc(T('التالي', 'Next')) + '</span></button>' +
@@ -412,13 +412,19 @@
       st0.textContent = '#mvi[data-mode="page"] .mvi-top,#mvi[data-mode="page"] .mvi-bars{display:none!important}' +
         '.mvi-band{position:fixed;left:0;right:0;z-index:9003;display:flex;align-items:center;' +
         'background:#0d1d2d!important;color:#f3f0e6!important;font-family:inherit;border-color:rgba(212,180,117,.25)!important;border-style:solid}' +
-        '.mvi-band-t{top:0;height:60px;min-height:60px;border-width:0 0 1px 0;flex-direction:row-reverse;justify-content:space-between;padding:0 10px;' +
-        'box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
-        '.mvi-band-b{bottom:0;height:64px;min-height:64px;border-width:1px 0 0 0;justify-content:space-between;padding:0 8px;gap:0}' +
+        '#mvi .mvi-band-t{top:0;height:52px;min-height:52px;border:0!important;background:transparent!important;box-shadow:none!important;' +
+        'justify-content:space-between;align-items:center;padding:4px 10px;color:#1d3a55!important}' +
+        '.mvi-band-b{bottom:0;height:50px;min-height:50px;border-width:1px 0 0 0;justify-content:space-between;padding:0 6px;gap:0}' +
         '.mvi-pill{display:flex;align-items:center;gap:6px;background:transparent!important;border:0;color:#f3f0e6!important;' +
         'font-family:inherit;font-size:13px;padding:4px 2px;white-space:nowrap}' +
         '.mvi-pill span{font-size:15px;color:#d4b475}' +
-        '.mvi-band-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:0!important;padding:0}' +
+        '#mvi .mvi-menu{background:transparent!important;border:0;color:#1d3a55!important;font-size:17px;line-height:1;padding:4px 6px;display:flex;align-items:center}' +
+        '#mvi .mvi-menu i{font-style:normal;color:#1d3a55!important}' +
+        '.mvi-menu:active i{color:#b88b48}' +
+        '#mvi .mvi-hsura{flex:1;text-align:center;font-size:19px;font-weight:700;color:#1d3a55!important;line-height:1.2;white-space:nowrap}' +
+        '#mvi .mvi-hjuz,#mvi .mvi-hrub{font-size:12.5px;color:#7a6a4f!important;white-space:nowrap;min-width:62px}' +
+        '.mvi-hjuz{text-align:right}.mvi-hrub{text-align:left}' +
+        '.mvi-band-mid{display:none!important}' +
         '.mvi-star{font-style:normal;font-size:10px;color:#d4b475;line-height:1}' +
         '.mvi-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
         'border:1px solid rgba(212,180,117,.25);border-radius:12px;padding:4px 22px;background:rgba(212,180,117,.06)}' +
@@ -428,13 +434,13 @@
         '.mvi-prog{position:absolute;right:0;bottom:0;height:2px;width:0;background:#d4b475;display:block}' +
         '.mvi-bb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
         'background:transparent!important;border:0;color:#a6b2c0!important;font-family:inherit;padding:2px 0;white-space:nowrap}' +
-        '.mvi-bb i{font-style:normal;font-size:20px;line-height:1;color:#a6b2c0}' +
-        '.mvi-bb span{font-size:11px;line-height:1.1;color:#a6b2c0}' +
+        '.mvi-bb i{font-style:normal;font-size:16px;line-height:1;color:#a6b2c0}' +
+        '.mvi-bb span{font-size:9.5px;line-height:1.05;color:#a6b2c0}' +
         '.mvi-bb:active,.mvi-bb:active i,.mvi-bb:active span{color:#e2c58a!important}' +
         '.mvi-slot{flex:1 1 0;min-width:0}' +
-        '.mvi-bb-play{position:absolute;left:50%;margin-left:-27px;top:-24px;width:54px;height:54px;border-radius:50%;' +
+        '.mvi-bb-play{position:absolute;left:50%;margin-left:-21px;top:-17px;width:42px;height:42px;border-radius:50%;' +
         'background:linear-gradient(180deg,#e2c58a,#d4b475)!important;color:#0d1d2d!important;border:3px solid #0d1d2d;' +
-        'display:grid;place-items:center;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:2}' +
+        'display:grid;place-items:center;font-size:16px;box-shadow:0 3px 9px rgba(0,0,0,.38);z-index:2}' +
         'html[data-theme="dark"] .mvi-band{background:#0d1d2d!important}' +
         'html[data-theme="light"] .mvi-zc{background:rgba(255,255,255,.88);border-color:rgba(160,130,70,.55)}' +
         'html[data-theme="light"] .mvi-zc button{color:#22301F}';
@@ -457,18 +463,29 @@
       var su = q('mvi-sura'), sub = q('mvi-sub');
       /* the app's own stylesheet repaints these boxes, so the band colours are set inline
          with priority: the reference is navy with gold rules and cream lettering */
-      ['mvi-band-t','mvi-band-b'].forEach(function (id) {
-        var el = q(id); if (!el) return;
-        el.style.setProperty('background','linear-gradient(180deg,#0E2A44,#0A1F33)','important');
-        el.style.setProperty('color','#F3E7CF','important');
-        el.style.setProperty('border-color','rgba(215,180,122,.8)','important');
-        Array.prototype.forEach.call(el.querySelectorAll('button,span,b'),function(c){
+      /* the header is plain text on the page's own paper, the footer is the only coloured
+         band left, so only the footer gets the navy treatment here */
+      (function () {
+        var el = q('mvi-band-b'); if (!el) return;
+        el.style.setProperty('background','#0d1d2d','important');
+        el.style.setProperty('color','#a6b2c0','important');
+        el.style.setProperty('border-color','rgba(212,180,117,.25)','important');
+        Array.prototype.forEach.call(el.querySelectorAll('button,span,b,i'),function(c){
           c.style.setProperty('background','transparent','important');
-          c.style.setProperty('color','#F3E7CF','important');
-          c.style.setProperty('border-color','rgba(215,180,122,.55)','important');});
-        var play=el.querySelector('.mvi-bb-play');
-        if(play){play.style.setProperty('background','#D7B47A','important');play.style.setProperty('color','#12241E','important');}
-      });
+          c.style.setProperty('border-color','rgba(212,180,117,.25)','important');
+        });
+        var play = el.querySelector('.mvi-bb-play');
+        if (play) {
+          play.style.setProperty('background','linear-gradient(180deg,#e2c58a,#d4b475)','important');
+          play.style.setProperty('color','#0d1d2d','important');
+        }
+        var t = q('mvi-band-t');
+        if (t) {
+          t.style.setProperty('background','transparent','important');
+          t.style.setProperty('border','0','important');
+          t.style.setProperty('box-shadow','none','important');
+        }
+      })();
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
       var bm = q('mvi-bm');
@@ -948,7 +965,7 @@
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      var bandB = 90;   /* footer 64 plus the 26 the play button is raised above it */
+      var bandB = 68;   /* footer 50 plus the 18 the play button is raised above it */
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
@@ -1072,6 +1089,12 @@
       if (!sn) sn = inf.s;
       if (su) su.textContent = T('سورة ', 'Surah ') + (surahName(sn) || '');
       if (jz) jz.textContent = T('الجزء ', 'Juz ') + ar(inf.j);
+      var rb = q('mvi-band-rub');
+      if (rb) {
+        var hz = 0;
+        try { hz = readHizbOf(inf.s, inf.a); } catch (eHz) { }
+        rb.textContent = hz ? T('الحزب ', 'Hizb ') + ar(hz) : '';
+      }
       hugBands();
     }
     window.__zv = function () { var v = st(); return JSON.stringify({ zm: v.zm, pz: v.plateZoom, px: v.plateX, py: v.plateY }); };
