@@ -49,15 +49,38 @@
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 
   /* ---------- fonts ---------- */
-  function ensureFont(name) {
-    if (loadedFonts[name]) return loadedFonts[name];
-    loadedFonts[name] = new Promise(function (res, rej) {
-      var ttf = !!window.MIH2_TTF;
-      var file = name === 'QCF4_QBSML' ? (ttf ? 'QCF4_QBSML.ttf' : 'QCF4_QBSML.woff2') : (name + '_W.' + (ttf ? 'ttf' : 'woff2'));
-      var f = new FontFace(name, 'url(fonts/' + file + ')');
-      f.load().then(function (lf) { document.fonts.add(lf); res(name); }).catch(rej);
+  /* A page font is fetched until it really loads. The words are never painted before it
+     arrives: a box on screen is worse than a wait, so a failed font shows a retry instead. */
+  function ensureFont(name, force) {
+    if (loadedFonts[name] && !force) return loadedFonts[name];
+    var ttf = !!window.MIH2_TTF;
+    var file = name === 'QCF4_QBSML' ? (ttf ? 'QCF4_QBSML.ttf' : 'QCF4_QBSML.woff2') : (name + '_W.' + (ttf ? 'ttf' : 'woff2'));
+    var p = new Promise(function (res, rej) {
+      var attempt = 0;
+      (function tryLoad() {
+        var url = 'fonts/' + file + (attempt ? '?r=' + attempt + '-' + Date.now() : '');
+        var f = new FontFace(name, 'url(' + url + ')', { display: 'block' });
+        f.load().then(function (lf) { document.fonts.add(lf); res(name); }, function (e) {
+          attempt++;
+          if (attempt <= 2) setTimeout(tryLoad, 500 * attempt); else rej(e);
+        });
+      })();
     });
-    return loadedFonts[name];
+    loadedFonts[name] = p;
+    p.catch(function () { if (loadedFonts[name] === p) delete loadedFonts[name]; });
+    return p;
+  }
+  var preloaded = {};
+  function preloadFont(name) {
+    if (!name || preloaded[name] || window.MIH2_TTF) return;
+    preloaded[name] = 1;
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2';
+    l.crossOrigin = 'anonymous'; l.href = 'fonts/' + name + '_W.woff2';
+    document.head.appendChild(l);
+  }
+  function fontReady(name) {
+    try { return document.fonts.check('16px "' + name + '"'); } catch (e) { return false; }
   }
   function fontMap() {
     if (FONT_OF) return Promise.resolve(FONT_OF);
@@ -102,6 +125,7 @@
     CUR = d;
     var pg = $('pg');
     var font = d.font || 'QCF4_Hafs_01';
+    if (!fontReady(font)) { waitFont(font, d); return; }
     var html = '';
     d.lines.forEach(function (ln) {
       html += '<div class="ln" data-line="' + ln.line + '">';
@@ -130,6 +154,28 @@
     $('boot') && $('boot').remove();
     fit();
     paintHead(d);
+  }
+
+  /* the page's own font is not here yet: hold the words back and offer a retry */
+  function waitFont(font, d) {
+    var pg = $('pg');
+    pg.hidden = false;
+    pg.style.transform = 'none';
+    pg.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;' +
+      'align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;' +
+      'font-size:15px;color:inherit;text-align:center;padding:24px">' +
+      '<div style="opacity:.8">جارٍ تحميل خط الصفحة…</div>' +
+      '<button id="fretry" style="font:inherit;padding:9px 18px;border-radius:12px;' +
+      'border:1px solid currentColor;background:transparent;color:inherit;display:none">إعادة المحاولة</button>' +
+      '</div>';
+    var btn = document.getElementById('fretry');
+    var t = setTimeout(function () { if (btn) btn.style.display = 'inline-block'; }, 7000);
+    if (btn) btn.onclick = function () {
+      btn.style.display = 'none';
+      ensureFont(font, true).then(function () { go(d.page); }).catch(function () { btn.style.display = 'inline-block'; });
+    };
+    ensureFont(font).then(function () { clearTimeout(t); go(d.page); })
+      .catch(function () { clearTimeout(t); if (btn) btn.style.display = 'inline-block'; });
   }
 
   /* the page keeps the printed proportion: size the type from the widest line, then
@@ -220,11 +266,13 @@
     try { history.replaceState(null, '', '#' + p); } catch (e) { }
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
-      return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
+      var f = m[String(p)] || 'QCF4_Hafs_01';
+      preloadFont(f);
+      return ensureFont(f).catch(function () { });
     }).then(function () { return chrome(); }).then(function () { return sources(); }).then(function () { return ayahIndex(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
-      return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
+      return Promise.all(Object.keys(extra).map(function (f) { preloadFont(f); return ensureFont(f).catch(function () { }); })).then(function () { return d; });
     }).then(render).catch(function (e) {
       $('h1').textContent = 'تعذّر تحميل الصفحة';
       console.error(e);
@@ -454,7 +502,7 @@
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  setTimeout(warmOffline, 1200);
+  setTimeout(warmOffline, 7000);
   window.MIH2 = { go: go, fit: fit, page: function () { return cur; },
     zoom: function (z) { setZoom(z === undefined ? zoom : z, true); return zoom; },
     night: function (v) { if (v !== undefined) { night = !!v; LS.set('mih2.night', night); applyTheme(); } return night; } };

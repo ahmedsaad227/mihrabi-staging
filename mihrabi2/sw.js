@@ -54,7 +54,7 @@ function warm(client) {
           });
         }
         var ws = [];
-        for (var w = 0; w < 6; w++) ws.push(worker());
+        for (var w = 0; w < 2; w++) ws.push(worker());
         return Promise.all(ws).then(function () {
           return c.put(new URL(WARM, base).href, new Response('1'));
         }).then(function () { post(client, { type: 'warm', done: total, total: total, complete: true }); });
