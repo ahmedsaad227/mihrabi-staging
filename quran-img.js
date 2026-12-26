@@ -355,17 +355,11 @@
         '<div class="mvi-stage" id="mvi-stage"></div>' +
         '<div class="mvi-band mvi-band-t" id="mvi-band-t">' +
         '<button class="mvi-menu" data-mvi="menu" aria-label="' + esc(T('القائمة', 'Menu')) + '"><i>\u2630</i></button>' +
+        '<div class="mvi-hrow">' +
         '<span class="mvi-hjuz" id="mvi-band-juz"></span>' +
         '<b class="mvi-hsura" id="mvi-band-sura"></b>' +
         '<span class="mvi-hrub" id="mvi-band-rub"></span>' +
         '</div>' +
-        '<div class="mvi-band mvi-band-b" id="mvi-band-b">' +
-        '<button class="mvi-bb" data-mvi="stepf"><i>\u2039</i><span>' + esc(T('التالي', 'Next')) + '</span></button>' +
-        '<button class="mvi-bb" data-mvi="bm"><i>\u2691\uFE0E</i><span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</span></button>' +
-        '<span class="mvi-slot"></span>' +
-        '<button class="mvi-bb" data-mvi="stepb"><i>\u203A</i><span>' + esc(T('السابق', 'Prev')) + '</span></button>' +
-        '<button class="mvi-bb" data-mvi="reciter"><i>\u266A</i><span>' + esc(T('القارئ', 'Reciter')) + '</span></button>' +
-        '<button class="mvi-bb-play" data-mvi="aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
         '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
@@ -412,8 +406,8 @@
       st0.textContent = '#mvi[data-mode="page"] .mvi-top,#mvi[data-mode="page"] .mvi-bars{display:none!important}' +
         '.mvi-band{position:fixed;left:0;right:0;z-index:9003;display:flex;align-items:center;' +
         'background:#0d1d2d!important;color:#f3f0e6!important;font-family:inherit;border-color:rgba(212,180,117,.25)!important;border-style:solid}' +
-        '#mvi .mvi-band-t{top:0;height:52px;min-height:52px;border:0!important;background:transparent!important;box-shadow:none!important;' +
-        'justify-content:space-between;align-items:center;padding:4px 10px;color:#1d3a55!important}' +
+        '#mvi .mvi-band-t{top:0!important;bottom:auto!important;height:52px;min-height:52px;border:0!important;background:transparent!important;box-shadow:none!important;' +
+        'justify-content:space-between;align-items:baseline;padding:10px 10px 6px;color:#1d3a55!important;position:relative}' +
         '.mvi-band-b{bottom:0;height:50px;min-height:50px;border-width:1px 0 0 0;justify-content:space-between;padding:0 6px;gap:0}' +
         '.mvi-pill{display:flex;align-items:center;gap:6px;background:transparent!important;border:0;color:#f3f0e6!important;' +
         'font-family:inherit;font-size:13px;padding:4px 2px;white-space:nowrap}' +
@@ -421,9 +415,11 @@
         '#mvi .mvi-menu{background:transparent!important;border:0;color:#1d3a55!important;font-size:17px;line-height:1;padding:4px 6px;display:flex;align-items:center}' +
         '#mvi .mvi-menu i{font-style:normal;color:#1d3a55!important}' +
         '.mvi-menu:active i{color:#b88b48}' +
-        '#mvi .mvi-hsura{flex:1;text-align:center;font-size:19px;font-weight:700;color:#1d3a55!important;line-height:1.2;white-space:nowrap}' +
-        '#mvi .mvi-hjuz,#mvi .mvi-hrub{font-size:12.5px;color:#7a6a4f!important;white-space:nowrap;min-width:62px}' +
-        '.mvi-hjuz{text-align:right}.mvi-hrub{text-align:left}' +
+        
+        '#mvi .mvi-hrow{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px;min-width:0}' +
+        '#mvi .mvi-hsura{grid-column:2;font-family:var(--font-quran,\'Amiri Quran\',serif)!important;font-size:17px;font-weight:700;color:#1d3a55!important;line-height:1.5;white-space:nowrap;text-align:center;padding:0 2px}' +
+        '#mvi .mvi-hjuz,#mvi .mvi-hrub{font-size:13px;color:#7a6a4f!important;white-space:nowrap;min-width:70px;line-height:1.25;direction:rtl}' +
+        '#mvi .mvi-hjuz{grid-column:1;text-align:right}#mvi .mvi-hrub{grid-column:3;text-align:left}' +
         '.mvi-band-mid{display:none!important}' +
         '.mvi-star{font-style:normal;font-size:10px;color:#d4b475;line-height:1}' +
         '.mvi-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
@@ -466,7 +462,9 @@
       /* the header is plain text on the page's own paper, the footer is the only coloured
          band left, so only the footer gets the navy treatment here */
       (function () {
-        var el = q('mvi-band-b'); if (!el) return;
+        var el = q('mvi-band-b');
+        /* the footer is gone: keep going so the header styling below still runs */
+        if (!el) el = { style: { setProperty: function () { } }, querySelector: function () { return null; }, querySelectorAll: function () { return []; } };
         el.style.setProperty('background','#0d1d2d','important');
         el.style.setProperty('color','#a6b2c0','important');
         el.style.setProperty('border-color','rgba(212,180,117,.25)','important');
@@ -481,7 +479,14 @@
         }
         var t = q('mvi-band-t');
         if (t) {
-          t.style.setProperty('background','transparent','important');
+          t.style.setProperty('position','fixed','important');
+          t.style.setProperty('top','0','important');
+          t.style.setProperty('left','0','important');
+          t.style.setProperty('right','0','important');
+          t.style.setProperty('bottom','auto','important');
+          t.style.setProperty('z-index','2147482000','important');
+          var sg0 = q('mvi-stage'); if (sg0) sg0.style.setProperty('z-index','1','important');
+          t.style.setProperty('background','#FBF7EE','important');
           t.style.setProperty('border','0','important');
           t.style.setProperty('box-shadow','none','important');
         }
@@ -895,7 +900,7 @@
       /* a page change starts fitted at the top, whatever route brought us here: the zoom
          level is kept, the position does not carry over from the previous page */
       if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = -1; }
-      if (v.plateY == null) v.plateY = -1;
+      v.plateY = -1;
       /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
          plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
          all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
@@ -965,7 +970,7 @@
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      var bandB = 68;   /* footer 50 plus the 18 the play button is raised above it */
+      var bandB = 0;    /* no footer: the page may use the foot of the screen */
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
@@ -1062,7 +1067,9 @@
     function hugBands() {
       try {
         var t = q('mvi-band-t'), b = q('mvi-band-b'), mvi = q('mvi');
-        if (!t || !b) return;
+        if (!t) return;
+        t.style.top = '0px'; t.style.bottom = 'auto';
+        if (!b) return;   /* no footer any more */
         var img = (mvi && mvi.getAttribute('data-mode') === 'page') ? (q('mvi-img') || null) : null;
         var stage = q('mvi-stage');
         if (!img || !img.offsetHeight) {
