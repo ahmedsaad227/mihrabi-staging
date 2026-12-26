@@ -5,7 +5,8 @@
   'use strict';
   var TOTAL = 604;
   var FONT_OF = null;          // page -> font name
-  var LINEPOS = null;          // printed line boxes, measured from the approved plate SVG
+  var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
+  var FRAME = null;                // the printed page frame, same on every page
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {};
   var cur = 1, sheetVk = null;
@@ -37,6 +38,15 @@
       .then(function (m) { LINEPOS = m; return m; }).catch(function () { LINEPOS = {}; return {}; });
   }
 
+  /* the printed page frame is the same on every page; only the number disc changes */
+  function chrome() {
+    if (FRAME !== null) return Promise.resolve();
+    return fetch('frame.svg').then(function (r) { return r.text(); }).catch(function () { return ''; })
+      .then(function (t) {
+        FRAME = t ? t.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>[\s\S]*$/, '') : '';
+      });
+  }
+
   function pageData(p) {
     if (cachePages[p]) return Promise.resolve(cachePages[p]);
     return fetch('pages/' + pad(p) + '.json').then(function (r) { return r.json(); }).then(function (d) { cachePages[p] = d; return d; });
@@ -61,6 +71,11 @@
     });
     pg.style.setProperty('--pgfont', '"' + font + '"');
     pg.innerHTML = html;
+    if (FRAME) {
+      pg.insertAdjacentHTML('afterbegin', '<div class="pgf" aria-hidden="true">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 629.03" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">' +
+        FRAME + (d.extras || '') + '</svg></div>');
+    }
     var lp = LINEPOS && LINEPOS[String(d.page)];
     TP_PLACED = (lp && lp.lines && lp.lines.length === d.lines.length) ? lp : null;
     pg.classList.toggle('placed', !!TP_PLACED);
@@ -159,7 +174,7 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
+    }).then(function () { return chrome(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
