@@ -120,14 +120,15 @@
      One font size for every page and every line: the printed mushaf sets one size, and the ink
      height of the plates' full lines puts it at 18.4 page units. Lines sit on their own box,
      centred in it, and are never stretched. */
-  var PAGE_FS = 18.4;
+  var PAGE_FS = 20.9;
   function fitPlaced(pg, W, H) {
     var lp = TP_PLACED, lns = pg.querySelectorAll('.ln');
-    var targetW = W * 0.94, S = targetW / lp.w;
+    /* the printed page fills the screen width edge to edge; one scale for both axes */
+    var S = W / lp.w;
     pg.style.transform = 'none';
-    pg.style.width = targetW.toFixed(0) + 'px';
-    pg.style.height = (lp.h * S).toFixed(0) + 'px';
-    pg.style.fontSize = PAGE_FS.toFixed(2) + 'px';
+    pg.style.width = W.toFixed(1) + 'px';
+    pg.style.height = (lp.h * S).toFixed(1) + 'px';
+    pg.style.fontSize = (PAGE_FS * S).toFixed(2) + 'px';
     for (var j = 0; j < lns.length; j++) {
       var b = lp.lines[j];
       lns[j].style.position = 'absolute';
@@ -139,9 +140,6 @@
       lns[j].classList.remove('just');
       lns[j].classList.add('cent');
     }
-    var r = pg.getBoundingClientRect();
-    var sc = Math.min((H * 0.98) / r.height, (W * 0.98) / r.width);
-    if (sc < 1) pg.style.transform = 'scale(' + sc.toFixed(4) + ')';
   }
 
   function paintHead(d) {
