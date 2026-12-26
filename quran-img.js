@@ -341,6 +341,11 @@
         '</div>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
+        '<div class="mvi-zc" id="mvi-zc" role="group" aria-label="' + esc(T('حجم الصفحة', 'Page size')) + '">' +
+        '<button data-mvi="zin" aria-label="' + esc(T('تكبير الصفحة', 'Bigger page')) + '">+</button>' +
+        '<button class="mvi-zc-v" data-mvi="zfit" id="mvi-zv" aria-label="' + esc(T('الصفحة كاملة', 'Whole page')) + '"></button>' +
+        '<button data-mvi="zout" aria-label="' + esc(T('تصغير الصفحة', 'Smaller page')) + '">\u2212</button>' +
+        '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
         '<button class="mvi-seg" data-mvi="seg" data-seg="surah"><span></span></button>' +
@@ -380,6 +385,20 @@
 
     /* ---------------- chrome ---------------- */
     function q(id) { return document.getElementById(id); }
+    (function zoomCss() {
+      if (document.getElementById('mvi-zc-css')) return;
+      var st0 = document.createElement('style'); st0.id = 'mvi-zc-css';
+      st0.textContent = '.mvi-zc{position:fixed;inset-inline-start:12px;bottom:112px;z-index:9002;display:flex;' +
+        'flex-direction:column;align-items:center;gap:2px;background:rgba(18,30,44,.82);border:1px solid rgba(215,180,122,.6);' +
+        'border-radius:16px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.28)}' +
+        '.mvi-zc button{width:36px;height:34px;border:0;background:transparent;color:#F3E7CF;font-size:21px;line-height:1;' +
+        'font-family:inherit;border-radius:12px;display:grid;place-items:center;padding:0}' +
+        '.mvi-zc button:active{background:rgba(215,180,122,.3)}' +
+        '.mvi-zc .mvi-zc-v{width:46px;height:28px;font-size:13px;font-weight:700;color:#F0D9A8}' +
+        'html[data-theme="light"] .mvi-zc{background:rgba(255,255,255,.88);border-color:rgba(160,130,70,.55)}' +
+        'html[data-theme="light"] .mvi-zc button{color:#22301F}';
+      document.head.appendChild(st0);
+    })();
     function toast(msg) {
       var t = q('mvi-toast'); if (!t) return;
       t.textContent = msg; t.hidden = false; t.classList.add('on');
@@ -883,6 +902,22 @@
       if (a) fitImg(a,+a.getAttribute('data-p'));
       if (b) fitImg(b,+b.getAttribute('data-p'));
       Object.keys(warm).forEach(function (p) { var im=warm[p].img; if (!im.isConnected) fitImg(im,+p); });
+      paintZoom();
+    }
+    /* the page-size control: 100% is the complete framed page, every step grows the plate in
+       place and it can always be dragged back, so no letter is ever out of reach */
+    function paintZoom() {
+      var e = q('mvi-zv');
+      if (!e) return;
+      e.textContent = ar(Math.round((viewScale() || 1) * 100)) + '٪';
+    }
+    function zoomStep(f) {
+      zoomTo(clamp((viewScale() || 1) * f, 1, 3));
+      paintZoom();
+    }
+    function zoomFitPage() {
+      var v = st();
+      v.plateZoom = 1; v.plateX = 0; v.plateY = 0; save(); applyZoom(); paintZoom();
     }
     function zoomTo(z, cx, cy) {
       var stage = q('mvi-stage'), v = st();
@@ -1743,6 +1778,9 @@
           break;
         case 'aprev': ayahStep(-1); break;
         case 'anext': ayahStep(1); break;
+        case 'zin': zoomStep(1.15); break;
+        case 'zout': zoomStep(1 / 1.15); break;
+        case 'zfit': zoomFitPage(); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
         case 'd-auto': closeDrawer(); autoSet(true); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
