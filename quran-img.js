@@ -510,7 +510,8 @@
     }
     function readTop() {
       if (!RD.el) return null;
-      var top = (RD.scroll || RD.el).getBoundingClientRect().top, best = null, bd = 1e9;
+      var sc = RD.scroll || RD.el;
+      var top = sc.getBoundingClientRect().top, best = null, bd = 1e9;
       var ay = RD.inner.querySelectorAll('.r-ay');
       for (var i = 0; i < ay.length; i++) {
         var r = ay[i].getBoundingClientRect();
@@ -529,7 +530,7 @@
       if (sub) sub.textContent = T('الجزء ' + ar(juzOf(s, a)), 'Juz ' + juzOf(s, a));
       readFoot(s, a);
       var sc = RD.scroll || RD.el;
-      if (sc.scrollTop + sc.clientHeight > sc.scrollHeight - 900) readAppend(60);
+      if (sc.scrollTop + sc.clientHeight > sc.scrollHeight - sc.clientHeight * 2) readPack(4);
     }
     function ensureRead() {
       var stage = q('mvi-stage'); if (!stage) return;
@@ -549,7 +550,7 @@
       }
       RD.cur = readIndexOf(at[0], at[1]);
       RD.inner.innerHTML = '';
-      readAppend(40);
+      readPack(8);
       RD.scroll.addEventListener('scroll', function () { try { readSync(); } catch (e) { } }, { passive: true });
       RD.inner.addEventListener('click', function (e) {
         var el = e.target.closest && e.target.closest('.r-ay');
@@ -568,6 +569,51 @@
         openCard(+el.getAttribute('data-s'), +el.getAttribute('data-a'));
       });
       setTimeout(function () { try { readSync(); } catch (e) { } }, 30);
+    }
+    /* a reading page is a full screen: ayat are packed until the next one would not fit,
+       then the leading of that screen is stretched so the block fills the height exactly.
+       Nothing is cut, no line sits behind the footer, and a page never ends in blank paper. */
+    function readPack(nScreens) {
+      var f = readIndex(); if (!f || !RD.inner || !RD.scroll) return;
+      var H = RD.scroll.clientHeight || 700;
+      var footH = RD.foot ? RD.foot.offsetHeight : 34;
+      var avail = Math.max(200, H - footH - 2);
+      var base = 97;
+      RD.inner.innerHTML = '';
+      RD.screens = [];
+      var i = RD.cur, made = 0, lastS = RD.cur > 0 ? f[RD.cur - 1].s : 0;
+      while (i < f.length && made < (nScreens || 6)) {
+        var scr = document.createElement('div');
+        scr.className = 'r-screen';
+        scr.style.height = avail + 'px';
+        RD.inner.appendChild(scr);
+        var guard = 0;
+        while (i < f.length && guard++ < 40) {
+          var r = f[i], html = '';
+          if (r.s !== lastS) {
+            html += '<div class="r-sura" data-s="' + r.s + '"><b>' + esc(surahName(r.s)) + '</b><span>' +
+                    esc(T('الجزء ', 'Juz ') + ar(juzOf(r.s, r.a))) + '</span></div>';
+          }
+          html += readAyahHTML(r);
+          scr.insertAdjacentHTML('beforeend', html);
+          if (scr.scrollHeight > avail && scr.children.length > 1) {
+            /* the ayah that overflowed moves to the next screen */
+            var last = scr.lastElementChild;
+            if (last && last.classList && last.classList.contains('r-sura')) { last.remove(); last = scr.lastElementChild; }
+            if (last) last.remove();
+            break;
+          }
+          lastS = r.s; i++;
+        }
+        var lines = Math.max(1, Math.round(scr.scrollHeight / base));
+        scr.style.lineHeight = (avail / lines).toFixed(2) + 'px';
+        scr.setAttribute('data-first', (scr.firstElementChild && scr.firstElementChild.getAttribute('data-s')) ? (scr.firstElementChild.getAttribute('data-s') + ':' + scr.firstElementChild.getAttribute('data-a')) : '');
+        RD.screens.push(scr);
+        made++;
+        if (i >= f.length) break;
+      }
+      RD.cur = i;
+      try { readSync(); } catch (e) { }
     }
     function readScrollTo(s, a) {
       var i = readIndexOf(s, a), f = readIndex(); if (!f) return;
