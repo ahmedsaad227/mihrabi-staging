@@ -174,7 +174,7 @@
     /* the printed page fills the screen width edge to edge; one scale for both axes */
     var S = (W * zoom) / lp.w;
     pg.style.transform = 'none';
-    pg.style.width = W.toFixed(1) + 'px';
+    pg.style.width = (W * zoom).toFixed(1) + 'px';
     pg.style.height = (lp.h * S).toFixed(1) + 'px';
     pg.style.fontSize = (PAGE_FS * S).toFixed(2) + 'px';
     for (var j = 0; j < lns.length; j++) {
