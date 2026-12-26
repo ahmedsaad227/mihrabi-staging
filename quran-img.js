@@ -1288,7 +1288,8 @@
     function flowHTML() {
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
-        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+        /* the plate is inlined as SVG, so the cell must be a container, not an <img> */
+        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><div class="mvi-pg" data-p="' + p + '" role="img" aria-label="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"></div><div class="mvi-mk"></div></div>' +
           '<div class="mvi-med"><span>' + ar(p) + '</span></div></div>';
       }
       return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
@@ -1312,6 +1313,19 @@
       applyFlowZoom();
       var start = flow.querySelector('.mvi-blk[data-p="' + page() + '"]');
       if (start) stage.scrollTop = start.offsetTop;
+      /* the observer cannot fire for blocks that were built while the column was hidden,
+         so the page being read and its neighbours are filled here directly */
+      primeFlow(page());
+    }
+    function primeFlow(p0) {
+      var flow = q('mvi-flow'); if (!flow) return;
+      for (var d = -1; d <= 3; d++) {
+        var bp = p0 + d; if (bp < 1 || bp > TOTAL) continue;
+        var bel = flow.querySelector('.mvi-blk[data-p="' + bp + '"]'); if (!bel) continue;
+        var bim = bel.querySelector('[data-p]'); if (!bim) continue;
+        if (bim.getAttribute('src')) continue;
+        bel.__got = 1; putImg(bim, bp);
+      }
     }
     function applyFlowZoom() {
       var flow = q('mvi-flow'), stage = flowBox(), v = st();
@@ -2093,6 +2107,7 @@
             /* the app's auto-browse scrolls the flow column itself, so the reader
                must be in the vertical view for it to move */
             if (st().mode !== 'flow') { st().mode = 'flow'; closeCard(); setMode(); save(); }
+            try { primeFlow(page()); } catch (ePr) { }
             if (window.MIH && MIH.abStart) {
               if (MIH.abRunning && MIH.abRunning()) MIH.abStop(); else MIH.abStart();
             }
