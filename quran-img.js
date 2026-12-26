@@ -1686,7 +1686,9 @@
       d.hidden = false; d.classList.add('on');
       d.style.setProperty('display','block','important');
       d.style.setProperty('transform','none','important');
-      if (v) { v.hidden = false; v.style.setProperty('display','block','important'); }
+      /* the drawer sits above the header text, or the ✕ hides behind it */
+      d.style.setProperty('z-index','2147482600','important');
+      if (v) { v.hidden = false; v.style.setProperty('display','block','important'); v.style.setProperty('z-index','2147482500','important'); }
       panelBounds(d); d.scrollTop = 0;
       q('mvi').__dw = 1; drawDrawer();
       if (!d.__swipeBound) {
