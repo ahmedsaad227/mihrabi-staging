@@ -353,16 +353,16 @@
         '<button class="mvi-pill" data-mvi="menu"><span>\u2699</span>' + esc(T('الإعدادات', 'Settings')) + '</button>' +
         '</div>' +
         '<div class="mvi-band mvi-band-b" id="mvi-band-b">' +
+        '<div class="mvi-zc" id="mvi-zc" role="group" aria-label="' + esc(T('حجم الصفحة', 'Page size')) + '">' +
+        '<button data-mvi="zout" aria-label="' + esc(T('تصغير', 'Smaller')) + '">\u2212</button>' +
+        '<button class="mvi-zc-v" data-mvi="zfit" id="mvi-zv"></button>' +
+        '<button data-mvi="zin" aria-label="' + esc(T('تكبير', 'Bigger')) + '">+</button>' +
+        '</div>' +
         '<button class="mvi-bb" data-mvi="stepb">' + esc(T('السابق', 'Previous')) + '</button>' +
         '<button class="mvi-bb" data-mvi="aplay"><span>\u25B6</span>' + esc(T('تشغيل الصوت', 'Play audio')) + '</button>' +
         '<button class="mvi-bb mvi-bb-play" data-mvi="aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
         '<button class="mvi-bb" data-mvi="bm"><span>\u2691</span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</button>' +
         '<button class="mvi-bb" data-mvi="stepf">' + esc(T('التالي', 'Next')) + '</button>' +
-        '</div>' +
-        '<div class="mvi-zc" id="mvi-zc" role="group" aria-label="' + esc(T('حجم الصفحة', 'Page size')) + '">' +
-        '<button data-mvi="zin" aria-label="' + esc(T('تكبير الصفحة', 'Bigger page')) + '">+</button>' +
-        '<button class="mvi-zc-v" data-mvi="zfit" id="mvi-zv" aria-label="' + esc(T('الصفحة كاملة', 'Whole page')) + '"></button>' +
-        '<button data-mvi="zout" aria-label="' + esc(T('تصغير الصفحة', 'Smaller page')) + '">\u2212</button>' +
         '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
@@ -411,7 +411,7 @@
         'background:linear-gradient(180deg,#0E2A44,#0A1F33)!important;border-color:rgba(215,180,122,.75)!important;border-style:solid;' +
         'color:#F3E7CF!important;font-family:inherit;padding:6px 10px}' +
         '.mvi-band-t{top:0;border-width:0 0 1.5px 0;flex-direction:row-reverse;min-height:52px}' +
-        '.mvi-band-b{bottom:0;border-width:1.5px 0 0 0;justify-content:space-between;min-height:58px}' +
+        '.mvi-band-b{bottom:0;border-width:1.5px 0 0 0;justify-content:space-between;min-height:58px;gap:4px;padding:6px 6px}' +
         '.mvi-band-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
         'border:1px solid rgba(215,180,122,.55)!important;border-radius:12px;padding:3px 14px;background:rgba(255,255,255,.06)!important}' +
         '.mvi-band-mid b{font-size:15px!important;color:#F0D9A8!important;font-weight:700;line-height:1.2}' +
@@ -420,13 +420,13 @@
         'border-radius:12px;color:#F3E7CF!important;font-family:inherit;font-size:11.5px;padding:5px 9px;background:transparent!important}' +
         '.mvi-pill span{font-size:13px;color:#E7C98C}' +
         '.mvi-bb{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid rgba(215,180,122,.45);' +
-        'border-radius:14px;color:#EEDFC2!important;font-family:inherit;font-size:11px;padding:6px 9px;white-space:nowrap;background:transparent!important}' +
+        'border-radius:14px;color:#EEDFC2!important;font-family:inherit;font-size:9.5px;padding:4px 5px;white-space:nowrap;background:transparent!important;flex:0 1 auto;min-width:0}' +
         '.mvi-bb span{font-size:12px;color:#E7C98C}' +
-        '.mvi-bb-play{width:46px;height:46px;border-radius:50%;background:#D7B47A!important;color:#12241E!important;border:2px solid #F0D9A8;' +
+        '.mvi-bb-play{width:38px;height:38px;border-radius:50%;background:#D7B47A!important;color:#12241E!important;border:2px solid #F0D9A8;' +
         'justify-content:center;font-size:18px;flex:0 0 auto}' +
-        '.mvi-zc{position:fixed;inset-inline-start:12px;bottom:80px;z-index:9002;display:flex;' +
-        'flex-direction:column;align-items:center;gap:2px;background:rgba(18,30,44,.82);border:1px solid rgba(215,180,122,.6);' +
-        'border-radius:16px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.28)}' +
+        '.mvi-zc{position:static;display:flex;' +
+        'flex-direction:row;align-items:center;gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(215,180,122,.5);' +
+        'border-radius:14px;padding:2px}' +
         '.mvi-zc button{width:36px;height:34px;border:0;background:transparent;color:#F3E7CF;font-size:21px;line-height:1;' +
         'font-family:inherit;border-radius:12px;display:grid;place-items:center;padding:0}' +
         '.mvi-zc button:active{background:rgba(215,180,122,.3)}' +
