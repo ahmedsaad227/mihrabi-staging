@@ -1683,15 +1683,33 @@
       var d = dw(), v = q('mvi-veil'); if (!d) return;
       var root = q('mvi');
       if (root && root.classList.contains('no-bars')) root.classList.remove('no-bars');
-      d.hidden = false; d.classList.add('on'); if (v) v.hidden = false;
+      d.hidden = false; d.classList.add('on');
+      d.style.setProperty('display','block','important');
+      d.style.setProperty('transform','none','important');
+      if (v) { v.hidden = false; v.style.setProperty('display','block','important'); }
       panelBounds(d); d.scrollTop = 0;
       q('mvi').__dw = 1; drawDrawer();
+      if (!d.__swipeBound) {
+        d.__swipeBound = 1;
+        var sx = null;
+        d.addEventListener('touchstart', function (e) { sx = e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+        d.addEventListener('touchend', function (e) {
+          if (sx == null) return;
+          var t = e.changedTouches[0]; if (!t) return;
+          if (t.clientX - sx > 60) closeDrawer();
+          sx = null;
+        }, { passive: true });
+      }
       try { history.pushState({ mviDw: 1 }, ''); } catch (e) { }
     }
     function closeDrawer(fromBack) {
       var d = dw(), v = q('mvi-veil'), was = q('mvi') && q('mvi').__dw;
-      if (d) { d.hidden = true; d.classList.remove('on'); }
-      if (v) v.hidden = true;
+      if (d) {
+        d.hidden = true; d.classList.remove('on');
+        d.style.setProperty('display','none','important');
+        d.style.setProperty('transform','translateX(100%)','important');
+      }
+      if (v) { v.hidden = true; v.style.setProperty('display','none','important'); }
       if (q('mvi')) q('mvi').__dw = 0;
       if (was && !fromBack) { try { if (history.state && history.state.mviDw) history.back(); } catch (e) { } }
     }
