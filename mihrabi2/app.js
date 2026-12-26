@@ -7,7 +7,7 @@
   var FONT_OF = null;          // page -> font name
   var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
   var FRAME = null;
-  var BUILD = 'q2-0016';   /* stamped from version.json at build time */
+  var BUILD = 'q2-0017';   /* stamped from version.json at build time */
   var SRC = null;            // licensed content sources, with their credit and version
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {}, CUR = null, AYAH_IDX = null, player = null;
@@ -158,25 +158,32 @@
     paintHead(d);
   }
 
-  /* the page's own font is not here yet: hold the words back and offer a retry */
+  /* the page's own font is not here yet: hold the words back and offer a retry.
+     The wait is a clean overlay on the page's own paper, never fallback glyphs. */
   function waitFont(font, d) {
-    var pg = $('pg');
-    pg.hidden = false;
-    pg.style.transform = 'none';
-    pg.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;' +
-      'align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;' +
-      'font-size:15px;color:inherit;text-align:center;padding:24px">' +
-      '<div style="opacity:.8">جارٍ تحميل خط الصفحة…</div>' +
-      '<button id="fretry" style="font:inherit;padding:9px 18px;border-radius:12px;' +
-      'border:1px solid currentColor;background:transparent;color:inherit;display:none">إعادة المحاولة</button>' +
-      '</div>';
+    var old = document.getElementById('fontwait');
+    if (old) old.remove();
+    var bg = '';
+    try { bg = getComputedStyle(document.body).backgroundColor; } catch (e) { }
+    var o = document.createElement('div');
+    o.id = 'fontwait';
+    o.setAttribute('dir', 'rtl');
+    o.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;' +
+      'align-items:center;justify-content:center;gap:16px;background:' + (bg || '#f6f1e4') + ';' +
+      'font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;color:inherit;text-align:center;padding:24px';
+    o.innerHTML = '<div style="opacity:.75">جارٍ تحميل خط الصفحة…</div>' +
+      '<button id="fretry" style="display:none;font:inherit;padding:10px 20px;border-radius:12px;' +
+      'border:1px solid currentColor;background:transparent;color:inherit">إعادة المحاولة</button>';
+    document.body.appendChild(o);
     var btn = document.getElementById('fretry');
     var t = setTimeout(function () { if (btn) btn.style.display = 'inline-block'; }, 7000);
+    function done() { clearTimeout(t); var el = document.getElementById('fontwait'); if (el) el.remove(); }
     if (btn) btn.onclick = function () {
       btn.style.display = 'none';
-      ensureFont(font, true).then(function () { go(d.page); }).catch(function () { btn.style.display = 'inline-block'; });
+      ensureFont(font, true).then(function () { done(); go(d.page); })
+        .catch(function () { btn.style.display = 'inline-block'; });
     };
-    ensureFont(font).then(function () { clearTimeout(t); go(d.page); })
+    ensureFont(font).then(function () { done(); go(d.page); })
       .catch(function () { clearTimeout(t); if (btn) btn.style.display = 'inline-block'; });
   }
 

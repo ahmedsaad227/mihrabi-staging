@@ -2,7 +2,7 @@
    builds (they never change), and the 604-page pack warms itself in the background so
    there is no download step to take. A new build takes over at once: skipWaiting on
    install, claim on activate, and the page reloads itself once when that happens. */
-var BUILD = 'q2-0016';                       /* stamped from version.json at build time */
+var BUILD = 'q2-0017';                       /* stamped from version.json at build time */
 var CACHE = 'mihrabi2-' + BUILD;             /* shell + pages, one cache per build */
 var FONTC = 'mihrabi2-fonts';                /* fonts, kept across builds */
 var WARM = 'warm-flag';
