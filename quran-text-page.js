@@ -132,7 +132,9 @@
     var key = 'p' + p;
     var cache = TP._fc || (TP._fc = {});
     if (cache[key]) { host.innerHTML = cache[key]; return; }
-    var url = 'mushaf-plates/p/' + ('00' + p).slice(-3) + '.svg';
+    /* the approved page SVGs live in the plates mirror, the same files the app rasterises */
+    var PB = window.MIH_PLATE_BASE || 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    var url = PB + 'p62b/' + ('00' + p).slice(-3) + '.svg';
     fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       if (!t) return;
       var doc = new DOMParser().parseFromString(t, 'image/svg+xml');
