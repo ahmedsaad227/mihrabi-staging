@@ -1168,3 +1168,6 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
   border-radius:999px;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center}
 #mvi-auto.mvi-auto button:active{background:rgba(215,180,122,.16) !important}
 #mvi-auto.mvi-auto .a-lbl{color:#F3E4C6;font-size:13px;font-weight:600;white-space:nowrap;padding:0 4px}
+
+/* التصفح التلقائي stays out of the drawer until the vertical column paints its pages */
+#mvi .mvi-dsec button[data-mvi="d-auto"]{display:none !important}
