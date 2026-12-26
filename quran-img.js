@@ -318,10 +318,16 @@
     MIH.views.mushafImg = function () {
       var v = st();
       return '<div id="mvi" class="mvi view" data-mode="' + esc(v.mode) + '" data-tint="' + esc(v.tint) + '">' +
-        '<div class="mvi-top">' +
+        '<div class="mvi-top" style="position:relative">' +
         '<button class="mvi-ico" data-mvi="menu" aria-label="' + esc(T('قائمة المصحف', 'Mushaf menu')) + '">\u2630</button>' +
         '<div class="mvi-ttl"><b id="mvi-sura"></b><span id="mvi-sub"></span></div>' +
+        '<button class="mvi-modechip" data-mvi="modesw" id="mvi-modechip" aria-haspopup="true" aria-expanded="false"><span id="mvi-modechip-t"></span> \u25BE</button>' +
         '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
+        '<div class="mvi-modes" id="mvi-modes" hidden>' +
+        '<button data-mvi="mode" data-m="page">' + esc(T('المصحف', 'Mushaf')) + '</button>' +
+        '<button data-mvi="mode" data-m="read">' + esc(T('قراءة', 'Reading')) + '</button>' +
+        '<button data-mvi="mode" data-m="flow">' + esc(T('رأسي', 'Vertical')) + '</button>' +
+        '</div>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
@@ -380,6 +386,10 @@
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
       var bm = q('mvi-bm');
       if (bm) { var on = bookmarkedOnPage(p); bm.textContent = on ? '\u2605' : '\u2606'; bm.classList.toggle('on', on); }
+      var mct = q('mvi-modechip-t');
+      if (mct) mct.textContent = v.mode === 'read' ? T('قراءة', 'Reading') : (v.mode === 'flow' ? T('رأسي', 'Vertical') : T('المصحف', 'Mushaf'));
+      var mbtns = root.querySelectorAll('#mvi-modes button');
+      for (var mi = 0; mi < mbtns.length; mi++) mbtns[mi].classList.toggle('on', mbtns[mi].getAttribute('data-m') === v.mode);
       var seg = root.querySelectorAll('[data-mvi="seg"]');
       for (var i = 0; i < seg.length; i++) {
         var k = seg[i].getAttribute('data-seg'), sp = seg[i].querySelector('span');
@@ -428,11 +438,143 @@
       var w = flowBox(); if (!w || w.__built) return;
       w.__built = 1; w.innerHTML = flowHTML(); flowBind();
     }
+    /* ---------------- reading mode: one continuous column of the app's own text ----------------
+       Same text the rest of the app uses (window.MIH_QURAN, 6236 ayat, verified). No new source,
+       no scraping. Large type, cream field, ayah numbers in medallions, surah headers. */
+    var RD = {el: null, inner: null, flat: null, cur: 0, foot: null};
+    function readIndex() {
+      var q2 = window.MIH_QURAN; if (!q2 || !q2.a) return null;
+      if (RD.flat) return RD.flat;
+      var flat = [], cur = 0;
+      for (var i = 0; i < q2.a.length; i++) {
+        var r = q2.a[i]; if (!r) continue;
+        flat.push({ s: r[1], a: r[2], t: r[0] });
+        cur++;
+      }
+      RD.flat = flat;
+      return flat;
+    }
+    function readA2P() {
+      if (RD.a2p) return RD.a2p;
+      var m = {};
+      try {
+        if (GEO) Object.keys(GEO).forEach(function (p) {
+          (GEO[p].rows || []).forEach(function (r) { m[r[0] + ':' + r[1]] = +p; });
+        });
+      } catch (e) { }
+      RD.a2p = m; return m;
+    }
+    function readPageOf(s, a) { return readA2P()[s + ':' + a] || 0; }
+    function readHizbOf(s, a) {
+      var t = window.MIH_RUB || [], best = 0;
+      for (var i = 0; i < t.length; i++) {
+        var r = t[i];
+        if (r[2] < s || (r[2] === s && r[3] <= a)) best = r[4]; else break;
+      }
+      return best || 1;
+    }
+    function readIndexOf(s, a) {
+      var f = readIndex(); if (!f) return 0;
+      for (var i = 0; i < f.length; i++) { if (f[i].s === s && f[i].a === a) return i; }
+      return 0;
+    }
+    function readAyahHTML(r) {
+      return '<span class="r-ay" data-s="' + r.s + '" data-a="' + r.a + '">' + esc(r.t) +
+             '<i class="r-n" aria-label="' + esc(ar(r.a)) + '">' + esc(ar(r.a)) + '</i></span> ';
+    }
+    function readAppend(n) {
+      var f = readIndex(); if (!f || !RD.inner) return;
+      var out = '', end = Math.min(f.length, RD.cur + n), lastS = RD.cur > 0 ? f[RD.cur - 1].s : 0;
+      for (var i = RD.cur; i < end; i++) {
+        var r = f[i];
+        if (r.s !== lastS) {
+          out += '<div class="r-sura" data-s="' + r.s + '"><b>' + esc(surahName(r.s)) + '</b>' +
+                 '<span>' + esc(T('الجزء ', 'Juz ') + ar(juzOf(r.s, r.a))) + '</span></div>';
+          lastS = r.s;
+        }
+        out += readAyahHTML(r);
+      }
+      RD.cur = end;
+      RD.inner.insertAdjacentHTML('beforeend', out);
+    }
+    function juzOf(s, a) {
+      var t = window.MIH_RUB || [], best = 1;
+      for (var i = 0; i < t.length; i++) { var r = t[i]; if (r[2] < s || (r[2] === s && r[3] <= a)) best = r[5]; else break; }
+      return best;
+    }
+    function readFoot(s, a) {
+      if (!RD.foot) return;
+      var p = readPageOf(s, a), h = readHizbOf(s, a);
+      RD.foot.innerHTML = '<span>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</span>' +
+                          '<span>' + esc(T('الحزب ', 'Hizb ') + ar(h)) + '</span>';
+    }
+    function readTop() {
+      if (!RD.el) return null;
+      var top = (RD.scroll || RD.el).getBoundingClientRect().top, best = null, bd = 1e9;
+      var ay = RD.inner.querySelectorAll('.r-ay');
+      for (var i = 0; i < ay.length; i++) {
+        var r = ay[i].getBoundingClientRect();
+        if (r.bottom < top + 4) continue;
+        var d = Math.abs(r.top - top);
+        if (d < bd) { bd = d; best = ay[i]; }
+      }
+      return best;
+    }
+    function readSync() {
+      var el = readTop(); if (!el) return;
+      var s = +el.getAttribute('data-s'), a = +el.getAttribute('data-a');
+      var v = st(); v.readAt = [s, a];
+      var t = q('mvi-sura'), sub = q('mvi-sub');
+      if (t) t.textContent = surahName(s);
+      if (sub) sub.textContent = T('الجزء ' + ar(juzOf(s, a)), 'Juz ' + juzOf(s, a));
+      readFoot(s, a);
+      var sc = RD.scroll || RD.el;
+      if (sc.scrollTop + sc.clientHeight > sc.scrollHeight - 900) readAppend(60);
+    }
+    function ensureRead() {
+      var stage = q('mvi-stage'); if (!stage) return;
+      if (RD.el && RD.el.isConnected) return;
+      RD.el = document.createElement('div');
+      RD.el.id = 'mvi-read'; RD.el.className = 'mvi-read';
+      RD.el.innerHTML = '<div class="mvi-read-in" id="mvi-read-in"></div><div class="mvi-rfoot" id="mvi-rfoot"></div>';
+      RD.scroll = RD.el.querySelector('#mvi-read-in');
+      stage.appendChild(RD.el);
+      RD.inner = RD.el.querySelector('#mvi-read-in');
+      RD.foot = RD.el.querySelector('#mvi-rfoot');
+      var v = st(), at = v.readAt || null;
+      if (!at) {
+        /* start where the page he was reading starts */
+        var rows = (GEO && GEO[page()] && GEO[page()].rows) || [];
+        at = rows.length ? [rows[0][0], rows[0][1]] : [1, 1];
+      }
+      RD.cur = readIndexOf(at[0], at[1]);
+      RD.inner.innerHTML = '';
+      readAppend(40);
+      RD.scroll.addEventListener('scroll', function () { try { readSync(); } catch (e) { } }, { passive: true });
+      RD.inner.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('.r-ay'); if (!el) return;
+        openCard(+el.getAttribute('data-s'), +el.getAttribute('data-a'));
+      });
+      setTimeout(function () { try { readSync(); } catch (e) { } }, 30);
+    }
+    function readScrollTo(s, a) {
+      var i = readIndexOf(s, a), f = readIndex(); if (!f) return;
+      if (i >= RD.cur) { while (RD.cur <= i) readAppend(60); }
+      var el = RD.inner.querySelector('.r-ay[data-s="' + s + '"][data-a="' + a + '"]');
+      var sc = RD.scroll || RD.el;
+      if (el && sc) sc.scrollTop = el.offsetTop - 8;
+      readSync();
+    }
+
     function setMode() {
       stopFlowAuto(); cancelPageTurn();
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
-      if (v.mode === 'flow') {
+      if (v.mode === 'read') {
+        ensureRead();
+        if (RD.el) RD.el.hidden = false;
+        var at = v.readAt; if (at) readScrollTo(at[0], at[1]);
+      } else if (v.mode === 'flow') {
         ensureFlow();
         var f = flowBox();
         if (f) { var el = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) f.scrollTop = el.offsetTop; }
@@ -1504,8 +1646,17 @@
           else stepBy(kk);
           break;
         case 'mode':
-          st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
+          var mm = b.getAttribute('data-m');
+          if (st().mode === 'read') { try { var tp0 = readTop(); if (tp0) st().readAt = [+tp0.getAttribute('data-s'), +tp0.getAttribute('data-a')]; } catch (e0) { } }
+          st().mode = mm === 'flow' ? 'flow' : (mm === 'read' ? 'read' : 'page');
+          var md = q('mvi-modes'); if (md) md.hidden = true;
+          var mc = q('mvi-modechip'); if (mc) mc.setAttribute('aria-expanded', 'false');
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
+        case 'modesw':
+          var md2 = q('mvi-modes'); if (!md2) break;
+          md2.hidden = !md2.hidden;
+          if (b.setAttribute) b.setAttribute('aria-expanded', md2.hidden ? 'false' : 'true');
+          break;
         case 'reciter': sheetAudio(); break;
         case 'pset': sheetAudio(); break;
         case 'aplay':
