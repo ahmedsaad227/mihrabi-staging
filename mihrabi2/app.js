@@ -7,7 +7,7 @@
   var FONT_OF = null;          // page -> font name
   var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
   var FRAME = null;
-  var BUILD = 'q2-0014';   /* stamped from version.json at build time */
+  var BUILD = 'q2-0015';   /* stamped from version.json at build time */
   var SRC = null;            // licensed content sources, with their credit and version
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {}, CUR = null, AYAH_IDX = null, player = null;

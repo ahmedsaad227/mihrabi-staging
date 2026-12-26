@@ -2,7 +2,7 @@
    builds (they never change), and the 604-page pack warms itself in the background so
    there is no download step to take. A new build takes over at once: skipWaiting on
    install, claim on activate, and the page reloads itself once when that happens. */
-var BUILD = 'q2-0014';                       /* stamped from version.json at build time */
+var BUILD = 'q2-0015';                       /* stamped from version.json at build time */
 var CACHE = 'mihrabi2-' + BUILD;             /* shell + pages, one cache per build */
 var FONTC = 'mihrabi2-fonts';                /* fonts, kept across builds */
 var WARM = 'warm-flag';
@@ -16,10 +16,21 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) {
+    var old = ks.filter(function (k) {
       return k.indexOf('mihrabi2-') === 0 && k !== CACHE && k !== FONTC;
-    }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+    });
+    /* an older build was cached: this visitor is on old code. Take the page over and
+       reload it once, so the new build shows on this very load, not the next one. */
+    var wasOld = old.length > 0;
+    return Promise.all(old.map(function (k) { return caches.delete(k); }))
+      .then(function () { return self.clients.claim(); })
+      .then(function () {
+        if (!wasOld) return;
+        return self.clients.matchAll({ type: 'window' }).then(function (cs) {
+          return Promise.all(cs.map(function (c) { return c.navigate(c.url).catch(function () { }); }));
+        });
+      });
+  }));
 });
 
 self.addEventListener('message', function (e) {
