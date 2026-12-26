@@ -408,7 +408,7 @@
 
   /* ---------- 11. تنزيل المصحف كاملاً (٦٠٤ صفحة) ---------- */
   var PLATE_CACHE = 'mih-plates-v1';
-  var PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p/';
+  var PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62/';
   var TOTAL_PAGES = 604;
   var dl = null;   /* {done, failed, cancelled, ctl:Set} while running */
 

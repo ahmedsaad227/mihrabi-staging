@@ -30,7 +30,7 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    function src(n) { return BASE + 'p/' + pad(n) + '.svg'; }
+    function src(n) { return BASE + 'p62/' + pad(n) + '.svg'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -101,12 +101,12 @@
     }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
     /* the shipped file keeps per-ayah boxes in the framed page space:
-       pages[p] = {viewBox:[0,0,390,844], ayahs:[{s,a,bbox,bands,marker}]}. The reader works in rows. */
+       pages[p] = {viewBox:[0,0,390,629.03], ayahs:[{s,a,bbox,bands,marker}]}. The reader works in rows. */
     function adaptFramed(j) {
       var out = {};
       Object.keys(j.pages).forEach(function (p) {
         var pg = j.pages[p]; if (!pg || !pg.ayahs) return;
-        var vb = pg.viewBox || [0, 0, 390, 844];
+        var vb = pg.viewBox || [0, 0, 390, 629.03];
         out[p] = {
           image: [vb[2], vb[3]],
           rows: pg.ayahs.map(function (a) {
@@ -816,9 +816,9 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    /* the framed vector plate is 390x844 in its own space, whatever the older JPEG rasters were */
+    /* the plate is 390x629.03 in its own space (the printed 0.62 page), whatever the older JPEG rasters were */
     var FRAMED_GEO = false;
-    function natSize(p) { return FRAMED_GEO ? { w: 390, h: 844 } : (p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }); }
+    function natSize(p) { return FRAMED_GEO ? { w: 390, h: 629.03 } : (p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }); }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
