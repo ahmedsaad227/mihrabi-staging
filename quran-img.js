@@ -602,6 +602,8 @@
         }
         stage.style.setProperty('width', vw + 'px', 'important');
         stage.style.setProperty('height', vh + 'px', 'important');
+        /* the browser's own pinch must never fire here: the page zooms, not the app */
+        try { stage.style.setProperty('touch-action', (v.mode === 'page' ? 'none' : 'pan-y'), 'important'); } catch (eTA) { }
       } catch (eV) { }
       var reserve = topReserve(stage);
       var box = pageSize(stage, p, viewScale());
@@ -616,8 +618,9 @@
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
          painted the page's own paper, never white */
       try {
-        var paper = getComputedStyle(stage).getPropertyValue('--mihrabi-paper').trim()
-          || (document.documentElement.getAttribute('data-theme') === 'dark' ? '#12263A' : '#FBF7EE');
+        /* he asked for the mushaf page on a white field with black text: the route is white
+           whatever the app's theme is, and no night treatment is drawn behind the plate. */
+        var paper = '#FFFFFF';
         stage.style.setProperty('background', paper, 'important');
         img.style.setProperty('background', paper, 'important');
       } catch (eP) { }
@@ -634,6 +637,16 @@
           .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       } catch (eObs) { }
     } catch (e0) { }
+    /* the browser's page zoom and ctrl-wheel zoom are killed on the mushaf route only */
+    try {
+      if (!window.__mviNoPageZoom) {
+        window.__mviNoPageZoom = 1;
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+          document.addEventListener(n, function (e) { try { if (st().mode === 'page') e.preventDefault(); } catch (x) { } }, { passive: false });
+        });
+        document.addEventListener('wheel', function (e) { try { if (e.ctrlKey && st().mode === 'page') e.preventDefault(); } catch (x) { } }, { passive: false });
+      }
+    } catch (eG) { }
     /* drag the enlarged plate with two fingers: only plateX/plateY change */
     function panBy(dx, dy) {
       var stage = q('mvi-stage'), v = st();
@@ -1575,6 +1588,12 @@
         }
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
+          /* zoomed in: one finger drags the page, it does not turn it */
+          if (st().mode === 'page' && viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+            if (e.cancelable) e.preventDefault();
+            panBy(dx, dy);
+            x0 = t2.clientX; y0 = t2.clientY; moved = true; return;
+          }
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
