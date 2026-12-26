@@ -347,6 +347,18 @@
         '</div>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
+        '<div class="mvi-band mvi-band-t" id="mvi-band-t">' +
+        '<button class="mvi-pill" data-mvi="menu"><span>\u2630</span>' + esc(T('المصحف', 'Mushaf')) + '</button>' +
+        '<div class="mvi-band-mid"><b id="mvi-band-sura"></b><span id="mvi-band-juz"></span></div>' +
+        '<button class="mvi-pill" data-mvi="menu"><span>\u2699</span>' + esc(T('الإعدادات', 'Settings')) + '</button>' +
+        '</div>' +
+        '<div class="mvi-band mvi-band-b" id="mvi-band-b">' +
+        '<button class="mvi-bb" data-mvi="stepb">' + esc(T('السابق', 'Previous')) + '</button>' +
+        '<button class="mvi-bb" data-mvi="aplay"><span>\u25B6</span>' + esc(T('تشغيل الصوت', 'Play audio')) + '</button>' +
+        '<button class="mvi-bb mvi-bb-play" data-mvi="aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
+        '<button class="mvi-bb" data-mvi="bm"><span>\u2691</span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</button>' +
+        '<button class="mvi-bb" data-mvi="stepf">' + esc(T('التالي', 'Next')) + '</button>' +
+        '</div>' +
         '<div class="mvi-zc" id="mvi-zc" role="group" aria-label="' + esc(T('حجم الصفحة', 'Page size')) + '">' +
         '<button data-mvi="zin" aria-label="' + esc(T('تكبير الصفحة', 'Bigger page')) + '">+</button>' +
         '<button class="mvi-zc-v" data-mvi="zfit" id="mvi-zv" aria-label="' + esc(T('الصفحة كاملة', 'Whole page')) + '"></button>' +
@@ -394,7 +406,25 @@
     (function zoomCss() {
       if (document.getElementById('mvi-zc-css')) return;
       var st0 = document.createElement('style'); st0.id = 'mvi-zc-css';
-      st0.textContent = '.mvi-zc{position:fixed;inset-inline-start:12px;bottom:112px;z-index:9002;display:flex;' +
+      st0.textContent = '#mvi[data-mode="page"] .mvi-top,#mvi[data-mode="page"] .mvi-bars{display:none!important}' +
+        '.mvi-band{position:fixed;left:0;right:0;z-index:9003;display:flex;align-items:center;gap:8px;' +
+        'background:linear-gradient(180deg,#0E2A44,#0A1F33)!important;border-color:rgba(215,180,122,.75)!important;border-style:solid;' +
+        'color:#F3E7CF!important;font-family:inherit;padding:6px 10px}' +
+        '.mvi-band-t{top:0;border-width:0 0 1.5px 0;flex-direction:row-reverse;min-height:52px}' +
+        '.mvi-band-b{bottom:0;border-width:1.5px 0 0 0;justify-content:space-between;min-height:58px}' +
+        '.mvi-band-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
+        'border:1px solid rgba(215,180,122,.55)!important;border-radius:12px;padding:3px 14px;background:rgba(255,255,255,.06)!important}' +
+        '.mvi-band-mid b{font-size:15px!important;color:#F0D9A8!important;font-weight:700;line-height:1.2}' +
+        '.mvi-band-mid span{font-size:10.5px!important;color:#CBD9E6!important}' +
+        '.mvi-pill{display:flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(215,180,122,.55);' +
+        'border-radius:12px;color:#F3E7CF!important;font-family:inherit;font-size:11.5px;padding:5px 9px;background:transparent!important}' +
+        '.mvi-pill span{font-size:13px;color:#E7C98C}' +
+        '.mvi-bb{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid rgba(215,180,122,.45);' +
+        'border-radius:14px;color:#EEDFC2!important;font-family:inherit;font-size:11px;padding:6px 9px;white-space:nowrap;background:transparent!important}' +
+        '.mvi-bb span{font-size:12px;color:#E7C98C}' +
+        '.mvi-bb-play{width:46px;height:46px;border-radius:50%;background:#D7B47A!important;color:#12241E!important;border:2px solid #F0D9A8;' +
+        'justify-content:center;font-size:18px;flex:0 0 auto}' +
+        '.mvi-zc{position:fixed;inset-inline-start:12px;bottom:80px;z-index:9002;display:flex;' +
         'flex-direction:column;align-items:center;gap:2px;background:rgba(18,30,44,.82);border:1px solid rgba(215,180,122,.6);' +
         'border-radius:16px;padding:5px;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.28)}' +
         '.mvi-zc button{width:36px;height:34px;border:0;background:transparent;color:#F3E7CF;font-size:21px;line-height:1;' +
@@ -411,6 +441,7 @@
       clearTimeout(t.__t); t.__t = setTimeout(function () { t.classList.remove('on'); t.hidden = true; }, 1900);
     }
     function paint() {
+      try { paintBands(); } catch (ePB) { }
       if (q('mvi')) setTimeout(autoUI, 0);
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
@@ -418,6 +449,20 @@
       root.setAttribute('data-tint', v.tint);
       applyTint(root, v.tint);
       var su = q('mvi-sura'), sub = q('mvi-sub');
+      /* the app's own stylesheet repaints these boxes, so the band colours are set inline
+         with priority: the reference is navy with gold rules and cream lettering */
+      ['mvi-band-t','mvi-band-b'].forEach(function (id) {
+        var el = q(id); if (!el) return;
+        el.style.setProperty('background','linear-gradient(180deg,#0E2A44,#0A1F33)','important');
+        el.style.setProperty('color','#F3E7CF','important');
+        el.style.setProperty('border-color','rgba(215,180,122,.8)','important');
+        Array.prototype.forEach.call(el.querySelectorAll('button,span,b'),function(c){
+          c.style.setProperty('background','transparent','important');
+          c.style.setProperty('color','#F3E7CF','important');
+          c.style.setProperty('border-color','rgba(215,180,122,.55)','important');});
+        var play=el.querySelector('.mvi-bb-play');
+        if(play){play.style.setProperty('background','#D7B47A','important');play.style.setProperty('color','#12241E','important');}
+      });
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
       var bm = q('mvi-bm');
@@ -883,7 +928,8 @@
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      var freeW = vw - box.w, freeH = (vh - reserve) - box.h;
+      var bandB = 60;   /* the bottom band's height: the page never sits under it */
+      var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       img.style.marginLeft = Math.round(freeW / 2 - box.x * clamp(v.plateX || 0, -1, 1)) + 'px';
       img.style.marginTop = Math.round(reserve + freeH / 2 - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
       img.style.transform = 'none';
@@ -935,7 +981,7 @@
       if (a) fitImg(a,+a.getAttribute('data-p'));
       if (b) fitImg(b,+b.getAttribute('data-p'));
       Object.keys(warm).forEach(function (p) { var im=warm[p].img; if (!im.isConnected) fitImg(im,+p); });
-      paintZoom();
+      paintZoom(); paintBands();
     }
     /* the page-size control: 100% is the complete framed page, every step grows the plate in
        place and it can always be dragged back, so no letter is ever out of reach */
@@ -949,6 +995,15 @@
       var f = Number(st().zm);
       if (!(f > 0)) f = (viewScale() || zoomMin()) / zoomMin();
       return clamp(f, 1, 3);
+    }
+    function paintBands() {
+      var p = parseInt(st().page, 10) || page(), inf = pageInfo(p);
+      var su = q('mvi-band-sura'), jz = q('mvi-band-juz');
+      var P = window.MIH_PAGES, r = P && P.p && P.p[p - 1];
+      var sn = (r && r[0]) || inf.s;
+      if (!sn) sn = inf.s;
+      if (su) su.textContent = T('سورة ', 'Surah ') + (surahName(sn) || '');
+      if (jz) jz.textContent = T('الجزء ', 'Juz ') + ar(inf.j);
     }
     function paintZoom() {
       var e = q('mvi-zv');
