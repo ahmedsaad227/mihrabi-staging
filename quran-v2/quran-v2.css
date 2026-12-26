@@ -1124,7 +1124,7 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 #mvi .mvi-modes button.on,#mvi .mvi-modes button:active{background:rgba(215,180,122,.16);color:#E8C888}
 #mvi .mvi-read{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#FBF7EE;color:#111;direction:rtl}
 #mvi .mvi-read[hidden]{display:none}
-#mvi .mvi-read-in{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;font-family:'Uthmanic Hafs','Mihrabi Quran','Amiri Quran',serif;font-size:33px;line-height:2.95;text-align:center;word-break:normal;overflow-wrap:normal;padding:8px 10px 18px;color:#111}
+#mvi .mvi-read-in{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;font-family:'Mihrabi Quran','Amiri Quran',serif;font-size:33px;line-height:2.95;text-align:center;word-break:normal;overflow-wrap:normal;padding:8px 10px 18px;color:#111}
 #mvi .mvi-read-in .r-ay{cursor:pointer}
 #mvi .mvi-read-in .r-ay.sel{background:rgba(215,180,122,.22);border-radius:8px}
 #mvi .mvi-read-in .r-n{display:inline-flex;align-items:center;justify-content:center;width:1.42em;height:1.42em;margin:0 .18em;vertical-align:-.28em;border:1.4px solid #B88B48;border-radius:50%;font-family:var(--font-ui);font-size:.5em;line-height:1;color:#7A5A22;background:#F6EEDC}
