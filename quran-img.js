@@ -355,20 +355,17 @@
         '<div class="mvi-stage" id="mvi-stage"></div>' +
         '<div class="mvi-band mvi-band-t" id="mvi-band-t">' +
         '<button class="mvi-pill" data-mvi="menu"><span>\u2630</span>' + esc(T('المصحف', 'Mushaf')) + '</button>' +
-        '<div class="mvi-band-mid">' +
-        '<span class="mvi-cr" aria-hidden="true">\u263E\uFE0E</span><b id="mvi-band-sura"></b><span id="mvi-band-juz"></span></div>' +
+        '<div class="mvi-band-mid"><i class="mvi-star">\u2726</i><span class="mvi-badge"><b id="mvi-band-sura"></b><span id="mvi-band-juz"></span></span><i class="mvi-star">\u2726</i></div>' +
         '<button class="mvi-pill" data-mvi="menu"><span>\u2699</span>' + esc(T('الإعدادات', 'Settings')) + '</button>' +
+        '<i class="mvi-prog" id="mvi-prog"></i>' +
         '</div>' +
         '<div class="mvi-band mvi-band-b" id="mvi-band-b">' +
-        '<div class="mvi-brow">' +
-        '<button class="mvi-bb" data-mvi="stepb"><i>\u203A</i><span>' + esc(T('السابق', 'Prev')) + '</span></button>' +
-        '<button class="mvi-bb" data-mvi="aplay"><i>\u25B6\uFE0E</i><span>' + esc(T('تشغيل الصوت', 'Audio')) + '</span></button>' +
-        '<button class="mvi-bb" data-mvi="bm"><i>\u2691\uFE0E</i><span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</span></button>' +
         '<button class="mvi-bb" data-mvi="stepf"><i>\u2039</i><span>' + esc(T('التالي', 'Next')) + '</span></button>' +
-        '</div>' +
-        '<div class="mvi-brow2">' +
+        '<button class="mvi-bb" data-mvi="bm"><i>\u2691\uFE0E</i><span>' + esc(T('إشارة مرجعية', 'Bookmark')) + '</span></button>' +
+        '<span class="mvi-slot"></span>' +
+        '<button class="mvi-bb" data-mvi="stepb"><i>\u203A</i><span>' + esc(T('السابق', 'Prev')) + '</span></button>' +
+        '<button class="mvi-bb" data-mvi="reciter"><i>\u266A</i><span>' + esc(T('القارئ', 'Reciter')) + '</span></button>' +
         '<button class="mvi-bb-play" data-mvi="aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
-        '</div>' +
         '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
@@ -413,37 +410,32 @@
       if (document.getElementById('mvi-zc-css')) return;
       var st0 = document.createElement('style'); st0.id = 'mvi-zc-css';
       st0.textContent = '#mvi[data-mode="page"] .mvi-top,#mvi[data-mode="page"] .mvi-bars{display:none!important}' +
-        '.mvi-band{position:fixed;left:0;right:0;z-index:9003;display:flex;align-items:center;gap:8px;' +
-        'background:linear-gradient(180deg,#0E2A44,#0A1F33)!important;border-color:rgba(215,180,122,.75)!important;border-style:solid;' +
-        'color:#F3E7CF!important;font-family:inherit;padding:4px 8px}' +
-        '.mvi-band-t{top:0;border-width:0 0 1.5px 0;flex-direction:row-reverse;min-height:56px}' +
-        '.mvi-band-b{bottom:0;border-width:1.5px 0 0 0;flex-direction:column;gap:0;padding:3px 8px 4px;min-height:0;justify-content:center}' +
-        '.mvi-brow{display:flex;align-items:stretch;gap:2px;width:100%}' +
-        '.mvi-brow2{display:flex;align-items:center;width:100%;position:relative;height:44px;margin-top:1px}' +
-        '.mvi-bb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
-        'background:transparent!important;border:0;color:#EEDFC2!important;font-family:inherit;padding:2px 0;white-space:nowrap;overflow:hidden}' +
-        '.mvi-bb i{font-style:normal;font-size:15px;line-height:1;color:#E7C98C}' +
-        '.mvi-bb span{font-size:9px;line-height:1.15;color:#EEDFC2}' +
-        '.mvi-bb-play{position:absolute;left:50%;margin-left:-21px;width:42px;height:42px;border-radius:50%;' +
-        'background:#D7B47A!important;color:#12241E!important;border:2px solid #F0D9A8;display:grid;place-items:center;font-size:16px;z-index:2}' +
-        '.mvi-band-mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;' +
-        'border:1.2px solid rgba(215,180,122,.8)!important;border-radius:52px 52px 9px 9px!important;' +
-        'background:linear-gradient(180deg,rgba(215,180,122,.14),rgba(215,180,122,.03))!important;padding:13px 20px 5px;min-width:120px;max-width:200px}' +
-        '.mvi-cr{position:absolute;top:2px;left:50%;margin-left:-6px;font-size:11px;line-height:1;color:#E7C98C;z-index:1}' +
-        '.mvi-arch{display:none}' +
-        '#mvi .mvi-cell .mvi-page{flex:0 0 auto!important;flex-shrink:0!important;flex-basis:auto!important}' +
-        '.mvi-arch{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}' +
-        '.mvi-band-mid b{position:relative;z-index:1;font-size:14.5px!important;color:#F0D9A8!important;font-weight:700;line-height:1.2;white-space:nowrap}' +
-        '.mvi-band-mid span{position:relative;z-index:1;font-size:10px!important;color:#CBD9E6!important;line-height:1.15}' +
-        '.mvi-pill{display:flex;align-items:center;gap:4px;border:1px solid rgba(215,180,122,.55);' +
-        'border-radius:12px;color:#F3E7CF!important;font-family:inherit;font-size:11px;padding:4px 8px;background:transparent!important;white-space:nowrap}' +
-        '.mvi-pill span{font-size:13px;color:#E7C98C}' +
-        '.mvi-zc{position:absolute;right:0;top:50%;margin-top:-15px;display:flex;flex-direction:row;align-items:center;gap:0;' +
-        'background:rgba(255,255,255,.06);border:1px solid rgba(215,180,122,.5);border-radius:12px;padding:1px}' +
-        '.mvi-zc button{width:24px;height:28px;border:0;background:transparent;color:#F3E7CF;font-size:17px;line-height:1;' +
-        'font-family:inherit;border-radius:10px;display:grid;place-items:center;padding:0}' +
-        '.mvi-zc button:active{background:rgba(215,180,122,.3)}' +
-        '.mvi-zc .mvi-zc-v{width:34px;height:26px;font-size:11.5px;font-weight:700;color:#F0D9A8}' +
+        '.mvi-band{position:fixed;left:0;right:0;z-index:9003;display:flex;align-items:center;' +
+        'background:#0d1d2d!important;color:#f3f0e6!important;font-family:inherit;border-color:rgba(212,180,117,.25)!important;border-style:solid}' +
+        '.mvi-band-t{top:0;height:60px;min-height:60px;border-width:0 0 1px 0;flex-direction:row-reverse;justify-content:space-between;padding:0 10px;' +
+        'box-shadow:0 2px 8px rgba(0,0,0,.35)}' +
+        '.mvi-band-b{bottom:0;height:64px;min-height:64px;border-width:1px 0 0 0;justify-content:space-between;padding:0 8px;gap:0}' +
+        '.mvi-pill{display:flex;align-items:center;gap:6px;background:transparent!important;border:0;color:#f3f0e6!important;' +
+        'font-family:inherit;font-size:13px;padding:4px 2px;white-space:nowrap}' +
+        '.mvi-pill span{font-size:15px;color:#d4b475}' +
+        '.mvi-band-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border:0!important;padding:0}' +
+        '.mvi-star{font-style:normal;font-size:10px;color:#d4b475;line-height:1}' +
+        '.mvi-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
+        'border:1px solid rgba(212,180,117,.25);border-radius:12px;padding:4px 22px;background:rgba(212,180,117,.06)}' +
+        '.mvi-badge b{font-size:15px;font-weight:700;color:#f3f0e6;line-height:1.15;white-space:nowrap}' +
+        '.mvi-badge span{font-size:11px;color:#d4b475;line-height:1.1}' +
+        '.mvi-cr,.mvi-arch{display:none}' +
+        '.mvi-prog{position:absolute;right:0;bottom:0;height:2px;width:0;background:#d4b475;display:block}' +
+        '.mvi-bb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
+        'background:transparent!important;border:0;color:#a6b2c0!important;font-family:inherit;padding:2px 0;white-space:nowrap}' +
+        '.mvi-bb i{font-style:normal;font-size:20px;line-height:1;color:#a6b2c0}' +
+        '.mvi-bb span{font-size:11px;line-height:1.1;color:#a6b2c0}' +
+        '.mvi-bb:active,.mvi-bb:active i,.mvi-bb:active span{color:#e2c58a!important}' +
+        '.mvi-slot{flex:1 1 0;min-width:0}' +
+        '.mvi-bb-play{position:absolute;left:50%;margin-left:-27px;top:-24px;width:54px;height:54px;border-radius:50%;' +
+        'background:linear-gradient(180deg,#e2c58a,#d4b475)!important;color:#0d1d2d!important;border:3px solid #0d1d2d;' +
+        'display:grid;place-items:center;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:2}' +
+        'html[data-theme="dark"] .mvi-band{background:#0d1d2d!important}' +
         'html[data-theme="light"] .mvi-zc{background:rgba(255,255,255,.88);border-color:rgba(160,130,70,.55)}' +
         'html[data-theme="light"] .mvi-zc button{color:#22301F}';
       document.head.appendChild(st0);
@@ -886,6 +878,7 @@
       /* a page change starts fitted at the top, whatever route brought us here: the zoom
          level is kept, the position does not carry over from the previous page */
       if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = -1; }
+      if (v.plateY == null) v.plateY = -1;
       /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
          plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
          all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
@@ -918,6 +911,11 @@
         try { stage.style.setProperty('touch-action', (v.mode === 'page' ? 'none' : 'pan-y'), 'important'); } catch (eTA) { }
       } catch (eV) { }
       var reserve = topReserve(stage);
+      try {
+        var bt = q('mvi-band-t');
+        if (bt && bt.offsetHeight) reserve = bt.offsetHeight + 2;
+      } catch (eBR) { }
+
       /* the plate's own ratio decides the height: the page fills the width at its true
          proportions and is never stretched to the screen, whatever the screen is */
       /* the page element is a div, so its own ratio cannot be read: take the plate's size
@@ -950,7 +948,7 @@
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      var bandB = 60;   /* the bottom band's height: the page never sits under it */
+      var bandB = 90;   /* footer 64 plus the 26 the play button is raised above it */
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
@@ -963,6 +961,7 @@
       var cellH = (img.parentElement && img.parentElement.clientHeight) || vh;
       var py = clamp(v.plateY || 0, -1, 1);
       var wantTop = reserve + (availH - box.h) / 2 * (1 + py);
+      if (wantTop < reserve) wantTop = reserve;
       /* "at the top" means the page's own top edge sits just under the header band, never
          behind it: the band is 56px tall and the page must not start underneath */
       if (py < -0.5) {
@@ -971,6 +970,8 @@
       }
       var staticTop = (cellH - box.h) / 2;
       img.style.top = Math.round(wantTop - staticTop) + 'px';
+      /* the bar follows the page as soon as the page has its final place */
+      try { if (node_is_main(img)) hugBands(); } catch (eHB) { }
       img.style.transform = 'none';
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
          painted the page's own paper, never white */
@@ -1040,6 +1041,7 @@
     }
     /* the bands hug the page: the header sits directly on top of it and the bar directly
        under it, so the strip above and below is used instead of floating at the screen edges */
+    function node_is_main(img) { return img && img.id === 'mvi-img'; }
     function hugBands() {
       try {
         var t = q('mvi-band-t'), b = q('mvi-band-b'), mvi = q('mvi');
@@ -1052,26 +1054,14 @@
           return;
         }
         var tH = t.offsetHeight, bH = b.offsetHeight;
-        var r = img.getBoundingClientRect();
-        /* the whole block (header, page, bar) is centred on the screen, so the bands sit
-           right on the page and the leftover strip is split evenly above and below */
-        /* when the page is zoomed past the screen the block cannot be centred: the bands
-           stay pinned to the screen edges so the controls never ride off with the page */
-        if (tH + r.height + bH + 2 > window.innerHeight) {
-          t.style.top = '0px'; b.style.top = 'auto'; b.style.bottom = '0px';
-          if (stage && stage.__dy) { stage.__dy = 0; stage.style.transform = ''; }
-          return;
-        }
-        var startY = Math.max(0, Math.round((window.innerHeight - (tH + r.height + bH + 2)) / 2));
-        var dy = Math.round(startY + tH) - Math.round(r.top);
-        if (stage && Math.abs(dy) > 1) {
-          stage.__dy = (stage.__dy || 0) + dy;
-          stage.style.transform = 'translateY(' + stage.__dy + 'px)';
-          r = img.getBoundingClientRect();
-        }
-        t.style.top = Math.round(r.top - tH - 1) + 'px';
-        b.style.top = Math.round(r.bottom + 1) + 'px';
-        b.style.bottom = 'auto';
+        t.style.top = '0px';
+        b.style.top = 'auto'; b.style.bottom = '0px';
+        if (stage && stage.__dy) { stage.__dy = 0; stage.style.transform = ''; }
+        /* the reading progress line under the header */
+        try {
+          var pr = q('mvi-prog');
+          if (pr) pr.style.width = Math.max(0, Math.min(100, (page() / 604) * 100)) + '%';
+        } catch (ePR) { }
       } catch (e) { }
     }
     function paintBands() {
