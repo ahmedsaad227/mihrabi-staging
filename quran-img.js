@@ -851,8 +851,12 @@
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
       var freeW = vw - box.w, freeH = (vh - reserve) - box.h;
-      img.style.marginLeft = Math.round(freeW / 2 - box.x * clamp(v.plateX || 0, -1, 1)) + 'px';
-      img.style.marginTop = Math.round(reserve + freeH / 2 - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
+      /* the page is laid out from its own top edge, not centred by the cell's flexbox: an
+         oversized page must be able to start at the top of the screen, and a page that fits
+         is centred in the area the top bar leaves */
+      img.style.alignSelf = 'flex-start';
+      img.style.marginLeft = Math.round((freeW > 0 ? freeW / 2 : 0) - box.x * clamp(v.plateX || 0, -1, 1)) + 'px';
+      img.style.marginTop = Math.round((freeH > 0 ? reserve + freeH / 2 : 0) - box.y * clamp(v.plateY || 0, -1, 1)) + 'px';
       img.style.transform = 'none';
       /* the page and the screen can differ by a few pixels in aspect: the band that leaves is
          painted the page's own paper, never white */
@@ -906,18 +910,38 @@
     }
     /* the page-size control: 100% is the complete framed page, every step grows the plate in
        place and it can always be dragged back, so no letter is ever out of reach */
+    /* the control keeps its own factor: 1 is the complete framed page whatever the page's
+       own minimum scale turns out to be, so a tap always changes something */
+    function zoomMin() {
+      var s0 = q('mvi-stage');
+      return s0 ? (pageSize(s0, page(), 1).min || 1) : 1;
+    }
+    function zoomFactor() {
+      var v = st(), f = Number(v.zm);
+      if (!(f > 0)) f = (viewScale() || zoomMin()) / zoomMin();
+      return clamp(f, 1, 3);
+    }
     function paintZoom() {
       var e = q('mvi-zv');
       if (!e) return;
-      e.textContent = ar(Math.round((viewScale() || 1) * 100)) + '٪';
+      e.textContent = ar(Math.round(zoomFactor() * 100)) + '٪';
     }
     function zoomStep(f) {
-      zoomTo(clamp((viewScale() || 1) * f, 1, 3));
-      paintZoom();
+      /* the buttons zoom from the top of the page he is looking at, not from the middle:
+         the surah header stays where it is and the page grows downwards, so nothing he
+         was reading is thrown off the screen. A pinch still zooms from the fingers. */
+      var stage = q('mvi-stage'), v = st();
+      if (!stage || v.mode !== 'page') { zoomTo(clamp((viewScale() || 1) * f, 1, 3)); paintZoom(); return; }
+      var m = zoomMin();
+      v.zm = clamp(zoomFactor() * f, 1, 3);
+      v.plateZoom = clamp(m * v.zm, m, 3);
+      v.plateX = 0;      /* across: the page stays centred */
+      v.plateY = 0;      /* down: its top edge stays at the top, so the surah header never leaves */
+      save(); applyZoom(); paintMarks(); paintZoom();
     }
     function zoomFitPage() {
-      var v = st();
-      v.plateZoom = 1; v.plateX = 0; v.plateY = 0; save(); applyZoom(); paintZoom();
+      var v = st(), m = zoomMin();
+      v.zm = 1; v.plateZoom = m; v.plateX = 0; v.plateY = 0; save(); applyZoom(); paintZoom();
     }
     function zoomTo(z, cx, cy) {
       var stage = q('mvi-stage'), v = st();
