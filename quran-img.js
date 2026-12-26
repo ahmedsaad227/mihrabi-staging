@@ -1749,7 +1749,7 @@
         '</div>' +
         '<div class="mvi-dsec">' +
         '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
-        '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
+        '<button data-mvi="d-auto" style="display:flex!important"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
         '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
         '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
         '</div>' +
