@@ -54,6 +54,14 @@
     box-shadow:0 12px 40px rgba(0,0,0,.35)}
   #sheet .ref{font-size:12px;opacity:.8;padding:4px 8px 8px}
   #sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #sheet .msg{font-size:12px;padding:2px 8px 8px;color:#E4D2A8;min-height:14px}
+  #sheet .notewrap{display:none;padding:0 4px 10px}
+  #sheet .notewrap.on{display:block}
+  #sheet textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(215,180,122,.4);
+    background:rgba(255,255,255,.06);color:#F4E9CC;padding:9px;font-size:13px;font-family:inherit;resize:vertical}
+  #sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  #sheet .row2 button{appearance:none;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.04);
+    color:#F4E9CC;border-radius:12px;padding:9px 8px;font-size:12px;font-weight:600}
   #sheet .row button{appearance:none;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.04);
     color:#F4E9CC;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:600}
   #cfg{position:fixed;inset:0;background:rgba(10,20,30,.42);display:none;z-index:60}
@@ -84,6 +92,9 @@
 <div id="foot"><span class="num" id="num"></span></div>
 <div id="sheet"><div class="box">
   <div class="ref" id="ref"></div>
+  <div class="msg" id="msg"></div>
+  <div class="notewrap" id="notewrap"><textarea id="noteBox" rows="3" placeholder="اكتب ملاحظتك على هذه الآية"></textarea>
+    <div class="row2"><button id="noteSave">حفظ الملاحظة</button><button id="noteDel">حذف</button></div></div>
   <div class="row">
     <button data-a="tafsir">التفسير</button>
     <button data-a="trans">الترجمة</button>

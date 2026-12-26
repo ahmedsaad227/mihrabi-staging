@@ -8,7 +8,7 @@
   var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
   var FRAME = null;            // the printed page frame: arch, corner headers, number disc
   var TP_PLACED = null;
-  var cachePages = {}, loadedFonts = {};
+  var cachePages = {}, loadedFonts = {}, CUR = null, AYAH_IDX = null, player = null;
   var cur = 1, sheetVk = null;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -79,6 +79,12 @@
       });
   }
 
+  function ayahIndex() {
+    if (AYAH_IDX) return Promise.resolve(AYAH_IDX);
+    return fetch('ayah-index.json').then(function (r) { return r.json(); })
+      .then(function (m) { AYAH_IDX = m; return m; }).catch(function () { AYAH_IDX = { offsets: [] }; return AYAH_IDX; });
+  }
+
   function pageData(p) {
     if (cachePages[p]) return Promise.resolve(cachePages[p]);
     return fetch('pages/' + pad(p) + '.json').then(function (r) { return r.json(); }).then(function (d) { cachePages[p] = d; return d; });
@@ -86,6 +92,7 @@
 
   /* ---------- render ---------- */
   function render(d) {
+    CUR = d;
     var pg = $('pg');
     var font = d.font || 'QCF4_Hafs_01';
     var html = '';
@@ -207,7 +214,7 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return chrome(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
+    }).then(function () { return chrome(); }).then(function () { return ayahIndex(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
@@ -225,12 +232,85 @@
     if (!w || !w.getAttribute('data-vk')) return;
     openSheet(w.getAttribute('data-vk'), w.getAttribute('data-pos'));
   }
+  function ayahText(vk) {
+    if (!CUR || !vk) return '';
+    var out = [];
+    (CUR.lines || []).forEach(function (ln) {
+      (ln.words || []).forEach(function (w) {
+        if (w.verse_key === vk && w.type === 'word' && w.text) out.push(w.text);
+      });
+    });
+    return out.join(' ');
+  }
+  function marks() { return LS.get('mih2.marks', []) || []; }
+  function notes() { return LS.get('mih2.notes', {}) || {}; }
+  function msg(t) { var m = $('msg'); if (m) m.textContent = t || ''; }
+  function paintSheet() {
+    var marked = marks().indexOf(sheetVk) >= 0;
+    var b = document.querySelector('#sheet button[data-a="book"]');
+    if (b) b.textContent = marked ? 'إزالة من المفضلة' : 'أضف للمفضلة';
+    var n = notes()[sheetVk];
+    var box = $('noteBox');
+    if (box) box.value = n || '';
+  }
   function openSheet(vk, pos) {
     sheetVk = vk;
     $('ref').textContent = 'الآية ' + vk + (pos ? ' — الكلمة ' + pos : '');
+    msg(''); $('notewrap').classList.remove('on');
+    paintSheet();
     $('sheet').classList.add('on');
   }
-  function closeSheet() { $('sheet').classList.remove('on'); sheetVk = null; }
+  function closeSheet() {
+    if (player) { player.pause(); player = null; }
+    $('sheet').classList.remove('on'); sheetVk = null;
+  }
+  function globalAyah(vk) {
+    var p = String(vk).split(':'), s = +p[0], a = +p[1];
+    var off = (AYAH_IDX && AYAH_IDX.offsets) || [];
+    if (!off[s - 1]) return null;
+    return off[s - 1] + a - 1;
+  }
+  function act(a) {
+    if (a === 'tafsir') { msg('لا يوجد تفسير موثق مرخّص داخل التطبيق، فلا يُكتب تفسير من الذاكرة.'); return; }
+    if (a === 'trans') { msg('لا توجد ترجمة موثقة مرخّصة لهذا النص داخل التطبيق.'); return; }
+    if (a === 'copy') {
+      var t = ayahText(sheetVk);
+      if (!t) { msg('تعذّر نسخ الآية.'); return; }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        msg(ok ? 'نُسخت الآية.' : 'تعذّر النسخ على هذا المتصفح.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { msg('نُسخت الآية.'); })
+          .catch(fallback);
+      } else { fallback(); }
+      return;
+    }
+    if (a === 'book') {
+      var m = marks(), i = m.indexOf(sheetVk);
+      if (i >= 0) { m.splice(i, 1); msg('أُزيلت من المفضلة.'); } else { m.push(sheetVk); msg('أُضيفت إلى المفضلة.'); }
+      LS.set('mih2.marks', m);
+      paintSheet();
+      return;
+    }
+    if (a === 'note') { $('notewrap').classList.toggle('on'); paintSheet(); return; }
+    if (a === 'listen') {
+      if (player) { player.pause(); player = null; msg(''); return; }
+      var n = globalAyah(sheetVk);
+      if (!n) { msg('تعذّر تشغيل الصوت.'); return; }
+      player = new Audio('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + n + '.mp3');
+      msg('جارٍ التشغيل — مشاري العفاسي…');
+      player.onended = function () { player = null; msg(''); };
+      player.onerror = function () { player = null; msg('تعذّر تشغيل الصوت — تحقّق من الاتصال.'); };
+      player.play().catch(function () { player = null; msg('تعذّر تشغيل الصوت — تحقّق من الاتصال.'); });
+      return;
+    }
+  }
 
   /* ---------- gestures: pinch to size, drag to pan when larger than the screen ---------- */
   function gestures() {
@@ -298,12 +378,21 @@
     $('prev').onclick = function () { go(cur - 1); };
     $('next').onclick = function () { go(cur + 1); };
     $('pg').addEventListener('click', onTap);
+    $('noteSave').onclick = function () {
+      var n = notes(), v = ($('noteBox').value || '').trim();
+      if (v) { n[sheetVk] = v; msg('حُفظت الملاحظة.'); } else { delete n[sheetVk]; msg('حُذفت الملاحظة.'); }
+      LS.set('mih2.notes', n);
+    };
+    $('noteDel').onclick = function () {
+      var n = notes(); delete n[sheetVk]; LS.set('mih2.notes', n);
+      $('noteBox').value = ''; msg('حُذفت الملاحظة.');
+    };
     gestures();
     settings();
     $('sheet').addEventListener('click', function (e) {
       if (e.target.id === 'sheet') return closeSheet();
       var b = e.target.closest && e.target.closest('button[data-a]');
-      if (b) { closeSheet(); }
+      if (b) { act(b.getAttribute('data-a')); }
     });
     window.addEventListener('resize', function () { clearTimeout(boot._t); boot._t = setTimeout(fit, 120); });
     window.addEventListener('hashchange', function () {
