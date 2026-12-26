@@ -845,7 +845,34 @@
         try { stage.style.setProperty('touch-action', (v.mode === 'page' ? 'none' : 'pan-y'), 'important'); } catch (eTA) { }
       } catch (eV) { }
       var reserve = topReserve(stage);
-      var box = pageSize(stage, p, viewScale());
+      /* the plate's own ratio decides the height: the page fills the width at its true
+         proportions and is never stretched to the screen, whatever the screen is */
+      /* the page element is a div, so its own ratio cannot be read: take the plate's size
+         from the per-page geometry, which carries the real plate dimensions and handles the
+         two plate sets (843x1140 and 807x1205) page by page */
+      var gi = (GEO && GEO[p] && GEO[p].image) || null;
+      /* the page's own ratio comes from the artwork itself: the drawn page is an inline svg
+         whose width/height attributes are the page's true proportions. Only if there is no
+         svg do we fall back to the plate's pixel size. */
+      var sv = img.querySelector ? img.querySelector('svg') : null;
+      var nw = 0, nh = 0;
+      if (sv) {
+        nw = parseFloat(sv.getAttribute('width')) || 0;
+        nh = parseFloat(sv.getAttribute('height')) || 0;
+        if (!nw || !nh) {
+          var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+          if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { nw = vb[2]; nh = vb[3]; }
+        }
+      }
+      if (!nw || !nh) { nw = (gi && gi[0]) || img.naturalWidth || 0; nh = (gi && gi[1]) || img.naturalHeight || 0; }
+      var box;
+      if (nw && nh) {
+        var zf = zoomFactor();
+        var bw = vw * zf, bh = bw * nh / nw;
+        box = { w: bw, h: bh, x: Math.max(0, (bw - vw) / 2), y: Math.max(0, (bh - (vh - reserve)) / 2), min: 1 };
+      } else {
+        box = pageSize(stage, p, viewScale());
+      }
       img.style.setProperty('width', Math.round(box.w) + 'px', 'important');
       img.style.setProperty('height', Math.round(box.h) + 'px', 'important');
       img.style.setProperty('max-width', 'none', 'important');
