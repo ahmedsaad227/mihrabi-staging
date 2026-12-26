@@ -367,11 +367,6 @@
         '<button class="mvi-bb" data-mvi="stepf"><i>\u2039</i><span>' + esc(T('التالي', 'Next')) + '</span></button>' +
         '</div>' +
         '<div class="mvi-brow2">' +
-        '<div class="mvi-zc" id="mvi-zc" role="group" aria-label="' + esc(T('حجم الصفحة', 'Page size')) + '">' +
-        '<button data-mvi="zout" aria-label="' + esc(T('تصغير', 'Smaller')) + '">\u2212</button>' +
-        '<button class="mvi-zc-v" data-mvi="zfit" id="mvi-zv"></button>' +
-        '<button data-mvi="zin" aria-label="' + esc(T('تكبير', 'Bigger')) + '">+</button>' +
-        '</div>' +
         '<button class="mvi-bb-play" data-mvi="aplay" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
         '</div>' +
         '</div>' +
@@ -886,6 +881,8 @@
       try { applyPalette(); } catch (e) { }
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
+      /* one scale only: whatever was stored from the zoom era is dropped here */
+      v.plateZoom = 1; v.zm = 1; v.plateX = 0; v.plateY = 0;
       /* a page change starts fitted at the top, whatever route brought us here: the zoom
          level is kept, the position does not carry over from the previous page */
       if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = -1; }
@@ -1035,6 +1032,8 @@
       return s0 ? (pageSize(s0, page(), 1).min || 1) : 1;
     }
     function zoomFactor() {
+      /* zoom removed at the owner's request: the page is always drawn at its own size */
+      return 1;
       var f = Number(st().zm);
       if (!(f > 0)) f = (viewScale() || zoomMin()) / zoomMin();
       return clamp(f, 1, 3);
@@ -1102,6 +1101,8 @@
       v.zm = 1; v.plateZoom = m; v.plateX = 0; v.plateY = 0; save(); applyZoom(); paintZoom();
     }
     function zoomTo(z, cx, cy, afx, afy) {
+      /* zoom removed: pinch and the size buttons do nothing */
+      return;
       var stage = q('mvi-stage'), v = st();
       if (!stage) return;
       if (v.mode === 'flow') {
@@ -2015,12 +2016,18 @@
       var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; pinchAnchor = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+        if (e.touches.length === 2) {
+          /* zoom removed: two fingers are ignored, and the browser's own page zoom is blocked */
+          x0 = null; pinchAnchor = null; pinch = 0; pinchMid = null;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2) { if (e.cancelable) e.preventDefault(); return; }
         if (e.touches.length === 2 && pinch) {
           var d = dist(e.touches), r = d / pinch;
           var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
