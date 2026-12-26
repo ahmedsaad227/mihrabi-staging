@@ -128,7 +128,13 @@
         if (q('mvi')) paint();
         /* the two opening pages are so heavily ornamented that the base dataset could not
            register bands there. Their bands are registered separately and merged in. */
-        return fetch('data/framed-ayahs-p12.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (sup) {
+        /* tap geometry measured from the drawn page itself (md-aya-mark + md-word rects).
+           It overrides the plate-derived boxes page by page, and pages it does not carry
+           keep the plate geometry. */
+        return fetch('data/drawn-ayahs.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (sup) {
+          if (!sup || !sup.pages || !Object.keys(sup.pages).length) return fetch('data/framed-ayahs-p12.json').then(function (r2) { return r2.ok ? r2.json() : null; });
+          return sup;
+        }).then(function (sup) {
           if (!sup || !sup.pages) return;
           Object.keys(sup.pages).forEach(function (p) {
             var row = sup.pages[p];
@@ -1273,13 +1279,13 @@
       var ir2 = img.getBoundingClientRect();
       if (cx < ir2.left || cx > ir2.right || cy < ir2.top || cy > ir2.bottom) return { outside: true };
       var n2 = natSize(p);
-      /* the plate is drawn to COVER the stage, so part of it is cropped away on one axis.
-         Map the finger through the drawn size and its offset, never through the box, or
-         every tap lands a line or two off. */
-      var sc = Math.max(ir2.width / n2.w, ir2.height / n2.h) || 1;
-      var dw = n2.w * sc, dh = n2.h * sc;
-      var ox = ir2.left + (ir2.width - dw) / 2, oy = ir2.top + (ir2.height - dh) / 2;
-      return wrap(p, resolveTap(p, (cx - ox) / sc, (cy - oy) / sc));
+      /* the page is drawn whole, at its own ratio, inside this rectangle: map the finger
+         across the box on each axis separately. A single scale (the old cover fit) assumed
+         the page was cropped, which is why taps landed a line off once the page stopped
+         being stretched to the screen. */
+      var nx = (cx - ir2.left) / (ir2.width || 1) * n2.w;
+      var ny = (cy - ir2.top) / (ir2.height || 1) * n2.h;
+      return wrap(p, resolveTap(p, nx, ny));
     }
     function wrap(p, hit) { return hit ? { p: p, s: hit.r.s, a: hit.r.a, g: hit.r.g, near: hit.near, rosette: !!hit.rosette } : null; }
 
