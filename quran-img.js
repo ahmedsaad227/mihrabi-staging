@@ -1720,13 +1720,23 @@
       if (q('mvi')) q('mvi').__dw = 0;
       if (was && !fromBack) { try { if (history.state && history.state.mviDw) history.back(); } catch (e) { } }
     }
+    /* the app's own brand artwork, taken from the header so the logo is never redrawn */
+    function logoHTML() {
+      var i = document.querySelector('img.brand-mark') || document.querySelector('.brand-mark');
+      var src = i ? (i.getAttribute('src') || i.src || '') : '';
+      if (src) return '<img class="mvi-lm" src="' + src + '" alt="">';
+      if (document.getElementById('i-logo')) return '<svg class="mvi-lm" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-logo"/></svg>';
+      return '';
+    }
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
       var bmN = (S.bookmarks || []).length;
       var autoOn = !!v.auto;
       d.innerHTML =
-        '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
+        '<div class="mvi-dh">' +
+        '<button class="mvi-dhome" data-mvi="d-home" aria-label="' + esc(T('محرابي - الرئيسية', 'MIHRABI - Home')) + '">' +
+        logoHTML() + '<span class="mvi-ln">' + esc(T('محرابي', 'MIHRABI')) + '</span></button>' +
         '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
         '<div class="mvi-dsec"><h4>' + esc(T('الصفحة', 'This page')) + '</h4>' +
         '<button data-mvi="aplay"><span>' + esc(T('تشغيل الصوت', 'Play audio')) + '</span><i>\u25B6</i></button>' +
@@ -2074,6 +2084,7 @@
         case 'a-plus': autoMin(1); break;
         case 'd-index': sheetIndex(); break;
         case 'd-search': closeDrawer(); location.hash = '#/search'; break;
+        case 'd-home': closeDrawer(true); location.hash = '#/home'; break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
         case 'd-maani': closeDrawer(); if (CARD) { var cD = CARD; sheetMaani(cD.s, cD.a); } else sheetMaani(); break;
