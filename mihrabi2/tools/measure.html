@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><body><script>
+window.measure = async function(pages){
+  const out={};
+  for (const p of pages){
+    const txt = await (await fetch('p62b/'+String(p).padStart(3,'0')+'.svg')).text();
+    const host = document.createElement('div');
+    host.style.cssText='position:absolute;left:-9999px;top:0;width:390px;height:844px';
+    host.innerHTML = txt;
+    document.body.appendChild(host);
+    const svg = host.querySelector('svg');
+    const vb = (svg.getAttribute('viewBox')||'0 0 390 844').split(/\s+/).map(Number);
+    const lines=[];
+    svg.querySelectorAll('[id^="md-line-"]').forEach(g=>{
+      const b = g.getBBox();
+      lines.push({id:g.id, type:g.getAttribute('data-type'), y0:+b.y.toFixed(2), y1:+(b.y+b.height).toFixed(2), x0:+b.x.toFixed(2), x1:+(b.x+b.width).toFixed(2)});
+    });
+    out[p]={w:vb[2], h:vb[3], lines:lines};
+    host.remove();
+  }
+  return out;
+};
+</script></body>
