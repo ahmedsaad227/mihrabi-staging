@@ -26079,7 +26079,7 @@ window.MP_NOFIT = 1;
   'use strict';
   var st = document.createElement('style');
   st.id = 'mih-ab-menu-cleanup';
-  st.textContent = '#mvi-dw [data-mvi="d-auto"],#mvi-dw [data-mvi="autotog"],#mvi-af{display:none!important}';
+  st.textContent = '#mvi-dw [data-mvi="autotog"],#mvi-af{display:none!important}';
   document.head.appendChild(st);
 })();
 /* he picked panel 3: the page owns the screen. No header bar, no tab bar, the field is the page's own
