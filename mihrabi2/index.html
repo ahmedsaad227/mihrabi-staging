@@ -119,11 +119,21 @@
     <span class="btns"><button id="nightbtn">إيقاف</button></span></div>
   <div class="r"><span class="k">إعادة الضبط</span>
     <span class="btns"><button id="resetbtn">١٠٠٪</button></span></div>
+  <div class="r"><span class="k">الإصدار</span>
+    <span class="btns"><span class="v" id="ver">—</span></span></div>
 </div></div>
 <script src="app.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function () {});
+    /* a returning visitor must never be left on the previous build's code: when a new
+       worker takes control the page reloads itself once */
+    var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtrl || reloaded) return;
+      reloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', {scope: './', updateViaCache: 'none'})
+      .then(function (r) { return r.update(); }).catch(function () {});
   }
 </script>
 </body>

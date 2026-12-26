@@ -7,6 +7,7 @@
   var FONT_OF = null;          // page -> font name
   var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
   var FRAME = null;
+  var BUILD = 'q2-0014';   /* stamped from version.json at build time */
   var SRC = null;            // licensed content sources, with their credit and version
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {}, CUR = null, AYAH_IDX = null, player = null;
@@ -444,6 +445,7 @@
       $('fsp').disabled = zoom >= ZMAX - 0.001;
       applyTheme();
     }
+    var ve = $('ver'); if (ve) ve.textContent = BUILD;
     $('cfgbtn').onclick = function () { paint(); cfg.classList.add('on'); };
     cfg.addEventListener('click', function (e) {
       if (e.target === cfg) cfg.classList.remove('on');
