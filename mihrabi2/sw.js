@@ -2,16 +2,25 @@
    builds (they never change), and the 604-page pack warms itself in the background so
    there is no download step to take. A new build takes over at once: skipWaiting on
    install, claim on activate, and the page reloads itself once when that happens. */
-var BUILD = 'q2-0015';                       /* stamped from version.json at build time */
+var BUILD = 'q2-0016';                       /* stamped from version.json at build time */
 var CACHE = 'mihrabi2-' + BUILD;             /* shell + pages, one cache per build */
 var FONTC = 'mihrabi2-fonts';                /* fonts, kept across builds */
 var WARM = 'warm-flag';
 var SHELL = ['./', './index.html', './app.js', './version.json', './font-map.json',
              './linepos.json', './ayah-index.json', './frame.svg', './sources.json'];
 
+/* The shell is fetched past the browser's own HTTP cache. Without cache:'reload' the
+   install can store the previous build's index.html (GitHub Pages serves HTML with
+   max-age=600) and the visitor keeps the old code even though the worker is new. */
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })
-    .then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(SHELL.map(function (u) {
+      return fetch(new Request(u, { cache: 'reload' })).then(function (r) {
+        if (!r || !r.ok) throw new Error('shell ' + u);
+        return c.put(u, r);
+      });
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -87,6 +96,13 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
   var isFont = /\/fonts\//.test(u.pathname);
+  /* a page load is always answered with this build's own shell */
+  if (e.request.mode === 'navigate') {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match('./index.html').then(function (h) { return h || c.match('./'); });
+    }).then(function (hit) { return hit || fetch(e.request); }));
+    return;
+  }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(e.request).then(function (r) {
