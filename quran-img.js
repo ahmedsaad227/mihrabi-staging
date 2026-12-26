@@ -552,7 +552,19 @@
       readAppend(40);
       RD.scroll.addEventListener('scroll', function () { try { readSync(); } catch (e) { } }, { passive: true });
       RD.inner.addEventListener('click', function (e) {
-        var el = e.target.closest && e.target.closest('.r-ay'); if (!el) return;
+        var el = e.target.closest && e.target.closest('.r-ay');
+        if (!el) {
+          /* an inline ayah's box has gaps between its lines: resolve the point to the
+             character under the finger and walk back up to the ayah */
+          try {
+            var rng = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY)
+                                                    : (document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null);
+            var node = rng && (rng.startContainer || rng.offsetNode);
+            var host = node && (node.nodeType === 1 ? node : node.parentElement);
+            el = host && host.closest ? host.closest('.r-ay') : null;
+          } catch (eC) { }
+        }
+        if (!el) return;
         openCard(+el.getAttribute('data-s'), +el.getAttribute('data-a'));
       });
       setTimeout(function () { try { readSync(); } catch (e) { } }, 30);
