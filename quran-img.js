@@ -30,7 +30,7 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    function src(n) { return BASE + 'p62/' + pad(n) + '.svg'; }
+    function src(n) { return BASE + 'p62b/' + pad(n) + '.svg'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
