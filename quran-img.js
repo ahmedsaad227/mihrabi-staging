@@ -237,6 +237,14 @@
             } catch (eBB) { }
             /* fit in the same task the markup lands in: no timer, so no flicker on a page turn */
             try { if (node.id === 'mvi-img') fitImg(node, pg); } catch (eF) { }
+            /* and again once the browser has settled its chrome: the visible height can change
+               between first paint and the moment the address bar hides */
+            try {
+              if (node.id === 'mvi-img') {
+                if (window.requestAnimationFrame) requestAnimationFrame(function () { try { fitImg(node, pg); } catch (e2) { } });
+                setTimeout(function () { try { fitImg(node, pg); } catch (e3) { } }, 350);
+              }
+            } catch (eD) { }
           }
           done = true; clearTimeout(timer);
           var n = node.parentElement && node.parentElement.querySelector('.mvi-plate-fail');
@@ -572,10 +580,28 @@
       var vw = Math.round((window.visualViewport && window.visualViewport.width) || window.innerWidth);
       var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight);
       try {
+        /* the reader owns the screen whatever the app shell did before it: set the box inline, on the
+           element itself, so a missing body class or a transformed ancestor cannot shrink it */
+        var vv = window.visualViewport;
+        var ox = Math.round(vv ? vv.offsetLeft : 0), oy = Math.round(vv ? vv.offsetTop : 0);
+        document.body.classList.add('mp-on');
+        var mviEl = q('mvi');
+        if (mviEl) {
+          var ms = mviEl.style;
+          ms.setProperty('position', 'fixed', 'important');
+          ms.setProperty('left', ox + 'px', 'important');
+          ms.setProperty('top', oy + 'px', 'important');
+          ms.setProperty('right', 'auto', 'important');
+          ms.setProperty('bottom', 'auto', 'important');
+          ms.setProperty('width', vw + 'px', 'important');
+          ms.setProperty('height', vh + 'px', 'important');
+          ms.setProperty('margin', '0', 'important');
+          ms.setProperty('max-width', 'none', 'important');
+          ms.setProperty('max-height', 'none', 'important');
+          ms.setProperty('z-index', '9000', 'important');
+        }
         stage.style.setProperty('width', vw + 'px', 'important');
         stage.style.setProperty('height', vh + 'px', 'important');
-        var mviEl = q('mvi');
-        if (mviEl) { mviEl.style.setProperty('width', vw + 'px', 'important'); mviEl.style.setProperty('height', vh + 'px', 'important'); }
       } catch (eV) { }
       var reserve = topReserve(stage);
       var box = pageSize(stage, p, viewScale());
