@@ -227,7 +227,6 @@
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
     }).then(render).catch(function (e) {
       $('h1').textContent = 'تعذّر تحميل الصفحة';
-      window.__err = String((e && (e.stack || e.message)) || e);
       console.error(e);
     });
   }
@@ -291,7 +290,8 @@
     var s = SRC[kind], vk = String(sheetVk).split(':'), su = vk[0], ay = vk[1];
     var cacheKey = 'mih2.src.' + kind + '.' + sheetVk;
     var cached = LS.get(cacheKey, null);
-    var credit = '<span class="src">' + s.title + (s.publisher ? ' — ' + s.publisher : '') +
+    var pub = (s.publisher && s.title.indexOf(s.publisher) < 0) ? ' — ' + s.publisher : '';
+    var credit = '<span class="src">' + s.title + pub +
       (s.version ? ' — إصدار ' + s.version : '') + '<br>' + (SRC.credit || '') + '</span>';
     function paint(txt) { showContent('<div>' + txt + '</div>' + credit, s.dir || 'rtl'); }
     if (cached) { paint(cached); return; }
