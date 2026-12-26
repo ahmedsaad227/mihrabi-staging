@@ -5,12 +5,45 @@
   'use strict';
   var TOTAL = 604;
   var FONT_OF = null;          // page -> font name
-  var LINEPOS = null;          // printed line boxes, measured from the approved plate SVG
+  var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
+  var FRAME = null;            // the printed page frame: arch, corner headers, number disc
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {};
   var cur = 1, sheetVk = null;
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- type size, pinch zoom, night mode ---------- */
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  };
+  var ZMIN = 0.85, ZMAX = 2.6;
+  var zoom = Math.min(ZMAX, Math.max(ZMIN, +LS.get('mih2.zoom', 1) || 1));
+  var night = !!LS.get('mih2.night', false);
+  function arPct(z) { return arNum(Math.round(z * 100)) + '٪'; }
+  function applyTheme() {
+    document.documentElement.classList.toggle('night', night);
+    var b = $('nightbtn');
+    if (b) b.textContent = night ? 'تشغيل' : 'إيقاف';
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', night ? '#0A141F' : '#122234');
+  }
+  function setZoom(z, keepScroll) {
+    z = Math.min(ZMAX, Math.max(ZMIN, z));
+    if (Math.abs(z - zoom) < 0.005) return;
+    var st = $('stage');
+    var fx = keepScroll ? (st.scrollLeft + st.clientWidth / 2) / Math.max(1, st.scrollWidth) : 0.5;
+    var fy = keepScroll ? (st.scrollTop + st.clientHeight / 2) / Math.max(1, st.scrollHeight) : 0.5;
+    zoom = z;
+    LS.set('mih2.zoom', zoom);
+    var v = $('fsv'); if (v) v.textContent = arPct(zoom);
+    fit();
+    if (keepScroll) {
+      st.scrollLeft = fx * st.scrollWidth - st.clientWidth / 2;
+      st.scrollTop = fy * st.scrollHeight - st.clientHeight / 2;
+    }
+  }
   function pad(n) { return ('000' + n).slice(-3); }
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 
@@ -37,6 +70,15 @@
       .then(function (m) { LINEPOS = m; return m; }).catch(function () { LINEPOS = {}; return {}; });
   }
 
+  /* the printed page frame: arch, corner headers and the number disc, taken from the plates */
+  function chrome() {
+    if (FRAME !== null) return Promise.resolve();
+    return fetch('frame.svg').then(function (r) { return r.text(); }).catch(function () { return ''; })
+      .then(function (t) {
+        FRAME = t ? t.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>[\s\S]*$/, '') : '';
+      });
+  }
+
   function pageData(p) {
     if (cachePages[p]) return Promise.resolve(cachePages[p]);
     return fetch('pages/' + pad(p) + '.json').then(function (r) { return r.json(); }).then(function (d) { cachePages[p] = d; return d; });
@@ -61,6 +103,12 @@
     });
     pg.style.setProperty('--pgfont', '"' + font + '"');
     pg.innerHTML = html;
+    if (FRAME) {
+      pg.insertAdjacentHTML('afterbegin', '<div class="pgf" aria-hidden="true">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 629.03" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">' +
+        FRAME + (d.extras || '') + '</svg></div>');
+      var f = $('foot'); if (f) f.style.visibility = 'hidden';   /* the plate's disc already carries the number */
+    }
     var lp = LINEPOS && LINEPOS[String(d.page)];
     TP_PLACED = (lp && lp.lines && lp.lines.length === d.lines.length) ? lp : null;
     pg.classList.toggle('placed', !!TP_PLACED);
@@ -124,7 +172,7 @@
   function fitPlaced(pg, W, H) {
     var lp = TP_PLACED, lns = pg.querySelectorAll('.ln');
     /* the printed page fills the screen width edge to edge; one scale for both axes */
-    var S = W / lp.w;
+    var S = (W * zoom) / lp.w;
     pg.style.transform = 'none';
     pg.style.width = W.toFixed(1) + 'px';
     pg.style.height = (lp.h * S).toFixed(1) + 'px';
@@ -159,7 +207,7 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
+    }).then(function () { return chrome(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
@@ -184,12 +232,74 @@
   }
   function closeSheet() { $('sheet').classList.remove('on'); sheetVk = null; }
 
+  /* ---------- gestures: pinch to size, drag to pan when larger than the screen ---------- */
+  function gestures() {
+    var stage = $('stage'), pts = {}, d0 = 0, z0 = 1, px = 0, py = 0, moved = 0, lastTap = 0;
+    function dist(t) {
+      var a = t[0], b = t[1];
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; }
+      else if (e.touches.length === 1) { px = e.touches[0].clientX; py = e.touches[0].clientY; moved = 0; }
+    }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        if (d0 > 0) setZoom(z0 * dist(e.touches) / d0, true);
+        return;
+      }
+      if (e.touches.length === 1) {
+        var x = e.touches[0].clientX, y = e.touches[0].clientY;
+        var dx = px - x, dy = py - y;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (moved > 6 && (stage.scrollWidth > stage.clientWidth || stage.scrollHeight > stage.clientHeight)) {
+          e.preventDefault();
+          stage.scrollLeft += dx; stage.scrollTop += dy;
+          px = x; py = y;
+        }
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', function (e) {
+      if (e.touches.length === 0 && moved < 8) {
+        var t = Date.now();
+        if (t - lastTap < 320) { setZoom(zoom > 1.05 ? 1 : 1.7, true); lastTap = 0; }
+        else lastTap = t;
+      }
+      if (e.touches.length < 2) d0 = 0;
+    }, { passive: true });
+  }
+
+  /* ---------- settings panel ---------- */
+  function settings() {
+    var cfg = $('cfg');
+    function paint() {
+      var v = $('fsv'); if (v) v.textContent = arPct(zoom);
+      $('fsm').disabled = zoom <= ZMIN + 0.001;
+      $('fsp').disabled = zoom >= ZMAX - 0.001;
+      applyTheme();
+    }
+    $('cfgbtn').onclick = function () { paint(); cfg.classList.add('on'); };
+    cfg.addEventListener('click', function (e) {
+      if (e.target === cfg) cfg.classList.remove('on');
+      var id = e.target.id;
+      if (id === 'fsm') setZoom(zoom / 1.12, true);
+      else if (id === 'fsp') setZoom(zoom * 1.12, true);
+      else if (id === 'nightbtn') { night = !night; LS.set('mih2.night', night); applyTheme(); }
+      else if (id === 'resetbtn') setZoom(1, false);
+      paint();
+    });
+    paint();
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var p = parseInt((location.hash || '').replace('#', ''), 10) || 1;
     $('prev').onclick = function () { go(cur - 1); };
     $('next').onclick = function () { go(cur + 1); };
     $('pg').addEventListener('click', onTap);
+    gestures();
+    settings();
     $('sheet').addEventListener('click', function (e) {
       if (e.target.id === 'sheet') return closeSheet();
       var b = e.target.closest && e.target.closest('button[data-a]');
@@ -203,5 +313,7 @@
     go(p);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.MIH2 = { go: go, fit: fit, page: function () { return cur; } };
+  window.MIH2 = { go: go, fit: fit, page: function () { return cur; },
+    zoom: function (z) { setZoom(z === undefined ? zoom : z, true); return zoom; },
+    night: function (v) { if (v !== undefined) { night = !!v; LS.set('mih2.night', night); applyTheme(); } return night; } };
 })();

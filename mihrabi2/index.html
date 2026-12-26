@@ -11,6 +11,12 @@
     --navy:#122234; --band:#18314A;
     --pageW:390; --pageH:844;
   }
+  html.night{
+    --paper:#0E1A26; --ink:#E9E3D3; --gold:#8E6F3E; --gold-soft:#3D3423;
+    --navy:#0A141F; --band:#0F2233;
+  }
+  html.night header{border-bottom-color:rgba(142,111,62,.55)}
+  html.night #foot .num{color:#8C97A3}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -23,15 +29,17 @@
   header button{appearance:none;border:1px solid rgba(215,180,122,.55);background:transparent;
     color:#F4E9CC;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:600}
   header button:disabled{opacity:.35}
-  #stage{flex:1 1 auto;position:relative;overflow:hidden;background:var(--paper);
-    display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-  #pg{display:flex;flex-direction:column;justify-content:center;
+  #stage{flex:1 1 auto;position:relative;overflow:auto;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;touch-action:none;
+    overscroll-behavior:contain}
+  #pg{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;
     position:relative;transform-origin:center center;background:var(--paper);
     padding:14px 16px;border:1px solid var(--gold);box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold-soft)}
   #pg .ln{display:flex;white-space:nowrap;direction:rtl;align-items:baseline;
     font-family:var(--pgfont,serif);line-height:normal}
-  #pg.placed{position:relative;padding:0!important}
+  #pg.placed{position:relative;padding:0!important;border:0;box-shadow:none}
   #pg.placed .ln{position:absolute}
+  #pg .pgf{position:absolute;inset:0;pointer-events:none}
   #pg .ln.just{justify-content:space-between}
   #pg .ln.cent{justify-content:center}
   #pg .ln .w{cursor:pointer;margin:0 .045em}
@@ -48,6 +56,19 @@
   #sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #sheet .row button{appearance:none;border:1px solid rgba(215,180,122,.35);background:rgba(255,255,255,.04);
     color:#F4E9CC;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:600}
+  #cfg{position:fixed;inset:0;background:rgba(10,20,30,.42);display:none;z-index:60}
+  #cfg.on{display:block}
+  #cfg .box{position:absolute;left:12px;right:12px;bottom:14px;background:var(--navy);
+    color:#F4E9CC;border:1px solid rgba(215,180,122,.5);border-radius:16px;padding:12px 14px;
+    box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:13px}
+  #cfg .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px}
+  #cfg .r + .r{border-top:1px solid rgba(215,180,122,.18)}
+  #cfg .r .k{font-weight:600}
+  #cfg .btns{display:flex;gap:8px;align-items:center}
+  #cfg button{appearance:none;border:1px solid rgba(215,180,122,.45);background:rgba(255,255,255,.05);
+    color:#F4E9CC;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;min-width:44px}
+  #cfg button[disabled]{opacity:.3}
+  #cfg .v{min-width:52px;text-align:center;opacity:.8;font-size:12px}
   #boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:13px;color:#6C7A88}
 </style>
@@ -57,6 +78,7 @@
   <button id="prev" aria-label="السابق">‹</button>
   <div class="t"><span id="h1">مِحرابي ٢</span><small id="h2">مصحف المدينة — نص</small></div>
   <button id="next" aria-label="التالي">›</button>
+  <button id="cfgbtn" aria-label="الإعدادات">⚙</button>
 </header>
 <div id="stage"><div id="boot">…</div><div id="pg" hidden></div></div>
 <div id="foot"><span class="num" id="num"></span></div>
@@ -70,6 +92,14 @@
     <button data-a="note">ملاحظة</button>
     <button data-a="copy">نسخ</button>
   </div>
+</div></div>
+<div id="cfg"><div class="box">
+  <div class="r"><span class="k">حجم الخط</span>
+    <span class="btns"><button id="fsm" aria-label="أصغر">أ−</button><span class="v" id="fsv">١٠٠٪</span><button id="fsp" aria-label="أكبر">أ+</button></span></div>
+  <div class="r"><span class="k">الوضع الليلي</span>
+    <span class="btns"><button id="nightbtn">إيقاف</button></span></div>
+  <div class="r"><span class="k">إعادة الضبط</span>
+    <span class="btns"><button id="resetbtn">١٠٠٪</button></span></div>
 </div></div>
 <script src="app.js"></script>
 <script>
