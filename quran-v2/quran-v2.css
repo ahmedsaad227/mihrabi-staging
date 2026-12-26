@@ -1147,3 +1147,12 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 #mvi .mvi-dhome .mvi-lm{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 auto;display:block}
 #mvi .mvi-dhome .mvi-ln{font-weight:700;font-size:15px;letter-spacing:.2px;color:#F3E4C6;white-space:nowrap}
 #mvi .mvi-dhome:active{opacity:.75}
+
+/* the vertical column: every block is the page's own shape from the first paint, so a
+   page that has not loaded yet still takes its place and the column can scroll */
+#mvi[data-mode="flow"] .mvi-blk{width:100%;max-width:100%;aspect-ratio:390/629;overflow:hidden}
+#mvi[data-mode="flow"] .mvi-blk>img,#mvi[data-mode="flow"] .mvi-blk>svg{display:block;width:100%;height:100%;object-fit:contain}
+
+/* the plate's auto-browse bar sits above the page, or the page swallows its taps */
+#mvi .mvi-auto{z-index:2147482400 !important;pointer-events:auto !important}
+#mvi .mvi-auto button{pointer-events:auto !important}
