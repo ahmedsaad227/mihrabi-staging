@@ -44,6 +44,7 @@
       ln.words.forEach(function (w, wi) {
         var cls = 'w' + (w.type && w.type !== 'word' ? ' hdr' : '');
         var attrs = ' data-t="' + (w.type || 'word') + '"';
+        if (w.font) attrs += ' style="font-family:\'' + w.font + '\'"';
         if (w.verse_key) attrs += ' data-vk="' + w.verse_key + '"';
         if (w.position != null) attrs += ' data-pos="' + w.position + '"';
         html += '<span class="' + cls + '"' + attrs + '>' + w.char + '</span>';
@@ -65,6 +66,7 @@
     var W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
     var targetW = W * 0.92;
+    var pageH = targetW * (844 / 390);
     pg.style.transform = 'none';
     pg.style.width = 'auto';
     pg.style.fontSize = '40px';
@@ -86,12 +88,14 @@
     pg.style.width = targetW.toFixed(0) + 'px';
     /* the printed page justifies its full lines and centres the short ones */
     for (var j = 0; j < lns.length; j++) {
-      var full = nat[j] >= maxNat * 0.88;
+      var onlyHdr = lns[j].querySelector('.w[data-t="word"]') ? false : true;
+      var full = !onlyHdr && nat[j] >= maxNat * 0.88;
       lns[j].classList.toggle('just', full);
       lns[j].classList.toggle('cent', !full);
     }
+    pg.style.minHeight = pageH.toFixed(0) + 'px';
     var r = pg.getBoundingClientRect();
-    var s = Math.min(1, (H * 0.97) / Math.max(1, r.height));
+    var s = Math.min((H * 0.98) / Math.max(1, r.height), (W * 0.98) / Math.max(1, r.width));
     if (s < 1) pg.style.transform = 'scale(' + s.toFixed(4) + ')';
   }
 
@@ -112,7 +116,11 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return pageData(p); }).then(render).catch(function (e) {
+    }).then(function () { return pageData(p); }).then(function (d) {
+      var extra = {};
+      (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
+      return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
+    }).then(render).catch(function (e) {
       $('h1').textContent = 'تعذّر تحميل الصفحة';
       console.error(e);
     });

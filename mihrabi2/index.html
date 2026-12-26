@@ -25,7 +25,8 @@
   header button:disabled{opacity:.35}
   #stage{flex:1 1 auto;position:relative;overflow:hidden;background:var(--paper);
     display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-  #pg{position:relative;transform-origin:center center;background:var(--paper);
+  #pg{display:flex;flex-direction:column;justify-content:center;
+    position:relative;transform-origin:center center;background:var(--paper);
     padding:14px 16px;border:1px solid var(--gold);box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--gold-soft)}
   #pg .ln{display:flex;white-space:nowrap;direction:rtl;align-items:baseline;
     font-family:var(--pgfont,serif);line-height:normal}
