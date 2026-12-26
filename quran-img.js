@@ -1026,6 +1026,13 @@
         var r = img.getBoundingClientRect();
         /* the whole block (header, page, bar) is centred on the screen, so the bands sit
            right on the page and the leftover strip is split evenly above and below */
+        /* when the page is zoomed past the screen the block cannot be centred: the bands
+           stay pinned to the screen edges so the controls never ride off with the page */
+        if (tH + r.height + bH + 2 > window.innerHeight) {
+          t.style.top = '0px'; b.style.top = 'auto'; b.style.bottom = '0px';
+          if (stage && stage.__dy) { stage.__dy = 0; stage.style.transform = ''; }
+          return;
+        }
         var startY = Math.max(0, Math.round((window.innerHeight - (tH + r.height + bH + 2)) / 2));
         var dy = Math.round(startY + tH) - Math.round(r.top);
         if (stage && Math.abs(dy) > 1) {
