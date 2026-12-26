@@ -202,6 +202,17 @@
     }
     function setPlate(el, p, url) {
       if (!el || el.getAttribute('data-p') !== String(p)) return;
+      /* the text page: the mushaf drawn from the printed line table instead of a picture */
+      try {
+        if (window.MIH_TP && MIH_TP.on && MIH_TP.on()) {
+          var night0 = (document.documentElement.getAttribute('data-theme') === 'dark');
+          MIH_TP.render(el, p, night0
+            ? { ink: '#F7F2E6', gold: '#C9A063', panel: '#1B3348' }
+            : { ink: '#000000', gold: '#B88B48', panel: '#F6EEDC' });
+          try { paintMarks(); } catch (eP) { }
+          return;
+        }
+      } catch (eTP) { }
       var key = el.__plateKey = (el.__plateKey || 0) + 1, tries = 0;
       var note = el.parentElement && el.parentElement.querySelector('.mvi-plate-fail');
       if (note) note.remove();
@@ -442,6 +453,8 @@
        Same text the rest of the app uses (window.MIH_QURAN, 6236 ayat, verified). No new source,
        no scraping. Large type, cream field, ayah numbers in medallions, surah headers. */
     var RD = {el: null, inner: null, flat: null, cur: 0, foot: null};
+    /* the reading screen wears the same frame as the page: crown, rails, foot rule, medallion */
+    var RFRAME = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 780" preserveAspectRatio="none"><path d="M 6.00,48.00 C 6.00,27.10 106.92,30.52 145.20,27.48 C 162.60,18.36 173.00,16.00 180.00,10.00 C 187.00,16.00 197.40,18.36 214.80,27.48 C 253.08,30.52 354.00,27.10 354.00,48.00" fill="none" stroke="#B88B48" stroke-width="0.9"/><path d="M 10.00,44.00 C 10.00,28.60 108.60,31.12 146.00,28.88 C 163.00,22.16 173.00,22.00 180.00,16.00 C 187.00,22.00 197.00,22.16 214.00,28.88 C 251.40,31.12 350.00,28.60 350.00,44.00" fill="none" stroke="#DCC49A" stroke-width="0.45" opacity="0.75"/><path d="M 6.00,48.00 V 740.00" stroke="#B88B48" stroke-width="0.9" fill="none"/><path d="M 354.00,48.00 V 740.00" stroke="#B88B48" stroke-width="0.9" fill="none"/><path d="M 10.00,44.00 V 740.00" stroke="#DCC49A" stroke-width="0.45" fill="none"/><path d="M 350.00,44.00 V 740.00" stroke="#DCC49A" stroke-width="0.45" fill="none"/><path d="M6.00,740.00 H 354.00" stroke="#B88B48" stroke-width="0.9" fill="none"/><path d="M10.00,736.00 H 350.00" stroke="#DCC49A" stroke-width="0.45" fill="none"/><circle cx="180.00" cy="754.00" r="9" fill="#FFFFFF" stroke="#B88B48" stroke-width="0.9"/><circle cx="180.00" cy="754.00" r="6.8" fill="none" stroke="#DCC49A" stroke-width="0.4"/></svg>';
     function readIndex() {
       var q2 = window.MIH_QURAN; if (!q2 || !q2.a) return null;
       if (RD.flat) return RD.flat;
@@ -503,10 +516,11 @@
       return best;
     }
     function readFoot(s, a) {
-      if (!RD.foot) return;
       var p = readPageOf(s, a), h = readHizbOf(s, a);
-      RD.foot.innerHTML = '<span>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</span>' +
-                          '<span>' + esc(T('الحزب ', 'Hizb ') + ar(h)) + '</span>';
+      if (RD.page) RD.page.textContent = ar(p);
+      if (RD.hizb) RD.hizb.textContent = T('الحزب ' + ar(h), 'Hizb ' + h);
+      if (RD.sura) RD.sura.textContent = surahName(s);
+      if (RD.juz) RD.juz.textContent = T('الجزء ' + ar(juzOf(s, a)), 'Juz ' + juzOf(s, a));
     }
     function readTop() {
       if (!RD.el) return null;
@@ -537,11 +551,18 @@
       if (RD.el && RD.el.isConnected) return;
       RD.el = document.createElement('div');
       RD.el.id = 'mvi-read'; RD.el.className = 'mvi-read';
-      RD.el.innerHTML = '<div class="mvi-read-in" id="mvi-read-in"></div><div class="mvi-rfoot" id="mvi-rfoot"></div>';
+      RD.el.innerHTML = '<div class="mvi-rframe">' + RFRAME + '</div>' +
+        '<div class="mvi-rhead"><span id="mvi-rjuz"></span><span id="mvi-rsura"></span></div>' +
+        '<div class="mvi-read-in" id="mvi-read-in"></div>' +
+        '<div class="mvi-rfoot"><span id="mvi-rhizb"></span><span id="mvi-rpage"></span></div>';
       RD.scroll = RD.el.querySelector('#mvi-read-in');
       stage.appendChild(RD.el);
       RD.inner = RD.el.querySelector('#mvi-read-in');
-      RD.foot = RD.el.querySelector('#mvi-rfoot');
+      RD.foot = RD.el.querySelector('.mvi-rfoot');
+      RD.sura = RD.el.querySelector('#mvi-rsura');
+      RD.juz = RD.el.querySelector('#mvi-rjuz');
+      RD.page = RD.el.querySelector('#mvi-rpage');
+      RD.hizb = RD.el.querySelector('#mvi-rhizb');
       var v = st(), at = v.readAt || null;
       if (!at) {
         /* start where the page he was reading starts */
@@ -575,9 +596,8 @@
        Nothing is cut, no line sits behind the footer, and a page never ends in blank paper. */
     function readPack(nScreens) {
       var f = readIndex(); if (!f || !RD.inner || !RD.scroll) return;
-      var H = RD.scroll.clientHeight || 700;
-      var footH = RD.foot ? RD.foot.offsetHeight : 34;
-      var avail = Math.max(200, H - footH - 2);
+      var H = RD.scroll.clientHeight || 640;
+      var avail = Math.max(200, H - 2);
       var base = 97;
       RD.inner.innerHTML = '';
       RD.screens = [];
@@ -1031,7 +1051,7 @@
     /* ---------------- bookmarks drawn on the plate ---------------- */
     /* the plate is 390x629.03 in its own space (the printed 0.62 page), whatever the older JPEG rasters were */
     var FRAMED_GEO = false;
-    function natSize(p) { return FRAMED_GEO ? { w: 390, h: 629.03 } : (p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }); }
+    function natSize(p) { return FRAMED_GEO ? { w: 360, h: 780 } : (p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }); }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
@@ -1850,7 +1870,15 @@
           stage.__lastTap = nowT;
         }
         if (st().auto) { autoToggleRun(); return; }
-        var h = hitTest(t.clientX, t.clientY);
+        var h = null;
+        try {
+          var imgEl = q('mvi-img');
+          if (window.MIH_TP && MIH_TP.on && MIH_TP.on() && imgEl && imgEl.getAttribute('data-tp') === '1') {
+            h = MIH_TP.hit(imgEl, t.clientX, t.clientY);
+            if (h) { h.p = page(); }
+          }
+        } catch (eTH) { }
+        if (!h) h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         if (!h) return;
         /* the number is a bookmark toggle and nothing else; the menu comes from the
