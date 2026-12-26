@@ -990,12 +990,11 @@
         var availH0 = vh - reserve - bandB;
         var ink = INK && INK[String(p)];
         var bh = availH0, bw = bh * nw / nh;
-        if (false && ink && ink[3] > ink[1] && INK_S) {
+        if (ink && ink[3] > ink[1] && INK_S) {
           /* one scale for the whole book, taken from the median text block, so the page he
              lands on is exactly the size of the page he left; only a page whose text would
              not fit at that scale gets its own */
           var sMed = availH0 / (INK_S * nh);
-          var sInk = availH0 / Math.max(0.25, (ink[3] - ink[1])) / nh;
           var sUse = sMed;
           var sCap = (1.9 * vw) / nw;
           if (sUse > sCap) sUse = sCap;
@@ -1013,7 +1012,7 @@
       var freeW = vw - box.w, freeH = (vh - reserve - bandB) - box.h;
       /* the page is a centred flex item, so a margin counts twice: half of it lands on each
          side. The pan is written as the margin that produces the wanted left edge. */
-      var ink2 = null;
+      var ink2 = INK && INK[String(p)];
       var inkCx = ink2 ? (ink2[0] + ink2[2]) / 2 : 0.5;
       var baseLeft = ink2 ? (vw / 2 - inkCx * box.w) : ((vw - box.w) / 2);
       var staticLeft = (vw - box.w) / 2;
@@ -1026,7 +1025,13 @@
       var cellH = (img.parentElement && img.parentElement.clientHeight) || vh;
       var py = clamp(v.plateY || 0, -1, 1);
       var wantTop = ink2 ? (reserve - ink2[1] * box.h) : (reserve + Math.max(0, (availH - box.h)) / 2 * (1 + py));
-      if (wantTop < reserve) wantTop = reserve;
+      /* the text block sits directly under the header; the page's own frame margin above the
+         text is cropped, capped at 12% of the page so an ornamental plate (page 1) keeps its top */
+      if (ink2) {
+        var capUp = 0.12 * box.h;
+        if (wantTop < reserve - capUp) wantTop = reserve - capUp;
+      }
+      if (wantTop > reserve) wantTop = reserve;
       /* "at the top" means the page's own top edge sits just under the header band, never
          behind it: the band is 56px tall and the page must not start underneath */
       if (!ink2 && py < -0.5) {
