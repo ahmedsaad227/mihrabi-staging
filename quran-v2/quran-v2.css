@@ -1156,3 +1156,15 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 /* the plate's auto-browse bar sits above the page, or the page swallows its taps */
 #mvi .mvi-auto{z-index:2147482400 !important;pointer-events:auto !important}
 #mvi .mvi-auto button{pointer-events:auto !important}
+
+/* the plate's auto-browse bar lives outside #mvi (the page column would paint over it),
+   so it carries the reader's palette unscoped: navy pill, gold glyphs, no button chrome */
+#mvi-auto.mvi-auto{position:fixed;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#122234;border:1px solid rgba(215,180,122,.38);border-radius:999px;padding:5px 9px;
+  box-shadow:0 8px 22px rgba(0,0,0,.30);min-height:42px;box-sizing:border-box;font-family:inherit;
+  -webkit-tap-highlight-color:transparent}
+#mvi-auto.mvi-auto button{background:transparent !important;border:0 !important;box-shadow:none !important;
+  color:#D7B47A !important;font:inherit;font-size:17px;line-height:1;padding:6px 7px;min-width:32px;
+  border-radius:999px;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center}
+#mvi-auto.mvi-auto button:active{background:rgba(215,180,122,.16) !important}
+#mvi-auto.mvi-auto .a-lbl{color:#F3E4C6;font-size:13px;font-weight:600;white-space:nowrap;padding:0 4px}
