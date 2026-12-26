@@ -60,7 +60,7 @@
       (function tryLoad() {
         var url = 'fonts/' + file + (attempt ? '?r=' + attempt + '-' + Date.now() : '');
         var f = new FontFace(name, 'url(' + url + ')', { display: 'block' });
-        f.load().then(function (lf) { document.fonts.add(lf); res(name); }, function (e) {
+        f.load().then(function (lf) { document.fonts.add(lf); fontOK[name] = 1; res(name); }, function (e) {
           attempt++;
           if (attempt <= 2) setTimeout(tryLoad, 500 * attempt); else rej(e);
         });
@@ -70,6 +70,7 @@
     p.catch(function () { if (loadedFonts[name] === p) delete loadedFonts[name]; });
     return p;
   }
+  var fontOK = {};          // fonts that really loaded; a page never paints without its own
   var preloaded = {};
   function preloadFont(name) {
     if (!name || preloaded[name] || window.MIH2_TTF) return;
@@ -80,7 +81,7 @@
     document.head.appendChild(l);
   }
   function fontReady(name) {
-    try { return document.fonts.check('16px "' + name + '"'); } catch (e) { return false; }
+    return !!fontOK[name];
   }
   function fontMap() {
     if (FONT_OF) return Promise.resolve(FONT_OF);
