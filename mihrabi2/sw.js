@@ -3,7 +3,7 @@
 var CACHE = 'mihrabi2-v2';
 var WARM = 'warm-v2';
 var SHELL = ['./', './index.html', './app.js', './version.json', './font-map.json',
-             './linepos.json', './ayah-index.json', './frame.svg'];
+             './linepos.json', './ayah-index.json', './frame.svg', './sources.json'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })

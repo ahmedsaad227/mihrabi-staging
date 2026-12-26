@@ -1,0 +1,18 @@
+{
+  "credit": "المصدر: QuranEnc.com — موسوعة القرآن الكريم",
+  "terms": "المحتوى يُعاد نشره دون تعديل، مع ذكر الناشر والمصدر ورقم الإصدار.",
+  "tafsir": {
+    "key": "arabic_mokhtasar",
+    "title": "المختصر في التفسير",
+    "publisher": "مركز تفسير للدراسات القرآنية",
+    "version": ""
+  },
+  "translation": {
+    "key": "english_saheeh",
+    "title": "English Translation - Noor International Center",
+    "publisher": "Noor International Center",
+    "version": "1.1.2",
+    "lang": "en",
+    "dir": "ltr"
+  }
+}

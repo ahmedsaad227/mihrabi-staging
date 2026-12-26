@@ -6,7 +6,8 @@
   var TOTAL = 604;
   var FONT_OF = null;          // page -> font name
   var LINEPOS = null;          // printed line boxes, measured from the printed plate SVG
-  var FRAME = null;            // the printed page frame: arch, corner headers, number disc
+  var FRAME = null;
+  var SRC = null;            // licensed content sources, with their credit and version
   var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {}, CUR = null, AYAH_IDX = null, player = null;
   var cur = 1, sheetVk = null;
@@ -77,6 +78,12 @@
       .then(function (t) {
         FRAME = t ? t.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>[\s\S]*$/, '') : '';
       });
+  }
+
+  function sources() {
+    if (SRC) return Promise.resolve(SRC);
+    return fetch('sources.json').then(function (r) { return r.json(); })
+      .then(function (m) { SRC = m; return m; }).catch(function () { SRC = null; return null; });
   }
 
   function ayahIndex() {
@@ -214,12 +221,13 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return chrome(); }).then(function () { return ayahIndex(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
+    }).then(function () { return chrome(); }).then(function () { return sources(); }).then(function () { return ayahIndex(); }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
     }).then(render).catch(function (e) {
       $('h1').textContent = 'تعذّر تحميل الصفحة';
+      window.__err = String((e && (e.stack || e.message)) || e);
       console.error(e);
     });
   }
@@ -256,7 +264,7 @@
   function openSheet(vk, pos) {
     sheetVk = vk;
     $('ref').textContent = 'الآية ' + vk + (pos ? ' — الكلمة ' + pos : '');
-    msg(''); $('notewrap').classList.remove('on');
+    msg(''); $('notewrap').classList.remove('on'); hideContent();
     paintSheet();
     $('sheet').classList.add('on');
   }
@@ -270,9 +278,37 @@
     if (!off[s - 1]) return null;
     return off[s - 1] + a - 1;
   }
+  function showContent(html, dir) {
+    var box = $('content');
+    box.innerHTML = html;
+    box.setAttribute('dir', dir || 'rtl');
+    box.classList.add('on');
+    box.scrollTop = 0;
+  }
+  function hideContent() { var b = $('content'); b.classList.remove('on'); b.innerHTML = ''; }
+  function licensed(kind) {
+    if (!SRC || !SRC[kind]) { msg('المصدر غير متاح.'); return; }
+    var s = SRC[kind], vk = String(sheetVk).split(':'), su = vk[0], ay = vk[1];
+    var cacheKey = 'mih2.src.' + kind + '.' + sheetVk;
+    var cached = LS.get(cacheKey, null);
+    var credit = '<span class="src">' + s.title + (s.publisher ? ' — ' + s.publisher : '') +
+      (s.version ? ' — إصدار ' + s.version : '') + '<br>' + (SRC.credit || '') + '</span>';
+    function paint(txt) { showContent('<div>' + txt + '</div>' + credit, s.dir || 'rtl'); }
+    if (cached) { paint(cached); return; }
+    msg(kind === 'tafsir' ? 'جارٍ تحميل التفسير…' : 'جارٍ تحميل الترجمة…');
+    fetch('https://quranenc.com/api/v1/translation/aya/' + s.key + '/' + su + '/' + ay + '?without_footnotes_symbols=1')
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var t = (j && j.result && j.result.translation) || '';
+        if (!t) throw new Error('empty');
+        LS.set(cacheKey, t);
+        msg(''); paint(t);
+      })
+      .catch(function () { msg('تعذّر تحميل المحتوى — تحقّق من الاتصال.'); });
+  }
   function act(a) {
-    if (a === 'tafsir') { msg('لا يوجد تفسير موثق مرخّص داخل التطبيق، فلا يُكتب تفسير من الذاكرة.'); return; }
-    if (a === 'trans') { msg('لا توجد ترجمة موثقة مرخّصة لهذا النص داخل التطبيق.'); return; }
+    if (a === 'tafsir') { licensed('tafsir'); return; }
+    if (a === 'trans') { licensed('translation'); return; }
     if (a === 'copy') {
       var t = ayahText(sheetVk);
       if (!t) { msg('تعذّر نسخ الآية.'); return; }

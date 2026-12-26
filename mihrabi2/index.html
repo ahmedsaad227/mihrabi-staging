@@ -56,6 +56,12 @@
   #sheet .ref{font-size:12px;opacity:.8;padding:4px 8px 8px}
   #sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #sheet .msg{font-size:12px;padding:2px 8px 8px;color:#E4D2A8;min-height:14px}
+  #sheet .content{display:none;max-height:34vh;overflow:auto;margin:0 4px 10px;padding:10px 12px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(215,180,122,.3);border-radius:12px;
+    font-size:13px;line-height:1.75}
+  #sheet .content.on{display:block}
+  #sheet .content .src{display:block;margin-top:8px;font-size:11px;opacity:.65;line-height:1.5}
+  #sheet .content[dir=ltr]{text-align:left}
   #sheet .notewrap{display:none;padding:0 4px 10px}
   #sheet .notewrap.on{display:block}
   #sheet textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(215,180,122,.4);
@@ -94,6 +100,7 @@
 <div id="sheet"><div class="box">
   <div class="ref" id="ref"></div>
   <div class="msg" id="msg"></div>
+  <div class="content" id="content"></div>
   <div class="notewrap" id="notewrap"><textarea id="noteBox" rows="3" placeholder="اكتب ملاحظتك على هذه الآية"></textarea>
     <div class="row2"><button id="noteSave">حفظ الملاحظة</button><button id="noteDel">حذف</button></div></div>
   <div class="row">
