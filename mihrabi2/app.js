@@ -5,6 +5,8 @@
   'use strict';
   var TOTAL = 604;
   var FONT_OF = null;          // page -> font name
+  var LINEPOS = null;          // printed line boxes, measured from the approved plate SVG
+  var TP_PLACED = null;
   var cachePages = {}, loadedFonts = {};
   var cur = 1, sheetVk = null;
 
@@ -29,6 +31,12 @@
   }
 
   /* ---------- data ---------- */
+  function linePos() {
+    if (LINEPOS) return Promise.resolve(LINEPOS);
+    return fetch('linepos.json').then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (m) { LINEPOS = m; return m; }).catch(function () { LINEPOS = {}; return {}; });
+  }
+
   function pageData(p) {
     if (cachePages[p]) return Promise.resolve(cachePages[p]);
     return fetch('pages/' + pad(p) + '.json').then(function (r) { return r.json(); }).then(function (d) { cachePages[p] = d; return d; });
@@ -53,6 +61,9 @@
     });
     pg.style.setProperty('--pgfont', '"' + font + '"');
     pg.innerHTML = html;
+    var lp = LINEPOS && LINEPOS[String(d.page)];
+    TP_PLACED = (lp && lp.lines && lp.lines.length === d.lines.length) ? lp : null;
+    pg.classList.toggle('placed', !!TP_PLACED);
     pg.hidden = false;
     $('boot') && $('boot').remove();
     fit();
@@ -65,6 +76,7 @@
     var pg = $('pg'), stage = $('stage');
     var W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
+    if (TP_PLACED) return fitPlaced(pg, W, H);
     var targetW = W * 0.92;
     var pageH = targetW * (844 / 390);
     pg.style.transform = 'none';
@@ -99,6 +111,39 @@
     if (s < 1) pg.style.transform = 'scale(' + s.toFixed(4) + ')';
   }
 
+  /* One scale for the whole page, taken from the printed boxes themselves: for each line the
+     printed ink width divided by the width the font gives it at a reference size is the same
+     number, so the page uses the median of those ratios. Lines are placed on their own boxes
+     and never stretched. */
+  /* Placement from the printed page. The plates carry the printed line boxes traced from the
+     mushaf, measured here in the page's own 390x844 units with the quran layer transform applied.
+     One font size for every page and every line: the printed mushaf sets one size, and the ink
+     height of the plates' full lines puts it at 18.4 page units. Lines sit on their own box,
+     centred in it, and are never stretched. */
+  var PAGE_FS = 18.4;
+  function fitPlaced(pg, W, H) {
+    var lp = TP_PLACED, lns = pg.querySelectorAll('.ln');
+    var targetW = W * 0.94, S = targetW / lp.w;
+    pg.style.transform = 'none';
+    pg.style.width = targetW.toFixed(0) + 'px';
+    pg.style.height = (lp.h * S).toFixed(0) + 'px';
+    pg.style.fontSize = PAGE_FS.toFixed(2) + 'px';
+    for (var j = 0; j < lns.length; j++) {
+      var b = lp.lines[j];
+      lns[j].style.position = 'absolute';
+      lns[j].style.left = (b.x0 * S).toFixed(1) + 'px';
+      lns[j].style.width = ((b.x1 - b.x0) * S).toFixed(1) + 'px';
+      lns[j].style.top = (b.y0 * S).toFixed(1) + 'px';
+      lns[j].style.height = ((b.y1 - b.y0) * S).toFixed(1) + 'px';
+      lns[j].style.lineHeight = ((b.y1 - b.y0) * S).toFixed(1) + 'px';
+      lns[j].classList.remove('just');
+      lns[j].classList.add('cent');
+    }
+    var r = pg.getBoundingClientRect();
+    var sc = Math.min((H * 0.98) / r.height, (W * 0.98) / r.width);
+    if (sc < 1) pg.style.transform = 'scale(' + sc.toFixed(4) + ')';
+  }
+
   function paintHead(d) {
     var su = (d.surahs && d.surahs[0]) || null;
     var names = (d.surahs || []).map(function (s) { return 'سورة ' + (s.name_arabic || s.name); }).join(' · ');
@@ -116,7 +161,7 @@
     $('prev').disabled = p <= 1; $('next').disabled = p >= TOTAL;
     return fontMap().then(function (m) {
       return ensureFont(m[String(p)] || 'QCF4_Hafs_01').catch(function () { });
-    }).then(function () { return pageData(p); }).then(function (d) {
+    }).then(function () { return linePos(); }).then(function () { return pageData(p); }).then(function (d) {
       var extra = {};
       (d.lines || []).forEach(function (ln) { (ln.words || []).forEach(function (w) { if (w.font && w.font !== d.font) extra[w.font] = 1; }); });
       return Promise.all(Object.keys(extra).map(function (f) { return ensureFont(f).catch(function () { }); })).then(function () { return d; });
