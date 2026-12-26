@@ -48,7 +48,13 @@
       return v;
     }
     function page() { var p = parseInt(st().page, 10) || 1; return p >= 1 && p <= TOTAL ? p : 1; }
-    function setPage(p) { p = Math.max(1, Math.min(TOTAL, p)); st().page = p; S.mushafImgPage = p; save(); }
+    function setPage(p) {
+      p = Math.max(1, Math.min(TOTAL, p));
+      st().page = p; S.mushafImgPage = p;
+      /* a new page opens fitted: the zoom level is kept, the position starts at its top */
+      var v = st(); v.plateX = 0; v.plateY = 0;
+      save();
+    }
 
     /* ---------------- page facts, from the app's own tables ---------------- */
     function pageInfo(p) {
@@ -430,6 +436,7 @@
         'background:linear-gradient(180deg,rgba(215,180,122,.14),rgba(215,180,122,.03))!important;padding:13px 20px 5px;min-width:120px;max-width:200px}' +
         '.mvi-cr{position:absolute;top:2px;left:50%;margin-left:-6px;font-size:11px;line-height:1;color:#E7C98C;z-index:1}' +
         '.mvi-arch{display:none}' +
+        '#mvi .mvi-cell .mvi-page{flex:0 0 auto!important;flex-shrink:0!important;flex-basis:auto!important}' +
         '.mvi-arch{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}' +
         '.mvi-band-mid b{position:relative;z-index:1;font-size:14.5px!important;color:#F0D9A8!important;font-weight:700;line-height:1.2;white-space:nowrap}' +
         '.mvi-band-mid span{position:relative;z-index:1;font-size:10px!important;color:#CBD9E6!important;line-height:1.15}' +
@@ -508,7 +515,7 @@
     }
 
     /* ---------------- the stage: page mode ---------------- */
-    var curCell = 0, turning = false;
+    var curCell = 0, turning = false, pinchLast = null, pinchAnchor = null;
     function flowBox() { return q('mvi-flowwrap'); }
     function buildStage() {
       var stage = q('mvi-stage'); if (!stage || stage.__built) return;
@@ -876,6 +883,9 @@
       try { applyPalette(); } catch (e) { }
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
+      /* a page change starts fitted at the top, whatever route brought us here: the zoom
+         level is kept, the position does not carry over from the previous page */
+      if (img.__fitPage !== p) { img.__fitPage = p; v.plateX = 0; v.plateY = 0; }
       /* one owner for the page box: the stage is the screen, pageSize() turns the stage and the
          plate's own 390x844 into a scale, and zoom multiplies that scale. Size, margins and pan
          all come out of the same calculation, so the node, the ink and the hit map cannot drift. */
@@ -1055,6 +1065,7 @@
       if (jz) jz.textContent = T('الجزء ', 'Juz ') + ar(inf.j);
       hugBands();
     }
+    window.__zv = function () { var v = st(); return JSON.stringify({ zm: v.zm, pz: v.plateZoom, px: v.plateX, py: v.plateY }); };
     function paintZoom() {
       var e = q('mvi-zv');
       if (!e) return;
@@ -1070,7 +1081,7 @@
       var v = st(), m = zoomMin();
       v.zm = 1; v.plateZoom = m; v.plateX = 0; v.plateY = 0; save(); applyZoom(); paintZoom();
     }
-    function zoomTo(z, cx, cy) {
+    function zoomTo(z, cx, cy, afx, afy) {
       var stage = q('mvi-stage'), v = st();
       if (!stage) return;
       if (v.mode === 'flow') {
@@ -1089,7 +1100,8 @@
       if (!r.width || !r.height || !ir.width || !ir.height) return;
       if (cx == null) cx = r.left + r.width/2;
       if (cy == null) cy = r.top + r.height/2;
-      var fx = clamp((cx-ir.left)/ir.width,0,1), fy = clamp((cy-ir.top)/ir.height,0,1);
+      var fx = (afx != null) ? afx : clamp((cx-ir.left)/ir.width,0,1);
+      var fy = (afy != null) ? afy : clamp((cy-ir.top)/ir.height,0,1);
       var bx = (cx-r.left)/r.width*stage.clientWidth, by = (cy-r.top)/r.height*stage.clientHeight;
       var next = pageSize(stage,page(),z);
       v.plateZoom = clamp(z,next.min,3);
@@ -1983,7 +1995,7 @@
       var x0 = null, y0 = null, moved = false, pinch = 0, axis = '', interruptedFlow = false, pinchMid = null;
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
-        if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
+        if (e.touches.length === 2) { x0 = null; pinchAnchor = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
         interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
         if (interruptedFlow) autoPause();
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
@@ -1994,7 +2006,17 @@
           var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
           if (Math.abs(r - 1) > 0.02) {
             if (e.cancelable) e.preventDefault();
-            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, mx, my);
+            if (!pinchAnchor) {
+              var pi = visiblePlate();
+              if (pi) {
+                var pr0 = pi.getBoundingClientRect();
+                if (pr0.width && pr0.height) {
+                  pinchAnchor = { fx: clamp((mx - pr0.left) / pr0.width, 0, 1), fy: clamp((my - pr0.top) / pr0.height, 0, 1) };
+                }
+              }
+            }
+            zoomTo((st().mode === 'page' ? (viewScale() || pageSize(stage,page(),0).min) : (st().zoom || 1)) * r, mx, my,
+                   pinchAnchor && pinchAnchor.fx, pinchAnchor && pinchAnchor.fy);
             pinch = d;
           } else if (pinchMid && viewScale() > (pageSize(stage,page(),0).min || 1) + 0.02) {
             /* two fingers also drag the enlarged page: transform only, no relayout */
@@ -2002,6 +2024,7 @@
             panBy(mx - pinchMid.x, my - pinchMid.y);
           }
           pinchMid = { x: mx, y: my };
+          pinchLast = { x: mx, y: my };
           return;
         }
         if (x0 != null && e.touches.length === 1) {
@@ -2022,7 +2045,13 @@
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (e.touches.length) return;
-        if (pinch) { pinch = 0; pinchMid = null; x0 = null; save(); return; }
+        if (pinch) {
+          pinch = 0; pinchMid = null; x0 = null;
+          try {
+            if (pinchLast) zoomTo(viewScale(), pinchLast.x, pinchLast.y, pinchAnchor && pinchAnchor.fx, pinchAnchor && pinchAnchor.fy);
+          } catch (ePZ) { }
+          pinchLast = null; pinchAnchor = null; save(); return;
+        }
         if (x0 == null) return;
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
