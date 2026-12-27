@@ -624,7 +624,7 @@
       s.querySelector('[data-x]').onclick = closeSheet;
       document.body.appendChild(s);
     }
-    var nm = String((window.MIH && MIH.surahName) ? MIH.surahName(ay.s) : ay.s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+    var nm = String((window.MIH && MIH.surahName) ? MIH.surahName(ay.s) : ay.s).replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
     s.querySelector('.ah b').textContent = nm + ' · الآية ' + ay.a;
     var box = s.querySelector('.ab'); box.innerHTML = '';
     [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['علامة على الآية', 'mark']].forEach(function (b) {
