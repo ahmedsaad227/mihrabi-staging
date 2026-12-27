@@ -239,7 +239,7 @@
       var mb = function (x) { return Math.round((x || 0) / 1048576 * 10) / 10; };
       line.textContent = L('بياناتك والكاش بياخدوا حوالي ' + mb(e.usage) + ' ميجا من ' + mb(e.quota) + ' ميجا متاحة',
         'Your data and cache take about ' + mb(e.usage) + ' MB of ' + mb(e.quota) + ' MB available');
-    }).catch(function () { line.textContent = L('تعذر قياس الحجم', 'Could not measure the size'); });
+    }).catch(function () { line.textContent = L('معرفناش نقيس الحجم', 'Could not measure the size'); });
   }
 
   /* 9. المزيد: آخر الشاشات اللي فتحتها */
