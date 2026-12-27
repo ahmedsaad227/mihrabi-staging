@@ -39,6 +39,8 @@
     '#mih30-play .mih30-lbl b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#mih30-play .mih30-lbl span{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#mih30-play button{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:var(--mv-ink);font-size:18px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}' +
+    '#mih30-play.run{border-top:1px solid var(--mv-gold);background:#122234}' +
+    '#mih30-play.run .mih30-lbl b{color:#E8C888}' +
     '#mih30-play .mih30-pb{width:46px;height:46px;border:2px solid var(--mv-gold);color:#E8C888;background:rgba(215,180,122,.12);font-size:16px}' +
     /* five items at the bottom */
     '#mih30-nav{display:flex;align-items:stretch;background:#122234;border-top:1px solid var(--mv-line);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));flex:0 0 auto}' +
@@ -96,6 +98,7 @@
     if (a && su) { var t = (su.textContent || '').trim(); if (a.textContent !== t) a.textContent = t; }
     if (b && sub) { var u = (sub.textContent || '').trim(); if (b.textContent !== u) b.textContent = u; }
     var pb = document.getElementById('mih30-pb');
+    if (autoRaf) return;
     if (pb) {
       var on = !!st().auto;
       var want = on ? '\u25A0' : '\u25B6';
@@ -139,8 +142,8 @@
     var added = false;
     var top = root.querySelector('.mvi-top');
     if (!bar('mih30-search')) { var s = buildSearch(); if (top && top.nextSibling) root.insertBefore(s, top.nextSibling); else root.appendChild(s); added = true; }
-    if (!bar('mih30-play')) { root.appendChild(buildPlay()); added = true; }
     if (!bar('mih30-nav')) { root.appendChild(buildNav()); added = true; }
+    if (!bar('mih30-play')) { root.appendChild(buildPlay()); added = true; }
     sync();
     fillPage();
     if (added) { setTimeout(refit, 60); setTimeout(refit, 400); }
@@ -183,6 +186,54 @@
       }, { bg: true, lang: 'ar' });
     } catch (e) { if (mb) mb.classList.remove('on'); openSearch(''); }
   }
+
+  /* Auto-browse that actually moves: the reader's own auto turn waits a whole page interval
+     before its first turn and never leaves the page view, so it looked dead. Here the button
+     switches the reader to its continuous vertical view (through the reader's own mode button)
+     and walks it down the page, and stopping puts it back on the page it reached. */
+  var autoRaf = null, autoLast = 0, autoSpeed = 26; /* px per second */
+  function flowBoxEl() { return document.getElementById('mvi-flowwrap'); }
+  function modeBtn(m) { return document.querySelector('#mvi [data-mvi="mode"][data-m="' + m + '"]'); }
+  function runLabel(p) {
+    var b = document.getElementById('mih30-sura'), j = document.getElementById('mih30-juz');
+    if (b) b.textContent = 'التصفح التلقائي';
+    if (j) j.textContent = p ? ('صفحة ' + p + ' · يعمل') : 'يعمل';
+    var bar = document.getElementById('mih30-play');
+    if (bar) bar.classList.add('run');
+    var pb = document.getElementById('mih30-pb');
+    if (pb) { pb.textContent = '\u25A0'; pb.setAttribute('aria-label', 'إيقاف'); }
+  }
+  function step(now) {
+    var box = flowBoxEl();
+    if (!box) { autoRaf = null; return; }
+    if (!autoLast) autoLast = now;
+    var dt = Math.min(0.12, (now - autoLast) / 1000); autoLast = now;
+    box.scrollTop = box.scrollTop + autoSpeed * dt;
+    var y = box.scrollTop + 40, blocks = box.querySelectorAll('.mvi-blk'), cur = 0;
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i].offsetTop <= y) cur = +blocks[i].getAttribute('data-p'); else break;
+    }
+    runLabel(cur || 0);
+    autoRaf = requestAnimationFrame(step);
+  }
+  function startRun() {
+    var b = modeBtn('flow'); if (b) b.click();
+    setTimeout(function () {
+      var box = flowBoxEl();
+      if (box) { var blk = box.querySelector('.mvi-blk[data-p="' + (MIH.__mvi ? MIH.__mvi.page() : 1) + '"]'); if (blk) box.scrollTop = blk.offsetTop; }
+      autoLast = 0;
+      if (autoRaf) cancelAnimationFrame(autoRaf);
+      autoRaf = requestAnimationFrame(step);
+      runLabel(MIH.__mvi ? MIH.__mvi.page() : 0);
+    }, 350);
+  }
+  function stopRun() {
+    if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = null; }
+    var b = modeBtn('page'); if (b) b.click();
+    var bar = document.getElementById('mih30-play'); if (bar) bar.classList.remove('run');
+    setTimeout(function () { var pb = document.getElementById('mih30-pb'); if (pb) pb.textContent = '\u25B6'; sync(); }, 120);
+  }
+  function toggleRun() { if (autoRaf) stopRun(); else startRun(); }
 
   /* A tap on the page itself shows or hides the bars. A tap on an ayah keeps its own work:
      the words open the ayah card, the number keeps its bookmark toggle. One tap never does both. */
@@ -241,7 +292,7 @@
       if (k === 'more') { e.preventDefault(); location.hash = '#/more'; return; }
       if (k === 'minus') { e.preventDefault(); tapNative('a-minus'); sync(); return; }
       if (k === 'plus') { e.preventDefault(); tapNative('a-plus'); sync(); return; }
-      if (k === 'play') { e.preventDefault(); tapNative(st().auto ? 'a-close' : 'a-play'); setTimeout(sync, 120); return; }
+      if (k === 'play') { e.preventDefault(); toggleRun(); return; }
       return; /* the three native items carry data-mvi and are handled by the reader itself */
     }
     if (t.closest('#mih30-q')) { e.preventDefault(); openSearch(''); return; }
