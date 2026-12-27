@@ -1171,3 +1171,12 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
 
 #mvi[data-mode="flow"] .mvi-blk .mvi-pg{width:100%;height:100%;display:block}
 #mvi[data-mode="flow"] .mvi-blk .mvi-pg svg{width:100%;height:100%;display:block}
+
+/* the auto bar's states: playing is a filled gold circle with pause bars, paused is a
+   gold outline with a play triangle, stopped hides the bar and the drawer says متوقف */
+#mvi-auto.mvi-auto .a-p{width:34px;height:34px;border-radius:50% !important;
+  border:1.4px solid rgba(215,180,122,.8) !important;background:transparent !important;
+  color:#D7B47A !important;padding:0 !important}
+#mvi-auto.mvi-auto .a-p.is-on{background:#D7B47A !important;border-color:#D7B47A !important;color:#122234 !important}
+#mvi-auto.mvi-auto .a-x{color:#C8B79A !important}
+#mvi-auto.mvi-auto .a-lbl{min-width:96px;text-align:center}
