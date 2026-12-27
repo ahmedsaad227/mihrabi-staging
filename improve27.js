@@ -635,6 +635,47 @@
     try { if (MIH.mviClosePanels) MIH.mviClosePanels(); } catch (e) { }
     s.classList.add('on');
   }
+  /* معاني الكلمات: the two licensed files ship inside the app (data/), so this reads them
+     locally with no network. السراج gives word-level rows where it has them; المختصر gives
+     the ayah-level meaning where it does not, so no ayah comes up empty. */
+  var _wm = null, _wmP = null;
+  function loadWords(cb) {
+    if (_wm) return cb(_wm);
+    if (_wmP) { _wmP.then(function () { cb(_wm); }); return; }
+    _wmP = Promise.all([
+      fetch('data/word-meanings-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('data/mokhtasar-v1.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (b) {
+      _wm = { seraj: (b[0] && b[0].ayahs) || {}, mokh: (b[1] && b[1].ayat) || {} };
+      cb(_wm);
+    }).catch(function () { _wmP = null; cb(null); });
+  }
+  function esc2(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function openWords(s0, a0) {
+    var key = s0 + ':' + a0, title = 'معاني الكلمات · ' + nm0(s0) + ' ' + ar0(a0);
+    if (window.MIH && MIH.sheet) MIH.sheet(title, '<p class="sub">جار التحميل…</p>');
+    loadWords(function (W) {
+      var html = '';
+      var node = W && W.seraj && W.seraj[key];
+      var list = node ? (Array.isArray(node) ? node : (node.w || null)) : null;
+      if (list && list.length) {
+        html = '<div class="mp-words"><div class="mp-words-h">معاني الكلمات</div>' +
+          list.map(function (e) {
+            return '<div class="mp-word"><b dir="rtl" lang="ar">' + esc2(e.q) + '</b><span dir="rtl" lang="ar">' + esc2(e.m) + '</span></div>';
+          }).join('') +
+          '<p class="sub mp-words-src">المصدر: السراج في بيان غريب القرآن، عبر QuranEnc</p></div>';
+      } else {
+        var t = W && W.mokh && W.mokh[key];
+        if (t) html = '<div class="mp-words"><div class="mp-words-h">معاني الكلمات</div>' +
+          '<p class="mp-words-t" dir="rtl" lang="ar">' + esc2(t) + '</p>' +
+          '<p class="sub mp-words-src">المصدر: المختصر في تفسير القرآن الكريم، عبر QuranEnc</p></div>';
+      }
+      if (!html) { toast('معنى الكلمات مش متوفر على الآية دي'); return; }
+      if (window.MIH && MIH.sheet) MIH.sheet(title, html);
+    });
+  }
+  function nm0(s) { return String((window.MIH && MIH.surahName) ? MIH.surahName(s) : s).replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, ''); }
+  function ar0(n) { try { return (window.MIH && MIH.arNum) ? MIH.arNum(n) : String(n); } catch (e) { return String(n); } }
   function appMark(ay, on) {
     /* the same mark has to land in the app's own bookmarks, the list the marks panel reads */
     try {
@@ -671,7 +712,14 @@
       return;
     }
     closeSheet();
-    toast(kind === 'tafsir' ? 'التفسير مش متوفر على الجهاز' : 'معنى الكلمات مش متوفر على الجهاز');
+    /* the tafsir and the word meanings ship inside the app (data/), so both open with no network:
+       the tafsir through the app's own licensed sheet, the meanings from the same two files */
+    if (kind === 'tafsir') {
+      if (window.MIH && MIH.openTafsir) { try { MIH.openTafsir(ay.s, ay.a); return; } catch (e) { } }
+      toast('التفسير مش متوفر على الجهاز'); return;
+    }
+    if (kind === 'words') { openWords(ay.s, ay.a); return; }
+    toast('معنى الكلمات مش متوفر على الجهاز');
   }
   function hit(im, cx, cy) {
     var r = im.getBoundingClientRect();
