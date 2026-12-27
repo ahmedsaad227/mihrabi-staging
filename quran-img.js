@@ -23,7 +23,7 @@
   function start(MIH) {
     /* every plate carries a different margin: these are each page's own text block, measured
        from the drawn page, so the fit can put line one under the header on every page */
-    var INK = {}, INK_S = 0;
+    var INK = {}, INK_S = 0, INK_W = 0;
     (function () {
       try {
         var x = new XMLHttpRequest();
@@ -35,6 +35,11 @@
             Object.keys(INK).forEach(function (k) { var v = INK[k]; if (v && v[3] > v[1]) hs.push(v[3] - v[1]); });
             hs.sort(function (a, b) { return a - b; });
             INK_S = hs.length ? hs[Math.floor(hs.length / 2)] : 0;
+            /* the widest text block in the book decides the scale, so no line is ever cut
+               at the side on any page */
+            var wmax = 0;
+            Object.keys(INK).forEach(function (k) { var v = INK[k]; if (v && v[2] > v[0]) wmax = Math.max(wmax, v[2] - v[0]); });
+            INK_W = wmax || 0.93;
           } catch (eM) { }
           try { if (typeof applyZoom === 'function') applyZoom(); } catch (e2) { }
           try { if (typeof fitImg === 'function') { fitImg(q('mvi-img'), page()); fitImg(q('mvi-img2'), page()); } } catch (e3) { }
@@ -1014,6 +1019,10 @@
              lands on is exactly the size of the page he left; only a page whose text would
              not fit at that scale gets its own */
           var sMed = availH0 / (INK_S * nh);
+          /* the page also has to fit the screen across: a page wider than the phone cut the
+             first and last word of every line, which is what he photographed on page 83 */
+          var sWid = (vw - 4) / (INK_W * nw);
+          if (sWid > 0 && sWid < sMed) sMed = sWid;
           var sUse = sMed;
           var sCap = (1.9 * vw) / nw;
           if (sUse > sCap) sUse = sCap;
@@ -1782,6 +1791,7 @@
         '<div class="mvi-mode">' +
         '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
         '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
+        '<button data-mvi="mode" data-m="read" class="' + (v.mode === 'read' ? 'on' : '') + '">' + esc(T('قراءة', 'Reading')) + '</button>' +
         '</div>' +
         '<div class="mvi-dsec">' +
         '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
