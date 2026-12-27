@@ -1,4 +1,6 @@
-/* MIHRABI - the side menu gets the app logo and «الرئيسية», and its «الفهرس» opens the full index page.
+/* MIHRABI - the side menu gets the app logo and «الرئيسية», its «الفهرس» opens the full index page,
+   and the «لون مصحفك» row is taken out of it. Every colour below is written on '#mvi .mih-dwh' only,
+   so the navy menu and its white/gold text never reach another screen.
    Two pieces of UI around the reader. quran-img.js, quran-v2.css and the mushaf page itself are not touched:
    the header is added into the drawer from outside, and the index button is caught before the reader sees it. */
 (function () {
@@ -35,6 +37,10 @@
   function ensure() {
     var d = document.getElementById('mvi-dw');
     if (!d || !d.firstChild) return;
+    /* «لون مصحفك» is taken out of the menu as the drawer is built, so the rows under it move up
+       and no empty slot is left behind. The reader keeps its own setting; only the row is gone. */
+    var tint = d.querySelector('[data-mvi="d-tint"]');
+    if (tint && tint.parentNode) tint.parentNode.removeChild(tint);
     for (var i = 0; i < d.children.length; i++) {
       if (d.children[i].className === 'mih-dwh') return;
     }
