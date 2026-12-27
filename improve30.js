@@ -197,8 +197,13 @@
      so the mode is set on the reader's state and the view is re-rendered: the same result
      the drawer's buttons produce, without opening the drawer */
   function setMode(m) {
-    try { var stt = MIH.__mvi.state(); stt.mode = m; } catch (e) { }
-    try { if (MIH.render) MIH.render(); } catch (e) { }
+    /* the reader's mode switch lives in its drawer; opening it, pressing the mode and
+       closing it is the reader's own path, so nothing here re-implements its layout */
+    var menu = document.querySelector('#mvi [data-mvi="menu"]');
+    if (menu) menu.click();
+    var mb = document.querySelector('#mvi-dw [data-mvi="mode"][data-m="' + m + '"]');
+    if (mb) mb.click();
+    try { if (MIH && MIH.mviClosePanels) MIH.mviClosePanels(); } catch (e) { }
   }
   function runLabel(p) {
     var b = document.getElementById('mih30-sura'), j = document.getElementById('mih30-juz');
