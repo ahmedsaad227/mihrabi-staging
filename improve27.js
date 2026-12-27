@@ -615,6 +615,7 @@
   function marks() { try { return JSON.parse(localStorage.getItem('mihrabi.ayah.marks.v1') || '{}'); } catch (e) { return {}; } }
   function saveMarks(m) { try { localStorage.setItem('mihrabi.ayah.marks.v1', JSON.stringify(m)); } catch (e) { } }
   function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
+  try { MIH.ayahClose = closeSheet; } catch (e) { }
   function sheet(ay) {
     var s = document.getElementById('mih-ayahsheet');
     if (!s) {
@@ -623,13 +624,15 @@
       s.querySelector('[data-x]').onclick = closeSheet;
       document.body.appendChild(s);
     }
-    s.querySelector('.ah b').textContent = 'الآية ' + ay.a + ' · سورة ' + ay.s;
+    var nm = String((window.MIH && MIH.surahName) ? MIH.surahName(ay.s) : ay.s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+    s.querySelector('.ah b').textContent = nm + ' · الآية ' + ay.a;
     var box = s.querySelector('.ab'); box.innerHTML = '';
     [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['علامة على الآية', 'mark']].forEach(function (b) {
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b[0];
       btn.onclick = function () { act(b[1], ay); };
       box.appendChild(btn);
     });
+    try { if (MIH.mviClosePanels) MIH.mviClosePanels(); } catch (e) { }
     s.classList.add('on');
   }
   function appMark(ay, on) {
@@ -733,6 +736,9 @@
     if (!ON) return;
     var mvi = document.getElementById('mvi');
     if (!mvi || !mvi.contains(e.target)) return;
+    /* a tap on the reader's own chrome (drawer, sheet, top bar, this sheet) is not a tap on the page:
+       without this every click over the page area opened the ayah sheet on top of the open panel */
+    if (e.target.closest && e.target.closest('#mvi-dw,#mvi-veil,#mvi-sheet,.mvi-top,.mvi-bars,#mih-ayahsheet')) return;
     var im = plate(); if (!im) return;
     var r = im.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
