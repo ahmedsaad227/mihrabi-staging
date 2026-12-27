@@ -1,4 +1,4 @@
-window.MIH_BUILD='f2a7c3d9';
+window.MIH_BUILD='c4b7e2a1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -683,9 +683,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       wirdFajr: 'صلاة الفجر', wirdDhuhr: 'صلاة الظهر', wirdAsr: 'صلاة العصر', wirdMaghrib: 'صلاة المغرب', wirdIsha: 'صلاة العشاء',
       wirdMorning: 'أذكار الصباح', wirdEvening: 'أذكار المساء', wirdQuran: 'ورد القرآن اليومي',
       wirdIstighfar: 'استغفار 100 مرة', wirdSalawat: 'صلاة على النبي 100 مرة',
-      wirdCount: 'أنجزت', wirdReset: 'ابدأ يوما جديدا', wirdResetDone: 'تم تصفير ورد اليوم',
+      wirdCount: 'أنجزت', wirdReset: 'ابدأ يوما جديدا', wirdResetDone: 'اتصفّر ورد النهاردة',
       wirdLocal: 'الورد يحفظ على جهازك فقط ويصفر تلقائيا كل يوم. لا يحتاج حسابا.',
-      khatmaCount: 'أجزاء مقروءة', khatmaNext: 'التالي: الجزء', khatmaReset: 'مسح التقدم', khatmaResetDone: 'تم مسح تقدم الختمة',
+      khatmaCount: 'أجزاء مقروءة', khatmaNext: 'التالي: الجزء', khatmaReset: 'مسح التقدم', khatmaResetDone: 'اتمسح تقدّم الختمة',
       khatmaLocal: 'تقدم الختمة محفوظ على جهازك فقط.',
       libTitle: 'المكتبة الإسلامية', libSub: 'كل محتوى التطبيق في مكان واحد، ومع كل قسم مصدره وترخيصه',
       libSurahs: 'سورة', libAyahs: 'آية', libSections: 'قسما', libNames: 'اسما', libItems: 'بندا', libHadith: 'حديثا',
@@ -700,10 +700,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       hifzReveal: 'اكشف', hifzHide: 'أخف', hifzHideAll: 'أخف الكل', hifzBack: 'رجوع',
       hifzLocal: 'حالة الحفظ محفوظة على جهازك فقط.',
       jTitle: 'رحلتي', jSub: 'من بياناتك على هذا الجهاز', jLast: 'أين أنا في القرآن', jStart: 'ابدأ القراءة',
-      jToday: 'تقدم اليوم', jStreak: 'يوم متتالي', jNextWird: 'الورد القادم', jWirdDone: 'تم ورد اليوم',
+      jToday: 'تقدم اليوم', jStreak: 'يوم متتالي', jNextWird: 'الورد القادم', jWirdDone: 'ورد النهاردة خلص',
       jWeek: 'هدف الأسبوع', jDays: 'أيام', jHifz: 'مستوى الحفظ', jSurahs: 'سورة محفوظة', jKhatma: 'الختمة', jJuz: 'جزءا',
       msTitle: 'المصحف', msClose: 'إغلاق', msMode: 'طريقة عرض المصحف', msVertical: 'رأسي', msPage: 'صفحة',
-      msMushaf: 'المصحف', msAuto: 'التصفح التلقائي', msAutoOn: 'يعمل الآن · اضغط للإيقاف', msAutoOff: 'متوقف',
+      msMushaf: 'المصحف', msAuto: 'التصفح التلقائي', msAutoOn: 'شغال دلوقتي · دوس توقّفه', msAutoOff: 'متوقف',
       msIndex: 'الفهرس', msSearch: 'البحث', msSearchPh: 'ابحث في المصحف', msSearchHint: 'اكتب حرفين على الأقل',
       msResults: 'نتيجة', msHifz: 'التحفيظ', msHifzSub: 'متابعة الحفظ واختبار التسميع', msFeatures: 'الخصائص',
       msNoSource: '', msTafsirWhere: 'يفتح من زر التفسير تحت كل آية', msMeanings: 'المعاني', msAudio: 'الصوتيات',
@@ -728,7 +728,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       fajr_l: 'Fajr', sunrise_l: 'Sunrise', dhuhr_l: 'Dhuhr', asr_l: 'Asr', maghrib_l: 'Maghrib', isha_l: 'Isha',
       today: 'اليوم', week: 'الأسبوع', month: 'الشهر',
       quickQuran: 'القرآن', quickAzkar: 'الأذكار', quickQibla: 'القبلة', quickTasbih: 'المسبحة',
-      wirdHome: 'وردك اليوم', wirdProgress: 'آية من', wirdContinue: 'أكمل القراءة', wirdDone: 'تم ورد اليوم',
+      wirdHome: 'وردك اليوم', wirdProgress: 'آية من', wirdContinue: 'أكمل القراءة', wirdDone: 'ورد النهاردة خلص',
       eventSoon: 'مناسبة قريبة', viewAll: 'الكل',
       methods: 'طريقة الحساب', madhab: 'مذهب العصر', settings: 'الإعدادات', city: 'المدينة',
       lang: 'اللغة', theme: 'المظهر', themeLight: 'نهاري', themeDark: 'ليلي', themeAuto: 'تلقائي',
@@ -738,7 +738,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       tune: 'تصحيح التوقيت (دقائق)', highLat: 'خطوط العرض العالية',
       highLatAngle: 'زاوية', highLatNight: 'نصف الليل', highLatNone: 'بدون تعديل',
       azkarCats: 'أقسام الأذكار', azkarSearch: 'ابحث في الأذكار', allAzkar: 'كل الأذكار',
-      saved: 'تم الحفظ', abStart: 'تشغيل التصفح التلقائي', abPause: 'إيقاف مؤقت', abSpeed: 'السرعة', abSlower: 'أبطأ', abFaster: 'أسرع', abHint: 'تصفح تلقائي · يمشي بالصفحة لتحت', abRunning: 'يتصفح…', abAyah: 'آية', abOf: 'من', abPageWord: 'صفحة', abNextIn: 'التالية بعد', abSec: 'ث', abEnd: 'انتهى التصفح التلقائي', abStopped: 'تم إيقاف التصفح التلقائي', abJuzIn: 'الجزء في', abMinUnit: 'دقيقة', abPaused: 'متوقف، اضغط استمرار', abResume: 'استمرار', abTapHint: 'اضغط على الشاشة للإيقاف', abLeftMin: 'باقي', abBookmarked: 'حفظت الآية في العلامات', abBookmarkOff: 'أزيلت العلامة', mpNumberHint: 'اضغط رقم الآية لحفظها في العلامات', abNoView: 'التصفح التلقائي يعمل داخل المصحف والقراءة فقط', trkTitle: 'صلاتي', trkSub: 'سجل صلواتك وأيامك', trkToday: 'اليوم', trkWeek: 'آخر ٧ أيام', trkStreak: 'أيام متتالية بخمس صلوات', trk30: 'الالتزام (٣٠ يوما)', trkWird: 'ورد المحاسبة', trkOnTime: 'في وقته', trkLate: 'متأخر', trkMissed: 'فايت', trkUnlogged: 'غير مسجل', trkHow: 'أنت اللي بتسجل في وقته أو متأخر — التطبيق مش بيعرف امتى صليت. واللي بتعلمه فايت بيتحسب في القضاء.', qadaOwed: 'فايت في سجلك', qadaMade: 'قضيت', qadaLeft: 'الباقي عليك', qadaAuto: 'الأرقام دي من سجل الصلاة: كل صلاة علمتها فايت بتتضاف لوحدها، وكل مرة تضغط + في قضيت بتنقص. التطبيق مش بيفترض إن صلاة فايتة من غير ما تسجلها.', trkLocal: 'محفوظ على جهازك فقط', qadaTitle: 'قضاء الصلوات', qadaSub: 'سجل ما عليك وأنقصه كلما قضيت', qadaTotal: 'الإجمالي', qadaNote: 'هذا عداد تقديري لمساعدتك على المتابعة، وليس فتوى. أحكام القضاء تختلف بحسب الحال، فاسأل عالما تثق به.', qadaLocal: 'محفوظ على جهازك فقط', zakTitle: 'حاسبة الزكاة', zakSub: '٢٫٥٪ إذا بلغ المال النصاب وحال عليه الحول', zakCash: 'النقد والأرصدة', zakGold: 'الذهب (جرام)', zakSilver: 'الفضة (جرام)', zakGoods: 'عروض التجارة', zakDebts: 'الديون المستحقة عليك', zakPrices: 'أسعار اليوم (تدخل يدويا)', zakGoldPrice: 'سعر جرام الذهب', zakSilverPrice: 'سعر جرام الفضة', zakNet: 'صافي المال', zakNisab: 'النصاب', zakDue: 'الزكاة التقديرية', zakBelow: 'أقل من النصاب، مفيش زكاة دلوقتي.', zakNeedPrice: 'اكتب سعر الذهب أو الفضة ونحسب النصاب.', zakNote: 'نتيجة تقديرية للاسترشاد فقط وليست فتوى. الزكاة لها شروط وأحكام (الحول، الديون، الأصول) — راجع عالما أو جهة إفتاء معتمدة قبل الإخراج.', zakNisabNote: 'النصاب: ٨٥ جراما من الذهب أو ٥٩٥ جراما من الفضة، والأخذ بأقلهما أنفع للفقراء.', bkTitle: 'نسخ احتياطي', bkSub: 'بياناتك محلية على جهازك فقط', bkExport: 'تصدير بياناتي (ملف JSON)', bkImport: 'استيراد نسخة', bkWhat: 'الملف فيه إعداداتك وقراءتك وأذكارك ووردك وسجل صلواتك، احفظه في مكان آمن.', bkLocal: 'الملف بيتعمل على جهازك، ومفيش حاجة بتتبعت لأي مكان.', bkExported: 'تم إنشاء الملف', bkFailed: 'معرفناش نكمل العملية، جرّب تاني', bkBadFile: 'ملف غير صالح', bkConfirm: 'سيتم استبدال بياناتك الحالية بالنسخة المستوردة. متابعة؟', bkRestored: 'تم الاستيراد، وبنجدد التحميل…', mxSearch: 'بحث شامل', mxSearchSub: 'القرآن والأذكار والأحاديث والأسماء والصفحات', mxSearchPh: 'اكتب كلمة أو مرجعا مثل ٢:٢٥٥', mxSearchHint: 'اكتب كلمة، اسم سورة، أو رقم مثل 2:255', mxNoResults: 'لا نتائج', mxSurahs: 'السور', mxAyahs: 'الآيات', mxAzkar: 'الأذكار', mxHadith: 'الأحاديث', mxHadithNo: 'حديث رقم', mxNames: 'أسماء الله', mxPages: 'صفحات', mxShare: 'مشاركة آية', mxShareSub: 'بطاقة تنشأ على جهازك وتحفظ أو تشارك', mxSurah: 'السورة', mxAyahWord: 'الآية', mxGo: 'اذهب', mxRefHint: 'رقم السورة ثم رقم الآية', mxIncludeTr: 'إضافة الترجمة', mxSave: 'حفظ الصورة', mxCardNote: 'الصورة بتترسم على جهازك من نص المصحف، ومفيش حاجة بتتبعت لأي مكان.', mxDaily: 'آية اليوم', mxAsImage: 'مشاركة كصورة', mxInReader: 'في المصحف', mxTextSource: 'النص العثماني: مشروع تنزيل (tanzil.net)', mxEvents: 'المناسبات القادمة', mxEventsSub: 'التواريخ الهجرية القادمة بحسب تقويم أم القرى', mxEventsNote: 'التواريخ محسوبة بتقويم أم القرى الموجود في جهازك؛ قد تختلف يوما عن الرؤية المحلية، فاعتمد إعلان الجهة الرسمية في بلدك.', mxToday: 'اليوم', mxBadRef: 'آية غير موجودة', mpClose: 'إغلاق', mpCopy: 'نسخ الآية', mpShareCard: 'مشاركة كصورة', mpBookmark: 'علامة', mpBookmarkOn: 'إزالة العلامة', mpNoteLabel: 'ملاحظتي', mpNotePh: 'اكتب ملاحظتك على هذه الآية', mpNoteSave: 'حفظ الملاحظة', mpNoteDel: 'حذف الملاحظة', mpNoteSaved: 'تم حفظ الملاحظة', mpCopied: 'تم نسخ الآية', mpCopyFail: 'معرفناش ننسخ', mpNotesTitle: 'ملاحظاتي', mpNotesSub: 'ملاحظات كتبتها على الآيات — محفوظة على جهازك فقط', mpNotesEmpty: 'لا ملاحظات بعد. اضغط أي آية في صفحة المصحف لتكتب ملاحظة.', mpImgBar: 'صفحة المصحف المطبوعة — دوسة تخفي القوايم، وضغطة مطولة تحدد الآية', mpModeImage: 'صفحة المصحف', mpNoteRow: 'ملاحظة', mpTapHint: 'دوسة تخفي القوايم وترجعها · ضغطة مطولة تحدد الآية اللي وقفت عندها', mpPickTitle: 'أي آية وقفت عندها؟', mpPickSub: 'هتتحفظ كآخر قراءة وتتضاف في العلامات المرجعية، وتلاقيها في الرئيسية «كمل قراءة».', mpPickSaved: 'حفظ آخر قراءة واتضافت في العلامات', mpLast: 'حفظ كآخر قراءة', mpTafsir: 'التفسير', mpTrans: 'الترجمة', mpAudio: 'الاستماع للآية', mpNA: 'غير متوفر', mpNaTafsir: 'لا يوجد مصدر تفسير مرخص ومتحقق منه داخل التطبيق، لذلك لا نكتب تفسيرا من الذاكرة.', mpNaTrans: 'لا توجد ترجمة مرخصة ومتحقق منها داخل التطبيق لهذا النص.', mpNaAudio: 'لا يوجد صوت لكل آية على حدة؛ الصوت في التطبيق للسورة كاملة.', ayahListen: 'استماع للآية', ayahStop: 'إيقاف', ayahPlayAll: 'استماع آية بآية', ayahAudioDone: 'انتهت السورة', ayahAudioFail: 'تعذر تشغيل الصوت — تأكد من الاتصال بالإنترنت', ayahAudioNote: 'صوت كل آية: مشاري راشد العفاسي — من AlQuran Cloud، ويحتاج إنترنت', ayahNow: 'يشغل', lrSaved: 'حفظ آخر قراءة', lrTitle: 'متابعة القراءة', lrContinue: 'كمل من آخر قراءة', mpModeText: 'نص', mpOffline: 'الصفحة غير محفوظة على جهازك — عرضنا النص بدلا منها', suraWord: 'سورة', juzWord: 'الجزء', hizbWord: 'الحزب', pageWord: 'صفحة', prevPage: 'السابقة', nextPage: 'التالية',
+      saved: 'تم الحفظ', abStart: 'تشغيل التصفح التلقائي', abPause: 'إيقاف مؤقت', abSpeed: 'السرعة', abSlower: 'أبطأ', abFaster: 'أسرع', abHint: 'تصفح تلقائي · يمشي بالصفحة لتحت', abRunning: 'يتصفح…', abAyah: 'آية', abOf: 'من', abPageWord: 'صفحة', abNextIn: 'التالية بعد', abSec: 'ث', abEnd: 'انتهى التصفح التلقائي', abStopped: 'تم إيقاف التصفح التلقائي', abJuzIn: 'الجزء في', abMinUnit: 'دقيقة', abPaused: 'متوقف، اضغط استمرار', abResume: 'استمرار', abTapHint: 'اضغط على الشاشة للإيقاف', abLeftMin: 'باقي', abBookmarked: 'حفظت الآية في العلامات', abBookmarkOff: 'أزيلت العلامة', mpNumberHint: 'اضغط رقم الآية لحفظها في العلامات', abNoView: 'التصفح التلقائي يعمل داخل المصحف والقراءة فقط', trkTitle: 'صلاتي', trkSub: 'سجل صلواتك وأيامك', trkToday: 'اليوم', trkWeek: 'آخر ٧ أيام', trkStreak: 'أيام متتالية بخمس صلوات', trk30: 'الالتزام (٣٠ يوما)', trkWird: 'ورد المحاسبة', trkOnTime: 'في وقته', trkLate: 'متأخر', trkMissed: 'فايت', trkUnlogged: 'غير مسجل', trkHow: 'أنت اللي بتسجل في وقته أو متأخر — التطبيق مش بيعرف امتى صليت. واللي بتعلمه فايت بيتحسب في القضاء.', qadaOwed: 'فايت في سجلك', qadaMade: 'قضيت', qadaLeft: 'الباقي عليك', qadaAuto: 'الأرقام دي من سجل الصلاة: كل صلاة علمتها فايت بتتضاف لوحدها، وكل مرة تضغط + في قضيت بتنقص. التطبيق مش بيفترض إن صلاة فايتة من غير ما تسجلها.', trkLocal: 'محفوظ على جهازك فقط', qadaTitle: 'قضاء الصلوات', qadaSub: 'سجل ما عليك وأنقصه كلما قضيت', qadaTotal: 'الإجمالي', qadaNote: 'هذا عداد تقديري لمساعدتك على المتابعة، وليس فتوى. أحكام القضاء تختلف بحسب الحال، فاسأل عالما تثق به.', qadaLocal: 'محفوظ على جهازك فقط', zakTitle: 'حاسبة الزكاة', zakSub: '٢٫٥٪ إذا بلغ المال النصاب وحال عليه الحول', zakCash: 'النقد والأرصدة', zakGold: 'الذهب (جرام)', zakSilver: 'الفضة (جرام)', zakGoods: 'عروض التجارة', zakDebts: 'الديون المستحقة عليك', zakPrices: 'أسعار اليوم (تدخل يدويا)', zakGoldPrice: 'سعر جرام الذهب', zakSilverPrice: 'سعر جرام الفضة', zakNet: 'صافي المال', zakNisab: 'النصاب', zakDue: 'الزكاة التقديرية', zakBelow: 'أقل من النصاب، مفيش زكاة دلوقتي.', zakNeedPrice: 'اكتب سعر الذهب أو الفضة ونحسب النصاب.', zakNote: 'نتيجة تقديرية للاسترشاد فقط وليست فتوى. الزكاة لها شروط وأحكام (الحول، الديون، الأصول) — راجع عالما أو جهة إفتاء معتمدة قبل الإخراج.', zakNisabNote: 'النصاب: ٨٥ جراما من الذهب أو ٥٩٥ جراما من الفضة، والأخذ بأقلهما أنفع للفقراء.', bkTitle: 'نسخ احتياطي', bkSub: 'بياناتك محلية على جهازك فقط', bkExport: 'تصدير بياناتي (ملف JSON)', bkImport: 'استيراد نسخة', bkWhat: 'الملف فيه إعداداتك وقراءتك وأذكارك ووردك وسجل صلواتك، احفظه في مكان آمن.', bkLocal: 'الملف بيتعمل على جهازك، ومفيش حاجة بتتبعت لأي مكان.', bkExported: 'تم إنشاء الملف', bkFailed: 'معرفناش نكمل العملية، جرّب تاني', bkBadFile: 'ملف غير صالح', bkConfirm: 'سيتم استبدال بياناتك الحالية بالنسخة المستوردة. متابعة؟', bkRestored: 'تم الاستيراد، وبنجدد التحميل…', mxSearch: 'بحث شامل', mxSearchSub: 'القرآن والأذكار والأحاديث والأسماء والصفحات', mxSearchPh: 'اكتب كلمة أو مرجعا مثل ٢:٢٥٥', mxSearchHint: 'اكتب كلمة، اسم سورة، أو رقم مثل 2:255', mxNoResults: 'مفيش نتائج', mxSurahs: 'السور', mxAyahs: 'الآيات', mxAzkar: 'الأذكار', mxHadith: 'الأحاديث', mxHadithNo: 'حديث رقم', mxNames: 'أسماء الله', mxPages: 'صفحات', mxShare: 'مشاركة آية', mxShareSub: 'بطاقة تنشأ على جهازك وتحفظ أو تشارك', mxSurah: 'السورة', mxAyahWord: 'الآية', mxGo: 'اذهب', mxRefHint: 'رقم السورة ثم رقم الآية', mxIncludeTr: 'إضافة الترجمة', mxSave: 'حفظ الصورة', mxCardNote: 'الصورة بتترسم على جهازك من نص المصحف، ومفيش حاجة بتتبعت لأي مكان.', mxDaily: 'آية اليوم', mxAsImage: 'مشاركة كصورة', mxInReader: 'في المصحف', mxTextSource: 'النص العثماني: مشروع تنزيل (tanzil.net)', mxEvents: 'المناسبات القادمة', mxEventsSub: 'التواريخ الهجرية القادمة بحسب تقويم أم القرى', mxEventsNote: 'التواريخ محسوبة بتقويم أم القرى الموجود في جهازك؛ قد تختلف يوما عن الرؤية المحلية، فاعتمد إعلان الجهة الرسمية في بلدك.', mxToday: 'اليوم', mxBadRef: 'آية غير موجودة', mpClose: 'إغلاق', mpCopy: 'نسخ الآية', mpShareCard: 'مشاركة كصورة', mpBookmark: 'علامة', mpBookmarkOn: 'إزالة العلامة', mpNoteLabel: 'ملاحظتي', mpNotePh: 'اكتب ملاحظتك على هذه الآية', mpNoteSave: 'حفظ الملاحظة', mpNoteDel: 'حذف الملاحظة', mpNoteSaved: 'تم حفظ الملاحظة', mpCopied: 'تم نسخ الآية', mpCopyFail: 'معرفناش ننسخ', mpNotesTitle: 'ملاحظاتي', mpNotesSub: 'ملاحظات كتبتها على الآيات — محفوظة على جهازك فقط', mpNotesEmpty: 'لا ملاحظات بعد. اضغط أي آية في صفحة المصحف لتكتب ملاحظة.', mpImgBar: 'صفحة المصحف المطبوعة — دوسة تخفي القوايم، وضغطة مطولة تحدد الآية', mpModeImage: 'صفحة المصحف', mpNoteRow: 'ملاحظة', mpTapHint: 'دوسة تخفي القوايم وترجعها · ضغطة مطولة تحدد الآية اللي وقفت عندها', mpPickTitle: 'أي آية وقفت عندها؟', mpPickSub: 'هتتحفظ كآخر قراءة وتتضاف في العلامات المرجعية، وتلاقيها في الرئيسية «كمل قراءة».', mpPickSaved: 'حفظ آخر قراءة واتضافت في العلامات', mpLast: 'حفظ كآخر قراءة', mpTafsir: 'التفسير', mpTrans: 'الترجمة', mpAudio: 'الاستماع للآية', mpNA: 'غير متوفر', mpNaTafsir: 'لا يوجد مصدر تفسير مرخص ومتحقق منه داخل التطبيق، لذلك لا نكتب تفسيرا من الذاكرة.', mpNaTrans: 'لا توجد ترجمة مرخصة ومتحقق منها داخل التطبيق لهذا النص.', mpNaAudio: 'لا يوجد صوت لكل آية على حدة؛ الصوت في التطبيق للسورة كاملة.', ayahListen: 'استماع للآية', ayahStop: 'إيقاف', ayahPlayAll: 'استماع آية بآية', ayahAudioDone: 'انتهت السورة', ayahAudioFail: 'تعذر تشغيل الصوت — تأكد من الاتصال بالإنترنت', ayahAudioNote: 'صوت كل آية: مشاري راشد العفاسي — من AlQuran Cloud، ويحتاج إنترنت', ayahNow: 'يشغل', lrSaved: 'حفظ آخر قراءة', lrTitle: 'متابعة القراءة', lrContinue: 'كمل من آخر قراءة', mpModeText: 'نص', mpOffline: 'الصفحة غير محفوظة على جهازك — عرضنا النص بدلا منها', suraWord: 'سورة', juzWord: 'الجزء', hizbWord: 'الحزب', pageWord: 'صفحة', prevPage: 'السابقة', nextPage: 'التالية',
       openInReader: 'افتح في القارئ', back: 'رجوع', mushafPages: 'المصحف (٦٠٤ صفحات)', mushafPagesSub: 'صفحات المصحف المدني كاملة',
       moreSub: 'كل الخصائص مرتبة في أقسام، واللي على الرئيسية موجود هنا كمان.', secPrayer: 'الصلاة', secQuran: 'القرآن', secDhikr: 'الأذكار والذكر', secAudio: 'الصوتيات', secTools: 'أدوات', onHome: 'موجود على الرئيسية كمان', updateReady: 'فيه تحديث جديد للتطبيق', updateNow: 'حدث الآن', play: 'تشغيل', delete: 'حذف', adhanSoundDefault: 'الصوت العام', adhanSound: 'صوت الأذان', adhanSoundFor: 'صوت الأذان لـ', myAdhanTitle: 'مؤذنك من جهازك', myAdhanNote: 'اختار ملف صوتي من جهازك يبقى أذان. الملف بيتحفظ على جهازك بس، من غير رفع ولا حساب، ومحدش تاني بيشوفه.', myAdhanChoose: 'اختار ملف صوتي', myAdhanName: 'اسم المؤذن (اختياري)', myAdhanAdd: 'أضف', myAdhanEmpty: 'لسه مفيش ملفات من عندك.', myAdhanLocal: 'على جهازك فقط', myAdhanKb: 'كيلوبايت', myAdhanUse: 'خليه للأذان', myAdhanInUse: 'شغال دلوقتي', myAdhanSaved: 'تمت إضافة ملفك', myAdhanDeleted: 'تم حذف الملف', myAdhanConfirm: 'اضغط تاني للتأكيد', myAdhanFail: 'تعذر حفظ الملف', myAdhanPick: 'اختار ملف الأول', myAdhanUsed: 'بقى أذان الصلاة', myAdhanMissing: 'الملف مش موجود على الجهاز', myAdhanUntitled: 'مؤذن', adhanInApp: 'داخل التطبيق، بدون إنترنت', versionLbl: 'الإصدار', madeBy: 'BY: AHMED SAAD', adhanPer: 'أذان كل صلاة', adhanPerNote: 'لكل صلاة على حدة: أذان بصوت، أو تنبيه من غير صوت، أو من غير تنبيه. بيشتغل والتطبيق مفتوح أو مثبت على الموبايل.', adhanModeOn: 'أذان', adhanModeSilent: 'صامت', adhanModeOff: 'إيقاف', mpNote: 'فواصل الصفحات من بيانات تنزيل (tanzil.net) عبر Mushaf-Learning/quran-text (MIT). النص العثماني من تنزيل (CC BY 3.0). الخط: KFGQPC Uthmanic Hafs. تقسيم الأسطر داخل الصفحة من عندنا، وليس مطابقا لأسطر مصحف المدينة.', remindMe: 'تذكير يومي', everyLbl: 'تذكير متكرر', everyOff: 'إيقاف', everyNote: 'بيذكرك بذكر من القائمة كل مدة تختارها، بالتبادل بين الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ والإشعار بره التطبيق محتاج إذن الإشعارات.', everyUnit: 'د', lrShort: 'كمل قراءة', zikrShort: 'الذكر الآلي', zikrHomeTitle: 'الذكر الآلي', zikrHomeOn: 'شغال كل', zikrHomeOff: 'متوقف', zikrHomeNote: 'بيطبق على كل قوائم الأذكار. بيشتغل والتطبيق مفتوح أو مثبت؛ والإشعار بره التطبيق محتاج إذن الإشعارات.', zikrHomeNoLists: 'ضيف قائمة أذكار الأول عشان التذكير يشتغل.', zikrEverySet: 'تم ضبط التذكير', zikrNow: 'ذكر الآن', remindNote: 'ينبهك مرة واحدة في اليوم في هذا الوقت — يعمل والتطبيق مفتوح، ويحتاج إذن الإشعارات.',
       enableNotif: 'تشغيل الإشعارات', remindSaved: 'التذكير محفوظ الساعة', listReminderBody: 'موعد قائمتك من الأذكار', noNotifSupport: 'جهازك لا يدعم الإشعارات',
@@ -746,7 +746,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       noLists: 'لا توجد قوائم بعد. اضغط «قائمة جديدة» ثم أضف الأذكار التي تريدها.', listItems: 'ذكر',
       listName: 'اسم القائمة', deleteList: 'حذف القائمة', ownListName: 'أذكاري', ownTitle: 'أضف ذكرك', ownNote: 'اكتب ذكرك بنفسك — بيتحفظ على جهازك فقط، ويدخل في دورة التذكير زي باقي الأذكار.', ownPh: 'اكتب الذكر هنا', ownCount: 'عدد المرات', ownAdd: 'أضف', ownSaved: 'تمت إضافة ذكرك', ownEmpty: 'اكتب نص الذكر الأول', addZikr: 'أضف ذكرا', listEmpty: 'القائمة فاضية — اضغط «أضف ذكرا».',
       listSourceNote: 'كل الأذكار مأخوذة من حصن المسلم (سعيد بن علي بن وهف القحطاني). العداد محفوظ على جهازك ويعود كل يوم.',
-      remove: 'حذف', add: 'إضافة', inList: 'في القائمة', noResults: 'لا نتائج', listDefaultName: 'قائمتي',
+      remove: 'حذف', add: 'إضافة', inList: 'في القائمة', noResults: 'مفيش نتائج', listDefaultName: 'قائمتي',
       count: 'التكرار', reset: 'إعادة', resetDay: 'تصفير اليوم', done: 'تم',
       qiblaTurn: 'لف بالهاتف لحد ما السهم الدهبي يبقى قصادك.', qiblaHeading: 'اتجاه هاتفك', qiblaOff: 'المستشعر متوقف', qiblaEnable: 'فعل البوصلة', qiblaEnableHint: 'اضغط «فعل البوصلة» ووافق على إذن الحركة، وبعدها لف حواليك بالهاتف.', qiblaDenied: 'إذن الحركة مرفوض. من إعدادات الموقع في المتصفح: الأذونات ← الحركة والاتجاه، وبعدها أعد تحميل الصفحة.', qiblaAskAgain: 'المتصفح ما منحش إذن الحركة. اسمح بالحركة من إعدادات الموقع ثم اضغط «فعل البوصلة».', qiblaNoSensor: 'المتصفح ده ما بيدعمش مستشعر الاتجاه. استخدم الأرقام اللي تحت مع بوصلة الهاتف.', qiblaLocate: 'استخدم موقعي', qiblaLocating: 'بنجيب موقعك…', qiblaLocDenied: 'إذن الموقع مرفوض. فعله من إعدادات الموقع في المتصفح، أو كمل بالمدينة المحفوظة.', qiblaLocFail: 'مش قادرين نجيب موقعك دلوقتي. استخدم المدينة المحفوظة.', qiblaMyPos: 'موقعك الحالي', qiblaFallbackTitle: 'لو البوصلة مش شغالة', qiblaFallbackNote: 'ده اتجاه القبلة من الشمال الحقيقي. افتح بوصلة الهاتف وخلي الشمال على ٠، ولف لحد الرقم ده.', qiblaFromNorth: 'من الشمال', qiblaCalibrate8: 'لو القراءة بتتحرك كتير: حرك الهاتف على شكل ٨ في الهوا مرة أو مرتين لمعايرة البوصلة.', qiblaLimit: 'البوصلة بتقرأ مستشعر الهاتف. لو الجهاز ما فيهوش مستشعر أو الإذن مرفوض، استخدم الأرقام مع بوصلة الهاتف — والأرقام محسوبة من موقعك.', qiblaAligned: 'أنت في اتجاه القبلة ✓', qiblaNoEvents: 'المستشعر مابيبعتش قراءة — بعض الأجهزة بتوقفه في المتصفح. الأرقام اللي تحت مضمونة.', qiblaTitle: 'القبلة', qiblaBearing: 'اتجاه القبلة', fromNorth: 'من الشمال', distance: 'المسافة إلى الكعبة',
       compassNeed: 'وجه أعلى الشاشة نحو الشمال، أو استخدم البوصلة الحية أدناه.',
@@ -1880,7 +1880,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '<span class="row-main"><span class="row-title">' + esc(MIH.surahName(h.s)) + ' · ' + esc(t('ayah')) + ' ' + h.a + '</span>' +
           '<span class="row-sub" style="font-family:var(--font-quran);font-size:16px;line-height:1.9">' + esc(snippet) + '</span></span>' +
           '<svg class="chev"><use href="#i-chev"/></svg></button>';
-      }).join('') : '<p class="sub" style="padding:10px 0">' + esc(MIH.isAr() ? 'لا نتائج' : 'No results') + '</p>') + '</div>') : '';
+      }).join('') : '<p class="sub" style="padding:10px 0">' + esc(MIH.isAr() ? 'مفيش نتائج' : 'No results') + '</p>') + '</div>') : '';
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('quran')) + '</h1>' +
@@ -4943,7 +4943,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var themeName = { light: ar ? 'فاتح' : 'Light', dark: ar ? 'داكن' : 'Dark', auto: ar ? 'تلقائي' : 'Auto' }[MIH.state.theme] || '';
     var langName = ''; (MIH.langs || []).forEach(function (l) { if (l[0] === MIH.lang()) langName = l[1]; });
     var on = function (b) { return b ? (ar ? 'مفعل' : 'On') : (ar ? 'متوقف' : 'Off'); };
-    var resetBtn = '<div class="field"><span class="field-label">' + esc(ar ? 'استرجاع الإعدادات الافتراضية' : 'Reset to defaults') + '<div class="field-hint">' + esc(ar ? 'الطريقة المصرية، مذهب الشافعي، بدون تصحيح يدوي.' : 'Egypt method, Shafi madhab, no manual correction.') + '</div></span><button class="btn btn-sm btn-ghost" data-action="times-reset">' + esc(ar ? 'استرجاع' : 'Reset') + '</button></div>';
+    var resetBtn = '<div class="field"><span class="field-label">' + esc(ar ? 'رجّع الإعدادات الافتراضية' : 'Reset to defaults') + '<div class="field-hint">' + esc(ar ? 'الطريقة المصرية، مذهب الشافعي، بدون تصحيح يدوي.' : 'Egypt method, Shafi madhab, no manual correction.') + '</div></span><button class="btn btn-sm btn-ghost" data-action="times-reset">' + esc(ar ? 'استرجاع' : 'Reset') + '</button></div>';
     var tuneCard = cardWith('[data-action="tune"]');
     var tuneHint = tuneCard && tuneCard.nextElementSibling ? H(tuneCard.nextElementSibling) : '';
     var S = {
@@ -4951,7 +4951,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       madhab: { t: ar ? 'المذهب: تصحيح صلاة العصر' : 'Madhab: Asr time', v: MIH.state.madhab === 'hanafi' ? (ar ? 'حنفي' : 'Hanafi') : (ar ? 'شافعي / مالكي / حنبلي' : 'Shafi / Maliki / Hanbali'), h: function () { return H(fieldOf(ptmp, 'select[data-key="madhab"]')); } },
       highlat: { t: t('highLat'), v: '', h: function () { return H(fieldOf(ptmp, 'select[data-key="highLat"]')); } },
       tune: { t: t('tune'), v: '', h: function () { return (tuneCard ? tuneCard.innerHTML : '') + tuneHint; } },
-      reset: { t: ar ? 'استرجاع الإعدادات الافتراضية' : 'Reset prayer settings', v: '', h: function () { return resetBtn; } },
+      reset: { t: ar ? 'رجّع الإعدادات الافتراضية' : 'Reset prayer settings', v: '', h: function () { return resetBtn; } },
       notif: { t: t('notifTitle'), v: '', h: function () { var c = cardWith('[data-action="notif"]'); return (c ? c.innerHTML : '') + H(c && c.nextElementSibling); } },
       iqama: { t: ar ? 'تذكير الإقامة' : 'Iqama reminder', v: (MIH.state.alertsX && MIH.state.alertsX.iqama && MIH.state.alertsX.iqama.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('iqama') : ''; } },
       jumuah: { t: ar ? 'تنبيه الجمعة' : 'Friday alert', v: (MIH.state.alertsX && MIH.state.alertsX.jum && MIH.state.alertsX.jum.on) ? on(true) : on(false), h: function () { return MIH.axPage ? MIH.axPage('jumuah') : ''; } },
@@ -5085,7 +5085,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       var btn = document.querySelector('.play-btn[data-track="' + track.id + '"]');
       if (btn) btn.classList.add('on');
     }).catch(function () {
-      MIH.toast(MIH.isAr() ? 'تعذر التشغيل' : 'Playback failed');
+      MIH.toast(MIH.isAr() ? 'معرفناش نشغّل' : 'Playback failed');
     });
   };
 
@@ -5140,7 +5140,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       bar.innerHTML = '<span class="np-t"></span><button class="btn btn-sm" data-action="np-stop"></button>';
       document.body.appendChild(bar);
     }
-    bar.querySelector('.np-t').textContent = MIH.isAr() ? 'الأذان يعمل الآن' : 'The adhan is playing';
+    bar.querySelector('.np-t').textContent = MIH.isAr() ? 'الأذان شغال دلوقتي' : 'The adhan is playing';
     bar.querySelector('button').textContent = MIH.isAr() ? 'إيقاف' : 'Stop';
   };
   setInterval(MIH.npUpdate, 1500);
@@ -5528,7 +5528,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="card" id="trk-stats">' +
       '<div class="trk-chips"><span class="badge badge-green num">' + esc(L('في وقتها ', 'On time ')) + ont + '</span><span class="badge badge-gold num">' + esc(L('متأخرة ', 'Late ')) + late + '</span>' +
       '<span class="badge badge-missed num">' + esc(L('فائتة ', 'Missed ')) + miss + '</span></div>' +
-      '<p class="sub" style="margin:8px 0">' + esc(L('الأرقام من الصلوات التي سجلتها بنفسك. الصلوات التي لم تسجل حالتها لا تحسب هنا.', 'Counts come from what you logged. Prayers with no state are not counted here.')) + '</p>' +
+      '<p class="sub" style="margin:8px 0">' + esc(L('الأرقام من الصلوات اللي سجلتها بنفسك. الصلوات اللي من غير حالة مش بتتحسب هنا.', 'Counts come from what you logged. Prayers with no state are not counted here.')) + '</p>' +
       bars +
       '<div class="row-title" style="margin-top:12px">' + esc(L('آخر ٢٨ يوما', 'Last 28 days')) + '</div><div class="hm-grid" id="trk-heat">' + cells + '</div>' +
       '<div class="rowflex" style="justify-content:space-between;margin-top:10px"><span>' + esc(L('أطول سلسلة', 'Best streak')) + '</span><b class="num" id="trk-best">' + best + '</b></div>' +
@@ -6823,7 +6823,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (cloud && cloudAt > last) {
         if (mod <= last || !Object.keys(collect()).length) {
           apply(JSON.parse(cloud.json)); ls('mihrabi.sync.last', String(cloudAt)); ls('mihrabi.sync.mod', String(cloudAt));
-          acc.syncing = false; say('تم تنزيل بياناتك من حسابك. وبنجدد التحميل…'); setTimeout(function () { location.reload(); }, 900); return;
+          acc.syncing = false; say('بياناتك نزلت من حسابك، وبنجدّد التحميل…'); setTimeout(function () { location.reload(); }, 900); return;
         }
         acc.syncing = false; acc.conflict = cloud; say('', ''); return;
       }
@@ -7671,7 +7671,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     short: ['مختصر', 'Short'], medium: ['متوسط', 'Medium'], full: ['شامل', 'Full'], verses: ['الآيات المرتبطة', 'Related verses'], hadith: ['الأحاديث المرتبطة', 'Related hadith'],
     lessons: ['الدروس والعبر', 'Lessons'], sources: ['المصادر', 'Sources'], variants: ['اختلاف الروايات', 'Differences in narrations'], isr: ['إسرائيليات: لا تعرض كحقائق ثابتة', 'Isra\'iliyyat: not presented as established fact'],
     time: ['التسلسل الزمني', 'Timeline'], quiz: ['اختبر نفسك', 'Test yourself'], check: ['تصحيح', 'Check'], retry: ['إعادة الاختبار', 'Retry'], score: ['النتيجة', 'Score'],
-    share: ['مشاركة', 'Share'], related: ['قصص مرتبطة', 'Related stories'], back: ['رجوع', 'Back'], none: ['لا نتائج', 'No results'], correct: ['صحيح', 'Correct'], wrong: ['غير صحيح', 'Incorrect'], tr: ['صح', 'True'], fa: ['خطأ', 'False'], grade: ['الدرجة', 'Grade'], takh: ['التخريج', 'Source'], cont: ['تابع القراءة', 'Continue reading'], tagQ: ['نص القرآن الكريم', 'Quran text'], tagH: ['حديث نبوي', 'Prophetic hadith'], tagN: ['رواية تاريخية: ليست نصا قرآنيا ولا حديثا، وتنسب إلى مصدرها', 'Historical narration: not Quran or hadith; attributed to its source'], notice: ['لا تتوفر معلومات موثقة كافية', 'Not enough documented information'] };
+    share: ['مشاركة', 'Share'], related: ['قصص مرتبطة', 'Related stories'], back: ['رجوع', 'Back'], none: ['مفيش نتائج', 'No results'], correct: ['صحيح', 'Correct'], wrong: ['غير صحيح', 'Incorrect'], tr: ['صح', 'True'], fa: ['خطأ', 'False'], grade: ['الدرجة', 'Grade'], takh: ['التخريج', 'Source'], cont: ['تابع القراءة', 'Continue reading'], tagQ: ['نص القرآن الكريم', 'Quran text'], tagH: ['حديث نبوي', 'Prophetic hadith'], tagN: ['رواية تاريخية: ليست نصا قرآنيا ولا حديثا، وتنسب إلى مصدرها', 'Historical narration: not Quran or hadith; attributed to its source'], notice: ['لا تتوفر معلومات موثقة كافية', 'Not enough documented information'] };
   function t(k) { return T[k][ar() ? 0 : 1]; }
   var GR = { sahih: ['صحيح', 'Sahih'], hasan: ['حسن', 'Hasan'], daif: ['ضعيف', 'Weak'], mawdu: ['موضوع', 'Fabricated'] };
 
@@ -7807,7 +7807,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       
       '<input id="sto2-q" class="input" type="search" placeholder="ابحث باسم نبي أو قصة أو سورة" value="' + esc(q || '') + '" style="width:100%;margin:8px 0">' +
       (last ? '<a class="card sto2-card" href="#/stories/' + esc(last.id) + '"><span class="sub">تابع القراءة</span><b>' + esc(last.title) + '</b></a>' : '') +
-      '<div id="sto2-hits">' + (nq ? (hits.length ? hits.map(card).join('') : '<div class="sub">لا نتائج</div>') : '') + '</div>' +
+      '<div id="sto2-hits">' + (nq ? (hits.length ? hits.map(card).join('') : '<div class="sub">مفيش نتائج</div>') : '') + '</div>' +
       '<div class="sto2-grid">' + D.sections.map(function (c) { var n = cnt(c.id); return '<a class="sto2-sec' + (n ? '' : ' sto2-pending') + '" href="#/stories/s/' + c.id + '"><b>' + esc(c.ar) + '</b><span class="sub">' + (n ? n + ' قصة'  : '') + '</span></a>'; }).join('') + '</div>' +
       (s.fav.length ? '<h2 class="h2">المفضلة</h2>' + s.fav.map(byId).filter(function (x) { return x && !x.attr; }).map(card).join('') : '') +
       '</div>';
@@ -10627,7 +10627,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
         u.lang = 'ar-SA';
         u.rate = 0.9;
         window.speechSynthesis.speak(u);
-      } catch (err) { MIH.toast(MIH.isAr() ? 'تعذر التشغيل' : 'Could not play'); }
+      } catch (err) { MIH.toast(MIH.isAr() ? 'معرفناش نشغّل' : 'Could not play'); }
       return;
     }
   });
@@ -12251,15 +12251,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       .then(function (x) {
         clearTimeout(to);
         if (x.s === 429) logAdd({ ts: Date.now(), q: q.slice(0, 120), meta: meta, sent: sent.map(function (p) { return { id: p.id, src: p.source, text: p.text.slice(0, 600) }; }), ok: [], rej: [], srv: 0, result: 'لم ينفذ التحليل: بلغ الحد' });
-        if (x.s === 429) return finish({ state: 'err', msg: 'محراب AI مشغول الآن أو بلغ حده اليومي. النتائج المحلية أعلاه تبقى متاحة.' });
-        if (!x.j || !x.j.ok) return finish({ state: 'err', msg: 'تعذر التحليل الآن. النتائج المحلية أعلاه تبقى متاحة.' });
+        if (x.s === 429) return finish({ state: 'err', msg: 'محراب AI مشغول دلوقتي أو وصل حده اليومي. النتائج المحلية اللي فوق بتفضل متاحة.' });
+        if (!x.j || !x.j.ok) return finish({ state: 'err', msg: 'معرفناش نحلّل دلوقتي. النتائج المحلية اللي فوق بتفضل متاحة.' });
         var v = MIH.aiCheckPoints(x.j.points, sent);
         var by = {}; sent.forEach(function (p) { by[p.id] = p.source; });
         logAdd({ ts: Date.now(), q: q.slice(0, 120), meta: meta, sent: sent.map(function (p) { return { id: p.id, src: p.source, text: p.text.slice(0, 600) }; }), ok: v.ok.map(function (p) { return { id: p.passage_id, quote: p.quote }; }), rej: v.rej, srv: x.j.dropped || 0, result: v.ok.length ? 'قبلت ' + v.ok.length + ' نقطة' : 'لا مصدر موثق: ظهرت جملة عدم التوفر' });
         if (!v.ok.length) return finish({ state: 'none', mad: madNames(q) });
         finish({ state: 'ok', dropped: v.dropped, mad: madNames(q), points: v.ok.map(function (p) { var rw = MIH.fiqhRaw(+String(p.passage_id).split('-')[1]) || {}; return { claim: p.claim, quote: p.quote, passage_id: p.passage_id, source: by[p.passage_id], book: rw.book, page: rw.page }; }) });
       })
-      .catch(function () { clearTimeout(to); finish({ state: 'err', msg: navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت. النتائج المحلية أعلاه تبقى متاحة.' : 'تعذر التحليل الآن. النتائج المحلية أعلاه تبقى متاحة.' }); });
+      .catch(function () { clearTimeout(to); finish({ state: 'err', msg: navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت. النتائج المحلية أعلاه تبقى متاحة.' : 'معرفناش نحلّل دلوقتي. النتائج المحلية اللي فوق بتفضل متاحة.' }); });
   }
 
   /* ---------- wiring ---------- */
@@ -13102,7 +13102,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
   MIH.views.review = function () {
     var s = load();
     var opts = MIH.quran.s.map(function (x, i) { return '<option value="' + (i + 1) + '">' + MIH.arNum(i + 1) + '. ' + esc(x[0]) + '</option>'; }).join('');
-    return '<div class="view">' + head(ar() ? 'مراجعة الحفظ' : 'Memorisation review', ar() ? 'اضغط على الفراغ لإظهار الكلمة ثم قيم تذكرك' : 'Tap a gap to reveal the word, then rate how well you recalled it') +
+    return '<div class="view">' + head(ar() ? 'مراجعة الحفظ' : 'Memorisation review', ar() ? 'دوس على الفراغ وهتظهر الكلمة، وبعدها قيّم تذكّرك' : 'Tap a gap to reveal the word, then rate how well you recalled it') +
       cardHtml(s) +
       '<details class="card" style="margin-top:12px"><summary>' + esc(ar() ? 'إضافة آيات للمراجعة' : 'Add ayahs to review') + '</summary>' +
         '<div class="wx-search"><select id="hb-s" aria-label="' + esc(ar() ? 'السورة' : 'Surah') + '">' + opts + '</select>' +
@@ -13197,7 +13197,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var q = MIH._mq || {};
     var f = favs();
     var h = '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(L('المساجد القريبة', 'Nearby mosques')) + '</h1>' +
-      '<p class="sub">' + esc(L('بيانات خرائط OpenStreetMap، يحتاج إنترنت. الموقع يرسل للبحث فقط ولا نحفظه.', 'OpenStreetMap data, needs internet. Your location is sent only for the search and never stored.')) + '</p></div></div>' +
+      '<p class="sub">' + esc(L('بيانات خرائط OpenStreetMap ومحتاجة إنترنت. موقعك بيتبعت للبحث بس ومش بنحفظه.', 'OpenStreetMap data, needs internet. Your location is sent only for the search and never stored.')) + '</p></div></div>' +
       '<div class="card"><div class="field"><span class="field-label">' + esc(L('نطاق البحث', 'Search radius')) + '</span>' +
       '<select data-mq="radius">' + [1000, 2000, 5000].map(function (r) { return '<option value="' + r + '"' + ((MIH.state.mqRadius || 2000) === r ? ' selected' : '') + '>' + (r / 1000) + (ar() ? ' كم' : ' km') + '</option>'; }).join('') + '</select></div>' +
       '<div class="rowflex" style="gap:8px;flex-wrap:wrap;margin-top:8px">' +
@@ -13207,10 +13207,10 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       (q.err ? '<p class="sub" style="margin-top:8px;color:var(--danger,#b3261e)">' + esc(q.err) + '</p>' : '') + '</div>';
     if (q.list) {
       h += '<div class="section-head"><h2 class="h2">' + esc(L('النتائج', 'Results')) + ' (' + q.list.length + ')</h2></div>' +
-        (q.list.length ? q.list.map(row).join('') : '<p class="sub">' + esc(L('لا توجد مساجد مسجلة في هذا النطاق على OpenStreetMap. جرب نطاقا أكبر.', 'No mosques are recorded in this area on OpenStreetMap. Try a larger radius.')) + '</p>');
+        (q.list.length ? q.list.map(row).join('') : '<p class="sub">' + esc(L('مفيش مساجد مسجلة في النطاق ده على OpenStreetMap. جرّب نطاق أوسع.', 'No mosques are recorded in this area on OpenStreetMap. Try a larger radius.')) + '</p>');
     }
     h += '<div class="section-head"><h2 class="h2">' + esc(L('المفضلة (بدون إنترنت)', 'Favourites (work offline)')) + '</h2></div>' +
-      (f.length ? f.map(row).join('') : '<p class="sub">' + esc(L('لا توجد مساجد مفضلة بعد.', 'No favourite mosques yet.')) + '</p>') +
+      (f.length ? f.map(row).join('') : '<p class="sub">' + esc(L('لسه مفيش مساجد في المفضلة.', 'No favourite mosques yet.')) + '</p>') +
       '<p class="sub" style="margin-top:14px">' + esc(L('المصدر: © مساهمو OpenStreetMap، رخصة ODbL. قد تكون البيانات ناقصة أو قديمة.', 'Source: © OpenStreetMap contributors, ODbL. Data can be incomplete or out of date.')) + '</p></div>';
     return h;
   };
@@ -13236,7 +13236,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
         list.sort(function (a, b) { return a.d - b.d; });
         q.list = list.slice(0, 40); q.busy = false; MIH.render();
       })
-      .catch(function () { q.busy = false; q.err = L('تعذر الاتصال بخدمة الخرائط. تأكد من الإنترنت.', 'Could not reach the map service. Check your internet.'); MIH.render(); })
+      .catch(function () { q.busy = false; q.err = L('مش قادرين نوصل لخدمة الخرائط. اتأكد من الإنترنت.', 'Could not reach the map service. Check your internet.'); MIH.render(); })
       .then(function () { clearTimeout(to); });
   }
 
@@ -13245,9 +13245,9 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     if (!b) return;
     var w = b.getAttribute('data-mq');
     if (w === 'here') {
-      if (!navigator.geolocation) { (MIH._mq = MIH._mq || {}).err = L('الموقع غير متاح على هذا الجهاز.', 'Location is not available on this device.'); MIH.render(); return; }
+      if (!navigator.geolocation) { (MIH._mq = MIH._mq || {}).err = L('الموقع مش متاح على الجهاز ده.', 'Location is not available on this device.'); MIH.render(); return; }
       navigator.geolocation.getCurrentPosition(function (p) { search(p.coords.latitude, p.coords.longitude); },
-        function () { (MIH._mq = MIH._mq || {}).err = L('لم تمنح صلاحية الموقع. يمكنك البحث حول مدينتك بدلا من ذلك.', 'Location permission was not given. You can search around your city instead.'); MIH.render(); },
+        function () { (MIH._mq = MIH._mq || {}).err = L('مديتش صلاحية الموقع. تقدر تبحث حول مدينتك بدالها.', 'Location permission was not given. You can search around your city instead.'); MIH.render(); },
         { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
     } else if (w === 'city') {
       search(MIH.state.city.lat, MIH.state.city.lon);
@@ -13427,7 +13427,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var log = st().log.slice(-3).reverse();
     return '<div class="view tsm"><div class="tsm-hero">' + art() +
       '<div><h1 class="h1">' + esc(L('التسميع', 'Tasmee\u02BF')) + '</h1>' +
-      '<p class="sub">' + esc(L('اختر المدى، تخفى الآيات، وسمعها من حفظك. تعلم الكلمات الخاطئة وتراجع.', 'Pick a range, the ayahs are hidden, recite from memory. Wrong words are flagged and revisited.')) + '</p></div></div>' +
+      '<p class="sub">' + esc(L('اختار المدى، والآيات بتختفي، وسمّع من حفظك. الكلمات اللي بتغلط فيها بتتعلّمها وتراجعها.', 'Pick a range, the ayahs are hidden, recite from memory. Wrong words are flagged and revisited.')) + '</p></div></div>' +
       '<div class="card"><div class="field"><span class="field-label">' + esc(L('السورة', 'Surah')) + '</span><select data-tsm="s">' + sOpts + '</select></div>' +
       '<div class="field"><span class="field-label">' + esc(L('من الآية', 'From ayah')) + '</span><select data-tsm="from">' + aOpts(from) + '</select></div>' +
       '<div class="field"><span class="field-label">' + esc(L('إلى الآية', 'To ayah')) + '</span><select data-tsm="to">' + aOpts(to) + '</select></div>' +
@@ -13436,12 +13436,12 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       (weak.length
         ? '<div class="row-sub">' + esc(L('كلمات تحتاج مراجعة في ', 'Words to review in ')) + num(weak.length) + esc(L(' آية', ' ayah(s)')) + ' · ' + num(T.mistakeCount()) + esc(L(' كلمة', ' word(s)')) + '</div>' +
           '<button class="btn" style="margin-top:8px" data-tsm="review">' + esc(L('راجع الآن', 'Review now')) + '</button>'
-        : '<div class="row-sub">' + esc(L('لا توجد أخطاء محفوظة بعد.', 'No saved mistakes yet.')) + '</div>') + '</div>' +
+        : '<div class="row-sub">' + esc(L('لسه مفيش أخطاء محفوظة.', 'No saved mistakes yet.')) + '</div>') + '</div>' +
       (log.length ? '<div class="card"><div class="row-title">' + esc(L('آخر الجلسات', 'Recent sessions')) + '</div>' + log.map(function (g) {
         return '<div class="row-sub">' + esc(surahName(g.s)) + ' ' + num(g.f) + '–' + num(g.t) + ' · ' + num(g.ok) + '/' + num(g.n) + esc(L(' كلمة صحيحة', ' words right')) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="card" id="tsm-rec"><div class="row-title">تسجيل تلاوتي</div><div class="row-sub">يحفظ على جهازك فقط ولا يرفع إلى أي مكان. التسجيل منفصل عن التعرف على الصوت.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-sm" data-hrec="rec">' + MIH.icMic() + ' سجل</button><button class="btn btn-sm" data-hrec="play">▶ استمع</button><button class="btn btn-sm" data-hrec="del">حذف</button></div><div class="row-sub" id="tsm-rec-st" style="margin-top:6px"></div></div>' +
-      '<div class="footer-note">' + esc(L('الحفظ على جهازك فقط. التعرف على الصوت تقدير تقريبي وليس حكما، وأنت تصحح أي علامة بالضغط عليها. هذا ليس بديلا عن معلم.', 'Saved on your device only. Voice recognition is an estimate, not a ruling, and you can correct any mark by tapping it. It does not replace a teacher.')) + '</div></div>';
+      '<div class="footer-note">' + esc(L('حفظك على جهازك بس. التعرف على الصوت تقدير تقريبي مش حكم، وتقدر تصحح أي علامة بالضغط عليها. وده مش بديل عن معلّم.', 'Saved on your device only. Voice recognition is an estimate, not a ruling, and you can correct any mark by tapping it. It does not replace a teacher.')) + '</div></div>';
   }
 
   function session() {
@@ -13468,7 +13468,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var prevB = '<button class="btn btn-ghost" data-tsm="prev"' + (S.i > 0 ? '' : ' disabled') + '>' + esc(L('‹ السابقة', '‹ Previous')) + '</button>';
     var allOn = (S.shown || 0) >= S.words.length;
     var allB = '<button class="btn btn-ghost" data-tsm="' + (allOn ? 'hideall' : 'showall') + '">' + esc(allOn ? L('إخفاء الكل', 'Hide all') : L('إظهار الكل', 'Show all')) + '</button>';
-    var revealNote = S.revealed ? '<p class="sub">' + esc(L('هذه الآية مكشوفة: لا تحسب إتقانا، ولا تحذف بها أخطاء محفوظة.', 'This ayah was revealed: it does not count as mastery, and it clears no saved mistake.')) + '</p>' : '';
+    var revealNote = S.revealed ? '<p class="sub">' + esc(L('الآية دي مكشوفة: مش بتتحسب إتقان، ومش بتمسح أخطاء محفوظة.', 'This ayah was revealed: it does not count as mastery, and it clears no saved mistake.')) + '</p>' : '';
     var canMic = MIH.voice && MIH.voice.canListen && MIH.voice.canListen();
     var controls = '';
     if (!S.res) {
@@ -13477,16 +13477,16 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
         '<button class="btn" data-tsm="type">' + esc(L('اكتب من حفظك', 'Type it')) + '</button>' +
         '<button class="btn btn-ghost" data-tsm="hint"' + (S.shown >= S.words.length ? ' disabled' : '') + '>' + esc(L('كلمة تلميح', 'Hint word')) + '</button>' +
         allB + listen + prevB +
-        '<button class="btn btn-ghost" data-tsm="reveal">' + esc(L('أظهر الآية وصحح بنفسك', 'Reveal and self-check')) + '</button></div>' +
-        (canMic ? '' : '<p class="sub">' + esc(L('الميكروفون غير متاح هنا. استخدم الكتابة أو التلميح أو التصحيح الذاتي.', 'Microphone checking is not available here. Use typing, hints or self-check.')) + '</p>') +
+        '<button class="btn btn-ghost" data-tsm="reveal">' + esc(L('اظهر الآية وصحّح بنفسك', 'Reveal and self-check')) + '</button></div>' +
+        (canMic ? '' : '<p class="sub">' + esc(L('الميكروفون مش متاح هنا. استخدم الكتابة أو التلميح أو صحّح بنفسك.', 'Microphone checking is not available here. Use typing, hints or self-check.')) + '</p>') +
         (S.typed ? '<div class="card"><textarea id="tsm-typed" dir="rtl" rows="3" placeholder="' + esc(L('اكتب الآية من حفظك', 'Type the ayah from memory')) + '" style="width:100%;font:inherit;font-size:18px"></textarea><button class="btn btn-primary" style="margin-top:8px" data-tsm="check-typed">' + esc(L('صحح', 'Check')) + '</button></div>' : '') +
         (S.busy ? '<p class="sub">' + esc(L('أسمعك… اقرأ الآية الآن', 'Listening… recite the ayah now')) + '</p><p class="sub" id="tsm-live" dir="rtl"></p>' : '') +
         (S.msg ? '<p class="sub tsm-msg">' + esc(S.msg) + '</p>' : '');
     } else {
-      controls = (S.revealed ? '<div class="tsm-score"><b>' + esc(L('الآية مكشوفة، لم تحسب', 'Ayah revealed, not counted')) + '</b></div>'
+      controls = (S.revealed ? '<div class="tsm-score"><b>' + esc(L('مكشوفة، مش محسوبة', 'Ayah revealed, not counted')) + '</b></div>'
         : '<div class="tsm-score"><b>' + num(okN) + '/' + num(S.words.length) + '</b> ' + esc(L('كلمة صحيحة', 'words right')) + '</div>') +
         revealNote +
-        (S.revealed ? '' : '<p class="sub">' + esc(L('اضغط أي كلمة لتغيير علامتها بين صحيحة وخاطئة.', 'Tap any word to flip its mark between right and wrong.')) + '</p>') +
+        (S.revealed ? '' : '<p class="sub">' + esc(L('دوس على أي كلمة تبدّل علامتها بين صح وغلط.', 'Tap any word to flip its mark between right and wrong.')) + '</p>') +
         '<div class="tsm-actions">' + listen + prevB + '<button class="btn btn-ghost" data-tsm="retry">' + esc(L('أعد المحاولة', 'Try again')) + '</button>' +
         '<button class="btn btn-primary" data-tsm="next">' + esc(S.i + 1 < total ? L('الآية التالية', 'Next ayah') : L('إنهاء', 'Finish')) + '</button></div>';
     }
@@ -13514,11 +13514,11 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       '<div class="row-sub">' + esc(L('آيات متقنة (بلا تلميح ولا كشف): ', 'Ayahs mastered (no hint, no reveal): ')) + num(mastered) + '</div>' +
       '<div class="row-sub">' + esc(L('تلميحات مستخدمة: ', 'Hints used: ')) + num(hints) + '</div>' +
       '<div class="row-sub">' + esc(L('آيات مكشوفة (لا تحسب إتقانا): ', 'Ayahs revealed (not counted as mastery): ')) + num(revealedAy) + '</div>' +
-      (revealedAy ? '<div class="row-sub">' + esc(L('درجة الكلمات أدناه تحسب الآيات غير المكشوفة فقط.', 'The word score below counts only the ayahs that were not revealed.')) + '</div>' : '') + '</div>' +
+      (revealedAy ? '<div class="row-sub">' + esc(L('درجة الكلمات تحت بتحسب الآيات اللي مش مكشوفة بس.', 'The word score below counts only the ayahs that were not revealed.')) + '</div>' : '') + '</div>' +
       (wrongs.length ? '<div class="card"><div class="row-title">' + esc(L('كلمات تحتاج مراجعة', 'Words to review')) + '</div><div class="tsm-words" dir="rtl" style="margin-top:8px">' +
         wrongs.map(function (w) { return '<span class="tsm-w wrong"><span class="tsm-wt">' + (/[\u06DF\u06E2\u06ED]/.test(w) ? '<span class="q-am">' + esc(w) + '</span>' : esc(w)) + '</span></span>'; }).join('') + '</div></div>'
         : (revealedAy ? '' : '<div class="card"><p>' + esc(L('ما شاء الله، كل الكلمات صحيحة في هذه الجلسة.', 'All words were right in this session.')) + '</p></div>')) +
-      '<div class="tsm-actions">' + (wrongAy.length ? '<button class="btn btn-primary" data-tsm="again-wrong">' + esc(L('أعد الآيات التي فيها أخطاء', 'Redo the ayahs with mistakes')) + '</button>' : '') +
+      '<div class="tsm-actions">' + (wrongAy.length ? '<button class="btn btn-primary" data-tsm="again-wrong">' + esc(L('رجّع الآيات اللي فيها أخطاء', 'Redo the ayahs with mistakes')) + '</button>' : '') +
       '<button class="btn btn-ghost" data-tsm="exit">' + esc(L('رجوع', 'Back')) + '</button></div></div>';
   }
 
@@ -13613,8 +13613,8 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
         if (!S) return;
         S.busy = false;
         if (text) applyHeard(text);
-        else if (err === 'network') { S.msg = L('التعرف على الصوت يحتاج إنترنت (أو حزمة لغة عربية بلا إنترنت من إعدادات Google).', 'Speech recognition needs internet (or an offline Arabic language pack in Google settings).'); MIH.render(); }
-        else { S.msg = (MIH.voice.msg && MIH.voice.msg[err === 'nospeech' ? 'nospeech' : err === 'denied' ? 'denied' : err === 'lowconf' ? 'lowconf' : err === 'declined' ? 'declined' : 'err']) || L('تعذر التعرف على الصوت.', 'Could not recognise speech.'); MIH.render(); }
+        else if (err === 'network') { S.msg = L('التعرف على الصوت محتاج إنترنت (أو حزمة عربي على الجهاز من إعدادات Google).', 'Speech recognition needs internet (or an offline Arabic language pack in Google settings).'); MIH.render(); }
+        else { S.msg = (MIH.voice.msg && MIH.voice.msg[err === 'nospeech' ? 'nospeech' : err === 'denied' ? 'denied' : err === 'lowconf' ? 'lowconf' : err === 'declined' ? 'declined' : 'err']) || L('معرفناش نتعرف على الصوت.', 'Could not recognise speech.'); MIH.render(); }
       }, { bg: true });
     }
     else if (w === 'mark') {
@@ -13727,7 +13727,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var q = mode === 'days' ? Math.ceil(total() / n) : n;
     var d = mode === 'days' ? n : Math.ceil(total() / n);
     return '<div class="view pl"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(L('خطة الختمة والورد', 'Khatma and daily wird plan')) + '</h1>' +
-      '<p class="sub">' + esc(L('اختر خطة، والتطبيق يحسب لك نصيب كل يوم من القرآن ويتابع تقدمك.', 'Pick a plan. The app works out each day\u2019s share of the Quran and tracks you.')) + '</p></div></div>' +
+      '<p class="sub">' + esc(L('اختار خطة، والتطبيق يحسب لك نصيب كل يوم من القرآن ويتابع تقدمك.', 'Pick a plan. The app works out each day\u2019s share of the Quran and tracks you.')) + '</p></div></div>' +
       '<div class="card"><div class="pl-seg"><button class="' + (mode === 'days' ? 'on' : '') + '" data-pl="mode" data-v="days">' + esc(L('أختم في عدد أيام', 'Finish in N days')) + '</button>' +
       '<button class="' + (mode === 'perday' ? 'on' : '') + '" data-pl="mode" data-v="perday">' + esc(L('عدد آيات يوميا', 'Ayahs per day')) + '</button></div>' +
       '<div class="pl-chips">' + presets.map(function (x) { return '<button class="pl-chip' + (x === n ? ' on' : '') + '" data-pl="n" data-v="' + x + '">' + num(x) + '</button>'; }).join('') + '</div>' +
@@ -13748,8 +13748,8 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var status = '';
     if (p.mode === 'days' && !finished) {
       var exp = Math.ceil(T * e / p.n), diff = p.day.d0 - exp, left = p.n - e;
-      if (left <= 0) status = L('انتهت مدة الخطة. باقي ', 'The plan period is over. Remaining ') + num(T - p.done) + L(' آية.', ' ayahs.');
-      else if (diff < -5) status = L('متأخر ', 'Behind by ') + num(-diff) + L(' آية. تم تعديل نصيب اليوم ليلحق بالموعد.', ' ayahs. Today\u2019s share was raised to catch up.');
+      if (left <= 0) status = L('الخطة خلّصت. باقي ', 'The plan period is over. Remaining ') + num(T - p.done) + L(' آية.', ' ayahs.');
+      else if (diff < -5) status = L('متأخر ', 'Behind by ') + num(-diff) + L(' آية. اتعدّل نصيب النهاردة عشان يلحق الموعد.', ' ayahs. Today\u2019s share was raised to catch up.');
       else if (diff > 5) status = L('متقدم ', 'Ahead by ') + num(diff) + L(' آية.', ' ayahs.');
       else status = L('على الجدول.', 'On schedule.');
       status += ' ' + L('باقي ', 'Days left: ') + num(Math.max(0, left)) + L(' يوم.', '');
@@ -13777,7 +13777,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
         '<div class="pl-actions">' +
         '<button class="btn btn-primary" data-pl="open">' + esc(L('افتح المصحف من موضعك', 'Open the mushaf at my place')) + '</button>' +
         (doneToday ? '<button class="btn btn-ghost" data-pl="undo">' + esc(L('تراجع عن إكمال اليوم', 'Undo today')) + '</button>'
-          : '<button class="btn" data-pl="mark">' + esc(L('أتممت ورد اليوم', 'Mark today done')) + '</button>') +
+          : '<button class="btn" data-pl="mark">' + esc(L('خلّصت ورد النهاردة', 'Mark today done')) + '</button>') +
         '<button class="btn btn-ghost" data-pl="pos">' + esc(L('وصلت إلى علامتي في المصحف', 'I read up to my bookmark')) + '</button></div>' +
         (MIH._plMsg ? '<p class="sub">' + esc(MIH._plMsg) + '</p>' : '') + '</div>';
     }
@@ -13820,7 +13820,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     else if (w === 'pos') {
       var lr = MIH.state.lastRead || { s: 1, a: 1 }, idx = -1, q = MIH.quran.a, i;
       for (i = 0; i < q.length; i++) if (q[i][1] === lr.s && q[i][2] === lr.a) { idx = i; break; }
-      if (idx < 0) { MIH._plMsg = L('لم أجد علامتك.', 'Could not find your bookmark.'); MIH.render(); return; }
+      if (idx < 0) { MIH._plMsg = L('مالقيتش علامتك.', 'Could not find your bookmark.'); MIH.render(); return; }
       roll(p); setDone(p, idx + 1);
       MIH._plMsg = L('تم تحديد تقدمك عند ', 'Progress set to ') + sname(lr.s) + ' ' + num(lr.a) + '.';
       MIH.render();
@@ -13954,23 +13954,23 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       '<div class="car-time" id="car-time">' + esc(MIH.fmt(np.at)) + '</div>' +
       '<div class="car-cd" id="car-cd" dir="ltr">' + cd(sn.left) + '</div></div>' +
       '<div class="car-times">' + rows + '</div><div class="car-grid">' + big + '</div>' +
-      '<p class="car-note" id="car-note">' + esc(L('للمحة سريعة فقط. لا تستخدم الهاتف أثناء القيادة.', 'For a quick glance only. Do not use the phone while driving.')) + ' ' + esc(lockMsg) + '</p></div>';
+      '<p class="car-note" id="car-note">' + esc(L('للمحة سريعة بس. ما تستخدمش الموبايل وانت بتسوق.', 'For a quick glance only. Do not use the phone while driving.')) + ' ' + esc(lockMsg) + '</p></div>';
   };
 
   async function wake() {
     var NB = window.MihrabiNative;
     if (NB && typeof NB.keepScreenOn === 'function') {
-      try { NB.keepScreenOn(true); lockMsg = L('الشاشة تبقى مضاءة ما دمت هنا.', 'The screen stays on while you are here.'); } catch (e) { lockMsg = L('تعذر إبقاء الشاشة مضاءة.', 'Could not keep the screen on.'); }
+      try { NB.keepScreenOn(true); lockMsg = L('الشاشة تبقى مضاءة ما دمت هنا.', 'The screen stays on while you are here.'); } catch (e) { lockMsg = L('معرفناش نخلي الشاشة مضاءة.', 'Could not keep the screen on.'); }
       lock = { release: function () { try { NB.keepScreenOn(false); } catch (e) { } } };
-      var n0 = document.getElementById('car-note'); if (n0) n0.textContent = L('للمحة سريعة فقط. لا تستخدم الهاتف أثناء القيادة.', 'For a quick glance only. Do not use the phone while driving.') + ' ' + lockMsg;
+      var n0 = document.getElementById('car-note'); if (n0) n0.textContent = L('للمحة سريعة بس. ما تستخدمش الموبايل وانت بتسوق.', 'For a quick glance only. Do not use the phone while driving.') + ' ' + lockMsg;
       return;
     }
     try {
-      if (!navigator.wakeLock) { lockMsg = L('لا يمكن إبقاء الشاشة مضاءة في هذا المتصفح. اضبط مهلة الشاشة من إعدادات الهاتف.', 'This browser cannot keep the screen on. Set the screen timeout in the phone settings.'); return; }
+      if (!navigator.wakeLock) { lockMsg = L('المتصفح ده مايسمحش بإبقاء الشاشة مضاءة. ظبّط مهلة الشاشة من إعدادات الموبايل.', 'This browser cannot keep the screen on. Set the screen timeout in the phone settings.'); return; }
       lock = await navigator.wakeLock.request('screen');
       lockMsg = L('الشاشة تبقى مضاءة ما دمت هنا.', 'The screen stays on while you are here.');
-    } catch (e) { lockMsg = L('تعذر إبقاء الشاشة مضاءة.', 'Could not keep the screen on.'); }
-    var n = document.getElementById('car-note'); if (n) n.textContent = L('للمحة سريعة فقط. لا تستخدم الهاتف أثناء القيادة.', 'For a quick glance only. Do not use the phone while driving.') + ' ' + lockMsg;
+    } catch (e) { lockMsg = L('معرفناش نخلي الشاشة مضاءة.', 'Could not keep the screen on.'); }
+    var n = document.getElementById('car-note'); if (n) n.textContent = L('للمحة سريعة بس. ما تستخدمش الموبايل وانت بتسوق.', 'For a quick glance only. Do not use the phone while driving.') + ' ' + lockMsg;
   }
   function release() { try { if (lock) lock.release(); } catch (e) { } lock = null; }
   function tick() {
@@ -14040,14 +14040,14 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
         '<button class="btn btn-ghost" data-rv="later" data-n="' + i.n + '">' + esc(L('غدا', 'Tomorrow')) + '</button></div></div>';
     }
     var body;
-    if (!all.length) body = '<div class="card"><p>' + esc(L('لم تحدد سورا محفوظة بعد. علم السور التي حفظتها في صفحة الحفظ، وسأجدول مراجعتها.', 'You have not marked any memorised surahs yet. Mark them on the Hifz page and I will schedule their review.')) + '</p>' +
+    if (!all.length) body = '<div class="card"><p>' + esc(L('لسه ما حددتش سور محفوظة. علّم السور اللي حفظتها في صفحة الحفظ وأنا أجدول مراجعتها.', 'You have not marked any memorised surahs yet. Mark them on the Hifz page and I will schedule their review.')) + '</p>' +
       '<button class="btn btn-primary" data-action="nav" data-to="#/hifz">' + esc(L('افتح صفحة الحفظ', 'Open Hifz')) + '</button></div>';
     else body = '<div class="card rv-head"><div class="pl-pct num" id="rv-due">' + due.length + '</div><div><div class="row-title">' + esc(L('للمراجعة اليوم', 'Due today')) + '</div><div class="row-sub num">' + esc(L('المحفوظ: ', 'Memorised: ') + all.length + L(' سورة', ' surahs')) + '</div></div></div>' +
-      (due.length ? due.map(card).join('') : '<div class="card"><p>' + esc(L('أتممت مراجعة اليوم.', 'Today\u2019s review is done.')) + '</p></div>') +
+      (due.length ? due.map(card).join('') : '<div class="card"><p>' + esc(L('خلّصت مراجعة النهاردة.', 'Today\u2019s review is done.')) + '</p></div>') +
       (soon.length ? '<div class="section-head"><h2 class="h2">' + esc(L('قادما', 'Coming up')) + '</h2></div><div class="card">' + soon.slice(0, 8).map(function (i) {
         var d = i.due - today; return '<div class="rowflex" style="justify-content:space-between;margin:6px 0"><span>' + esc(sname(i.n)) + '</span><span class="num">' + esc(L('بعد ' + d + ' يوم', 'in ' + d + ' d')) + '</span></div>'; }).join('') + '</div>' : '');
     return '<div class="view rv"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(L('مراجعة الحفظ', 'Memorisation review')) + '</h1>' +
-      '<p class="sub">' + esc(L('جدولة مراجعة السور المحفوظة بتكرار متباعد.', 'Spaced review of your memorised surahs.')) + '</p></div></div>' + body +
+      '<p class="sub">' + esc(L('بنجدول مراجعة السور المحفوظة بفواصل متباعدة.', 'Spaced review of your memorised surahs.')) + '</p></div></div>' + body +
       (wkeys.length ? '<div class="card"><div class="row-title">' + esc(L('كلمات تعثرت فيها في التسميع', 'Words you stumbled on in tasmee\u02BF')) + '</div><div class="row-sub num">' + esc(wkeys.length + L(' آية', ' ayahs')) + '</div>' +
         '<button class="btn" style="margin-top:8px" data-action="nav" data-to="#/tasmee">' + esc(L('راجع أخطائي', 'Review my mistakes')) + '</button></div>' : '') +
       '<div class="footer-note">' + esc(L('محفوظ على جهازك فقط. الفترات: ١، ٣، ٧، ١٤، ٣٠، ٦٠ يوما.', 'Saved on your device only. Intervals: 1, 3, 7, 14, 30, 60 days.')) + '</div></div>';
@@ -14278,7 +14278,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     if (input.khuntha) unsupported.push({ id: 'khuntha', ar: 'الخنثى: خارج النطاق' });
     if (unsupported.length) return { ok: false, unsupported: unsupported, steps: steps, shares: {}, blocked: [] };
     var total = HEIRS.reduce(function (s, k) { return s + c[k]; }, 0);
-    if (!total) return { ok: false, unsupported: [{ id: 'none', ar: 'لا يوجد وارث من الورثة المدعومين: الأرحام وبيت المال خارج النطاق' }], steps: steps, shares: {}, blocked: [] };
+    if (!total) return { ok: false, unsupported: [{ id: 'none', ar: 'مفيش وارث من الورثة المدعومين: الأرحام وبيت المال برّه النطاق' }], steps: steps, shares: {}, blocked: [] };
 
     /* estate */
     var estate = F(input.estate === undefined ? 1 : Math.round(+input.estate * 100), input.estate === undefined ? 1 : 100);
@@ -15530,7 +15530,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     noVoice: 'لا يوجد صوت عربي مثبت على جهازك للقراءة. ثبت صوتا عربيا من إعدادات النظام (تحويل النص إلى كلام) ثم أعد المحاولة.',
     denied: 'الميكروفون أو خدمة الإملاء غير مسموحة هنا. اسمح بها من إعدادات المتصفح أو الجهاز. وعلى الآيفون (خصوصا بعد إضافة التطبيق للشاشة الرئيسية) اضغط زر الميكروفون في لوحة المفاتيح بدل الزر هنا، وفعل الإملاء من الإعدادات.',
     nospeech: 'لم أسمع شيئا.',
-    err: 'تعذر التعرف على الصوت. اكتب سؤالك.'
+    err: 'معرفناش نتعرف على الصوت. اكتب سؤالك.'
   };
   V.msg = MSG;
 
@@ -15736,7 +15736,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
         rec.start(); b.textContent = '■ إيقاف'; st('يسجل الآن... لن يرفع الصوت.');
       }, function () { st('لم يسمح باستخدام الميكروفون. يمكنك الكتابة بدل ذلك.'); });
     } else if (a === 'play') {
-      MIH.mediaGet(id()).then(function (r) { if (!r || !r.blob) { st('لا يوجد تسجيل لهذه الآية بعد.'); return; } if (au) { try { au.pause(); } catch (x) { } } au = new Audio(URL.createObjectURL(r.blob)); au.play().catch(function () { st('تعذر التشغيل.'); }); st(''); });
+      MIH.mediaGet(id()).then(function (r) { if (!r || !r.blob) { st('لا يوجد تسجيل لهذه الآية بعد.'); return; } if (au) { try { au.pause(); } catch (x) { } } au = new Audio(URL.createObjectURL(r.blob)); au.play().catch(function () { st('معرفناش نشغّل.'); }); st(''); });
     } else if (a === 'del') { MIH.mediaDel(id()).then(function () { st('حذف التسجيل.'); }); }
   });
 })();
@@ -16236,9 +16236,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     var h = loadH(), due = dueList(), nd = nextDue();
     var line = h.cards.length
       ? esc(L('مستحق اليوم: ', 'Due today: ')) + num(due.length) + ' · ' + esc(L('إجمالي المجدول: ', 'Scheduled: ')) + num(h.cards.length) + (due.length === 0 && nd !== null ? ' · ' + esc(L('التالي بعد ', 'next in ')) + num(nd) + esc(L(' يوم', ' day(s)')) : '')
-      : esc(L('لا توجد آيات مجدولة بعد. تضاف آيات الجلسة تلقائيا عند إنهائها.', 'Nothing scheduled yet. Ayahs are added automatically when a session finishes.'));
+      : esc(L('لسه مفيش آيات مجدولة. آيات الجلسة بتتضاف لوحدها لما تخلّصها.', 'Nothing scheduled yet. Ayahs are added automatically when a session finishes.'));
     return '<div class="card" id="tss-card"><div class="row-title">' + esc(L('جدول المراجعة', 'Review schedule')) + '</div><div class="row-sub">' + line + '</div>' +
-      '<div class="row-sub">' + esc(L('الآية المكشوفة لا تتقدم في الجدول. الآية الخاطئة تعود اليوم.', 'A revealed ayah does not advance in the schedule. A wrong ayah comes back today.')) + '</div>' +
+      '<div class="row-sub">' + esc(L('الآية المكشوفة مش بتتقدم في الجدول، والآية الغلط بترجع تاني النهاردة.', 'A revealed ayah does not advance in the schedule. A wrong ayah comes back today.')) + '</div>' +
       (due.length ? '<button class="btn btn-primary" style="width:100%;margin-top:8px" data-tss="start">' + esc(L('راجع المستحق اليوم', 'Review what is due')) + ' · ' + num(Math.min(due.length, 20)) + '</button>' : '') + '</div>';
   }
   var orig = MIH.views.tasmee;
@@ -16256,7 +16256,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       var h = origRv(), due = dueList(), all = loadH().cards;
       if (!all.length) return h;
       /* the surah-level card must not read as "nothing scheduled" while ayah sessions are scheduled below */
-      h = h.replace('لم تحدد سورا محفوظة بعد. علم السور التي حفظتها في صفحة الحفظ، وسأجدول مراجعتها.', 'جدول مراجعة السور منفصل عن آيات التسميع أدناه. لم تحدد سورا محفوظة بعد؛ علم ما حفظته في صفحة الحفظ.')
+      h = h.replace('لسه ما حددتش سور محفوظة. علّم السور اللي حفظتها في صفحة الحفظ وأنا أجدول مراجعتها.', 'جدول مراجعة السور منفصل عن آيات التسميع أدناه. لم تحدد سورا محفوظة بعد؛ علم ما حفظته في صفحة الحفظ.')
        .replace('You have not marked any memorised surahs yet. Mark them on the Hifz page and I will schedule their review.', 'The surah review schedule is separate from the tasmee ayahs below. You have not marked any memorised surahs yet; mark them on the Hifz page.');
       var c = '<div class="card" id="tss-rv"><div class="row-title">' + esc(L('آيات من التسميع', 'Ayahs from tasmee\u02BF')) + '</div><div class="row-sub">' +
         esc(L('مستحق اليوم: ', 'Due today: ')) + num(due.length) + ' · ' + esc(L('إجمالي المجدول: ', 'Scheduled: ')) + num(all.length) + '</div>' +
@@ -16377,7 +16377,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
           '<span class="row-main"><span class="row-title">' + esc(MIH.surahName(h.s)) + ' · ' + esc(t('ayah')) + ' ' + h.a + '</span>' +
           '<span class="row-sub" style="font-family:var(--font-quran);font-size:16px;line-height:1.9">' + esc(snippet) + '</span></span>' +
           '<svg class="chev"><use href="#i-chev"/></svg></button>';
-      }).join('') : '<p class="sub" style="padding:10px 0">' + esc(L('لا نتائج', 'No results')) + '</p>') + '</div>') : '';
+      }).join('') : '<p class="sub" style="padding:10px 0">' + esc(L('مفيش نتائج', 'No results')) + '</p>') + '</div>') : '';
 
     return '<div class="card card-cont" style="margin-top:14px">' +
         '<div class="hero-label">' + esc(t('quranContinue')) + '</div>' +
@@ -16401,7 +16401,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
           }).join('') + '</div>';
       })() +
       '<div class="section-head"><h2 class="h2">' + esc(t('surahs')) + '</h2><span class="badge num">' + rows.count + '</span></div>' +
-      '<div class="card" style="padding:6px 16px">' + (rows.html || '<p class="sub">' + esc(L('لا سورة بهذا الاسم', 'No surah by that name')) + '</p>') + '</div>';
+      '<div class="card" style="padding:6px 16px">' + (rows.html || '<p class="sub">' + esc(L('مفيش سورة بالاسم ده', 'No surah by that name')) + '</p>') + '</div>';
   }
 
   function marksHtml(bm, lr) {
@@ -16428,7 +16428,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     return '<div class="section-head" style="margin-top:14px"><h2 class="h2">' + esc(L('العلامات المرجعية', 'Bookmarks')) + '</h2><span class="badge num">' + bm.length + '</span></div>' +
       (bm.length
         ? '<div class="card" style="padding:2px 16px">' + rows + '</div>'
-        : '<div class="card"><p class="sub">' + esc(L('لا علامات بعد. افتح أي آية في المصحف واضغط أيقونة العلامة، أو أضف علامة عند موضع قراءتك الحالي.', 'No bookmarks yet. Open a verse in the mushaf and tap the bookmark icon, or add one at your current reading position.')) + '</p></div>') +
+        : '<div class="card"><p class="sub">' + esc(L('لسه مفيش علامات. افتح أي آية في المصحف ودوس على أيقونة العلامة، أو ضيف علامة عند مكان قراءتك دلوقتي.', 'No bookmarks yet. Open a verse in the mushaf and tap the bookmark icon, or add one at your current reading position.')) + '</p></div>') +
       '<button class="btn btn-primary mt-16" data-action="bm-add-here" data-s="' + lr.s + '" data-a="' + lr.a + '">' + esc(L('أضف علامة عند موضع القراءة الحالي', 'Add a bookmark at the current reading position')) + '</button>' +
       '<p class="sub" style="margin-top:10px">' + esc(L('موضع القراءة الحالي: ', 'Current reading position: ')) + esc(posOf(lr)) + '</p>';
   }
@@ -16466,19 +16466,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       var name = f ? String(f.value || '').trim().slice(0, 40) : '';
       bm.forEach(function (b) { if (b.s === s && b.a === an) { if (name) b.n = name; else delete b.n; } });
       MIH.state.bookmarks = bm; EDIT = null; MIH.save(); MIH.render();
-      MIH.toast(L('تم حفظ اسم العلامة', 'Bookmark name saved'));
+      MIH.toast(L('اسم العلامة اتحفظ', 'Bookmark name saved'));
       return;
     }
     if (a === 'bm-del') {
       MIH.state.bookmarks = bm.filter(function (b) { return !(b.s === s && b.a === an); });
       EDIT = null; MIH.save(); MIH.render();
-      MIH.toast(L('تم حذف العلامة', 'Bookmark deleted'));
+      MIH.toast(L('العلامة اتمسحت', 'Bookmark deleted'));
       return;
     }
     if (a === 'bm-add-here') {
       if (!bm.some(function (b) { return b.s === s && b.a === an; })) { bm.push({ s: s, a: an }); MIH.state.bookmarks = bm; MIH.save(); }
       MIH.render();
-      MIH.toast(L('تمت إضافة العلامة', 'Bookmark added'));
+      MIH.toast(L('العلامة اتضافت', 'Bookmark added'));
       return;
     }
   });
@@ -16928,7 +16928,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
      It must never quietly show a different screen: that reads as the app going backwards. */
   function staleCard(what) {
     return '<div class="view"><div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + what + '</h1>' +
-      '<p class="sub">هذه الشاشة غير موجودة في النسخة التي تعمل الآن على جهازك.</p></div></div>' +
+      '<p class="sub">الشاشة دي مش موجودة في النسخة اللي على جهازك دلوقتي.</p></div></div>' +
       '<div class="card"><p>النسخة المحفوظة على جهازك أقدم من النسخة المنشورة، فالشاشة لم تُحمّل. اضغط الزر: يمسح النسخة المحفوظة ويعيد التحميل من الشبكة.</p>' +
       '<button class="btn btn-block" data-action="hard-reload" style="margin-top:10px">تحديث النسخة وإعادة التحميل</button>' +
       '<p class="row-sub" style="margin-top:8px">إن تكرر الأمر بعد التحديث، فالنسخة المنشورة نفسها ناقصة، وسيُصلح ذلك في نشر جديد.</p></div></div>';
@@ -17450,7 +17450,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     if (!q || !nq(q)) return '<p class="row-sub">اكتب كلمة أو جملة، أو اضغط الميكروفون وقل ما تبحث عنه. البحث يعمل بالعامية وبأي حروف ناقصة.</p>';
     if (!DOCS) return '<p class="row-sub">أجهز الفهرس من محتوى التطبيق… (مرة واحدة)</p>';
     var res = lastRes && lastQ === q ? lastRes : search(q);
-    if (!res.length) return '<div class="card"><b>لا نتائج لهذه الكلمة.</b><p class="row-sub">جرب كلمة أقل أو حروفا من الكلمة نفسها. لم أخمن نتيجة، ولم أبحث في أي شيء خارج التطبيق.</p></div>';
+    if (!res.length) return '<div class="card"><b>مفيش نتائج لهذه الكلمة.</b><p class="row-sub">جرب كلمة أقل أو حروفا من الكلمة نفسها. لم أخمن نتيجة، ولم أبحث في أي شيء خارج التطبيق.</p></div>';
     var groups = {}, order = [];
     res.forEach(function (x) {
       if (!groups[x.d.sec]) { groups[x.d.sec] = []; order.push(x.d.sec); }
@@ -17512,7 +17512,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     MIH.voice.listen(function (text, err) {
       MIH._voiceInterim = null;
       if (text) { var i = document.getElementById('gs-q'); if (i) i.value = text; say('سمعت: ' + text); run(text, true); return; }
-      say(err === 'nospeech' ? 'لم أسمع شيئا. اكتب سؤالك.' : err === 'denied' ? 'الميكروفون غير مسموح. اسمح به من إعدادات الجهاز، أو اكتب.' : 'تعذر التعرف على الصوت. اكتب في الصندوق.');
+      say(err === 'nospeech' ? 'لم أسمع شيئا. اكتب سؤالك.' : err === 'denied' ? 'الميكروفون غير مسموح. اسمح به من إعدادات الجهاز، أو اكتب.' : 'معرفناش نتعرف على الصوت. اكتب في الصندوق.');
       var i2 = document.getElementById('gs-q'); if (i2) i2.focus();
     }, { bg: true, lang: voiceLang });
   }
@@ -20386,12 +20386,12 @@ document.addEventListener('click', function (e) {
         return '<div class="hj-mn" lang="ar" dir="rtl">' + esc(clean(p.t)) + '</div><div class="hj-src">' +
           esc(L('منهاج الطالبين للنووي، كتاب الحج، صفحة ' + pgNum(p.p) + ' من نسخة التطبيق', 'Minhaj at-Talibin (al-Nawawi), Book of Hajj, page ' + p.p + ' of the app\u2019s copy')) + '</div>';
       }).join('') +
-      '<div class="hj-note">' + esc(L('النص غير مشكل ومقسم بحسب الصفحات، فقد يبدأ أو ينتهي في منتصف جملة. هذا مذهب الشافعي فقط، واختلاف المذاهب لم يضف بعد.',
+      '<div class="hj-note">' + esc(L('النص غير مشكل ومقسم بحسب الصفحات، فقد يبدأ أو ينتهي في منتصف جملة. هذا مذهب الشافعي فقط، واختلاف المذاهب لسه ما اتضافش.',
         'The text is unvocalised and split by page, so it can start or end mid-sentence. This is the Shafi\u2019i school only; other schools are not added yet.')) + '</div></div>';
   }
   function missingBlock(lines) {
     if (!lines || !lines.length) return '';
-    return '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(L('لم يضف بعد', 'Not added yet')) + '</h2>' +
+    return '<div class="card hj-card hj-slot"><h2 class="hj-h">' + esc(L('لسه ما اتضافش', 'Not added yet')) + '</h2>' +
       lines.map(function (x) { return '<p class="hj-note">' + esc(ar() ? x[0] : x[1]) + '</p>'; }).join('') + '</div>';
   }
 
@@ -20436,7 +20436,7 @@ document.addEventListener('click', function (e) {
       '<div class="hj-nav"><button class="chip" data-action="nav" data-to="' + (back || '#/hajj') + '">' + esc(back === '#/more' ? L('المزيد', 'More') : L('رجوع', 'Back')) + '</button></div>';
   }
   function disclaimer() {
-    return '<div class="hj-disc" role="note">' + esc(L('كل نص هنا مأخوذ من مصدر مسمى يظهر معه (القرآن من بيانات التطبيق، حصن المسلم، منهاج الطالبين، الموسوعة الفقهية الكويتية). ما لا مصدر له يكتب أنه بلا مصدر. للفتوى في حالتك اسأل عالما تثق به.',
+    return '<div class="hj-disc" role="note">' + esc(L('كل نص هنا من مصدر مسمّى بيظهر معاه (القرآن من بيانات التطبيق، حصن المسلم، منهاج الطالبين، الموسوعة الفقهية الكويتية). واللي مالهوش مصدر بنكتب إنه بلا مصدر. وللفتوى في حالتك اسأل عالم تثق فيه.',
       'Each text here comes from a named source shown with it (Quran from the app data, Hisn al-Muslim, Minhaj al-Talibin, the Kuwaiti Fiqh Encyclopedia). Anything without a source says so. For a ruling on your own case, ask a scholar you trust.')) + '</div>';
   }
   function progressOf(list) { var d = S().done, n = 0; list.forEach(function (s) { if (d[s.id]) n++; }); return n; }
@@ -20479,7 +20479,7 @@ document.addEventListener('click', function (e) {
       return '<button class="row hj-row' + (on ? ' hj-done' : '') + '" data-action="nav" data-to="#/hajj/step/' + s.id + '">' +
         '<span class="hj-num" aria-hidden="true">' + (on ? '\u2713' : pgNum(i + 1)) + '</span>' +
         '<span class="row-main"><span class="row-title">' + esc(stepName(s)) + '</span>' +
-        '<span class="row-sub">' + esc(on ? L('تمت', 'Done') : L('لم تتم بعد', 'Not done yet')) + '</span></span>' +
+        '<span class="row-sub">' + esc(on ? L('تمت', 'Done') : L('لسه ما تمّتش', 'Not done yet')) + '</span></span>' +
         '<svg class="chev"><use href="#i-chev"/></svg></button>';
     }).join('');
   }
@@ -20512,7 +20512,7 @@ document.addEventListener('click', function (e) {
     return '<div class="view hj">' + head(stepName(s), L('الخطوة ' + pgNum(i + 1) + ' من ' + pgNum(list.length), 'Step ' + (i + 1) + ' of ' + list.length), back) +
       ruknTag(s) + counter +
       verseBlock(s.verses) + dhikrBlock(s.dhikr) + minhajBlock(s.mn) + missingBlock(s.miss) +
-      '<button class="btn hj-wide' + (on ? ' btn-ghost' : '') + '" data-hj="done" data-id="' + id + '" aria-pressed="' + on + '">' + esc(on ? L('تمت. اضغط للتراجع', 'Done. Tap to undo') : L('تمت هذه الخطوة', 'Mark this step done')) + '</button>' +
+      '<button class="btn hj-wide' + (on ? ' btn-ghost' : '') + '" data-hj="done" data-id="' + id + '" aria-pressed="' + on + '">' + esc(on ? L('تم. دوس تراجع', 'Done. Tap to undo') : L('الخطوة دي تمت', 'Mark this step done')) + '</button>' +
       '<div class="hj-pn">' + (i > 0 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i - 1].id + '">' + esc(L('السابقة', 'Previous')) + '</button>' : '<span></span>') +
       (i < list.length - 1 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i + 1].id + '">' + esc(L('التالية', 'Next')) + '</button>' : '') + '</div></div>';
   }
@@ -20568,7 +20568,7 @@ document.addEventListener('click', function (e) {
           '<button class="btn btn-sm hj-wide" data-hj="umrah-save" style="margin-top:10px">' + esc(L('سجّلها في سجل العمرات', 'File it in my record')) + '</button>' +
           '<p class="hj-note">' + esc(L('تُسجل رحلة عمرة بتاريخ اليوم، وتصفّر العدادين.', 'Files an Umrah trip dated today and clears both counters.')) + '</p></div>';
       })() +
-      '<div class="hj-note">' + esc(L('عدد الأشواط سبعة بنص المنهاج (ص٤٠). العداد أداة تذكير وليس بديلا عن انتباهك. التطبيق لا يعرف مكانك ولا يستخدم الموقع.',
+      '<div class="hj-note">' + esc(L('الأشواط سبعة بنص المنهاج (ص٤٠). العداد تذكير، مش بديل عن انتباهك. والتطبيق مش بيعرف مكانك ولا بيستخدم موقعك.',
         'Seven rounds is the Minhaj text (p.40). The counter is a memory aid, not a replacement for your attention. The app does not know where you are and does not use location.')) + '</div>' +
       minhajBlock(src) +
       '<button class="btn btn-ghost hj-wide" data-action="nav" data-to="#/hajj/step/' + step + '">' + esc(L('افتح خطوة ', 'Open step ') + stepName(stepById(step))) + '</button></div>';
@@ -20596,10 +20596,10 @@ document.addEventListener('click', function (e) {
       secH(L('مزدلفة والمشعر الحرام', 'Muzdalifah and al-Mash\u2019ar al-Haram')) + dhikrBlock([119]) +
       secH(L('منى ورمي الجمرات', 'Mina and the stoning')) + dhikrBlock([120]) +
       secH(L('الأضحية وطواف الوداع', 'The sacrifice and the farewell tawaf')) +
-      '<div class="card hj-card"><p class="hj-note">' + esc(L('لا يوجد في حصن المسلم (بيانات التطبيق) باب خاص بذكر الذبح أو طواف الوداع، ولم نكتب لهما دعاء. أحكامهما بنص المنهاج في شاشة الأحكام والخطوات، وتجد أدعية القرآن العامة أدناه.', 'Hisn al-Muslim (the app data) has no chapter specific to the sacrifice or the farewell tawaf, and we wrote none. Their rulings are in the Minhaj text on the rulings and step screens; general Quranic duas are below.')) + '</p></div>' +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('حصن المسلم (بيانات التطبيق) مافيهوش باب لذكر الذبح أو طواف الوداع، فمالناش دعاء ليهم. أحكامهم بنص المنهاج في شاشة الأحكام والخطوات، وأدعية القرآن العامة تحت.', 'Hisn al-Muslim (the app data) has no chapter specific to the sacrifice or the farewell tawaf, and we wrote none. Their rulings are in the Minhaj text on the rulings and step screens; general Quranic duas are below.')) + '</p></div>' +
       secH(L('أدعية قرآنية عامة للحاج', 'General Quranic duas for a pilgrim')) +
       verseBlock([[2, 201], [2, 127], [2, 128], [2, 286], [3, 8], [3, 147], [7, 23], [14, 40], [14, 41], [25, 74]]) +
-      '<div class="hj-note">' + esc(L('الأذكار من حصن المسلم بمصادرها كما في بيانات التطبيق، والآيات تقرأ من المصحف نفسه. لم نكتب دعاء من عندنا ولم ننسب شيئا بلا مصدر. هذه الآيات أدعية عامة ولم نربطها نحن بمنسك بعينه.', 'Dhikr is from Hisn al-Muslim with its citations from the app data; verses are read from the mushaf itself. Nothing was written by us or attributed without a source. These verses are general duas; we did not tie them to a specific rite.')) + '</div></div>';
+      '<div class="hj-note">' + esc(L('الأذكار من حصن المسلم بمصادرها زي ما هي في بيانات التطبيق، والآيات بتتقرا من المصحف نفسه. مالناش كتبنا دعاء من عندنا، ولا نسبنا حاجة بلا مصدر. والآيات دي أدعية عامة، ومانربطناهاش بمنسك معين.', 'Dhikr is from Hisn al-Muslim with its citations from the app data; verses are read from the mushaf itself. Nothing was written by us or attributed without a source. These verses are general duas; we did not tie them to a specific rite.')) + '</div></div>';
   }
 
   /* ---------- map (schematic) ---------- */
@@ -20637,7 +20637,7 @@ document.addEventListener('click', function (e) {
       return '<div class="hj-ck"><span class="hj-ck-t">' + esc(r[2]) + ': <b>' + pgNum(hav(GEO[r[0]], GEO[r[1]]).toFixed(1)) + ' ' + esc(L('كم (خط مستقيم)', 'km (straight line)')) + '</b></span></div>';
     }).join('');
     return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('خريطة المشاعر بمقياس', 'Scaled map of the sites')) + '</h2>' + svg + km +
-      '<p class="hj-note">' + esc(L('المواقع إحداثيات حقيقية من OpenStreetMap، محفوظة داخل التطبيق فتعمل بدون إنترنت. هذه خريطة نقاط وليست خرائط شوارع ولا للملاحة. الشمال للأعلى. التطبيق لا يطلب موقعك.', 'Positions are real coordinates from OpenStreetMap, stored inside the app, so they work offline. This is a point map, not a street map and not for navigation. North is up. The app does not ask for your location.')) + '</p>' +
+      '<p class="hj-note">' + esc(L('المواقع إحداثيات حقيقية من OpenStreetMap محفوظة جوه التطبيق، فبتشتغل من غير نت. دي خريطة نقاط، مش خرائط شوارع ولا للملاحة. الشمال فوق. والتطبيق مش بيطلب موقعك.', 'Positions are real coordinates from OpenStreetMap, stored inside the app, so they work offline. This is a point map, not a street map and not for navigation. North is up. The app does not ask for your location.')) + '</p>' +
       '<p class="hj-note" dir="ltr">\u00a9 OpenStreetMap contributors, ODbL 1.0. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a><br>' + GEO.map(function (g) { return esc(g[1]) + ': ' + g[4]; }).join('; ') + '</p></div>';
   }
   function vMap() {
@@ -20669,7 +20669,7 @@ document.addEventListener('click', function (e) {
     var rows = SCH.map(function (r) { return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(L(r[0], r[1])) + '</b><br>' + esc(L(r[2], r[3])) + '</span></div>'; }).join('');
     return '<div class="card hj-card"><h2 class="hj-h">' + esc(L('أركان الحج بين المذاهب', 'Hajj pillars across schools')) + '</h2>' + rows +
       '<p class="hj-note">' + esc(L('المصدر: الموسوعة الفقهية الكويتية، ج١٧ ص٤٩ (فقرة ٤٧). المالكية والحنابلة داخلون في قول الجمهور في هذا النص. الشافعية تعد الأركان خمسة في المنهاج المعروض أعلاه والستة هنا بإضافة الترتيب كما في الموسوعة. المصدر على الشاملة: shamela.ws/book/11430bu/10080', 'Source: Al-Mawsu\u2019a al-Fiqhiyya al-Kuwaitiyya, vol. 17 p. 49 (para. 47). In this text Maliki and Hanbali fall under the majority position. The Minhaj shown above counts five pillars for Shafi\u2019i; the encyclopedia\u2019s six adds order between pillars. Online: shamela.ws/book/11430bu/10080')) + '</p>' +
-      '<p class="hj-note">' + esc(L('باقي المسائل (محظورات الإحرام والفدية) معروضة على مذهب الشافعي فقط من المنهاج، لأن مقارنتها لم توثق بعد من مصدر.', 'Other topics (ihram prohibitions, fidyah) are shown for the Shafi\u2019i school only, from the Minhaj. No sourced comparison has been added for them yet.')) + '</p>' +
+      '<p class="hj-note">' + esc(L('باقي المسائل (محظورات الإحرام والفدية) على مذهب الشافعي بس من المنهاج، لأن مقارنتها بالمذاهب التانية لسه ما اتوثقتش من مصدر.', 'Other topics (ihram prohibitions, fidyah) are shown for the Shafi\u2019i school only, from the Minhaj. No sourced comparison has been added for them yet.')) + '</p>' +
       '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/fiqhbook">' + esc(L('الفقه الميسر في التطبيق', 'Al-Fiqh al-Muyassar in the app')) + '</button></div>';
   }
   function vRulings() {
@@ -20712,7 +20712,7 @@ document.addEventListener('click', function (e) {
       '<div class="section-head"><h2 class="h2">' + esc(L('الدروس', 'Lessons')) + '</h2></div>' +
       '<p class="hj-note">' + esc(L('كل خطوة درس: آيات وذكر ونص المنهاج بمصدره.', 'Each step is a lesson: verses, dhikr and the Minhaj text with its source.')) + '</p>' + lessons +
       '<div class="section-head"><h2 class="h2">' + esc(L('اختبار', 'Quiz')) + '</h2></div>' +
-      '<div class="card hj-card"><p class="hj-note">' + esc(L('عشرة أسئلة، كل جواب معه مصدره. الأسئلة من حصن المسلم ومنهاج الطالبين فقط.', 'Ten questions, each answer with its source. From Hisn al-Muslim and the Minhaj only.')) + '</p>' +
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('عشرة أسئلة، وكل جواب معاه مصدره. الأسئلة من حصن المسلم ومنهاج الطالبين بس.', 'Ten questions, each answer with its source. From Hisn al-Muslim and the Minhaj only.')) + '</p>' +
       '<div class="hj-h">' + esc(L('أفضل نتيجة', 'Best score')) + ': ' + pgNum(h.quiz.best || 0) + ' / ' + pgNum(10) + '</div>' +
       '<button class="btn hj-wide" data-hj="quiz-start">' + esc(L('ابدأ الاختبار', 'Start the quiz')) + '</button></div></div>';
   }
@@ -20753,7 +20753,7 @@ document.addEventListener('click', function (e) {
   ];
   function vAi() {
     return '<div class="view hj">' + head(L('اسأل المساعد', 'Ask the Assistant')) +
-      '<div class="card hj-card"><p class="hj-note">' + esc(L('تقدر تسأل المساعد مباشرة من الشاشة اللي هتفتح، بنفس ضوابطه ومصادره. لا يقدم رأي قاطع من الذكاء الاصطناعي بلا سند. اقرأ المصدر المعروض مع كل جواب.',
+      '<div class="card hj-card"><p class="hj-note">' + esc(L('تقدر تسأل المساعد علطول من الشاشة اللي هتفتح، بنفس ضوابطه ومصادره. مش بيقدّم رأي قاطع من غير سند، واقرا المصدر اللي بيظهر مع كل جواب.',
         'You can ask the assistant right away on the screen that opens, with the same rules and sources. The AI does not give a final ruling without a source. Read the source shown with each answer.')) + '</p>' +
       '<button class="btn hj-wide" data-action="nav" data-to="#/assistant">' + esc(L('افتح المساعد', 'Open the Assistant')) + '</button>' +
       '<ul class="hj-qs">' + AIQ.map(function (x) { return '<li lang="ar" dir="rtl">' + esc(x[0]) + '</li>'; }).join('') + '</ul></div>' + disclaimer() + '</div>';
@@ -20796,19 +20796,19 @@ document.addEventListener('click', function (e) {
     var contacts = h.contacts.map(function (c, i) {
       return '<div class="hj-ck"><span class="hj-ck-t"><b>' + esc(c.n) + '</b><br><a href="tel:' + esc(String(c.p).replace(/[^\d+]/g, '')) + '" dir="ltr" class="hj-tel">' + esc(c.p) + '</a></span>' +
         '<button class="chip" data-hj="del-contact" data-i="' + i + '" aria-label="' + esc(L('احذف', 'Delete')) + '">\u00d7</button></div>';
-    }).join('') || '<p class="hj-note">' + esc(L('لا أرقام بعد.', 'No contacts yet.')) + '</p>';
+    }).join('') || '<p class="hj-note">' + esc(L('لسه مفيش أرقام.', 'No contacts yet.')) + '</p>';
     return '<div class="view hj">' + head(L('رحلتي', 'My trip')) +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('نوع الرحلة', 'Trip type')) + '</div><div class="hj-tabs">' +
       '<button class="chip' + (h.trip === 'umrah' ? ' on' : '') + '" data-hj="trip" data-v="umrah" aria-pressed="' + (h.trip === 'umrah') + '">' + esc(L('عمرة', 'Umrah')) + '</button>' +
       '<button class="chip' + (h.trip === 'hajj' ? ' on' : '') + '" data-hj="trip" data-v="hajj" aria-pressed="' + (h.trip === 'hajj') + '">' + esc(L('حج', 'Hajj')) + '</button></div></div>' +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('قائمة التجهيزات', 'Packing checklist')) + ': ' + pgNum(n) + ' / ' + pgNum(items.length) + '</div>' + bar(n, items.length) + list +
       '<div class="hj-add"><input id="hj-new" class="hj-in" maxlength="60" placeholder="' + esc(L('أضف عنصرا', 'Add an item')) + '" aria-label="' + esc(L('أضف عنصرا', 'Add an item')) + '"><button class="btn btn-sm" data-hj="add-custom">' + esc(L('أضف', 'Add')) + '</button></div>' +
-      '<div class="hj-note">' + esc(L('قائمة عامة للمساعدة، وليست حكما شرعيا.', 'A general aid, not a religious ruling.')) + '</div></div>' +
+      '<div class="hj-note">' + esc(L('قايمة عامة للاستعانة، مش حكم شرعي.', 'A general aid, not a religious ruling.')) + '</div></div>' +
       officialNums() +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('أرقام الطوارئ', 'Emergency contacts')) + '</div>' + contacts +
       '<div class="hj-add"><input id="hj-cn" class="hj-in" maxlength="40" placeholder="' + esc(L('الاسم', 'Name')) + '" aria-label="' + esc(L('الاسم', 'Name')) + '">' +
       '<input id="hj-cp" class="hj-in" maxlength="24" inputmode="tel" dir="ltr" placeholder="+" aria-label="' + esc(L('الرقم', 'Number')) + '"><button class="btn btn-sm" data-hj="add-contact">' + esc(L('أضف', 'Add')) + '</button></div>' +
-      '<div class="hj-note">' + esc(L('الأرقام في هذه البطاقة من إدخالك أنت وتبقى على جهازك فقط. الأرقام الرسمية في البطاقة أعلاه.', 'Numbers in this card are yours and stay on this device. Official numbers are in the card above.')) + '</div></div>' +
+      '<div class="hj-note">' + esc(L('الأرقام في البطاقة دي انت اللي دخلتها، وبتفضل على جهازك بس. الأرقام الرسمية في البطاقة اللي فوق.', 'Numbers in this card are yours and stay on this device. Official numbers are in the card above.')) + '</div></div>' +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('ملاحظاتي', 'My notes')) + '</div><textarea id="hj-notes" class="hj-in hj-ta" maxlength="1500" aria-label="' + esc(L('ملاحظاتي', 'My notes')) + '">' + esc(h.notes || '') + '</textarea></div>' +
       '<div class="footer-note">' + esc(L('كل ما سبق محفوظ على جهازك فقط.', 'All of this is saved on this device only.')) + '</div></div>';
   }
@@ -20827,7 +20827,7 @@ document.addEventListener('click', function (e) {
     var list = trips.map(function (t, i) {
       var us = (t.u || []).map(function (u, j) {
         return '<div class="hj-lgu"><div class="hj-lgu-n">' + esc(L('عمرة ', 'Umrah ')) + pgNum(j + 1) + '</div>' +
-          lgIn('u-f', i, j, u.f, L('عن من؟ (مثال: أمي)', 'On behalf of (e.g. my mother)'), L('عن من', 'On behalf of')) +
+          lgIn('u-f', i, j, u.f, L('عن مين؟ (مثال: أمي)', 'On behalf of (e.g. my mother)'), L('عن من', 'On behalf of')) +
           lgIn('u-d', i, j, u.d, L('التاريخ', 'Date'), L('تاريخ العمرة', 'Umrah date')) +
           '<button class="chip" data-hj="lg-del-u" data-i="' + i + '" data-j="' + j + '" aria-label="' + esc(L('احذف العمرة', 'Delete this Umrah')) + '">\u00d7</button></div>';
       }).join('');
@@ -20835,20 +20835,20 @@ document.addEventListener('click', function (e) {
         '<div class="hj-tabs"><button class="chip' + (t.k === 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="hajj" aria-pressed="' + (t.k === 'hajj') + '">' + esc(L('حج', 'Hajj')) + '</button>' +
         '<button class="chip' + (t.k !== 'hajj' ? ' on' : '') + '" data-hj="lg-kind" data-i="' + i + '" data-v="umrah" aria-pressed="' + (t.k !== 'hajj') + '">' + esc(L('عمرة', 'Umrah')) + '</button></div>' +
         lgIn('t-d', i, null, t.d, L('التاريخ أو السنة', 'Date or year'), L('تاريخ الرحلة', 'Trip date')) +
-        lgIn('t-w', i, null, t.w, L('مع من سافرت (اختياري)', 'Travelled with (optional)'), L('مع من', 'Travelled with')) +
+        lgIn('t-w', i, null, t.w, L('سافرت مع مين؟ (اختياري)', 'Travelled with (optional)'), L('مع من', 'Travelled with')) +
         lgIn('t-n', i, null, t.n, L('ملاحظة (اختياري)', 'Note (optional)'), L('ملاحظة', 'Note')) +
         '<div class="hj-h" style="margin-top:12px">' + esc(L('العمر في هذه الرحلة', 'Umrahs on this trip')) + ': ' + pgNum((t.u || []).length) + '</div>' + us +
-        '<div class="hj-add"><input id="lg-nf-' + i + '" class="hj-in" maxlength="80" placeholder="' + esc(L('عن من؟ (اتركه فارغا لنفسك)', 'On behalf of (blank for yourself)')) + '" aria-label="' + esc(L('عن من', 'On behalf of')) + '">' +
+        '<div class="hj-add"><input id="lg-nf-' + i + '" class="hj-in" maxlength="80" placeholder="' + esc(L('عن مين؟ (سيبه فاضي لو ليك انت)', 'On behalf of (blank for yourself)')) + '" aria-label="' + esc(L('عن من', 'On behalf of')) + '">' +
         '<button class="btn btn-sm" data-hj="lg-add-u" data-i="' + i + '">' + esc(L('أضف عمرة', 'Add Umrah')) + '</button></div>' +
         '<button class="btn btn-sm btn-ghost" data-hj="lg-del-t" data-i="' + i + '" data-arm="0">' + esc(L('احذف هذه الرحلة', 'Delete this trip')) + '</button></div>';
-    }).join('') || '<div class="card hj-card"><p class="hj-note">' + esc(L('لا رحلات بعد. أضف أول رحلة.', 'No trips yet. Add your first trip.')) + '</p></div>';
+    }).join('') || '<div class="card hj-card"><p class="hj-note">' + esc(L('لسه مفيش رحلات. ضيف أول رحلة.', 'No trips yet. Add your first trip.')) + '</p></div>';
     return '<div class="view hj">' + head(L('سجلي: حجاتي وعمري', 'My Hajj and Umrah record')) +
       '<div class="card hj-card"><div class="hj-h">' + esc(L('الخلاصة', 'Summary')) + '</div>' +
       '<div class="hj-ck"><span class="hj-ck-t">' + esc(L('الرحلات', 'Trips')) + ': <b>' + pgNum(trips.length) + '</b> \u00b7 ' + esc(L('حج', 'Hajj')) + ': <b>' + pgNum(nH) + '</b> \u00b7 ' + esc(L('عمر', 'Umrahs')) + ': <b>' + pgNum(nU) + '</b></span></div>' +
       (whoRows ? '<div class="hj-h" style="margin-top:10px">' + esc(L('العمر عن آخرين', 'Umrahs on behalf of others')) + '</div>' + whoRows : '') + '</div>' +
       '<div class="card hj-card"><button class="btn hj-wide" data-hj="lg-add-t">' + esc(L('أضف رحلة', 'Add a trip')) + '</button></div>' +
       list +
-      '<div class="footer-note">' + esc(L('سجل شخصي كتبته أنت، محفوظ على جهازك فقط، ومنفصل عن رحلتي الحالية. تعدله وتحذفه متى شئت.', 'A personal record you wrote, saved on this device only, separate from the current trip. Edit or delete anytime.')) + '</div></div>';
+      '<div class="footer-note">' + esc(L('سجل شخصي انت اللي كاتبه، على جهازك بس، ومنفصل عن رحلتي الحالية. تعدّله وتمسحه وقت ما تحب.', 'A personal record you wrote, saved on this device only, separate from the current trip. Edit or delete anytime.')) + '</div></div>';
   }
 
   /* ---------- router entry ---------- */
@@ -20883,7 +20883,7 @@ document.addEventListener('click', function (e) {
     if (a === 'lg-add-u') { var ti = +b.getAttribute('data-i'), t1 = h.log[ti], nf = document.getElementById('lg-nf-' + ti); if (!t1) return; t1.u.push({ f: ((nf && nf.value) || '').trim().slice(0, 80), d: '' }); save(); return keepScroll(MIH.render); }
     if (a === 'lg-del-u') { var t2 = h.log[+b.getAttribute('data-i')]; if (t2) { t2.u.splice(+b.getAttribute('data-j'), 1); save(); keepScroll(MIH.render); } return; }
     if (a === 'lg-del-t') {
-      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('احذف هذه الرحلة', 'Delete this trip'); }, 3500); return; }
+      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('دوس للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('احذف هذه الرحلة', 'Delete this trip'); }, 3500); return; }
       h.log.splice(+b.getAttribute('data-i'), 1); save(); return keepScroll(MIH.render);
     }
     if (a === 'umrah-save') {
@@ -20898,7 +20898,7 @@ document.addEventListener('click', function (e) {
     if (a === 'tap') return counterTap(b.getAttribute('data-kind'), 1);
     if (a === 'undo') return counterTap(b.getAttribute('data-kind'), -1);
     if (a === 'reset') {
-      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('اضغط للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('إعادة من الصفر', 'Start over'); }, 3500); return; }
+      if (b.getAttribute('data-arm') !== '1') { b.setAttribute('data-arm', '1'); b.textContent = L('دوس للتأكيد', 'Tap to confirm'); setTimeout(function () { b.setAttribute('data-arm', '0'); b.textContent = L('إعادة من الصفر', 'Start over'); }, 3500); return; }
       return counterTap(b.getAttribute('data-kind'), 'reset');
     }
     if (a === 'done') { var id = b.getAttribute('data-id'); if (h.done[id]) delete h.done[id]; else h.done[id] = Date.now(); save(); return keepScroll(MIH.render); }
@@ -20908,7 +20908,7 @@ document.addEventListener('click', function (e) {
     if (a === 'del-custom') { var i = parseInt(b.getAttribute('data-i'), 10); h.custom.splice(i, 1); Object.keys(h.check).forEach(function (kx) { if (kx.charAt(0) === 'c' && kx !== 'copies' && kx !== 'cash' && kx !== 'contacts') delete h.check[kx]; }); save(); return keepScroll(MIH.render); }
     if (a === 'add-contact') {
       var n = document.getElementById('hj-cn'), p = document.getElementById('hj-cp'); var nv = n && n.value.trim(), pv = p && p.value.trim();
-      if (!nv || !/\d{5,}/.test(pv || '')) { MIH.toast && MIH.toast(L('اكتب الاسم ورقما صحيحا', 'Enter a name and a valid number')); return; }
+      if (!nv || !/\d{5,}/.test(pv || '')) { MIH.toast && MIH.toast(L('اكتب الاسم ورقم صحيح', 'Enter a name and a valid number')); return; }
       h.contacts.push({ n: nv.slice(0, 40), p: pv.slice(0, 24) }); save(); return keepScroll(MIH.render);
     }
     if (a === 'del-contact') { h.contacts.splice(parseInt(b.getAttribute('data-i'), 10), 1); save(); return keepScroll(MIH.render); }
@@ -20991,7 +20991,7 @@ document.addEventListener('click', function (e) {
       '<div class="as-dim"></div><div class="as-body">' +
       '<div class="as-top"><button class="as-x" data-as="close" aria-label="' + esc(L('إغلاق', 'Close')) + '">\u00d7</button></div>' +
       '<div class="as-mid"><div class="as-k">' + esc(L('الأذان', 'Adhan')) + '</div><div class="as-n">' + esc(c.name) + '</div><div class="as-t">' + esc(c.time) + '</div>' +
-      (preview ? '<div class="as-p">' + esc(L('معاينة. لا يوجد أذان يعمل الآن.', 'Preview. No adhan is sounding now.')) + '</div>' : '') + '</div>' +
+      (preview ? '<div class="as-p">' + esc(L('معاينة. مفيش أذان شغال دلوقتي.', 'Preview. No adhan is sounding now.')) + '</div>' : '') + '</div>' +
       '<div class="as-bot">' + (preview ? '' : '<button class="btn as-stop" data-as="stop">' + esc(L('إيقاف الأذان', 'Stop the adhan')) + '</button>') +
       '<details class="as-c"><summary>' + esc(L('مصدر الفيديو والترخيص', 'Video source and licence')) + '</summary>' +
       '<p dir="ltr">\u201cMakkah Al-Mukarramah /Kaaba/ Ramadan 2016\u201d by World of Travel, licensed CC BY 3.0. Video trimmed, resized and re-encoded.</p>' +
@@ -21059,7 +21059,7 @@ document.addEventListener('click', function (e) {
         '<span class="row-sub">' + esc(MIH.isAr() ? r.en : r.ar) + '</span></span>' + star(r.id) + '<span class="row-chev">\u2039</span></button>';
     }).join('');
     var sec = '<div class="section-head"><h2 class="h2">' + esc(L('المفضلة', 'Favourites')) + '</h2></div><div class="card" style="padding:6px 16px" id="rec-favs">' +
-      (rows || '<p class="sub" style="margin:10px 2px">' + esc(L('اضغط النجمة بجانب أي قارئ ليظهر هنا.', 'Tap the star next to a reciter to see them here.')) + '</p>') + '</div>';
+      (rows || '<p class="sub" style="margin:10px 2px">' + esc(L('دوس على النجمة جنب أي قارئ وهتلاقيه هنا.', 'Tap the star next to a reciter to see them here.')) + '</p>') + '</div>';
     var k = '<input id="rec-q"', i = h.indexOf(k);
     return i > 0 ? h.slice(0, i) + sec + h.slice(i) : h;
   };
@@ -21192,7 +21192,7 @@ document.addEventListener('click', function (e) {
 
 /* inline script: city-search */
 
-(function(){try{function bare(x){return String(x||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647");}function wire(){var inp=document.getElementById("city-search");if(!inp||inp.dataset.wired)return;inp.dataset.wired="1";inp.addEventListener("input",function(){var sel=document.querySelector('select[data-action="city"]');if(!sel||!window.MIH||!MIH.cities)return;var q=bare(inp.value).trim();var cur=sel.value;sel.innerHTML="";MIH.cities.forEach(function(c,i){var hay=bare(c.ar)+" "+bare(c.en);if(q&&hay.indexOf(q)<0)return;var o=document.createElement("option");o.value=String(i);o.textContent=MIH.isAr()?c.ar:c.en;if(String(i)===cur)o.selected=true;sel.appendChild(o);});if(!sel.options.length){var o=document.createElement("option");o.value=cur;o.textContent=MIH.isAr()?"لا نتائج":"No match";sel.appendChild(o);}});}function tick(){setTimeout(wire,80);setTimeout(wire,500);}window.addEventListener("hashchange",tick);document.addEventListener("click",tick,true);if(document.readyState==="complete")tick();else window.addEventListener("load",tick);}catch(e){}})();
+(function(){try{function bare(x){return String(x||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647");}function wire(){var inp=document.getElementById("city-search");if(!inp||inp.dataset.wired)return;inp.dataset.wired="1";inp.addEventListener("input",function(){var sel=document.querySelector('select[data-action="city"]');if(!sel||!window.MIH||!MIH.cities)return;var q=bare(inp.value).trim();var cur=sel.value;sel.innerHTML="";MIH.cities.forEach(function(c,i){var hay=bare(c.ar)+" "+bare(c.en);if(q&&hay.indexOf(q)<0)return;var o=document.createElement("option");o.value=String(i);o.textContent=MIH.isAr()?c.ar:c.en;if(String(i)===cur)o.selected=true;sel.appendChild(o);});if(!sel.options.length){var o=document.createElement("option");o.value=cur;o.textContent=MIH.isAr()?"مفيش نتائج":"No match";sel.appendChild(o);}});}function tick(){setTimeout(wire,80);setTimeout(wire,500);}window.addEventListener("hashchange",tick);document.addEventListener("click",tick,true);if(document.readyState==="complete")tick();else window.addEventListener("load",tick);}catch(e){}})();
 
 
 /* inline script: ai-research */
@@ -23175,7 +23175,7 @@ window.mihTapOk = function (btn, on) {
       if (stopped) return;
       if (painted()) { stopped = true; try { if (window.MIH_BOOT_OK) window.MIH_BOOT_OK(); } catch (e) { } return; }
       var el = Date.now() - t0;
-      if (el > 22000) say('الاتصال بطيء والتحميل مستمر… · Slow connection, still loading…');
+      if (el > 22000) say('النت بطيء والتحميل شغال… · Slow connection, still loading…');
       setTimeout(tick, 1500);
     }
     setTimeout(tick, 7000);
