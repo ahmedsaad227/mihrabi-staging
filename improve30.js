@@ -134,17 +134,17 @@
   setInterval(function () { if (document.getElementById('mvi')) sync(); }, 700);
 
   function goSearch(mic) {
-    try {
-      if (location.hash === '#/search') { var i = document.getElementById('gs-q'); if (i) { if (mic) { var m = document.querySelector('[data-action="gs-mic"]'); if (m) m.click(); } else i.focus(); } return; }
-      location.hash = '#/search';
-    } catch (e) { return; }
-    var n = 0;
-    var t = setInterval(function () {
-      n++;
-      var el = mic ? document.querySelector('[data-action="gs-mic"]') : document.getElementById('gs-q');
-      if (el) { clearInterval(t); if (mic) el.click(); else el.focus(); }
-      if (n > 40) clearInterval(t);
-    }, 120);
+    /* the box opens the reader's own search page; the microphone opens the full search,
+       which is where the app's own voice search already lives */
+    var route = mic ? '#/gsearch' : '#/search';
+    function pick() {
+      if (mic) { var m = document.querySelector('[data-action="gs-mic"]'); if (m) { m.click(); return true; } return false; }
+      var i = document.getElementById('gs-q') || document.getElementById('mx-q');
+      if (i) { try { i.focus(); } catch (e) { } return true; }
+      return false;
+    }
+    try { if (location.hash !== route) location.hash = route; } catch (e) { }
+    var n = 0, t = setInterval(function () { n++; if (pick() || n > 40) clearInterval(t); }, 120);
   }
 
   /* A tap on the page itself shows or hides the bars. A tap on an ayah keeps its own work:
