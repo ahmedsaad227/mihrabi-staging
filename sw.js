@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'f4c2a8d1';
+const BUILD = 'b9f4c0d2';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
@@ -12,20 +12,20 @@ const SHELL_FILES = [
   './index.html',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=f4c2a8d1',
-  './improve22.js?v=f4c2a8d1',
-  './improve23.js?v=f4c2a8d1',
-  './improve25.js?v=f4c2a8d1',
-  './improve26.js?v=f4c2a8d1',
-  './improve27.js?v=f4c2a8d1',
-  './improve28.js?v=f4c2a8d1',
-  './improve29.js?v=f4c2a8d1',
-  './quran-v2/quran-v2.js?v=f4c2a8d1',
-  './quran-img.js?v=f4c2a8d1',
+  './app.js?v=b9f4c0d2',
+  './improve22.js?v=b9f4c0d2',
+  './improve23.js?v=b9f4c0d2',
+  './improve25.js?v=b9f4c0d2',
+  './improve26.js?v=b9f4c0d2',
+  './improve27.js?v=b9f4c0d2',
+  './improve28.js?v=b9f4c0d2',
+  './improve29.js?v=b9f4c0d2',
+  './quran-v2/quran-v2.js?v=b9f4c0d2',
+  './quran-img.js?v=b9f4c0d2',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=f4c2a8d1',
-  './quran-v2/quran-v2.css?v=f4c2a8d1',
+  './tajweed-check.js?v=b9f4c0d2',
+  './quran-v2/quran-v2.css?v=b9f4c0d2',
 ];
 
 self.addEventListener('install', event => {
@@ -43,7 +43,7 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     /* every delete below names a shell cache. The plates cache is never in these lists and is
        never capped: a plate never changes, so losing it would only mean downloading it again */
-    await Promise.all(keys.filter(k => k !== PLATES && k.startsWith('mih-shell-') && k !== SHELL).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== PLATES && k !== SHELL).map(k => caches.delete(k)));
     /* the old retirement worker's leftovers, if any */
     await Promise.all(keys.filter(k => k !== PLATES && (k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k))).map(k => caches.delete(k)));
     await self.clients.claim();
