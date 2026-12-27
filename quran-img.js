@@ -242,6 +242,9 @@
       btn.onclick = function () { setPlate(el, p, src(p) + '?retry=' + Date.now()); };
       note.appendChild(btn);
       host.appendChild(note);
+      /* an empty page, not the previous page's artwork behind the card: a stale plate under a
+         "did not load" card would read as if the page he is on were a different page */
+      try { el.innerHTML = ''; el.removeAttribute('data-drawn'); } catch (eClr) { }
     }
     function setPlate(el, p, url) {
       if (!el || el.getAttribute('data-p') !== String(p)) return;
