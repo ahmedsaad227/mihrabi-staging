@@ -1001,6 +1001,9 @@
       d.style.bottom = '0';
     }
     function openDrawer() {
+      /* one panel at a time: the drawer closes any open sheet first */
+      try { closeSheet2(); } catch (e) { }
+      try { if (MIH.ayahClose) MIH.ayahClose(); } catch (e) { }
       var d = dw(), v = q('mvi-veil'); if (!d) return;
       var root = q('mvi');
       if (root && root.classList.contains('no-bars')) root.classList.remove('no-bars');
@@ -1078,6 +1081,11 @@
 
     /* ---------------- sheets inside the reader ---------------- */
     function sheet2(title, html, cls) {
+      /* one panel at a time: a sheet closes the drawer and the ayah sheet before it opens */
+      /* the drawer closes on the next tick: closing it inside this click would let the
+         same click fall through to the page and open the ayah sheet */
+      setTimeout(function () { try { closeDrawer(1); } catch (e) { } }, 0);
+      try { if (MIH.ayahClose) MIH.ayahClose(); } catch (e) { }
       var old = q('mvi-sheet'); if (old) old.remove();
       var w = document.createElement('div');
       w.id = 'mvi-sheet'; w.className = 'mvi-sheet' + (cls ? ' ' + cls : '');
@@ -1088,6 +1096,7 @@
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
+    MIH.mviClosePanels = function () { try { closeSheet2(); } catch (e) { } try { closeDrawer(1); } catch (e) { } };
 
     function sheetIndex() {
       var html = '<div class="mvi-list">';
