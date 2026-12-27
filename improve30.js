@@ -27,6 +27,7 @@
     '#mih30-search input{flex:1 1 auto;min-width:0;height:40px;border-radius:12px;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:var(--mv-ink);font:inherit;font-size:14px;padding:0 12px;text-align:right}' +
     '#mih30-search input::placeholder{color:rgba(244,233,204,.55)}' +
     '#mih30-search .mih30-menu{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:var(--mv-ink);font-size:17px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}' +
+    '#mih30-search .mih30-mic.on{border-color:var(--mv-gold);background:rgba(215,180,122,.18)}' +
     '#mih30-search .mih30-mic{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:#E8C888;display:flex;align-items:center;justify-content:center;padding:0}' +
     /* play bar, under the page */
     '#mih30-play{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#122234;border-top:1px solid var(--mv-line);flex:0 0 auto}' +
@@ -133,18 +134,33 @@
   /* label follows the reader's own header, whatever repaints it */
   setInterval(function () { if (document.getElementById('mvi')) sync(); }, 700);
 
-  function goSearch(mic) {
-    /* the box opens the reader's own search page; the microphone opens the full search,
-       which is where the app's own voice search already lives */
-    var route = mic ? '#/gsearch' : '#/search';
-    function pick() {
-      if (mic) { var m = document.querySelector('[data-action="gs-mic"]'); if (m) { m.click(); return true; } return false; }
-      var i = document.getElementById('gs-q') || document.getElementById('mx-q');
-      if (i) { try { i.focus(); } catch (e) { } return true; }
-      return false;
-    }
-    try { if (location.hash !== route) location.hash = route; } catch (e) { }
-    var n = 0, t = setInterval(function () { n++; if (pick() || n > 40) clearInterval(t); }, 120);
+  function openSearch(q) {
+    try { if (location.hash !== '#/search') location.hash = '#/search'; } catch (e) { }
+    var n = 0, t = setInterval(function () {
+      n++;
+      var i = document.getElementById('mx-q') || document.getElementById('gs-q');
+      if (i) {
+        clearInterval(t);
+        if (q) { i.value = q; try { i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { } }
+        try { i.focus(); } catch (e) { }
+      }
+      if (n > 40) clearInterval(t);
+    }, 120);
+  }
+  /* the microphone is the app's own recogniser (the one its search and tasmee already use);
+     what it hears lands in the search box on the search page */
+  function voiceSearch() {
+    var V = MIH && MIH.voice;
+    if (!V || !V.listen) { openSearch(''); return; }
+    if (V.canListen && !V.canListen()) { openSearch(''); return; }
+    var mb = document.getElementById('mih30-mic');
+    if (mb) mb.classList.add('on');
+    try {
+      V.listen(function (text) {
+        if (mb) mb.classList.remove('on');
+        openSearch(text || '');
+      }, { bg: true, lang: 'ar' });
+    } catch (e) { if (mb) mb.classList.remove('on'); openSearch(''); }
   }
 
   /* A tap on the page itself shows or hides the bars. A tap on an ayah keeps its own work:
@@ -207,7 +223,7 @@
       if (k === 'play') { e.preventDefault(); tapNative(st().auto ? 'a-close' : 'a-play'); setTimeout(sync, 120); return; }
       return; /* the three native items carry data-mvi and are handled by the reader itself */
     }
-    if (t.closest('#mih30-q')) { e.preventDefault(); goSearch(false); return; }
-    if (t.closest('#mih30-mic')) { e.preventDefault(); goSearch(true); }
+    if (t.closest('#mih30-q')) { e.preventDefault(); openSearch(''); return; }
+    if (t.closest('#mih30-mic')) { e.preventDefault(); voiceSearch(); }
   }, true);
 })();
