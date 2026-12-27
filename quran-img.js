@@ -46,6 +46,15 @@
     /* the vector pages live in the plates mirror; the APK build substitutes this for the bundled copy */
     var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
+    /* the auto bar's own icons: a filled play triangle and two rounded pause bars read
+       as play and pause at a glance, unlike the text glyphs they replace */
+    var ICO = {
+      play: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M8.4 5.6c0-.9 1-1.4 1.7-.9l8 5.5c.7.5.7 1.5 0 2l-8 5.5c-.7.5-1.7 0-1.7-.9z" fill="currentColor"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="7.2" y="5.4" width="3.4" height="13.2" rx="1.5" fill="currentColor"/><rect x="13.4" y="5.4" width="3.4" height="13.2" rx="1.5" fill="currentColor"/></svg>',
+      minus: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.4 12h11.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      plus: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6.4v11.2M6.4 12h11.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      close: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>'
+    };
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null, SVGT = {};
     var S = MIH.state || (MIH.state = {});
@@ -400,13 +409,11 @@
         '<button class="mvi-pb2" data-mvi="pset" aria-label="' + esc(T('إعدادات الاستماع', 'Listening settings')) + '">\u2699</button>' +
         '</div></div>' +
         '<div class="mvi-auto" id="mvi-auto" hidden>' +
-        '<button class="a-b" data-mvi="a-prev" aria-label="' + esc(T('الصفحة السابقة', 'Previous page')) + '">\u23EE</button>' +
-        '<button class="a-c" data-mvi="a-minus" aria-label="' + esc(T('أقل', 'Fewer')) + '">\u2212</button>' +
+        '<button class="a-x" data-mvi="a-close" aria-label="' + esc(T('إغلاق', 'Close')) + '">' + ICO.close + '</button>' +
+        '<button class="a-c" data-mvi="a-minus" aria-label="' + esc(T('أبطأ', 'Slower')) + '">' + ICO.minus + '</button>' +
         '<span class="a-lbl" id="mvi-albl"></span>' +
-        '<button class="a-c" data-mvi="a-plus" aria-label="' + esc(T('أكثر', 'More')) + '">+</button>' +
-        '<button class="a-b" data-mvi="a-next" aria-label="' + esc(T('الصفحة التالية', 'Next page')) + '">\u23ED</button>' +
-        '<button class="a-p" data-mvi="a-play" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
-        '<button class="a-x" data-mvi="a-close" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button>' +
+        '<button class="a-c" data-mvi="a-plus" aria-label="' + esc(T('أسرع', 'Faster')) + '">' + ICO.plus + '</button>' +
+        '<button class="a-p" data-mvi="a-play" aria-label="' + esc(T('تشغيل', 'Play')) + '">' + ICO.play + '</button>' +
         '</div>' +
         '<div class="mvi-aprog" id="mvi-aprog" hidden><i></i></div>' +
         '<div class="mvi-af" id="mvi-af" hidden>' +
@@ -2561,7 +2568,13 @@
       var lb = q('mvi-albl');
       if (lb && window.MIH && MIH.abMinutes) lb.textContent = ar(MIH.abMinutes()) + ' ' + T('دقيقة للجزء', 'min / juz');
       var pb = bar.querySelector('[data-mvi="a-play"]');
-      if (pb) pb.textContent = run ? '\u23F8' : '\u25B6';
+      if (pb) {
+        pb.innerHTML = run ? ICO.pause : ICO.play;
+        pb.classList.toggle('is-on', run);
+        pb.setAttribute('data-state', run ? 'playing' : 'paused');
+        pb.setAttribute('aria-label', run ? T('إيقاف مؤقت', 'Pause') : T('تشغيل', 'Play'));
+      }
+      bar.setAttribute('data-state', run ? 'playing' : 'paused');
       if (run) { try { autoPlace(); } catch (e1) { } if (!ABT) ABT = setInterval(abBarSync, 500); }
       else if (ABT) { clearInterval(ABT); ABT = null; }
     }
