@@ -18,7 +18,10 @@
   var CSS =
     /* the reader's own bars step aside: the bottom bar below replaces them, and the floating
        auto bar is the one this play bar takes over, so it is never on the page twice */
-    '#mvi .mvi-bars{display:none}' +
+    '#mvi .mvi-bars,#mvi #mvi-bars{display:none!important}' +
+    /* one player bar only: it is the last row of the screen, under the five items */
+    '@keyframes mih30bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}' +
+    '#mih30-play.bump .mih30-lbl{animation:mih30bump .45s ease}' +
     /* the round auto-browse button and its mini player are the chrome this bar replaced:
        they have no work left here and must never sit over the ayahs, bars or no bars */
     'body:has(#mvi) #mih-ab-fab,body:has(#mvi) #mih-ab-mini,body:has(#mvi) #mih-ab-panel,' +
@@ -135,6 +138,17 @@
     if (root !== seen) { seen = root; if (obs) obs.disconnect(); obs = new MutationObserver(function () { tick(); }); obs.observe(root, { childList: true }); }
     tick();
   }
+  /* the two rows never swap places: whatever the reader repaints, the play bar is the last
+     row and the five items sit right above it */
+  function ensureOrder() {
+    var root = document.getElementById('mvi');
+    var nav = document.getElementById('mih30-nav'), play = document.getElementById('mih30-play');
+    if (!root || !nav || !play) return;
+    if (play.previousElementSibling === nav && root.lastElementChild === play) return;
+    root.appendChild(nav);
+    root.appendChild(play);
+    fillPage();
+  }
   function tick() {
     var root = document.getElementById('mvi');
     if (!root) return;
@@ -144,6 +158,7 @@
     if (!bar('mih30-search')) { var s = buildSearch(); if (top && top.nextSibling) root.insertBefore(s, top.nextSibling); else root.appendChild(s); added = true; }
     if (!bar('mih30-nav')) { root.appendChild(buildNav()); added = true; }
     if (!bar('mih30-play')) { root.appendChild(buildPlay()); added = true; }
+    ensureOrder();
     sync();
     fillPage();
     if (added) { setTimeout(refit, 60); setTimeout(refit, 400); }
@@ -191,7 +206,9 @@
      before its first turn and never leaves the page view, so it looked dead. Here the button
      switches the reader to its continuous vertical view (through the reader's own mode button)
      and walks it down the page, and stopping puts it back on the page it reached. */
-  var autoRaf = null, autoLast = 0, autoSpeed = 26; /* px per second */
+  var autoRaf = null, autoLast = 0;
+  /* walking speed in px per second, five clear steps; the middle one is the default */
+  var SPEEDS = [10, 16, 24, 34, 48], speedIx = 2, autoSpeed = SPEEDS[speedIx];
   function flowBoxEl() { return document.getElementById('mvi-flowwrap'); }
   /* the reader's own mode buttons live inside its drawer and only exist once it is opened,
      so the mode is set on the reader's state and the view is re-rendered: the same result
@@ -208,7 +225,7 @@
   function runLabel(p) {
     var b = document.getElementById('mih30-sura'), j = document.getElementById('mih30-juz');
     if (b) b.textContent = 'التصفح التلقائي';
-    if (j) j.textContent = p ? ('صفحة ' + p + ' · يعمل') : 'يعمل';
+    if (j) j.textContent = (p ? ('صفحة ' + p + ' · ') : '') + 'سرعة ' + (speedIx + 1) + '/5';
     var bar = document.getElementById('mih30-play');
     if (bar) bar.classList.add('run');
     var pb = document.getElementById('mih30-pb');
@@ -227,6 +244,16 @@
     if (cur) { try { MIH.__mvi.state().page = cur; } catch (e) { } }
     runLabel(cur || 0);
     autoRaf = requestAnimationFrame(step);
+  }
+  /* − and + walk the speed down and up while the auto browse is running; in the page view
+     they keep the reader's own work, so nothing here touches that path */
+  function bumpSpeed(d) {
+    var nx = Math.max(0, Math.min(SPEEDS.length - 1, speedIx + d));
+    if (nx === speedIx) return;
+    speedIx = nx; autoSpeed = SPEEDS[speedIx];
+    runLabel((function () { try { return MIH.__mvi.state().page; } catch (e) { return 0; } })());
+    var bar = document.getElementById('mih30-play');
+    if (bar) { bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump'); }
   }
   function startRun() {
     setMode('flow');
@@ -302,8 +329,8 @@
       var k = b.getAttribute('data-mih30');
       if (k === 'read') { try { if (MIH && MIH.mviClosePanels) MIH.mviClosePanels(); } catch (x) { } e.preventDefault(); return; }
       if (k === 'more') { e.preventDefault(); location.hash = '#/more'; return; }
-      if (k === 'minus') { e.preventDefault(); tapNative('a-minus'); sync(); return; }
-      if (k === 'plus') { e.preventDefault(); tapNative('a-plus'); sync(); return; }
+      if (k === 'minus') { e.preventDefault(); if (autoRaf) bumpSpeed(-1); else { tapNative('a-minus'); sync(); } return; }
+      if (k === 'plus') { e.preventDefault(); if (autoRaf) bumpSpeed(1); else { tapNative('a-plus'); sync(); } return; }
       if (k === 'play') { e.preventDefault(); toggleRun(); return; }
       return; /* the three native items carry data-mvi and are handled by the reader itself */
     }
