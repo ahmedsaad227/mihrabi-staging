@@ -19,6 +19,10 @@
     /* the reader's own bars step aside: the bottom bar below replaces them, and the floating
        auto bar is the one this play bar takes over, so it is never on the page twice */
     '#mvi .mvi-bars{display:none}' +
+    /* the round auto-browse button and its mini player are the chrome this bar replaced:
+       they have no work left here and must never sit over the ayahs, bars or no bars */
+    'body:has(#mvi) #mih-ab-fab,body:has(#mvi) #mih-ab-mini,body:has(#mvi) #mih-ab-panel,' +
+    'body:has(#mvi) #ab-resume,body:has(#mvi) #ab-bar{display:none!important}' +
     '#mvi .mvi-top{display:none!important}' +
     '#mvi #mvi-auto{display:none!important}' +
     '#mvi.no-bars #mih30-search,#mvi.no-bars #mih30-play,#mvi.no-bars #mih30-nav{display:none}' +
@@ -99,7 +103,23 @@
     }
   }
 
+  /* the plate is drawn as wide as --mvi-pagew, so its height follows the width. Driving that
+     number from the stage height is what keeps the page filling the screen, bars shown or hidden,
+     and it leaves the plate, its text and the ayah order exactly as they are. */
+  function fillPage() {
+    var st = document.getElementById('mvi-stage');
+    var img = document.getElementById('mvi-img');
+    var root = document.getElementById('mvi');
+    if (!st || !img || !root) return;
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!nw || !nh) return;
+    var h = st.clientHeight;
+    if (!h) return;
+    var w = Math.round(h * (nw / nh));
+    if (w > 0) root.style.setProperty('--mvi-pagew', w + 'px');
+  }
   function refit() {
+    fillPage();
     try { if (MIH && MIH.mushafImgGo && MIH.__mvi) MIH.mushafImgGo(MIH.__mvi.page()); } catch (e) { }
   }
 
@@ -122,6 +142,7 @@
     if (!bar('mih30-play')) { root.appendChild(buildPlay()); added = true; }
     if (!bar('mih30-nav')) { root.appendChild(buildNav()); added = true; }
     sync();
+    fillPage();
     if (added) { setTimeout(refit, 60); setTimeout(refit, 400); }
   }
 
