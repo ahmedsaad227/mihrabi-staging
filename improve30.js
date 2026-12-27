@@ -38,7 +38,7 @@
     '#mih30-search .mih30-mic{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:#E8C888;display:flex;align-items:center;justify-content:center;padding:0}' +
     /* play bar, under the page */
     '#mih30-play{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#122234;border-top:1px solid var(--mv-line);flex:0 0 auto}' +
-    '#mih30-play .mih30-lbl{flex:1 1 auto;min-width:0;text-align:right;line-height:1.25}' +
+    '#mih30-play .mih30-lbl{flex:1 1 auto;min-width:0;text-align:right;direction:rtl;line-height:1.25;padding-inline-end:2px}' +
     '#mih30-play .mih30-lbl b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#mih30-play .mih30-lbl span{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#mih30-play button{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--mv-line);background:rgba(255,255,255,.06);color:var(--mv-ink);font-size:18px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}' +
@@ -225,7 +225,7 @@
   function runLabel(p) {
     var b = document.getElementById('mih30-sura'), j = document.getElementById('mih30-juz');
     if (b) b.textContent = 'التصفح التلقائي';
-    if (j) j.textContent = (p ? ('صفحة ' + p + ' · ') : '') + 'سرعة ' + (speedIx + 1) + '/5';
+    if (j) j.textContent = 'سرعة ' + (speedIx + 1) + '/5';
     var bar = document.getElementById('mih30-play');
     if (bar) bar.classList.add('run');
     var pb = document.getElementById('mih30-pb');
