@@ -193,7 +193,13 @@
      and walks it down the page, and stopping puts it back on the page it reached. */
   var autoRaf = null, autoLast = 0, autoSpeed = 26; /* px per second */
   function flowBoxEl() { return document.getElementById('mvi-flowwrap'); }
-  function modeBtn(m) { return document.querySelector('#mvi [data-mvi="mode"][data-m="' + m + '"]'); }
+  /* the reader's own mode buttons live inside its drawer and only exist once it is opened,
+     so the mode is set on the reader's state and the view is re-rendered: the same result
+     the drawer's buttons produce, without opening the drawer */
+  function setMode(m) {
+    try { var stt = MIH.__mvi.state(); stt.mode = m; } catch (e) { }
+    try { if (MIH.render) MIH.render(); } catch (e) { }
+  }
   function runLabel(p) {
     var b = document.getElementById('mih30-sura'), j = document.getElementById('mih30-juz');
     if (b) b.textContent = 'التصفح التلقائي';
@@ -213,11 +219,12 @@
     for (var i = 0; i < blocks.length; i++) {
       if (blocks[i].offsetTop <= y) cur = +blocks[i].getAttribute('data-p'); else break;
     }
+    if (cur) { try { MIH.__mvi.state().page = cur; } catch (e) { } }
     runLabel(cur || 0);
     autoRaf = requestAnimationFrame(step);
   }
   function startRun() {
-    var b = modeBtn('flow'); if (b) b.click();
+    setMode('flow');
     setTimeout(function () {
       var box = flowBoxEl();
       if (box) { var blk = box.querySelector('.mvi-blk[data-p="' + (MIH.__mvi ? MIH.__mvi.page() : 1) + '"]'); if (blk) box.scrollTop = blk.offsetTop; }
@@ -229,7 +236,7 @@
   }
   function stopRun() {
     if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = null; }
-    var b = modeBtn('page'); if (b) b.click();
+    setMode('page');
     var bar = document.getElementById('mih30-play'); if (bar) bar.classList.remove('run');
     setTimeout(function () { var pb = document.getElementById('mih30-pb'); if (pb) pb.textContent = '\u25B6'; sync(); }, 120);
   }
