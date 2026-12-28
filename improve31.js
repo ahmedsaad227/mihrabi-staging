@@ -185,6 +185,28 @@
     });
   }
 
+  function filesSheet() {
+    openSheet('فحص الملفات', function (body) {
+      body.innerHTML = '<div class="kv"><b>جارٍ الفحص…</b><span></span></div>';
+      var FILES = ['index.html', 'version.json', 'app.js', 'improve31.js', 'improve33.js', 'quran-img.js', 'data/stories.js', 'data/quran-text.js', 'audio/adhan-alharam-makki.mp3'];
+      (async function () {
+        var rows = [], bad = 0;
+        for (var i = 0; i < FILES.length; i++) {
+          var f = FILES[i], ok = false, bytes = 0;
+          try {
+            var r = await fetch(f + '?chk=' + Date.now(), { cache: 'no-store' });
+            ok = r.ok;
+            try { var b = await r.clone().blob(); bytes = b.size; } catch (e) { }
+          } catch (e) { ok = false; }
+          if (!ok || !bytes) bad++;
+          rows.push([f, ok && bytes ? '<span class="ok">' + n(bytes) + ' بايت</span>' : '<span class="no">ناقص</span>']);
+        }
+        body.innerHTML = kv(rows) + '<div class="body" style="padding:10px 0 0;font-size:12.5px;opacity:.75">' +
+          (bad ? ('<span class="no">' + n(bad) + ' ملف مش سليم</span> — التطبيق مش مكتمل، أعد التثبيت.') : '<span class="ok">كل الملفات سليمة</span> — التطبيق كامل.') + '</div>';
+      })();
+    });
+  }
+
   function readStats() { try { return JSON.parse(localStorage.getItem('mih31.read') || '{"opens":0,"pages":{},"last":0}'); } catch (e) { return { opens: 0, pages: {}, last: 0 }; } }
   function statsSheet() {
     openSheet('إحصاء قراءتي', function (body) {
@@ -264,7 +286,8 @@
     ['حالة الاتصال', 'طلب حقيقي', netSheet],
     ['تصدير العلامات', 'ملف JSON', exportSheet],
     ['إحصاء قراءتي', 'محلي على الجهاز', statsSheet],
-    ['عن التطبيق', 'البناء والإصدار', aboutSheet]
+    ['عن التطبيق', 'البناء والإصدار', aboutSheet],
+    ['فحص الملفات', 'التطبيق كامل؟', filesSheet]
   ];
 
   function mountMore() {
