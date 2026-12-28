@@ -1,0 +1,76 @@
+/* MIHRABI - two repairs outside the mushaf reader:
+   1) الذكر الآلي had no way in: its card lives in the retired home layout (.home-legacy, display:none),
+      so a visible entry is added on «المزيد» and on «الأذكار», both opening #/reminder;
+   2) «قصص من نور» drew before data/stories.js (594 KB) arrived, so a direct link showed 0 stories;
+      the view is redrawn as soon as the data is there. */
+(function () {
+  'use strict';
+  if (window.__mih33) return; window.__mih33 = 1;
+  var AR = function () { try { return MIH.isAr ? MIH.isAr() : true; } catch (e) { return true; } };
+  function every() { try { return parseInt(MIH.state.zikrEvery, 10) || 0; } catch (e) { return 0; } }
+  function stateTxt() {
+    var e = every();
+    if (!e) return AR() ? 'متوقف' : 'Off';
+    return AR() ? ('شغال كل ' + MIH.arNum(e) + ' دقيقة') : ('On every ' + e + ' min');
+  }
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '#mih33-zikr{margin:14px 12px 4px;border:1px solid rgba(215,180,122,.42);border-radius:16px;background:var(--mih31-card,#fff);box-shadow:0 2px 10px rgba(18,34,52,.06);padding:14px}',
+    '#mih33-zikr b{display:block;font-size:15px;margin-bottom:2px}',
+    '#mih33-zikr .s{font-size:12.5px;opacity:.72;margin-bottom:10px}',
+    '#mih33-zikr button{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(215,180,122,.7);background:rgba(215,180,122,.16);font:inherit;font-size:14px;color:inherit;cursor:pointer}',
+    '#mih33-azkar{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(215,180,122,.42);background:rgba(215,180,122,.10);font:inherit;color:inherit;text-align:right;cursor:pointer}',
+    '#mih33-azkar b{flex:1 1 auto;font-weight:600;font-size:14px}',
+    '#mih33-azkar span{font-size:12px;opacity:.7}',
+    '[data-theme=dark] #mih33-zikr{--mih31-card:#101c2a}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  function open() { location.hash = '#/reminder'; }
+
+  function mountMore() {
+    if (location.hash.indexOf('#/more') !== 0) return;
+    var view = document.querySelector('main .view');
+    if (!view) return;
+    var old = document.getElementById('mih33-zikr');
+    if (old) { var s = old.querySelector('.s'); if (s) s.textContent = stateTxt(); return; }
+    var box = document.createElement('div');
+    box.id = 'mih33-zikr';
+    box.innerHTML = '<b>' + (AR() ? 'الذكر الآلي' : 'Auto dhikr') + '</b>' +
+      '<div class="s">' + stateTxt() + '</div>' +
+      '<button type="button">' + (AR() ? 'افتح إعدادات الذكر الآلي' : 'Open the auto dhikr settings') + '</button>';
+    box.querySelector('button').onclick = open;
+    view.insertBefore(box, view.firstChild);
+  }
+
+  function mountAzkar() {
+    if (location.hash.indexOf('#/azkar') !== 0) return;
+    var view = document.querySelector('main .view');
+    if (!view || view.querySelector('#mih33-azkar')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'mih33-azkar';
+    b.innerHTML = '<b>' + (AR() ? 'الذكر الآلي' : 'Auto dhikr') + '</b><span>' + stateTxt() + ' ‹</span>';
+    b.onclick = open;
+    view.insertBefore(b, view.firstChild);
+  }
+
+  /* stories: draw again once data/stories.js lands */
+  function fixStories() {
+    if (location.hash.indexOf('#/stories') !== 0) return;
+    var root = document.getElementById('sto-root');
+    if (!root) return;
+    var data = window.MIH_STORIES && window.MIH_STORIES.stories ? window.MIH_STORIES.stories.length : 0;
+    if (!data) return;
+    var badge = root.querySelector('.badge');
+    var shown = badge ? parseInt(String(badge.textContent).replace(/[^\d٠-٩]/g, '') || '0', 10) : 0;
+    if (String(badge && badge.textContent).indexOf('٨٣') > -1 || shown === data) return;
+    var list = document.getElementById('sto-list');
+    var items = list ? list.children.length : 0;
+    if (items >= data) return;
+    try { MIH.render(); } catch (e) { }
+  }
+
+  setInterval(function () { try { mountMore(); mountAzkar(); fixStories(); } catch (e) { } }, 700);
+  window.addEventListener('hashchange', function () { setTimeout(function () { try { mountMore(); mountAzkar(); fixStories(); } catch (e) { } }, 300); });
+})();
