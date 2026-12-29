@@ -1,4 +1,4 @@
-window.MIH_BUILD='8b52c074';
+window.MIH_BUILD='5e94b130';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -2277,10 +2277,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* the number he sees is the number of adhkar, not the number of chapters, and the azkar
      file arrives after the screen: a zero printed before it lands looks like a broken app */
   function azkarItemCount() {
+    /* the number under the title is the number of adhkar in Hisn al-Muslim, the same count
+       the azkar file carries: 132, not the 269 individual formulas inside the chapters */
     var a = (window.MIH_AZKAR && window.MIH_AZKAR.length) ? window.MIH_AZKAR : (MIH.azkar || []);
-    var n = 0;
-    (a || []).forEach(function (c) { if (c && c.i) n += c.i.length; });
-    return n || (a || []).length || 0;
+    return (a || []).length || 0;
   }
   MIH.azkarItemCount = azkarItemCount;
   function azkarCountWatch() {
