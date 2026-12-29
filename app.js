@@ -3264,7 +3264,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return Math.max(MIN, Math.min(MAX, v));
   }
   MIH.abMinutes = function () { return clampMin(MIH.state && MIH.state.abMinPerJuz); };
-  MIH.abRunning = function () { return !!MIH._abOn; };
+  MIH.abRunning = function () {
+    /* the printed reader has its own engine (state.mvi.autoRun). One system, one truth:
+       when that reader is on screen it owns auto-browse and _abOn only mirrors it. */
+    try {
+      if (window.MIH && MIH.mviAutoOn && /#\/mushaf-img/.test(location.hash)) return MIH.mviAutoOn();
+    } catch (e) { }
+    return !!MIH._abOn;
+  };
   MIH.abPaused = function () { return !!(MIH._abOn && MIH._abPaused); };
   /* the screen stays on while the pages turn: turning that dies when the screen dims is not the
      feature he remembers, and a browser never sleeps so it could never show up in testing */
@@ -3836,6 +3843,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   /* ---------- public controls ---------- */
   MIH.abStart = function () {
+    /* the printed page: the reader's own engine turns the pages, so start that one */
+    if (/#\/mushaf-img/.test(location.hash) && MIH.mviAutoPlay) {
+      try { MIH.mviAutoPlay(); MIH._abOn = true; return; } catch (e) { }
+    }
     var r = route();
     if (!(isReader(r) || isPage(r))) { MIH.toast(t('abNoView')); return; }
     /* it must never look dead: if the page is not there to read, say so in the bar itself */
@@ -3894,6 +3905,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   MIH.abStop = function (silent) {
+    if (/#\/mushaf-img/.test(location.hash) && MIH.mviAutoPause) {
+      try { MIH.mviAutoPause(); MIH._abOn = false; return; } catch (e) { }
+    }
     flowAcc = 0;
     MIH._abOn = false; MIH._abPaused = false;
     stopLoop(); clearHighlight();

@@ -1840,6 +1840,10 @@
     function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
     function autoUI() {
       var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
+      /* the app's bar reads _abOn: keep it a mirror of this engine, never a second one */
+      try { MIH._abOn = !!v.autoRun; if (MIH.onMviAuto) MIH.onMviAuto(!!v.autoRun); } catch (e) { }
+      /* nothing may sit over the page while it turns by itself */
+      if (v.autoRun) { try { closeCard(); } catch (e2) { } }
       var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
       if (bar) bar.hidden = !(on && barOn);
       if (af) af.hidden = !(on && !barOn);
@@ -1982,6 +1986,11 @@
       keepAwake(true); autoArm(); autoUI();
     }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
+    /* one engine for auto-browse in the printed reader: the rest of the app asks this one */
+    MIH.mviAutoOn = function () { try { return !!st().autoRun; } catch (e) { return false; } };
+    MIH.mviAutoPlay = function () { autoPlay(); };
+    MIH.mviAutoPause = function () { autoPause(); };
+    MIH.mviAutoToggle = function () { autoToggleRun(); };
     function autoSet(on) {
       var v = st();
       v.auto = !!on;
