@@ -1,4 +1,4 @@
-window.MIH_BUILD='a7c2f931';
+window.MIH_BUILD='b3e9d104';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6253,7 +6253,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.views.mxSearch = function () {
     return '<div class="view">' + head(tx('mxSearch'), tx('mxSearchSub')) +
       '<input id="mx-q" type="search" autocomplete="off" value="' + esc(lastQuery) + '" placeholder="' + esc(tx('mxSearchPh')) + '" ' +
-      'aria-label="' + esc(tx('mxSearch')) + '" style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.02em">' +
+      'aria-label="' + esc(tx('mxSearch')) + '" style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #1F3A4D;border-radius:14px;background:#1F3A4D;color:#FFFFFF;font:inherit;font-size:1.02em">' +
+      /* the field is navy in both themes, and the words in it are white: the typed text and
+         the placeholder both follow the field's own background, not the page's */
+      '<style>#mx-q{color:#FFFFFF!important;background:#1F3A4D!important;border-color:#1F3A4D!important}' +
+      '#mx-q::placeholder{color:#E8EFF5!important;opacity:1!important}' +
+      '#mx-q:focus{outline:2px solid #B08D4F;outline-offset:1px}' +
+      '#mx-q::-webkit-search-cancel-button{filter:invert(1)}</style>' +
       '<div id="mx-sres" style="margin-top:12px">' + searchResults(lastQuery) + '</div></div>';
   };
 
