@@ -1,4 +1,4 @@
-window.MIH_BUILD='b4e70d18';
+window.MIH_BUILD='c1f83a52';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6237,9 +6237,18 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var r = mxRecent();
     if (!r.length) return '';
     return '<div id="mx-recent" style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px">' +
-      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost mx-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost mx-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
+      '<button type="button" class="btn btn-sm btn-ghost mx-clear" style="opacity:.75">' + esc(MIH.isAr() ? 'امسح آخر البحث' : 'Clear recent') + '</button></div>';
   }
   document.addEventListener('click', function (e) {
+    var clr = e.target && e.target.closest ? e.target.closest('.mx-clear') : null;
+    if (clr) {
+      e.preventDefault();
+      try { window.localStorage.removeItem(MX_RECENT); } catch (e2) { }
+      var box0 = document.getElementById('mx-sres');
+      if (box0) box0.innerHTML = searchResults('');
+      return;
+    }
     var c = e.target && e.target.closest ? e.target.closest('.mx-chip') : null;
     if (!c) return;
     var inp = document.getElementById('mx-q');
