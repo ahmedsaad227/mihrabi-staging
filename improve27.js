@@ -717,7 +717,19 @@
       closeSheet();
       var u = location.origin + location.pathname + '#/mushaf/' + curPage();
       try {
-        if (navigator.share) navigator.share({ title: 'محرابي', text: 'سورة ' + ay.s + ' آية ' + ay.a, url: u });
+        /* the share text names the surah the way a reader says it: «البقرة ٩٥», never «سورة 2 آية 95».
+           The name comes from the app's own index (MIH.surahName); if it is not loaded yet the
+           number is still readable, so the text never ends up empty. */
+        var shNm = '';
+        try {
+          var sn = (window.MIH && MIH.surahName) ? MIH.surahName(ay.s) : '';
+          /* the alef wasla becomes a plain alef and the Quranic marks come off, so the name reads
+             «الفاتحة ٥» rather than «ٱلفاتحة ٥» - deleting the wasla would eat the alef itself */
+          sn = String(sn || '').replace(/\u0671/g, '\u0627').replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').trim();
+          var an = (window.MIH && MIH.arNum) ? MIH.arNum(ay.a) : String(ay.a);
+          shNm = sn ? (sn + ' ' + an) : ('الآية ' + an);
+        } catch (eN) { shNm = 'الآية ' + ay.a; }
+        if (navigator.share) navigator.share({ title: 'محرابي', text: shNm, url: u });
         else { navigator.clipboard.writeText(u); toast('اتنسخ رابط الصفحة'); }
       } catch (e) { toast('مقدرتش أشارك'); }
       return;
