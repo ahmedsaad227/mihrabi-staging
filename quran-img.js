@@ -339,6 +339,9 @@
       clearTimeout(t.__t); t.__t = setTimeout(function () { t.classList.remove('on'); t.hidden = true; }, 1900);
     }
     function paint() {
+      /* the tap test reads the printed lines; without them the first tap on an ayah does
+         nothing at all (it only starts the load). Ask for them when the page is drawn. */
+      try { loadLines(page()); } catch (ePL) { }
       if (q('mvi')) setTimeout(autoUI, 0);
       if (q('mvi')) setTimeout(autoProg, 0);
       var root = q('mvi'); if (!root) return;
