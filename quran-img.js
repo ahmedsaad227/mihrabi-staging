@@ -800,7 +800,8 @@
       if (!ir.width) { host.innerHTML = ''; host.__h = ''; return; }
       var n = { w: img.naturalWidth, h: img.naturalHeight };
       var z = 1; try { var de = document.documentElement; z = (de.getBoundingClientRect().width / de.offsetWidth) || 1; } catch (e) { }
-      var rows = pageAyahs(p), html = '', S = NUMHIT / z;
+      /* S is the module's saved state: never shadow it here (it hid every bookmark ring) */
+      var rows = pageAyahs(p), html = '', SIZE = NUMHIT / z;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i]; if (r.x == null) continue;
         var x = ir.left + (r.x / n.w) * ir.width;
@@ -826,7 +827,7 @@
         }
         html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
-          'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + S.toFixed(1) + 'px;height:' + S.toFixed(1) + 'px"></button>';
+          'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px"></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
