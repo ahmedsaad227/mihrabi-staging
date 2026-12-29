@@ -797,7 +797,10 @@
     if (!mvi || !mvi.contains(e.target)) return;
     /* a tap on the reader's own chrome (drawer, sheet, top bar, this sheet) is not a tap on the page:
        without this every click over the page area opened the ayah sheet on top of the open panel */
-    if (e.target.closest && e.target.closest('#mvi-dw,#mvi-veil,#mvi-sheet,.mvi-top,.mvi-bars,#mih-ayahsheet')) return;
+    /* every panel that has its own buttons has to be out of the page's own tap handling,
+       or the capture listener swallows the click and the button looks dead. #mvi-menu2 (the
+       ayah popup) was missing from this list: its rows only worked when clicked from script. */
+    if (e.target.closest && e.target.closest('#mvi-dw,#mvi-veil,#mvi-sheet,.mvi-top,.mvi-bars,#mih-ayahsheet,#mvi-menu2,#mvi-card,.mvi-menu2')) return;
     var im = plate(); if (!im) return;
     var r = im.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
