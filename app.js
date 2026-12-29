@@ -1,4 +1,4 @@
-window.MIH_BUILD='f1c7a3d8';
+window.MIH_BUILD='a2d9e64b';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -4948,6 +4948,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       tajweed:{ t: ar ? 'ألوان التجويد في المصحف' : 'Tajweed colours', v: on(MIH.state.tajweed), h: function () { return H(gen.querySelector('#tj-setting')); } },
       motion: { t: ar ? 'تقليل الحركة' : 'Reduce motion', v: on(MIH.state.rmMotion), h: function () { return H(gen.querySelector('#mo-setting')); } },
       sound:  { t: t('adhanPick'), v: '', h: function () { return H(pickF) + H(playRow); } },
+      adhan:  { t: ar ? 'الأذان والمؤذن' : 'Adhan and muezzin', v: '', h: function () { return '<div id="adhan-mount"></div>'; } },
       adhanon:{ t: t('adhanOn'), v: on(MIH.state.adhan && MIH.state.adhan.on), h: function () { return H(onF) + extra + H(noteEl); } },
       per:    { t: t('adhanPer'), v: '', h: function () { return H(perF); } },
       bg:     { t: ar ? 'العمل في الخلفية ومشاكل الأذان' : 'Background and adhan problems', v: '', h: function () {
@@ -4959,7 +4960,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     };
     var SECTIONS = [
       [ar ? 'عام' : 'General', ['lang', 'theme', 'time', 'tajweed', 'motion', 'storage']],
-      [ar ? 'الأذان' : 'Adhan', ['adhanon', 'sound', 'per', 'bg']],
+      [ar ? 'الأذان' : 'Adhan', ['adhan']],
       [ar ? 'تصحيح المواقيت' : 'Prayer-time correction', ['method', 'madhab', 'highlat', 'tune', 'forbidden', 'reset']],
       [ar ? 'التنبيهات' : 'Alerts', ['screen', 'iqama', 'jumuah', 'fasting', 'nawafil', 'notif', 'announce', 'cdnotif', 'silent']],
       [ar ? 'الموقع' : 'Location', ['city', 'geo', 'travel', 'timezone']]
