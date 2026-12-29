@@ -816,9 +816,7 @@
         if (x < ir.left + half || x > ir.right - half || y < ir.top + half || y > ir.bottom - half) {
           x = Math.max(ir.left + half, Math.min(x, ir.right - half));
           y = Math.max(ir.top + half, Math.min(y, ir.bottom - half));
-          window.__numhitOut = (window.__numhitOut || 0) + 1;
         }
-        if (Math.abs(x - x0) > 1 || Math.abs(y - y0) > 1) window.__numhitClamped = (window.__numhitClamped || 0) + 1;
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
         if (isMarked) {
           var RS = 34 / z;
@@ -2001,21 +1999,19 @@
       root.addEventListener('click', onClick);
       /* The number's own handler. A tap does not always produce a click on this page (the
          mushaf swallows some gestures), so the pointer and touch endings are handled too,
-         with one debounce so a tap never bookmarks twice. window.__numhits counts arrivals
-         so the tap path can be proved on the served build. */
+         with one debounce so a tap never bookmarks twice. */
       function numHit(e) {
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
-        window.__numhits = (window.__numhits || 0) + 1;
         var now = Date.now();
         if (h.__last && now - h.__last < 600) return;
         h.__last = now;
         var p2 = (h.getAttribute('data-ayah') || '').split(':');
         var s2 = parseInt(p2[0], 10), a2 = parseInt(p2[1], 10);
         if (!s2 || !a2) return;
-        try { toggleFav(s2, a2); } catch (err) { window.__numhitErr = String(err); }
+        try { toggleFav(s2, a2); } catch (err) { }
         h.classList.add('hit');
         setTimeout(function () { h.classList.remove('hit'); }, 340);
       }
