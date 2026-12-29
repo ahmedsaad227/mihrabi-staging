@@ -94,7 +94,7 @@ function startDhikr({ el }) {
     });
     /* the count sits on the heading, so he sees how many he picked without counting rows */
     var hd = $('[data-count]');
-    if (hd) hd.textContent = 'الأذكار · ' + s.ids.length + ' مختار';
+    if (hd) hd.textContent = 'الأذكار · ' + s.ids.length.toLocaleString('ar-EG') + ' مختار';
     const box = $('[data-list]');
     box.textContent = '';
     for (const [id, text] of LIST) {
