@@ -761,7 +761,7 @@
       return w;
     }
     function resolveAyah(p, ix, iy) {
-      var rows = pageAyahs(p), best = null, bd = 1e9, word = null;
+      var rows = pageAyahs(p), best = null, bd = 1e9, word = null, bands = 0;
       for (var i=0;i<rows.length;i++) {
         var r = rows[i];
         if (r.x != null) {
@@ -770,18 +770,27 @@
         }
         for (var k=0;k<r.bands.length;k++) {
           var b=r.bands[k];
-          if (ix>=b[0] && ix<b[0]+b[2] && iy>=b[1] && iy<b[1]+b[3]) { word=r; break; }
+          if (b[2] < 10 || b[3] < 10) continue;
+          bands++;
+          /* the band is the ayah's own line box, so it still covers the gaps between words
+             and the tail of a line that ends short. Inset it by a finger at both ends: a tap
+             opens the card only when it lands on the words, never on the empty margin. */
+          var padx = Math.min(16, b[2] * 0.08), pady = Math.min(11, b[3] * 0.22);
+          if (ix >= b[0]+padx && ix < b[0]+b[2]-padx && iy >= b[1]+pady && iy < b[1]+b[3]-pady) { word=r; break; }
         }
       }
-      if (best && bd<=Math.pow(natSize(p).w*.019,2)) return {r:best,near:true};
-      return word ? {r:word,near:false} : null;
+      if (word) return {r:word,near:false};
+      /* a page with no line geometry has only the numbers to go by: keep the nearest one,
+         but only inside a finger's width, so the page margin stays inert */
+      if (!bands && best && bd <= Math.pow(natSize(p).w*.008,2)) return {r:best,near:true};
+      return null;
     }
     function resolveRosette(p, ix, iy) {
       var rows=pageAyahs(p), hit=null, best=1;
       /* Use only the number's interior, never the ayah bands as input targets. */
       for (var i=0;i<rows.length;i++) {
         var r=rows[i]; if (r.x==null) continue;
-        var dx=(r.x-ix)/14, dy=(r.y-iy)/17, d=dx*dx+dy*dy;
+        var dx=(r.x-ix)/11, dy=(r.y-iy)/13, d=dx*dx+dy*dy;
         if (d<best) { best=d; hit=r; }
       }
       return hit ? {r:hit,near:true} : null;
@@ -879,8 +888,14 @@
              card's backdrop: swallow it or the card opens and shuts in the same gesture */
           var openedAt = Date.now();
           var guard = function (ev) {
-            if (Date.now() - openedAt < 450) { ev.stopPropagation(); ev.preventDefault(); }
-            else document.removeEventListener('click', guard, true);
+            if (Date.now() - openedAt > 450) { document.removeEventListener('click', guard, true); return; }
+            /* swallow the one click the opening tap produces, and only when it lands on the
+               card or its backdrop. Any other click belongs to a real control (the drawer,
+               the bars, a button) and must reach it. */
+            var t = ev.target;
+            if (t && t.closest && (t.closest('#mp-ayah-sheet') || t.closest('#mvi-card'))) {
+              ev.stopPropagation(); ev.preventDefault();
+            }
           };
           document.addEventListener('click', guard, true);
           return;
@@ -1460,7 +1475,9 @@
         if (st().auto) { autoToggleRun(); return; }
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
-        if (!h) return;
+        /* a tap that is on no ayah is a tap on the page, not on the menu: it puts the card
+           away instead of leaving it over the page or opening it on empty paper */
+        if (!h) { if (CARD) closeCard(); if (MIH.mpSel && MIH.mpSheetClose) { try { MIH.mpSheetClose(); } catch (e) { } } return; }
         /* the number is a bookmark toggle and nothing else; the menu comes from the
            ayah's words. Two targets, one thumb: the number never opens the card. */
         if (h.rosette) {
