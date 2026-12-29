@@ -821,7 +821,7 @@
         if (Math.abs(x - x0) > 1 || Math.abs(y - y0) > 1) window.__numhitClamped = (window.__numhitClamped || 0) + 1;
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
         if (isMarked) {
-          var RS = 26 / z;
+          var RS = 34 / z;
           html += '<b class="mvi-numring" aria-hidden="true" style="left:' + ((x - RS / 2) / 1).toFixed(1) +
             'px;top:' + ((y - RS / 2) / 1).toFixed(1) + 'px;width:' + RS.toFixed(1) + 'px;height:' + RS.toFixed(1) + 'px"></b>';
         }
