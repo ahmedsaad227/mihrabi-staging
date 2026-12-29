@@ -1,4 +1,4 @@
-window.MIH_BUILD='9f24c0ab';
+window.MIH_BUILD='b3d51f8e';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -17148,6 +17148,24 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
 
     currentRoute = view;
     if (view === 'home' || view === 'prayer') { try { html = MIH.homeSlim(view, html); } catch (e) { } }
+    /* The screens that never change - the sources list, the licence texts - are built
+       once and kept, so coming back to them is instant. Live screens (prayer times,
+       counters, notes) are never cached: they must show today's state, not the state
+       they had when they were first opened. */
+    try {
+      if (!MIH._staticHTML) MIH._staticHTML = {};
+      var _staticKey = null;
+      if (view === 'credits') _staticKey = '#/credits';
+      if (_staticKey) {
+        if (MIH._staticHTML[_staticKey]) {
+          html = MIH._staticHTML[_staticKey];
+          MIH._staticHit = true;
+        } else {
+          MIH._staticHTML[_staticKey] = html;
+          MIH._staticHit = false;
+        }
+      } else { MIH._staticHit = false; }
+    } catch (e0) { }
     /* Every screen keeps where it was left: the scroll is remembered against its own
        route and put back when he comes back to it, and a screen opened for the first
        time starts at the top. */
@@ -17156,6 +17174,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       if (MIH._scrollKey) MIH._scrollAt[MIH._scrollKey] = Math.round(window.scrollY || 0);
     } catch (e0) { }
     app.innerHTML = topbar(view === 'home') + html;
+    try { if (MIH._staticHit) app.setAttribute('data-static', '1'); else app.removeAttribute('data-static'); } catch (e1) { }
     /* accessibility pass: every control gets a name; decorative backdrops are hidden from screen readers */
     try {
       app.querySelectorAll('input:not([aria-label])').forEach(function (inp) {
