@@ -748,6 +748,18 @@
     function positionMarkLayer(layer, img, p, parent, contain) {
       var ir = plateRect(img, p, contain);
       if (!ir) return false;
+      /* in landscape the plate is drawn letterboxed inside its element: the element box is
+         wider than the printed page, so a layer sized to the element put the ayah wash and the
+         bookmark rings out in the empty sides. Measure the drawn page, not the element. */
+      try {
+        if (getComputedStyle(img).objectFit === 'contain') {
+          var r0 = img.getBoundingClientRect(), n0 = natSize(p);
+          var k = Math.min(r0.width / n0.w, r0.height / n0.h);
+          if (k > 0) ir = { left: r0.left + (r0.width - n0.w * k) / 2, top: r0.top + (r0.height - n0.h * k) / 2, width: n0.w * k, height: n0.h * k };
+        }
+      } catch (e) { }
+      /* and whatever else happens, nothing may be painted outside the page */
+      layer.style.overflow = 'hidden';
       var sr = parent.getBoundingClientRect();
       var sx = parent.offsetWidth / sr.width || 1, sy = parent.offsetHeight / sr.height || 1;
       layer.style.left = ((ir.left - sr.left) * sx) + 'px'; layer.style.top = ((ir.top - sr.top) * sy) + 'px';
