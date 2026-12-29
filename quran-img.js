@@ -156,7 +156,7 @@
     function loadRosettes() {
       if (RP || rpLoading) return;
       rpLoading = true;
-      fetch('data/rosette-points-v1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      fetch('data/rosette-points-' + (window.MIH_BUILD || 'v1') + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j || !j.pages) return;
         RP = j.pages; GROWS = {};
         if (q('mvi')) paint();
