@@ -796,6 +796,18 @@
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
       html = selBands(n) + html;
+      /* the printed number gets a real element of its own: 28x28 natural px of transparent
+         target centred on the rosette, so a finger tap lands on the number and not on the
+         words beside it. The number itself is painted on the page image, untouched. */
+      var rowsAll = pageAyahs(p);
+      for (var ri = 0; ri < rowsAll.length; ri++) {
+        var rw = rowsAll[ri];
+        if (rw.x == null) continue;
+        html += '<button type="button" class="mvi-numhit" data-ayah="' + rw.s + ':' + rw.a + '" aria-label="' +
+          esc(T('رقم الآية ', 'Ayah number ') + ar(rw.a)) + '" style="left:' + (rw.x / n.w * 100).toFixed(3) +
+          '%;top:' + (rw.y / n.h * 100).toFixed(3) + '%;width:' + (28 / n.w * 100).toFixed(3) +
+          '%;height:' + (28 / n.h * 100).toFixed(3) + '%"></button>';
+      }
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 
@@ -1642,6 +1654,9 @@
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
+        /* a tap that landed on the printed number belongs to the number, not to the words
+           under it: the element's own click handler bookmarks it */
+        if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) return;
         if (e.touches.length) return;
         if (pinch) { pinch = 0; pinchMid = null; x0 = null; save(); return; }
         if (x0 == null) return;
@@ -1890,6 +1905,18 @@
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
+      /* the number's own handler, in the capture phase so it runs before the page's tap */
+      document.addEventListener('click', function (e) {
+        var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
+        if (!h) return;
+        e.preventDefault(); e.stopPropagation();
+        var p2 = (h.getAttribute('data-ayah') || '').split(':');
+        var s2 = parseInt(p2[0], 10), a2 = parseInt(p2[1], 10);
+        if (!s2 || !a2) return;
+        toggleFav(s2, a2);
+        h.classList.add('hit');
+        setTimeout(function () { h.classList.remove('hit'); }, 340);
+      }, true);
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' && e.key !== 'Esc') return;
         var r2 = q('mvi');
