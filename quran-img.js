@@ -21,7 +21,11 @@
   }
 
   function start(MIH) {
+    /* the 604 pages ship with the app (pages/NNN.webp). The reader used to pull 843 px
+       jpgs from the github.io pages repo, so a phone with no connection - or a slow one -
+       got an empty mushaf. Local first, the repo only as a fallback. */
     var BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+    var LOCAL_PAGES = true;
     var TOTAL = 604, IMG_CACHE = 'mihrabi-mushaf-img';
     var MEM = {}, MEMQ = [];
     var AY = null, AYASK = false, G2S = null;
@@ -29,7 +33,8 @@
     var esc = MIH.esc || function (x) { return String(x == null ? '' : x); };
 
     function pad(n) { return ('000' + n).slice(-3); }
-    function src(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
+    function src(n) { return LOCAL_PAGES ? ('pages/' + pad(n) + '.webp') : (BASE + 'p/' + pad(n) + '.jpg'); }
+    function srcRemote(n) { return BASE + 'p/' + pad(n) + '.jpg'; }
     function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
     function T(a, e) { return (MIH.isAr && !MIH.isAr()) ? e : a; }
     function save() { try { MIH.save(); } catch (e) { } }
@@ -439,7 +444,15 @@
             if (img.decode) img.decode().then(function () { leave(true); },function () { leave(img.complete && !!img.naturalWidth); });
             else leave(!!img.naturalWidth);
           };
-          img.onerror = function () { leave(false); };
+          img.onerror = function () {
+            /* a page that is missing locally still comes from the repo */
+            if (LOCAL_PAGES && img.getAttribute('data-fb') !== '1') {
+              img.setAttribute('data-fb', '1');
+              img.src = srcRemote(p);
+              return;
+            }
+            leave(false);
+          };
           img.src = url;
         });
       }).then(function (ok) { entry.ready=true; entry.ok=ok; return ok; });
@@ -576,6 +589,9 @@
     var LINEP = {};
     function linesChunk(p) { return Math.floor((p - 1) / 40); }
     function loadLines(p, cb) {
+      /* p arrives as NaN on a cold start with no page yet: that asked for
+         data/mushaf-lines-cNaN.js, a 404 on every load */
+      if (!(p >= 1 && p <= TOTAL)) { if (cb) { try { cb(); } catch (e) { } } return; }
       var c = linesChunk(p);
       if (LINES[c]) { cb && cb(); return; }
       if (LINEP[c]) { if (cb) LINEP[c].push(cb); return; }
