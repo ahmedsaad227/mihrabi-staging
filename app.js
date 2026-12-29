@@ -1,4 +1,4 @@
-window.MIH_BUILD='4e18c6d3';
+window.MIH_BUILD='2f9a4c07';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -511,15 +511,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      is here from the first byte, the text arrives a moment later and every reader waits for it */
   MIH.quranTextReady = function () { return !!(QURAN && QURAN.a && QURAN.a.length); };
   MIH.onQuranText = [];
-  /* data/azkar.js is loaded after app.js: a captured array stayed empty forever, so the azkar
-     screen printed "Hisn al-Muslim · 0" and the search index had no azkar in it. Read the
-     live global instead. */
-  try {
-    Object.defineProperty(MIH, 'azkar', {
-      configurable: true,
-      get: function () { return (window.MIH_AZKAR && window.MIH_AZKAR.length) ? window.MIH_AZKAR : AZKAR; }
-    });
-  } catch (e) { MIH.azkar = AZKAR; }
+  MIH.azkar = AZKAR;
 
   var CITIES = [
     ['القاهرة', 'Cairo', 30.0444, 31.2357, 'Africa/Cairo'],
@@ -2274,25 +2266,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }, { passive: true });
   /* ================= /mih-adhkar-mut ================= */
 
-  /* the number he sees is the number of adhkar, not the number of chapters, and the azkar
-     file arrives after the screen: a zero printed before it lands looks like a broken app */
-  function azkarItemCount() {
-    /* the number under the title is the number of adhkar in Hisn al-Muslim, the same count
-       the azkar file carries: 132, not the 269 individual formulas inside the chapters */
-    var a = (window.MIH_AZKAR && window.MIH_AZKAR.length) ? window.MIH_AZKAR : (MIH.azkar || []);
-    return (a || []).length || 0;
-  }
-  MIH.azkarItemCount = azkarItemCount;
-  function azkarCountWatch() {
-    var tries = 0;
-    var t = setInterval(function () {
-      var el = document.getElementById('az-count');
-      if (!el || ++tries > 60) { clearInterval(t); return; }
-      var n = azkarItemCount();
-      if (n && String(n) !== el.textContent) { el.textContent = String(n); clearInterval(t); }
-    }, 250);
-  }
-  MIH.azkarCountWatch = azkarCountWatch;
   MIH.views.azkar = function () {
     var q = MIH.state._aq || '';
     var day = MIH.dayKey();
@@ -2334,7 +2307,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('azkar')) + '</h1>' +
-      '<p class="sub">' + esc(MIH.isAr() ? 'من حصن المسلم' : 'From Hisn al-Muslim') + ' · <span id="az-count">' + azkarItemCount() + '</span></p></div>' +
+      '<p class="sub">' + esc(MIH.isAr() ? 'من حصن المسلم' : 'From Hisn al-Muslim') + ' · ' + MIH.azkar.length + '</p></div>' +
       '<span class="badge badge-green">' + esc(t('offlineReady')) + '</span></div>' +
       (function () {
         /* his 23/12: one bar for the whole day's adhkar, so he can see how much is left
@@ -6224,8 +6197,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     idx = { ay: ay, az: az, had: had, names: names, pages: pages };
   }
   MIH.mxSearch = function (raw) {
-    if (idx && ((!idx.az.length && window.MIH_AZKAR && window.MIH_AZKAR.length) ||
-                (!idx.had.length && (window.MIH_HADITH || {}).nawawi))) idx = null;
     if (!idx) { buildIndex(); if (!idx) return null; }
     var q = MIH.norm(String(raw || '')).toLowerCase().trim();
     if (!q) return null;
@@ -6262,33 +6233,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     r.unshift(q); r = r.slice(0, 5);
     try { window.localStorage.setItem(MX_RECENT, JSON.stringify(r)); } catch (e) { }
   }
-  /* what the search actually has to search, so the empty screen is not a blank promise */
-  function mxIndexLine() {
-    if (!idx) return '';
-    if (!idx.az.length || !idx.had.length) return '<p class="sub" id="mx-idx-line" style="margin-top:6px;opacity:.75;font-size:12.5px">' + esc(MIH.isAr() ? 'الفهرس بيتجهّز…' : 'Preparing the index…') + '</p>';
-    var n = function (x) { return (x && x.length) ? String(x.length) : '0'; };
-    var ar = MIH.isAr();
-    var line = ar
-      ? 'الفهرس: ' + n(idx.ay) + ' آية · ' + n(idx.az) + ' ذكر · ' + n(idx.had) + ' حديث · ' + n(idx.names) + ' اسما · ' + n(idx.pages) + ' صفحة'
-      : 'Index: ' + n(idx.ay) + ' ayahs · ' + n(idx.az) + ' azkar · ' + n(idx.had) + ' hadith · ' + n(idx.names) + ' names · ' + n(idx.pages) + ' pages';
-    return '<p class="sub" id="mx-idx-line" style="margin-top:6px;opacity:.75;font-size:12.5px">' + esc(line) + '</p>';
-  }
   function mxChips() {
     var r = mxRecent();
     if (!r.length) return '';
     return '<div id="mx-recent" style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px">' +
-      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost mx-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
-      '<button type="button" class="btn btn-sm btn-ghost mx-clear" style="opacity:.75">' + esc(MIH.isAr() ? 'امسح آخر البحث' : 'Clear recent') + '</button></div>';
+      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost mx-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
   }
   document.addEventListener('click', function (e) {
-    var clr = e.target && e.target.closest ? e.target.closest('.mx-clear') : null;
-    if (clr) {
-      e.preventDefault();
-      try { window.localStorage.removeItem(MX_RECENT); } catch (e2) { }
-      var box0 = document.getElementById('mx-sres');
-      if (box0) box0.innerHTML = searchResults('');
-      return;
-    }
     var c = e.target && e.target.closest ? e.target.closest('.mx-chip') : null;
     if (!c) return;
     var inp = document.getElementById('mx-q');
@@ -6304,7 +6255,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var I; try { I = MIH.intent ? MIH.intent(raw) : { items: [], notes: [], clean: '' }; } catch (e) { I = { items: [], notes: [], clean: '' }; }
     if (!I || !I.items) I = { items: [], notes: [], clean: '' };
     var r = MIH.mxSearch(raw);
-    if (!r) return mxChips() + '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>' + mxIndexLine();
+    if (!r) return mxChips() + '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>';
     var html = MIH.intentHtml ? MIH.intentHtml(I) : '';
     var gotVerse = I.items.some(function (x) { return x.k === 'verse'; });
     if (!I.items.length && I.clean && I.clean !== MIH.norm(String(raw || '')).toLowerCase().trim()) {
@@ -6324,9 +6275,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   MIH.mxSearchResults = searchResults;
 
-  /* the last search survives closing the app: coming back to #/search shows the word and
-     its results instead of an empty field */
-  var lastQuery = (function () { try { return window.localStorage.getItem('mihrabi.search.last') || ''; } catch (e) { return ''; } })();
+  var lastQuery = '';
   MIH.views.mxSearch = function () {
     return '<div class="view">' + head(tx('mxSearch'), tx('mxSearchSub')) +
       '<input id="mx-q" type="search" autocomplete="off" value="' + esc(lastQuery) + '" placeholder="' + esc(tx('mxSearchPh')) + '" ' +
@@ -6508,7 +6457,6 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     tmr = setTimeout(function () {
       var box = document.getElementById('mx-sres');
       if (String(lastQuery || '').trim().length >= 2) mxRemember(lastQuery);
-      try { window.localStorage.setItem('mihrabi.search.last', String(lastQuery || '')); } catch (e) { }
       if (box) box.innerHTML = searchResults(lastQuery);
     }, 140);
   });
@@ -17288,7 +17236,6 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       document.body.classList.toggle('mp-on', mp);
       document.body.style.background = mp ? MIH.mushafPaper().bg : '';
     })();
-    try { if (document.getElementById('az-count') && MIH.azkarCountWatch) MIH.azkarCountWatch(); } catch (eAC) { }
     try {
       MIH._scrollKey = window.location.hash || '#/home';
       var _wantY = MIH._scrollAt && MIH._scrollAt[MIH._scrollKey];

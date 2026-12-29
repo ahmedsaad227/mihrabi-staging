@@ -846,9 +846,7 @@
       /* Use only the number's interior, never the ayah bands as input targets. */
       for (var i=0;i<rows.length;i++) {
         var r=rows[i]; if (r.x==null) continue;
-        /* a finger, not a stylus: the number is a ~7 px dot on a phone, so the target is
-           widened to a finger's width while still sitting on the printed rosette */
-        var dx=(r.x-ix)/18, dy=(r.y-iy)/22, d=dx*dx+dy*dy;
+        var dx=(r.x-ix)/11, dy=(r.y-iy)/13, d=dx*dx+dy*dy;
         if (d<best) { best=d; hit=r; }
       }
       return hit ? {r:hit,near:true} : null;
@@ -1667,11 +1665,7 @@
           }
           stage.__lastTap = nowT;
         }
-        /* only a run that is actually going takes the tap as a pause. This used to check
-           "auto" (the feature being switched on at any time), so once auto-browse had been
-           used even once, every tap on an ayah toggled the run and the ayah menu never
-           opened again. */
-        if (st().autoRun) { autoToggleRun(); return; }
+        if (st().auto) { autoToggleRun(); return; }
         /* the ☰ has to win even when the paper is painted over its box: a tap inside the
            menu button's own box opens the mushaf menu and is never read as an ayah tap */
         var mbs = document.querySelectorAll('#mvi [data-mvi="menu"]');
@@ -1857,12 +1851,7 @@
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
     function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
-    function autoPlay() {
-      var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard();
-      /* one driver at a time: the app's own run would scroll the plate under this one */
-      try { if (MIH._abOn && MIH.abStop) MIH.abStop(); } catch (e) { }
-      keepAwake(true); autoArm(); autoUI();
-    }
+    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();
