@@ -322,7 +322,6 @@
         '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
         /* في العرض الأفقي الصفحة بتتوسّط، فالفراغ على الجنبين ياخد لون محيط الصفحة
            نفسه بدل ما يبان مستطيل أبيض بلون تالت */
-        '#mvi-stage,#mvi .mvi-cell,#mvi .mvi-fit{background:transparent!important}' +
         '</style>' +
         '</div>';
     };
