@@ -1,4 +1,4 @@
-window.MIH_BUILD='7a0e3c58';
+window.MIH_BUILD='2d19b7e4';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -5234,7 +5234,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +
-        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div></div>' +
+        '<div class="rowflex" style="justify-content:space-between"><span>' + esc(t('versionLbl')) + '</span><b class="num">' + esc(MIH.VERSION || '') + '</b></div>' +
+        '<div class="rowflex" style="justify-content:space-between;margin-top:6px;opacity:.85"><span>' + esc(MIH.isAr() ? 'بناء الموقع' : 'Site build') + '</span><b class="num" id="mih-build-line" dir="ltr" style="font-size:12px">' + esc(String(window.MIH_BUILD || '—')) + ' · ' + esc(new Date().toLocaleDateString(MIH.isAr() ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</b></div></div>' +
       '<div class="footer-note">' + esc(MIH.isAr() ? 'روابط المصادر تفتح الصفحة الأصلية على ويكيميديا كومنز أو AlQuran Cloud.' : 'Source links open the original page on Wikimedia Commons or AlQuran Cloud.') + '</div>' +
       '</div>';
   };
