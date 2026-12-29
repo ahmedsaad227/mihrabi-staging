@@ -25,7 +25,10 @@ function startDhikr({ el }) {
       .dk button,.dk select{font:inherit;color:inherit;background:#2d5878;border:1px solid #ffffff33;border-radius:14px;padding:10px 14px}
       .dk .dk-power{width:100%;font-size:22px;padding:18px}
       .dk .on{border-color:#d9b45b;background:#d9b45b33}
-      .dk-line{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px}
+      .dk-line{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px;flex-wrap:wrap}
+      .dk-line select{max-width:100%;min-width:0;flex:1 1 140px}
+      .dk-line input[type=checkbox]{width:22px;height:22px}
+      .dk h3{margin:14px 0 8px}
       .dk-item{display:flex;gap:8px;margin-bottom:8px}
       .dk-item button:first-child{flex:1;text-align:right}
     </style>
