@@ -1,4 +1,4 @@
-window.MIH_BUILD='a9d1c6f3';
+window.MIH_BUILD='c5f2b8d0';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -10954,7 +10954,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<button data-action="ayp-toggle" id="ayp-toggle" aria-label="' + (paused ? (ar ? 'تشغيل' : 'Play') : (ar ? 'إيقاف مؤقت' : 'Pause')) + '">' + (paused ? '▶' : '❚❚') + '</button>' +
       '<button data-action="ayp-stop" aria-label="' + (ar ? 'إيقاف' : 'Stop') + '">⏹</button>' +
       '<button data-action="ayp-next" aria-label="' + (ar ? 'الآية التالية' : 'Next ayah') + '"' + (cur.a >= tot ? ' disabled' : '') + '>⏭</button></span></div>' +
-      '<div class="ayp-range">' + MIH.esc(ar ? 'المقطع: من الآية ' : 'Range: ayah ') + MIH.arNum(opt.from) + MIH.esc(ar ? ' إلى ' : ' to ') + MIH.arNum(opt.end || tot) + MIH.esc(ar ? ' (داخل السورة)' : ' (inside this surah)') +
+      /* the range reads low to high whatever order the two ends were set in: a player that
+         says «من الآية ٩٤ إلى ٨٦» looks broken even when the audio is fine */
+      '<div class="ayp-range">' + MIH.esc(ar ? 'المقطع: من الآية ' : 'Range: ayah ') + MIH.arNum(Math.min(opt.from, opt.end || tot)) + MIH.esc(ar ? ' إلى ' : ' to ') + MIH.arNum(Math.max(opt.from, opt.end || tot)) + MIH.esc(ar ? ' (داخل السورة)' : ' (inside this surah)') +
         (opt.rr === 1 ? '' : MIH.esc(ar ? ' · المقطع ' : ' · range ') + (opt.rr === 0 ? '∞' : '×' + MIH.arNum(opt.rr)) + (opt.rr ? ' (' + MIH.arNum(Math.min(opt.rdone + 1, opt.rr)) + '/' + MIH.arNum(opt.rr) + ')' : '')) + '</div>' +
       '<div class="ayp-opts">' +
       '<label class="ayp-l">' + (ar ? 'من الآية' : 'From ayah') + ' <select id="ayp-from">' + fopts + '</select></label>' +
