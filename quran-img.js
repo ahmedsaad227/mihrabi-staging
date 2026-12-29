@@ -1247,7 +1247,13 @@
       root.style.setProperty('background', TINT_BG[t], 'important');
       root.style.setProperty('--mv-ink', TINT_INK[t]);
       var parts = root.querySelectorAll('.mvi-top,.mvi-bars,.mvi-dw');
-      for (var i = 0; i < parts.length; i++) parts[i].style.setProperty('background', TINT_CHROME[t], 'important');
+      /* the drawer now carries the owner's menu, which is white words on a navy surface:
+         it keeps the navy chrome in every tint, or the menu disappears into the paper */
+      for (var i = 0; i < parts.length; i++) {
+        var el = parts[i];
+        var navy = el.className && /(^|\s)mvi-dw(\s|$)/.test(el.className);
+        el.style.setProperty('background', navy ? TINT_CHROME.navy : TINT_CHROME[t], 'important');
+      }
     }
     function setTint(t) { st().tint = t; try { localStorage.setItem('mihrabi.mvi.tint', t); } catch (e) { } save(); paint(); }
 
