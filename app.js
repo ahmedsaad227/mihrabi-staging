@@ -1,4 +1,4 @@
-window.MIH_BUILD='3a7f21c5';
+window.MIH_BUILD='5d82e6a1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6223,13 +6223,39 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     return out;
   };
 
+  /* the searches he actually makes are worth keeping: five chips, newest first, local only */
+  var MX_RECENT = 'mihrabi.search.recent.v1';
+  function mxRecent() { try { var r = JSON.parse(window.localStorage.getItem(MX_RECENT) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function mxRemember(q) {
+    q = String(q || '').trim();
+    if (q.length < 2) return;
+    var r = mxRecent().filter(function (x) { return x !== q; });
+    r.unshift(q); r = r.slice(0, 5);
+    try { window.localStorage.setItem(MX_RECENT, JSON.stringify(r)); } catch (e) { }
+  }
+  function mxChips() {
+    var r = mxRecent();
+    if (!r.length) return '';
+    return '<div id="mx-recent" style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px">' +
+      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost mx-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target && e.target.closest ? e.target.closest('.mx-chip') : null;
+    if (!c) return;
+    var inp = document.getElementById('mx-q');
+    if (!inp) return;
+    e.preventDefault();
+    inp.value = c.getAttribute('data-q') || '';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }, true);
+
   function searchResults(raw) {
     /* opening #/search straight from a cold start runs before the data it reads is there,
        and the throw left the whole screen blank. A failed read is an empty result, not a crash. */
     var I; try { I = MIH.intent ? MIH.intent(raw) : { items: [], notes: [], clean: '' }; } catch (e) { I = { items: [], notes: [], clean: '' }; }
     if (!I || !I.items) I = { items: [], notes: [], clean: '' };
     var r = MIH.mxSearch(raw);
-    if (!r) return '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>';
+    if (!r) return mxChips() + '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>';
     var html = MIH.intentHtml ? MIH.intentHtml(I) : '';
     var gotVerse = I.items.some(function (x) { return x.k === 'verse'; });
     if (!I.items.length && I.clean && I.clean !== MIH.norm(String(raw || '')).toLowerCase().trim()) {
@@ -6430,6 +6456,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     clearTimeout(tmr);
     tmr = setTimeout(function () {
       var box = document.getElementById('mx-sres');
+      if (String(lastQuery || '').trim().length >= 2) mxRemember(lastQuery);
       if (box) box.innerHTML = searchResults(lastQuery);
     }, 140);
   });
