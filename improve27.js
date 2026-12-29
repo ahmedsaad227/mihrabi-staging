@@ -813,7 +813,9 @@
         toast(m[id] ? ('حفظت علامة على ' + h.s + ':' + h.a) : ('أزيلت العلامة من ' + h.s + ':' + h.a));
         return;
       }
-      sheet(h);
+      /* his call: no big navy sheet. The reader's small popup next to the line. */
+      if (window.MIH && MIH.mviOpenCard) MIH.mviOpenCard(h.s, h.a, h.p);
+      else sheet(h);
     })();
   }, true);
   window.addEventListener('hashchange', function () { setTimeout(tick, 400); setTimeout(tick, 1100); });

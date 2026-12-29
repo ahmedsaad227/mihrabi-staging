@@ -1048,6 +1048,7 @@
     }
     /* the ayah menu is the app's own card, the one the mushaf had before the paper pages:
        same rows, same order, same wording. Nothing new is designed here. */
+    /* the app's tap handler (improve27) used to open its own big sheet; it now calls this */
     function openCard(s, a, p) {
       /* his call: the big navy sheet is gone. The ayah opens the reader's own small popup
          next to the line - listen, tafsir, word meanings, share, mark - one tap away. */
@@ -1055,6 +1056,7 @@
       CARD = { s: s, a: a, p: p || page() };
       paintMenu();
     }
+    MIH.mviOpenCard = function (s, a, p) { openCard(s, a, p); };
     function clearSelection() { var ring = q('mvi-ayah-ring'); if (ring) ring.remove(); var bands=document.querySelectorAll('#mvi .mvi-ayah-band'); for(var i=0;i<bands.length;i++) bands[i].remove(); }
     function closeCard() {
       CARD = null;
