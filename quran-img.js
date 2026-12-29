@@ -730,6 +730,7 @@
         return;
       }
       var layer2 = q('mvi-mk'), stage2 = q('mvi-fit'), img = visiblePlate();
+      numberHits(page(), img);
       if (!layer2 || !stage2 || !img) return;
       if (turning || !img.naturalWidth) { layer2.style.visibility = 'hidden'; return; }
       layer2.style.visibility = '';
@@ -766,6 +767,36 @@
       layer.style.width = (ir.width * sx) + 'px'; layer.style.height = (ir.height * sy) + 'px';
       return true;
     }
+    /* The printed number is a real element: a transparent button centred on the rosette,
+       placed from the drawn page's own rectangle so no transformed parent can move it.
+       It is on <body>, above the page, and it swallows the tap before the page sees it. */
+    var NUMHIT = 34;   /* px of target on screen, about 56 natural px */
+    function numberHits(p, img) {
+      var host = document.getElementById('mvi-numlayer');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'mvi-numlayer';
+        host.style.cssText = 'position:fixed;inset:0;z-index:25;pointer-events:none';
+        document.body.appendChild(host);
+      }
+      if (!img || !img.naturalWidth) { host.innerHTML = ''; host.__h = ''; return; }
+      var ir = img.getBoundingClientRect();
+      if (!ir.width) { host.innerHTML = ''; host.__h = ''; return; }
+      var n = { w: img.naturalWidth, h: img.naturalHeight };
+      var z = 1; try { var de = document.documentElement; z = (de.getBoundingClientRect().width / de.offsetWidth) || 1; } catch (e) { }
+      var rows = pageAyahs(p), html = '', S = NUMHIT / z;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i]; if (r.x == null) continue;
+        var x = ir.left + (r.x / n.w) * ir.width;
+        var y = ir.top + (r.y / n.h) * ir.height;
+        if (x < -40 || y < -40 || x > (window.innerWidth + 40) || y > (window.innerHeight + 40)) continue;
+        html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
+          esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
+          'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + S.toFixed(1) + 'px;height:' + S.toFixed(1) + 'px"></button>';
+      }
+      if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
+    }
+    MIH.mviNumberHits = numberHits;
     function dots(layer, p, img) {
       /* the ayah whose menu is open keeps a soft highlight behind its words */
       var selBands = function (n) {
@@ -799,15 +830,6 @@
       /* the printed number gets a real element of its own: 28x28 natural px of transparent
          target centred on the rosette, so a finger tap lands on the number and not on the
          words beside it. The number itself is painted on the page image, untouched. */
-      var rowsAll = pageAyahs(p);
-      for (var ri = 0; ri < rowsAll.length; ri++) {
-        var rw = rowsAll[ri];
-        if (rw.x == null) continue;
-        html += '<button type="button" class="mvi-numhit" data-ayah="' + rw.s + ':' + rw.a + '" aria-label="' +
-          esc(T('رقم الآية ', 'Ayah number ') + ar(rw.a)) + '" style="left:' + (rw.x / n.w * 100).toFixed(3) +
-          '%;top:' + (rw.y / n.h * 100).toFixed(3) + '%;width:' + (28 / n.w * 100).toFixed(3) +
-          '%;height:' + (28 / n.h * 100).toFixed(3) + '%"></button>';
-      }
       if (layer.__h !== html) { layer.innerHTML = html; layer.__h = html; }
     }
 

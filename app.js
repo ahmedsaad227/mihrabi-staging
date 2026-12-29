@@ -1,4 +1,4 @@
-window.MIH_BUILD='c4a1f70e';
+window.MIH_BUILD='2c8f4a61';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -17236,6 +17236,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       document.body.classList.toggle('mp-on', mp);
       document.body.style.background = mp ? MIH.mushafPaper().bg : '';
     })();
+    /* the ayah-number targets belong to the mushaf page: never leave them over another screen */
+    try { var _nl = document.getElementById('mvi-numlayer'); if (_nl && !document.getElementById('mvi')) _nl.remove(); } catch (eNL) { }
     try {
       MIH._scrollKey = window.location.hash || '#/home';
       var _wantY = MIH._scrollAt && MIH._scrollAt[MIH._scrollKey];
