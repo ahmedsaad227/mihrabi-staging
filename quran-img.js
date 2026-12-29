@@ -846,7 +846,7 @@
       /* Use only the number's interior, never the ayah bands as input targets. */
       for (var i=0;i<rows.length;i++) {
         var r=rows[i]; if (r.x==null) continue;
-        var dx=(r.x-ix)/11, dy=(r.y-iy)/13, d=dx*dx+dy*dy;
+        var dx=(r.x-ix)/18, dy=(r.y-iy)/22, d=dx*dx+dy*dy;
         if (d<best) { best=d; hit=r; }
       }
       return hit ? {r:hit,near:true} : null;
@@ -1665,7 +1665,9 @@
           }
           stage.__lastTap = nowT;
         }
-        if (st().auto) { autoToggleRun(); return; }
+        /* only a run that is actually going takes the tap as a pause: checking the switch
+           meant that once auto-browse had been used, no tap could open the ayah menu again */
+        if (st().autoRun) { autoToggleRun(); return; }
         /* the ☰ has to win even when the paper is painted over its box: a tap inside the
            menu button's own box opens the mushaf menu and is never read as an ayah tap */
         var mbs = document.querySelectorAll('#mvi [data-mvi="menu"]');
@@ -1851,7 +1853,11 @@
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
     function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
-    function autoPlay() { var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard(); keepAwake(true); autoArm(); autoUI(); }
+    function autoPlay() {
+      var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard();
+      try { if (MIH._abOn && MIH.abStop) MIH.abStop(); } catch (e) { }
+      keepAwake(true); autoArm(); autoUI();
+    }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     function autoSet(on) {
       var v = st();

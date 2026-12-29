@@ -1,4 +1,4 @@
-window.MIH_BUILD='2f9a4c07';
+window.MIH_BUILD='c4a1f70e';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
