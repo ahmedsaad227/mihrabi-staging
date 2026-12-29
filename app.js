@@ -1,4 +1,4 @@
-window.MIH_BUILD='e6b92d4f';
+window.MIH_BUILD='a3d57f26';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -511,7 +511,15 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
      is here from the first byte, the text arrives a moment later and every reader waits for it */
   MIH.quranTextReady = function () { return !!(QURAN && QURAN.a && QURAN.a.length); };
   MIH.onQuranText = [];
-  MIH.azkar = AZKAR;
+  /* data/azkar.js is loaded after app.js: a captured array stayed empty forever, so the azkar
+     screen printed "Hisn al-Muslim · 0" and the search index had no azkar in it. Read the
+     live global instead. */
+  try {
+    Object.defineProperty(MIH, 'azkar', {
+      configurable: true,
+      get: function () { return (window.MIH_AZKAR && window.MIH_AZKAR.length) ? window.MIH_AZKAR : AZKAR; }
+    });
+  } catch (e) { MIH.azkar = AZKAR; }
 
   var CITIES = [
     ['القاهرة', 'Cairo', 30.0444, 31.2357, 'Africa/Cairo'],
@@ -6197,6 +6205,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     idx = { ay: ay, az: az, had: had, names: names, pages: pages };
   }
   MIH.mxSearch = function (raw) {
+    if (idx && ((!idx.az.length && window.MIH_AZKAR && window.MIH_AZKAR.length) ||
+                (!idx.had.length && (window.MIH_HADITH || {}).nawawi))) idx = null;
     if (!idx) { buildIndex(); if (!idx) return null; }
     var q = MIH.norm(String(raw || '')).toLowerCase().trim();
     if (!q) return null;
@@ -6236,6 +6246,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* what the search actually has to search, so the empty screen is not a blank promise */
   function mxIndexLine() {
     if (!idx) return '';
+    if (!idx.az.length || !idx.had.length) return '<p class="sub" id="mx-idx-line" style="margin-top:6px;opacity:.75;font-size:12.5px">' + esc(MIH.isAr() ? 'الفهرس بيتجهّز…' : 'Preparing the index…') + '</p>';
     var n = function (x) { return (x && x.length) ? String(x.length) : '0'; };
     var ar = MIH.isAr();
     var line = ar
