@@ -1,4 +1,4 @@
-window.MIH_BUILD='a3d57f26';
+window.MIH_BUILD='8b52c074';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -2274,6 +2274,25 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }, { passive: true });
   /* ================= /mih-adhkar-mut ================= */
 
+  /* the number he sees is the number of adhkar, not the number of chapters, and the azkar
+     file arrives after the screen: a zero printed before it lands looks like a broken app */
+  function azkarItemCount() {
+    var a = (window.MIH_AZKAR && window.MIH_AZKAR.length) ? window.MIH_AZKAR : (MIH.azkar || []);
+    var n = 0;
+    (a || []).forEach(function (c) { if (c && c.i) n += c.i.length; });
+    return n || (a || []).length || 0;
+  }
+  MIH.azkarItemCount = azkarItemCount;
+  function azkarCountWatch() {
+    var tries = 0;
+    var t = setInterval(function () {
+      var el = document.getElementById('az-count');
+      if (!el || ++tries > 60) { clearInterval(t); return; }
+      var n = azkarItemCount();
+      if (n && String(n) !== el.textContent) { el.textContent = String(n); clearInterval(t); }
+    }, 250);
+  }
+  MIH.azkarCountWatch = azkarCountWatch;
   MIH.views.azkar = function () {
     var q = MIH.state._aq || '';
     var day = MIH.dayKey();
@@ -2315,7 +2334,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('azkar')) + '</h1>' +
-      '<p class="sub">' + esc(MIH.isAr() ? 'من حصن المسلم' : 'From Hisn al-Muslim') + ' · ' + MIH.azkar.length + '</p></div>' +
+      '<p class="sub">' + esc(MIH.isAr() ? 'من حصن المسلم' : 'From Hisn al-Muslim') + ' · <span id="az-count">' + azkarItemCount() + '</span></p></div>' +
       '<span class="badge badge-green">' + esc(t('offlineReady')) + '</span></div>' +
       (function () {
         /* his 23/12: one bar for the whole day's adhkar, so he can see how much is left
@@ -17269,6 +17288,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       document.body.classList.toggle('mp-on', mp);
       document.body.style.background = mp ? MIH.mushafPaper().bg : '';
     })();
+    try { if (document.getElementById('az-count') && MIH.azkarCountWatch) MIH.azkarCountWatch(); } catch (eAC) { }
     try {
       MIH._scrollKey = window.location.hash || '#/home';
       var _wantY = MIH._scrollAt && MIH._scrollAt[MIH._scrollKey];
