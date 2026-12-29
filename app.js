@@ -1,4 +1,4 @@
-window.MIH_BUILD='b7e3c1a9';
+window.MIH_BUILD='e4c9b720';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -2267,6 +2267,22 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* ================= /mih-adhkar-mut ================= */
 
   MIH.views.azkar = function () {
+    /* the list itself lives in data/azkar.js, which only the search index used to pull in:
+       without it the header read «· 0» and no category card rendered at all. Load it here
+       and re-render the moment it lands. */
+    if (!(MIH.azkar && MIH.azkar.length) && !MIH.__azkarLoading) {
+      MIH.__azkarLoading = 1;
+      var azs = document.createElement('script');
+      azs.src = 'data/azkar.js'; azs.async = true;
+      azs.onload = function () {
+        MIH.__azkarLoading = 0;
+        MIH.azkar = window.MIH_AZKAR || [];
+        MIH.azkarSrc = window.MIH_AZKAR_SRC || MIH.azkarSrc || {};
+        try { if (MIH.render) MIH.render(); } catch (e) { }
+      };
+      azs.onerror = function () { MIH.__azkarLoading = 0; };
+      document.head.appendChild(azs);
+    }
     var q = MIH.state._aq || '';
     var day = MIH.dayKey();
     if (MIH.state.azkarDay !== day) { MIH.state.azkarDay = day; MIH.state.azkarCounts = {}; MIH.save(); }
@@ -17526,9 +17542,19 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     var r = recentList();
     if (!r.length) return '';
     return '<div id="gs-recent" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px">' +
-      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost gs-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost gs-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
+      '<button type="button" class="btn btn-sm btn-ghost gs-recent-clear" aria-label="امسح آخر البحث">' +
+      esc(MIH.isAr() ? 'امسح' : 'Clear') + '</button></div>';
   }
   document.addEventListener('click', function (e) {
+    var cl = e.target && e.target.closest ? e.target.closest('.gs-recent-clear') : null;
+    if (cl) {
+      e.preventDefault();
+      try { window.localStorage.removeItem(RECENT_KEY); } catch (err) { }
+      var box = document.getElementById('gs-recent');
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      return;
+    }
     var c = e.target && e.target.closest ? e.target.closest('.gs-chip') : null;
     if (!c) return;
     var inp = document.getElementById('gs-q');
