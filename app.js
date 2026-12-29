@@ -1,4 +1,4 @@
-window.MIH_BUILD='c1f83a52';
+window.MIH_BUILD='e6b92d4f';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6233,6 +6233,16 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     r.unshift(q); r = r.slice(0, 5);
     try { window.localStorage.setItem(MX_RECENT, JSON.stringify(r)); } catch (e) { }
   }
+  /* what the search actually has to search, so the empty screen is not a blank promise */
+  function mxIndexLine() {
+    if (!idx) return '';
+    var n = function (x) { return (x && x.length) ? String(x.length) : '0'; };
+    var ar = MIH.isAr();
+    var line = ar
+      ? 'الفهرس: ' + n(idx.ay) + ' آية · ' + n(idx.az) + ' ذكر · ' + n(idx.had) + ' حديث · ' + n(idx.names) + ' اسما · ' + n(idx.pages) + ' صفحة'
+      : 'Index: ' + n(idx.ay) + ' ayahs · ' + n(idx.az) + ' azkar · ' + n(idx.had) + ' hadith · ' + n(idx.names) + ' names · ' + n(idx.pages) + ' pages';
+    return '<p class="sub" id="mx-idx-line" style="margin-top:6px;opacity:.75;font-size:12.5px">' + esc(line) + '</p>';
+  }
   function mxChips() {
     var r = mxRecent();
     if (!r.length) return '';
@@ -6264,7 +6274,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var I; try { I = MIH.intent ? MIH.intent(raw) : { items: [], notes: [], clean: '' }; } catch (e) { I = { items: [], notes: [], clean: '' }; }
     if (!I || !I.items) I = { items: [], notes: [], clean: '' };
     var r = MIH.mxSearch(raw);
-    if (!r) return mxChips() + '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>';
+    if (!r) return mxChips() + '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>' + mxIndexLine();
     var html = MIH.intentHtml ? MIH.intentHtml(I) : '';
     var gotVerse = I.items.some(function (x) { return x.k === 'verse'; });
     if (!I.items.length && I.clean && I.clean !== MIH.norm(String(raw || '')).toLowerCase().trim()) {
