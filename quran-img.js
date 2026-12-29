@@ -1781,7 +1781,22 @@
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      if (!root.__mviRz) { root.__mviRz = 1; window.addEventListener('resize', function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } }); }
+      /* a turn of the phone changes the drawn size of the page; the marks layer is measured
+         from that size, so it is repainted now and again after the layout settles, or the wash
+         and the bookmark rings stay where they were and land outside the page */
+      if (!root.__mviRz) {
+        root.__mviRz = 1;
+        var relayout = function () { try { applyZoom(); paintMarks(); autoUI(); } catch (e) { } };
+        window.addEventListener('resize', function () {
+          relayout();
+          clearTimeout(root.__mviRzT);
+          root.__mviRzT = setTimeout(relayout, 260);
+          root.__mviRzT2 = setTimeout(relayout, 700);
+        });
+        if (window.screen && screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener('change', function () { setTimeout(relayout, 120); setTimeout(relayout, 500); });
+        }
+      }
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();
