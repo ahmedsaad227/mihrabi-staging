@@ -25737,6 +25737,30 @@ window.MP_NOFIT = 1;
   }
   register();
 
+  /* the assistant row was a dead end: the page only ever said "not available". Until the
+     widget actually loads, the row is not offered - a menu item that opens nothing is worse
+     than no menu item. */
+  (function () {
+    function hideDead() {
+      try {
+        if (window.OPENMINDAssistant) return;
+        var ls = document.querySelectorAll('[data-to="#/assistant"],a[href="#/assistant"]');
+        for (var i = 0; i < ls.length; i++) {
+          var el = ls[i];
+          if (el.closest && el.closest('#mvi')) continue;
+          el.style.display = 'none';
+          el.setAttribute('aria-hidden', 'true');
+        }
+      } catch (e) { }
+    }
+    var wrap = function () {
+      var r = MIH.render;
+      MIH.render = function () { var out = r.apply(this, arguments); hideDead(); return out; };
+    };
+    if (MIH.render) wrap(); else setTimeout(function () { if (MIH.render) wrap(); }, 800);
+    document.addEventListener('click', function () { setTimeout(hideDead, 120); }, true);
+  })();
+
   MIH.assistantMount = function () {
     var host = document.getElementById('openmind-assistant');
     if (!host || mounted) return;
