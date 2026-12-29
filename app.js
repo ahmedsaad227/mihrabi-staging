@@ -1,4 +1,4 @@
-window.MIH_BUILD='a2d9e64b';
+window.MIH_BUILD='d4c81f6a';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -5227,6 +5227,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<p class="footer-note" id="mih-tafsir-credit" lang="ar" dir="rtl">' + esc("التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1") + '</p>' +
       '<p class="footer-note" id="mih-maani-credit" lang="ar" dir="rtl">' + esc("معاني الكلمات — من كتاب السراج في بيان غريب القرآن، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0") + '</p>' +
       '<p class="footer-note" id="mih-maani-credit2" lang="ar" dir="rtl">' + esc("المختصر في تفسير القرآن الكريم — مركز تفسير للدراسات القرآنية، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.0") + '</p>' +
+      '<p class="footer-note" id="mih-dhikr-credit" lang="ar" dir="rtl">' + esc('تلاوة الأذكار: محمد جمعة، OpenDua، رخصة ') + '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>' +
       '<div class="section-head"><h2 class="h2">' + esc(MIH.isAr() ? 'الصوتيات' : 'Audio') + '</h2></div>' +
       '<div class="card" style="padding:6px 16px">' + audioRows + '</div>' +
       '<div class="card" style="padding:10px 14px;margin-top:12px" id="credits-version">' +
