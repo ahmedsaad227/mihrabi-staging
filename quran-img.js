@@ -320,6 +320,9 @@
         /* خط التقدم الذهبي ٣px فوق */
         '#mvi .mvi-aprog{position:absolute!important;top:0!important;bottom:auto!important;left:0!important;width:100%!important;height:3px!important;background:rgba(255,255,255,.14);z-index:6;pointer-events:none;border-radius:0}' +
         '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
+        /* في العرض الأفقي الصفحة بتتوسّط، فالفراغ على الجنبين ياخد لون محيط الصفحة
+           نفسه بدل ما يبان مستطيل أبيض بلون تالت */
+        '#mvi .mvi-stage{background:transparent!important}' +
         '</style>' +
         '</div>';
     };
