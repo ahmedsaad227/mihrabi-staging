@@ -795,6 +795,7 @@
         document.body.appendChild(host);
       }
       if (!img || !img.naturalWidth) { host.innerHTML = ''; host.__h = ''; return; }
+      watchPlate(img);
       var ir = img.getBoundingClientRect();
       if (!ir.width) { host.innerHTML = ''; host.__h = ''; return; }
       var n = { w: img.naturalWidth, h: img.naturalHeight };
@@ -842,6 +843,18 @@
       });
     }
     MIH.mviScheduleNumberHits = scheduleNumberHits;
+    /* anything that changes the plate's size (a toast, a band, the bars, a rotation) moves the
+       numbers with it, so watch the image itself instead of guessing when it settled */
+    var nhRO = null, nhImg = null;
+    function watchPlate(img) {
+      if (!window.ResizeObserver || nhImg === img) return;
+      try {
+        if (nhRO) nhRO.disconnect();
+        nhRO = new ResizeObserver(function () { scheduleNumberHits(); });
+        nhRO.observe(img);
+        nhImg = img;
+      } catch (e) { }
+    }
     try {
       window.addEventListener('resize', scheduleNumberHits);
       window.addEventListener('orientationchange', scheduleNumberHits);
@@ -993,6 +1006,7 @@
         localStorage.setItem('mihrabi.ayah.marks.v1', JSON.stringify(mk));
       } catch (e1) { }
       save(); paint(); if (CARD) paintMenu();
+      try { setTimeout(scheduleNumberHits, 60); setTimeout(scheduleNumberHits, 420); } catch (e2) { }
     }
     function setLastRead(s, a) { S.lastRead = { s: s, a: a, at: Date.now() }; save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint(); }
     function shareAyah(s, a) {
