@@ -17088,6 +17088,9 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     else if (parts[0] === 'sadaqah') { view = 'sadaqah'; html = MIH.views.sadaqah(); }
     else if (parts[0] === 'weekly') { view = 'weekly'; html = MIH.views.weekly(); }
     else if (parts[0] === 'adhkar-context') { view = 'azkar'; html = MIH.views.adhkarContext(); }
+    /* البحث الشامل: the view existed but no route reached it, so #/gsearch fell through to home
+       and the recent-search chips with them */
+    else if (parts[0] === 'gsearch') { view = 'gsearch'; html = MIH.views.gsearch(); }
     else if (parts[0] === 'videos') { view = 'videos'; html = MIH.views.videos(); }
     else if (parts[0] === 'adhkar-mut') {
       if (parts.length >= 2) { view = 'adhkarMutOne'; html = MIH.views.adhkarMutOne(parts[1]); }
