@@ -40,7 +40,7 @@ function startDhikr({ el }) {
       <label class="dk-line">كل
         <select data-k="every">${[10, 15, 30, 60, 120].map(n => `<option value="${n}">${n} دقيقة</option>`).join('')}</select></label>
       <label class="dk-line">هدوء من 10 مساءً إلى 6 صباحاً <input type="checkbox" data-k="quiet"></label>
-      <h3>الأذكار</h3>
+      <h3 data-count>الأذكار</h3>
       <div data-list></div>
     </div>`;
   const $ = q => el.querySelector(q);
@@ -92,6 +92,9 @@ function startDhikr({ el }) {
       if (i.type === 'checkbox') i.checked = s[i.dataset.k];
       else i.value = s[i.dataset.k];
     });
+    /* the count sits on the heading, so he sees how many he picked without counting rows */
+    var hd = $('[data-count]');
+    if (hd) hd.textContent = 'الأذكار · ' + s.ids.length + ' مختار';
     const box = $('[data-list]');
     box.textContent = '';
     for (const [id, text] of LIST) {
