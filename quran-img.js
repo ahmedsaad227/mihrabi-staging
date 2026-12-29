@@ -310,6 +310,16 @@
         '<aside class="mvi-dw" id="mvi-dw" hidden></aside>' +
         '<div class="mvi-card" id="mvi-card" hidden></div>' +
         '<div class="mvi-toast" id="mvi-toast" hidden></div>' +
+        '<button class="mvi-fab" id="mvi-fab" data-mvi="menu" aria-label="' + esc(T('قائمة المصحف', 'Mushaf menu')) + '">\u2630</button>' +
+        '<style>' +
+        /* الصفحة و☰ بس: مفيش شريط فوق ولا تحت، والقائمة زر عايم فوق الصفحة */
+        '#mvi.no-chrome .mvi-top{display:none!important}#mvi.no-chrome .mvi-bars{display:none!important}' +
+        '#mvi .mvi-fab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:10px;z-index:7;width:44px;height:44px;border-radius:15px;border:1px solid #d9b45b66;background:rgba(18,34,52,.86);color:#f4efe2;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.22)}' +
+        '#mvi.no-fab .mvi-fab{display:none}' +
+        /* خط التقدم الذهبي ٣px فوق */
+        '#mvi .mvi-aprog{position:absolute!important;top:0!important;bottom:auto!important;left:0!important;width:100%!important;height:3px!important;background:rgba(255,255,255,.14);z-index:6;pointer-events:none;border-radius:0}' +
+        '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
+        '</style>' +
         '</div>';
     };
 
@@ -322,6 +332,7 @@
     }
     function paint() {
       if (q('mvi')) setTimeout(autoUI, 0);
+      if (q('mvi')) setTimeout(autoProg, 0);
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
@@ -1064,43 +1075,75 @@
       if (q('mvi')) q('mvi').__dw = 0;
       if (was && !fromBack) { try { if (history.state && history.state.mviDw) history.back(); } catch (e) { } }
     }
+    var MI = {
+      book: 'M3 5h6a3 3 0 013 3v12a3 3 0 00-3-2H3zM21 5h-6a3 3 0 00-3 3v12a3 3 0 013-2h6z',
+      auto: 'M12 4v14M6 12l6 6 6-6',
+      index: 'M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1',
+      search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+      listen: 'M4 15v-3a8 8 0 0116 0v3M4 15h4v5H4zM16 15h4v5h-4z',
+      hifz: 'M12 3l9 5-9 5-9-5zM6 11v5c3 3 9 3 12 0v-5',
+      night: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z',
+      marks: 'M6 3h12v18l-6-4-6 4z',
+      text: 'M4 6h16M4 12h16M4 18h10',
+      home: 'M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z',
+      more: 'M12 6h.01M12 12h.01M12 18h.01'
+    };
+    function mIcon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (MI[n] || MI.text) + '"/></svg>'; }
+    function mRow(k, label, ic, val, extra) {
+      return '<button class="mm-row" data-mvi="' + k + '"' + (extra || '') + '>' + mIcon(ic) +
+        '<span>' + esc(label) + '</span><em>' + (val == null ? '\u2039' : esc(val)) + '</em></button>';
+    }
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
-      var bmN = (S.bookmarks || []).length;
-      var autoOn = !!v.auto;
+      var autoOn = !!v.auto, reciter = recName();
+      var trName = st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali';
       d.innerHTML =
-        '<div class="mvi-dh"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
-        '<button class="mvi-cx" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
-        '<div class="mvi-mode">' +
-        '<button data-mvi="mode" data-m="flow" class="' + (v.mode === 'flow' ? 'on' : '') + '">' + esc(T('رأسي', 'Vertical')) + '</button>' +
-        '<button data-mvi="mode" data-m="page" class="' + (v.mode === 'page' ? 'on' : '') + '">' + esc(T('أفقي', 'Page')) + '</button>' +
+        '<style>' +
+        '.mm-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}' +
+        '.mm-h b{font-size:17px;color:#f4efe2}.mm-x{border:0;background:transparent;color:#e8d7a8;font-size:20px;cursor:pointer;padding:4px 8px}' +
+        '.mm-hero{display:block;width:100%;text-align:right;padding:16px;border-radius:18px;border:1px solid #d9b45b66;background:linear-gradient(135deg,#1f5a4a,#163b52);color:#f4efe2;cursor:pointer;margin-bottom:12px}' +
+        '.mm-hero small{display:block;font-size:12px;color:#e8d7a8}.mm-hero b{display:block;font-size:22px;margin:2px 0 4px}' +
+        '.mm-bar{height:5px;background:#ffffff26;border-radius:9px;margin-top:12px;overflow:hidden}.mm-bar i{display:block;height:100%;background:#d9b45b;border-radius:9px}' +
+        '.mm-q{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}' +
+        '.mm-q button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;font-size:12.5px;border-radius:16px;border:1px solid #ffffff1a;background:#ffffff0d;color:#f4efe2;cursor:pointer}' +
+        '.mm-q button[aria-pressed="true"]{border-color:#d9b45b;background:#d9b45b22}' +
+        '.mm-dw h4{color:#d9b45b;font-size:13.5px;margin:18px 6px 8px;font-weight:700}' +
+        '.mm-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:8px;text-align:right;border-radius:16px;border:1px solid #ffffff1a;background:#ffffff0d;color:#f4efe2;cursor:pointer;font:inherit}' +
+        '.mm-row span{flex:1;font-size:15px}.mm-row em{font-style:normal;font-size:12.5px;color:#cdbf9d}' +
+        '.mm-row:active,.mm-q button:active{transform:scale(.98)}' +
+        '.mm-row svg,.mm-q svg{width:22px;height:22px;fill:none;stroke:#d9b45b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}' +
+        '.mm-more{margin-top:6px}.mm-more summary{color:#d9b45b;font-size:13.5px;margin:14px 6px 8px;cursor:pointer;list-style:none}' +
+        '</style>' +
+        '<div class="mm-h"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
+        '<button class="mm-x" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
+        '<button class="mm-hero" data-mvi="d-now"><small>' + esc(T('تابع القراءة', 'Continue reading')) + '</small>' +
+        '<b>' + esc(T('سورة ', 'Surah ') + surahName(inf.s)) + '</b>' +
+        '<small>' + esc(T('صفحة ', 'Page ') + ar(p) + T(' من ', ' of ') + ar(TOTAL)) + '</small>' +
+        '<div class="mm-bar"><i style="width:' + (p / TOTAL * 100).toFixed(2) + '%"></i></div></button>' +
+        '<div class="mm-q">' +
+        '<button data-mvi="d-index">' + mIcon('index') + esc(T('الفهرس', 'Index')) + '</button>' +
+        '<button data-mvi="d-search">' + mIcon('search') + esc(T('البحث', 'Search')) + '</button>' +
+        '<button data-mvi="d-marks">' + mIcon('marks') + esc(T('العلامات', 'Marks')) + '</button>' +
+        '<button data-mvi="d-night" aria-pressed="' + (nightOn() ? 'true' : 'false') + '">' + mIcon('night') + esc(T('ليلي', 'Night')) + '</button>' +
         '</div>' +
-        '<div class="mvi-dsec">' +
-        '<button data-mvi="d-now"><span>' + esc(T('المصحف', 'Mushaf')) + '</span><i>' + esc(T('صفحة ', 'Page ') + ar(p)) + '</i></button>' +
-        '<button data-mvi="d-auto"><span>' + esc(T('التصفح التلقائي', 'Auto-browse')) + '</span><i>' + esc(autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) + '</i></button>' +
-        '<button data-mvi="d-index"><span>' + esc(T('الفهرس', 'Index')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
-        '<button data-mvi="d-search"><span>' + esc(T('البحث', 'Search')) + '</span><i>\u2039</i></button>' +
+        '<div class="mm-dw"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
+        mRow('d-hifz', T('سماع الصفحة آية آية', 'Listen page by page'), 'listen') +
+        mRow('d-hifz2', T('الحفظ والتسميع', 'Memorise and recite'), 'hifz') +
+        '<h4>' + esc(T('القراءة والفهم', 'Reading and meaning')) + '</h4>' +
+        mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-tafsir', T('التفسير', 'Tafsir'), 'book') +
+        mRow('d-audio', T('القارئ', 'Reciter'), 'listen', reciter) +
+        mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
         '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
-        '<button data-mvi="d-hifz"><span>' + esc(T('سماع الصفحة آية آية', 'Listen page by page')) + '</span><i>\u2039</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
-        '<button data-mvi="d-tafsir"><span>' + esc(T('التفسير', 'Tafsir')) + '</span><i>‹</i></button>' +
-        '<button data-mvi="d-maani"><span>' + esc(T('المعاني', 'Word meanings')) + '</span><i class="mvi-na">' + esc(T('غير متوفر', 'Not available')) + '</i></button>' +
-        '<button data-mvi="d-audio"><span>' + esc(T('الصوتيات', 'Audio')) + '</span><i>' + esc(recName()) + '</i></button>' +
-        '<button data-mvi="d-trans"><span>' + esc(T('الترجمة', 'Translation')) + '</span><i>' + esc(st().tr === 'pickthall' ? 'Pickthall' : 'Yusuf Ali') + '</i></button>' +
-        '<button data-mvi="d-night"><span>' + esc(T('الوضع الليلي', 'Night mode')) + '</span><i>' + esc(nightOn() ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
-        '<button data-mvi="d-tint"><span>' + esc(T('لون مصحفك', 'Page surround')) + '</span><i>' + esc(tintName(v.tint)) + '</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('المفضلة', 'Favourites')) + '</h4>' +
-        '<button data-mvi="d-marks"><span>' + esc(T('العلامات المرجعية', 'Bookmarks')) + '</span><i>' + esc(ar(bmN)) + '</i></button>' +
-        '<button data-mvi="d-markcolor"><span>' + esc(T('تلوين العلامات المرجعية', 'Colour the bookmarks')) + '</span><i>' + esc(v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) + '</i></button>' +
-        '</div>' +
-        '<div class="mvi-dsec"><h4>' + esc(T('بدون إنترنت', 'Offline')) + '</h4>' +
-        '<button data-mvi="d-dl"><span>' + esc(T('تنزيل الصفحات', 'Download pages')) + '</span><i>' + esc(dlSummary()) + '</i></button>' +
-        '</div>';
-      dressRows(d);
+        mRow('d-home', T('الرئيسية', 'Home'), 'home') +
+        '<details class="mm-more"><summary>' + esc(T('المزيد', 'More')) + '</summary>' +
+        mRow('d-mode-flow', T('عرض رأسي', 'Vertical view'), 'text', v.mode === 'flow' ? T('مفعّل', 'On') : '') +
+        mRow('d-tint', T('لون مصحفك', 'Page surround'), 'text', tintName(v.tint)) +
+        mRow('d-markcolor', T('تلوين العلامات', 'Colour the bookmarks'), 'marks', v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) +
+        mRow('d-maani', T('المعاني', 'Word meanings'), 'text', T('غير متوفر', 'Not available')) +
+        mRow('d-dl', T('تنزيل الصفحات', 'Download pages'), 'book', dlSummary()) +
+        '</details>';
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
@@ -1397,6 +1440,11 @@
         case 'aprev': ayahStep(-1); break;
         case 'anext': ayahStep(1); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
+        case 'd-hifz2': closeDrawer(); location.hash = '#/hifz'; break;
+        case 'd-home': closeDrawer(); location.hash = '#/home'; break;
+        case 'd-mode-flow':
+          st().mode = st().mode === 'flow' ? 'page' : 'flow';
+          save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); autoSet(true); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
@@ -1514,7 +1562,14 @@
         if (h && h.outside) { closeCard(); return; }
         /* a tap that is on no ayah is a tap on the page, not on the menu: it puts the card
            away instead of leaving it over the page or opening it on empty paper */
-        if (!h) { if (CARD) closeCard(); if (MIH.mpSel && MIH.mpSheetClose) { try { MIH.mpSheetClose(); } catch (e) { } } return; }
+        if (!h) {
+          if (CARD) closeCard();
+          if (MIH.mpSel && MIH.mpSheetClose) { try { MIH.mpSheetClose(); } catch (e) { } }
+          /* a tap on the paper, away from the printed lines, shows or hides the one control
+             the reader has: the menu button */
+          var r0 = q('mvi'); if (r0) r0.classList.toggle('no-fab');
+          return;
+        }
         /* the number is a bookmark toggle and nothing else; the menu comes from the
            ayah's words. Two targets, one thumb: the number never opens the card. */
         if (h.rosette) {
@@ -1630,7 +1685,8 @@
       var el = q('mvi-aprog'), i = el ? el.querySelector('i') : null;
       if (!el || !i) return;
       var v = st();
-      if (!v.auto || !v.autoRun) { el.hidden = true; i.style.width = '0%'; return; }
+      /* بلا تصفح تلقائي الخط بيوضح موضع القراءة؛ ومع التصفح بيمشي بوقت الصفحة */
+      if (!v.auto || !v.autoRun) { el.hidden = false; i.style.width = (page() / TOTAL * 100).toFixed(2) + '%'; return; }
       var img = q('mvi-img'), root = q('mvi');
       if (img && root && v.mode === 'page') {
         var r = img.getBoundingClientRect(), rr = root.getBoundingClientRect();
@@ -1717,6 +1773,8 @@
       loadAyat(function () { paintMarks(); });
       loadGeometry();
       loadLines();
+      /* the mushaf screen is the page and the menu button: no top bar, no bottom bar */
+      try { var r1 = q('mvi'); if (r1) r1.classList.add('no-chrome'); } catch (e) { }
     }
     window.addEventListener('popstate', function () {
       if (q('mvi') && q('mvi').__dw) closeDrawer(true);
