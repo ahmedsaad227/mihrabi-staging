@@ -706,6 +706,21 @@
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
     function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    /* marks saved from the ayah sheet live in their own map: fold them in once so the plate
+       draws the same ring for them */
+    function adoptSheetMarks() {
+      try {
+        var mk = JSON.parse(localStorage.getItem('mihrabi.ayah.marks.v1') || '{}') || {};
+        var bm = S.bookmarks || (S.bookmarks = []), added = 0;
+        Object.keys(mk).forEach(function (k) {
+          if (!mk[k]) return;
+          var pr = k.split(':'), s0 = parseInt(pr[0], 10), a0 = parseInt(pr[1], 10);
+          if (!s0 || !a0) return;
+          if (!bm.some(function (b) { return b.s === s0 && b.a === a0; })) { bm.push({ s: s0, a: a0, at: Date.now() }); added++; }
+        });
+        if (added) { try { MIH.save(); } catch (e) { } }
+      } catch (e) { }
+    }
     function marksOn(p) {
       var bm = S.bookmarks || [], out = [];
       var rows = pageAyahs(p);
@@ -730,7 +745,7 @@
         return;
       }
       var layer2 = q('mvi-mk'), stage2 = q('mvi-fit'), img = visiblePlate();
-      numberHits(page(), img);
+      scheduleNumberHits();
       if (!layer2 || !stage2 || !img) return;
       if (turning || !img.naturalWidth) { layer2.style.visibility = 'hidden'; return; }
       layer2.style.visibility = '';
@@ -789,11 +804,25 @@
         var r = rows[i]; if (r.x == null) continue;
         var x = ir.left + (r.x / n.w) * ir.width;
         var y = ir.top + (r.y / n.h) * ir.height;
-        /* keep the whole target on the screen: a number at the very edge used to sit 6 px
-           off the left edge and lose part of its box */
+        /* keep the whole target on the screen AND inside the drawn page: a number at the very
+           edge used to sit 6 px off the left edge, and a stale measure could put a whole row
+           outside the image. Anything the clamp had to move is logged for the check. */
         var half = NUMHIT / 2;
+        var x0 = x, y0 = y;
         x = Math.max(half, Math.min(x, window.innerWidth - half));
         y = Math.max(half, Math.min(y, window.innerHeight - half));
+        if (x < ir.left + half || x > ir.right - half || y < ir.top + half || y > ir.bottom - half) {
+          x = Math.max(ir.left + half, Math.min(x, ir.right - half));
+          y = Math.max(ir.top + half, Math.min(y, ir.bottom - half));
+          window.__numhitOut = (window.__numhitOut || 0) + 1;
+        }
+        if (Math.abs(x - x0) > 1 || Math.abs(y - y0) > 1) window.__numhitClamped = (window.__numhitClamped || 0) + 1;
+        var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
+        if (isMarked) {
+          var RS = 26 / z;
+          html += '<b class="mvi-numring" aria-hidden="true" style="left:' + ((x - RS / 2) / 1).toFixed(1) +
+            'px;top:' + ((y - RS / 2) / 1).toFixed(1) + 'px;width:' + RS.toFixed(1) + 'px;height:' + RS.toFixed(1) + 'px"></b>';
+        }
         html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + S.toFixed(1) + 'px;height:' + S.toFixed(1) + 'px"></button>';
@@ -801,6 +830,22 @@
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
     MIH.mviNumberHits = numberHits;
+    /* the plate can be re-measured by anything that paints after this point (a bookmark band,
+       a re-render, the image arriving), so the numbers are placed on the next frame, after
+       the page has settled, and again whenever the window or the image changes. */
+    var nhRaf = 0;
+    function scheduleNumberHits() {
+      if (nhRaf) return;
+      nhRaf = requestAnimationFrame(function () {
+        nhRaf = 0;
+        try { numberHits(page(), visiblePlate()); } catch (e) { }
+      });
+    }
+    MIH.mviScheduleNumberHits = scheduleNumberHits;
+    try {
+      window.addEventListener('resize', scheduleNumberHits);
+      window.addEventListener('orientationchange', scheduleNumberHits);
+    } catch (e) { }
     function dots(layer, p, img) {
       /* the ayah whose menu is open keeps a soft highlight behind its words */
       var selBands = function (n) {
@@ -939,6 +984,14 @@
       for (var k = 0; k < bm.length; k++) if (bm[k].s === s && bm[k].a === a) { i = k; break; }
       if (i >= 0) { bm.splice(i, 1); toast(T('أُزيلت العلامة', 'Bookmark removed')); }
       else { bm.push({ s: s, a: a, at: Date.now() }); toast(T('أُضيفت إلى المفضلة', 'Added to favourites')); }
+      /* the ayah sheet (improve27) keeps its own map in localStorage; keep both in step so a
+         mark saved from either place is the same mark and draws the same ring */
+      try {
+        var mk = {};
+        try { mk = JSON.parse(localStorage.getItem('mihrabi.ayah.marks.v1') || '{}') || {}; } catch (e0) { mk = {}; }
+        if (i >= 0) delete mk[s + ':' + a]; else mk[s + ':' + a] = 1;
+        localStorage.setItem('mihrabi.ayah.marks.v1', JSON.stringify(mk));
+      } catch (e1) { }
       save(); paint(); if (CARD) paintMenu();
     }
     function setLastRead(s, a) { S.lastRead = { s: s, a: a, at: Date.now() }; save(); toast(T('حُفظ موضع القراءة', 'Reading position saved')); paint(); }
@@ -1980,6 +2033,7 @@
       if (stage) bindTouch(stage);
       paint();
       if (st().auto && st().autoRun) autoArm();
+      adoptSheetMarks();
       loadAyat(function () { paintMarks(); });
       loadGeometry();
       loadLines();
