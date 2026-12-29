@@ -693,6 +693,14 @@
       var m = marks(), id = ay.s + ':' + ay.a;
       if (m[id]) delete m[id]; else m[id] = 1;
       saveMarks(m); appMark(ay, !!m[id]);
+      /* the ring lives in the number layer: re-place it so the mark shows at once,
+         the same way a number tap does */
+      try {
+        if (window.MIH && MIH.mviScheduleNumberHits) {
+          MIH.mviScheduleNumberHits();
+          setTimeout(function () { try { MIH.mviScheduleNumberHits(); } catch (e) { } }, 420);
+        }
+      } catch (e) { }
       toast(m[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
       closeSheet(); return;
     }
