@@ -1,4 +1,4 @@
-window.MIH_BUILD='a82d5f04';
+window.MIH_BUILD='9f24c0ab';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -17148,6 +17148,13 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
 
     currentRoute = view;
     if (view === 'home' || view === 'prayer') { try { html = MIH.homeSlim(view, html); } catch (e) { } }
+    /* Every screen keeps where it was left: the scroll is remembered against its own
+       route and put back when he comes back to it, and a screen opened for the first
+       time starts at the top. */
+    try {
+      if (!MIH._scrollAt) MIH._scrollAt = {};
+      if (MIH._scrollKey) MIH._scrollAt[MIH._scrollKey] = Math.round(window.scrollY || 0);
+    } catch (e0) { }
     app.innerHTML = topbar(view === 'home') + html;
     /* accessibility pass: every control gets a name; decorative backdrops are hidden from screen readers */
     try {
@@ -17167,7 +17174,11 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       document.body.classList.toggle('mp-on', mp);
       document.body.style.background = mp ? MIH.mushafPaper().bg : '';
     })();
-    window.scrollTo(0, 0);
+    try {
+      MIH._scrollKey = window.location.hash || '#/home';
+      var _wantY = MIH._scrollAt && MIH._scrollAt[MIH._scrollKey];
+      window.scrollTo(0, _wantY ? _wantY : 0);
+    } catch (e1) { window.scrollTo(0, 0); }
     if (MIH.focusOwnZikr) {
       MIH.focusOwnZikr = false;
       setTimeout(function () {
