@@ -127,6 +127,7 @@
     }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
     function loadGeometry() {
+      loadRosettes();
       if (GEO || geometryLoading) return;
       geometryLoading = true;
       fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
@@ -148,8 +149,37 @@
         }).catch(function () { });
       }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
     }
+    /* The printed ayah numbers, measured on these plates: one centre per printed rosette, in
+       plate pixels. A page the measurement could not be trusted on is absent from the file and
+       gets no number at all, never a guessed one. */
+    var RP = null, rpLoading = false;
+    function loadRosettes() {
+      if (RP || rpLoading) return;
+      rpLoading = true;
+      fetch('data/rosette-points-v1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.pages) return;
+        RP = j.pages; GROWS = {};
+        if (q('mvi')) paint();
+      }).catch(function () { }).then(function () { rpLoading = false; });
+    }
+    function withRosettes(p, out) {
+      var mine = RP[p];
+      if (!mine) return out.map(function (r) { return {s: r.s, a: r.a, x: null, y: null, bands: r.bands || []}; });
+      var by = {};
+      out.forEach(function (r) { by[r.s + ':' + r.a] = r; });
+      return mine.map(function (t) {
+        var o = by[t[0] + ':' + t[1]];
+        return {s: t[0], a: t[1], x: t[2], y: t[3], bands: (o && o.bands) || []};
+      });
+    }
     function pageAyahs(p) {
       if (GROWS[p]) return GROWS[p];
+      var out = pageAyahsRaw(p);
+      if (RP) out = withRosettes(p, out);
+      GROWS[p] = out;
+      return out;
+    }
+    function pageAyahsRaw(p) {
       var old = (AY && AY[p] || []).map(function (r) {
         var x = g2s(r.aya); return {g:r.aya,s:x ? x.s : 0,a:x ? x.a : 0,x:r.x + 15,y:r.y + 21,bands:[]};
       }).filter(function (r) { return r.s; });
@@ -162,7 +192,6 @@
         for (var i=0;i<old.length;i++) if (old[i].s===r[0] && old[i].a===r[1]) return old[i];
         return {s:r[0],a:r[1],x:null,y:null,bands:[]};
       });
-      if (src.p95_px != null || old.length) GROWS[p] = out;
       return out;
     }
 
@@ -829,13 +858,13 @@
            edge used to sit 6 px off the left edge, and a stale measure could put a whole row
            outside the image. Anything the clamp had to move is logged for the check. */
         var half = NUMHIT / 2;
-        var x0 = x, y0 = y;
-        x = Math.max(half, Math.min(x, window.innerWidth - half));
-        y = Math.max(half, Math.min(y, window.innerHeight - half));
-        if (x < ir.left + half || x > ir.right - half || y < ir.top + half || y > ir.bottom - half) {
-          x = Math.max(ir.left + half, Math.min(x, ir.right - half));
-          y = Math.max(ir.top + half, Math.min(y, ir.bottom - half));
-        }
+        /* the target belongs to the drawn page: it is kept inside the plate's own rectangle
+           (a number printed at the end of a line sits right against the margin), and only
+           pulled in further when the plate itself is wider than the screen. */
+        var lx = Math.max(ir.left + half, half), hx = Math.min(ir.right - half, window.innerWidth - half);
+        var ly = Math.max(ir.top + half, half), hy = Math.min(ir.bottom - half, window.innerHeight - half);
+        if (hx >= lx) x = Math.max(lx, Math.min(x, hx)); else x = Math.max(half, Math.min(x, window.innerWidth - half));
+        if (hy >= ly) y = Math.max(ly, Math.min(y, hy)); else y = Math.max(half, Math.min(y, window.innerHeight - half));
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
         if (isMarked) {
           var RS = 34 / z;
