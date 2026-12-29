@@ -269,7 +269,8 @@
 
     MIH.views.mushafImg = function () {
       var v = st();
-      return '<div id="mvi" class="mvi view" data-mode="' + esc(v.mode) + '" data-tint="' + esc(v.tint) + '">' +
+      /* الصفحة و☰ بس: الشريطين مقفولين من أول رسم، مش بعد التحميل */
+      return '<div id="mvi" class="mvi view no-chrome" data-mode="' + esc(v.mode) + '" data-tint="' + esc(v.tint) + '">' +
         '<div class="mvi-top">' +
         '<button class="mvi-ico" data-mvi="menu" aria-label="' + esc(T('قائمة المصحف', 'Mushaf menu')) + '">\u2630</button>' +
         '<div class="mvi-ttl"><b id="mvi-sura"></b><span id="mvi-sub"></span></div>' +
