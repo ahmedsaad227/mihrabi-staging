@@ -789,7 +789,11 @@
         var r = rows[i]; if (r.x == null) continue;
         var x = ir.left + (r.x / n.w) * ir.width;
         var y = ir.top + (r.y / n.h) * ir.height;
-        if (x < -40 || y < -40 || x > (window.innerWidth + 40) || y > (window.innerHeight + 40)) continue;
+        /* keep the whole target on the screen: a number at the very edge used to sit 6 px
+           off the left edge and lose part of its box */
+        var half = NUMHIT / 2;
+        x = Math.max(half, Math.min(x, window.innerWidth - half));
+        y = Math.max(half, Math.min(y, window.innerHeight - half));
         html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + S.toFixed(1) + 'px;height:' + S.toFixed(1) + 'px"></button>';
@@ -1927,18 +1931,29 @@
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
-      /* the number's own handler, in the capture phase so it runs before the page's tap */
-      document.addEventListener('click', function (e) {
+      /* The number's own handler. A tap does not always produce a click on this page (the
+         mushaf swallows some gestures), so the pointer and touch endings are handled too,
+         with one debounce so a tap never bookmarks twice. window.__numhits counts arrivals
+         so the tap path can be proved on the served build. */
+      function numHit(e) {
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
-        e.preventDefault(); e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        window.__numhits = (window.__numhits || 0) + 1;
+        var now = Date.now();
+        if (h.__last && now - h.__last < 600) return;
+        h.__last = now;
         var p2 = (h.getAttribute('data-ayah') || '').split(':');
         var s2 = parseInt(p2[0], 10), a2 = parseInt(p2[1], 10);
         if (!s2 || !a2) return;
-        toggleFav(s2, a2);
+        try { toggleFav(s2, a2); } catch (err) { window.__numhitErr = String(err); }
         h.classList.add('hit');
         setTimeout(function () { h.classList.remove('hit'); }, 340);
-      }, true);
+      }
+      document.addEventListener('click', numHit, true);
+      document.addEventListener('pointerup', numHit, true);
+      document.addEventListener('touchend', numHit, true);
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' && e.key !== 'Esc') return;
         var r2 = q('mvi');
