@@ -1,4 +1,4 @@
-window.MIH_BUILD='b61e0d93';
+window.MIH_BUILD='3a7f21c5';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -17483,8 +17483,33 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
   var lastQ = '', lastRes = null, busy = false, voiceLang = 'ar-EG';
   var LANGS = [['ar-EG', 'عربي (مصري)'], ['ar-SA', 'عربي (فصحى)'], ['en-US', 'English'], ['tr-TR', 'Türkçe'], ['ur-PK', 'اردو'], ['id-ID', 'Bahasa Indonesia'], ['ms-MY', 'Bahasa Melayu'], ['fr-FR', 'Français']];
 
+  /* the searches he actually makes are worth keeping: five chips, newest first, local only */
+  var RECENT_KEY = 'mihrabi.search.recent.v1';
+  function recentList() { try { var r = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function rememberQuery(q) {
+    q = (q || '').trim();
+    if (q.length < 2) return;
+    var r = recentList().filter(function (x) { return x !== q; });
+    r.unshift(q); r = r.slice(0, 5);
+    try { window.localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) { }
+  }
+  function recentChips() {
+    var r = recentList();
+    if (!r.length) return '';
+    return '<div id="gs-recent" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px">' +
+      r.map(function (q) { return '<button type="button" class="btn btn-sm btn-ghost gs-chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target && e.target.closest ? e.target.closest('.gs-chip') : null;
+    if (!c) return;
+    var inp = document.getElementById('gs-q');
+    if (!inp) return;
+    e.preventDefault();
+    inp.value = c.getAttribute('data-q') || '';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }, true);
   function resultsHtml(q) {
-    if (!q || !nq(q)) return '<p class="row-sub">اكتب كلمة أو جملة، أو اضغط الميكروفون وقل ما تبحث عنه. البحث يعمل بالعامية وبأي حروف ناقصة.</p>';
+    if (!q || !nq(q)) return recentChips() + '<p class="row-sub">اكتب كلمة أو جملة، أو اضغط الميكروفون وقل ما تبحث عنه. البحث يعمل بالعامية وبأي حروف ناقصة.</p>';
     if (!DOCS) return '<p class="row-sub">أجهز الفهرس من محتوى التطبيق… (مرة واحدة)</p>';
     var res = lastRes && lastQ === q ? lastRes : search(q);
     if (!res.length) return '<div class="card"><b>مفيش نتائج لهذه الكلمة.</b><p class="row-sub">جرب كلمة أقل أو حروفا من الكلمة نفسها. لم أخمن نتيجة، ولم أبحث في أي شيء خارج التطبيق.</p></div>';
@@ -17511,6 +17536,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
     var q = (document.getElementById('gs-q') || {}).value || '';
     if (q === lastQ && box.getAttribute('data-painted') === '1') return;
     lastQ = q; box.setAttribute('data-painted', '1');
+    if (!busy && q && nq(q)) rememberQuery(q);
     box.innerHTML = busy ? '<p class="row-sub">أبحث…</p>' : resultsHtml(q);
   }
 
