@@ -4869,31 +4869,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '<label class="switch"><input type="checkbox" data-action="rm-motion"' + (MIH.state.rmMotion ? ' checked' : '') + '><span></span></label></div>' +
       '</div>' +
       '<div class="section-head" id="adhan-settings"><h2 class="h2">' + esc(t('adhanTitle')) + '</h2></div>' +
-      '<div class="card">' +
-        '<div class="field" style="display:block"><span class="field-label">' + esc(t('adhanPick')) + '</span>' + MIH.adhanPicker() + '</div>' +
-        '<div class="field"><span class="field-label">' + esc(t('adhanOn')) + '</span>' +
-          '<label class="switch"><input type="checkbox" data-action="adhan-on"' + (MIH.state.adhan.on ? ' checked' : '') + '><span></span></label></div>' +
-        (MIH.adhanVolField ? MIH.adhanVolField() : '') + (MIH.adhanAfterField ? MIH.adhanAfterField() : '') +
-        '<div class="rowflex" style="justify-content:flex-end;gap:8px">' +
-          '<button class="btn btn-sm btn-ghost" data-action="play" data-track="' + esc(MIH.state.adhan.sound) + '">' + esc(t('adhanTest')) + '</button>' +
-          '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/audio">' + esc(t('audioLibrary')) + '</button>' +
-        '</div>' +
-        '<div class="note" style="margin-top:12px"><svg><use href="#i-bell"/></svg><span>' + esc(t('adhanNote')) + '</span></div>' +
-        '<div class="field" style="display:block;margin-top:14px"><span class="field-label">' + esc(t('adhanPer')) + '</span>' +
-          (MIH.PRAYER_KEYS || ['fajr','dhuhr','asr','maghrib','isha']).map(function (k) {
-            var mode = MIH.adhanMode ? MIH.adhanMode(k) : 'on';
-            return '<div class="rowflex" style="justify-content:space-between;align-items:center;gap:8px;padding:6px 0;flex-wrap:wrap">' +
-              '<span style="font-size:13.5px">' + esc(t(k)) + '</span>' +
-              '<span class="seg" style="flex:0 0 auto">' +
-                '<button data-action="adhan-per" data-p="' + k + '" data-v="on" aria-pressed="' + (mode === 'on') + '">' + esc(t('adhanModeOn')) + '</button>' +
-                '<button data-action="adhan-per" data-p="' + k + '" data-v="silent" aria-pressed="' + (mode === 'silent') + '">' + esc(t('adhanModeSilent')) + '</button>' +
-                '<button data-action="adhan-per" data-p="' + k + '" data-v="off" aria-pressed="' + (mode === 'off') + '">' + esc(t('adhanModeOff')) + '</button>' +
-              '</span>' + (mode === 'on' ? '<button class="btn btn-sm btn-ghost" data-action="adhan-snd-open" data-p="' + k + '">' + esc(t('adhanSound')) + '</button>' : '') + '</div>' +
-              ((mode === 'on' && MIH.state.adhanOpenRow === k && MIH.adhanSoundSelect) ? MIH.adhanSoundSelect(k) : '');
-          }).join('') +
-          '<div class="note" style="margin-top:12px"><svg><use href="#i-info"/></svg><span>' + esc(t('adhanPerNote')) + '</span></div>' +
-        '</div>' +
-      '</div>' +
+      /* قسم الأذان بقى مكوّن صاحب المشروع نفسه (adhan-settings + adhan-system) في نفس النقطة */
+      '<div class="card" id="adhan-card"><div id="adhan-mount"></div></div>' +
       '<div class="section-head"><h2 class="h2">' + esc(t('bgTitle')) + '</h2></div>' +
       '<div class="card">' +
         '<div class="field"><span class="field-label">' + esc(t('bgTitle')) + '<div class="field-hint">' + esc(bgText) + '</div></span>' + bgBtn + '</div>' +
@@ -4921,7 +4898,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var gen = null, adh = null, bgc = null, abt = null;
     Array.prototype.forEach.call(cards, function (c) {
       if (c.querySelector('[data-action="lang-sel"]')) gen = c;
-      else if (c.querySelector('[data-action="adhan-on"]')) { adh = c; bgc = c.nextElementSibling && c.nextElementSibling.nextElementSibling; }
+      else if (c.querySelector('[data-action="adhan-on"]') || c.id === 'adhan-card') { adh = c; bgc = c.nextElementSibling && c.nextElementSibling.nextElementSibling; }
       else if (c.querySelector('[data-action="reset-data"]')) abt = c;
     });
     if (!gen || !adh) return MIH.views.settings();
