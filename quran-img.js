@@ -1049,34 +1049,8 @@
     /* the ayah menu is the app's own card, the one the mushaf had before the paper pages:
        same rows, same order, same wording. Nothing new is designed here. */
     function openCard(s, a, p) {
-      if (MIH.mpSheetOpen && MIH.mpSheet) {
-        var wrap = document.getElementById('mp-ayah-sheet');
-        if (!wrap) {
-          var d = document.createElement('div');
-          d.innerHTML = MIH.mpSheet();
-          wrap = d.firstElementChild;
-          if (wrap) document.body.appendChild(wrap);
-        }
-        if (wrap) {
-          var anc = tapAnchor();
-          try { MIH.mpSheetOpen(s, a, anc, { x: TAPX, y: TAPY }); } catch (e) { }
-          /* the tap that opened it also produces a click, and that click lands on the
-             card's backdrop: swallow it or the card opens and shuts in the same gesture */
-          var openedAt = Date.now();
-          var guard = function (ev) {
-            if (Date.now() - openedAt > 450) { document.removeEventListener('click', guard, true); return; }
-            /* swallow the one click the opening tap produces, and only when it lands on the
-               card or its backdrop. Any other click belongs to a real control (the drawer,
-               the bars, a button) and must reach it. */
-            var t = ev.target;
-            if (t && t.closest && (t.closest('#mp-ayah-sheet') || t.closest('#mvi-card'))) {
-              ev.stopPropagation(); ev.preventDefault();
-            }
-          };
-          document.addEventListener('click', guard, true);
-          return;
-        }
-      }
+      /* his call: the big navy sheet is gone. The ayah opens the reader's own small popup
+         next to the line - listen, tafsir, word meanings, share, mark - one tap away. */
       if (CARD && CARD.s === s && CARD.a === a) { closeCard(); return; }
       CARD = { s: s, a: a, p: p || page() };
       paintMenu();
@@ -1129,7 +1103,7 @@
         row('maani', 'i-book', T('المعاني', 'Word meanings'), '') +
         row('trans', 'i-globe', T('الترجمة', 'Translation'), '') +
         row('listen', 'i-play', T('الاستماع للآيات', 'Listen'), '') +
-        row('fav', 'i-star', fav ? T('إزالة من المفضلة', 'Remove from favourites') : T('أضف للمفضلة', 'Add to favourites'), fav ? 'on' : '') +
+        row('fav', 'i-star', fav ? T('إزالة العلامة', 'Remove the mark') : T('علامة على الآية', 'Mark this ayah'), fav ? 'on' : '') +
         row('share', 'i-share', T('نشر', 'Share'), '');
       root.appendChild(menu);
 
