@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معلّم التجويد على الجهاز — صفحة اختبار</title>
+<style>
+  :root{--navy:#0f2740;--ivory:#f6f1e7;--gold:#c9a227;--ink:#1b2430;--ok:#1f7a6a;--bad:#b0413a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ivory);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",serif;line-height:1.7}
+  header{background:linear-gradient(160deg,var(--navy),#16344f);color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:17px}
+  header .tag{font-size:11px;color:var(--gold)}
+  main{max-width:720px;margin:0 auto;padding:14px 14px 60px}
+  .card{background:#fff;border:1px solid #e6ddc9;border-radius:14px;padding:14px;margin:12px 0}
+  .warn{background:#fff6e5;border:1px solid #e8cf9a;border-radius:12px;padding:10px 12px;font-size:13px}
+  button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid #d9cfb8;background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  button.gold{background:var(--gold);color:#221c07;border-color:var(--gold);font-weight:600}
+  button:disabled{opacity:.45;cursor:default}
+  button.rec{border-color:var(--bad);color:var(--bad)}
+  button.rec.on{background:var(--bad);color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:6px 4px;border-bottom:1px solid #efe8d8;text-align:start}
+  th{font-size:12px;color:#6b7785;font-weight:600}
+  .num{font-variant-numeric:tabular-nums}
+  .big{font-size:20px;font-weight:700}
+  .muted{color:#7b8794;font-size:12.5px}
+  .ayah{font-size:24px;line-height:2.1;text-align:center;font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif}
+  .err{border-top:1px solid #efe8d8;padding:8px 0;font-size:13.5px}
+  .err b{color:var(--bad)}
+  .ph{font-size:12px;color:#54606e;word-break:break-all;direction:ltr;text-align:left}
+  progress{width:100%;height:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>معلّم التجويد على الجهاز — صفحة اختبار</h1>
+  <div class="tag">موديل int8 داخل المتصفح · لا سيرفر ولا مفتاح · صفحة مستقلة، ليست داخل التطبيق</div>
+</header>
+<main>
+
+  <div class="card">
+    <div class="warn">
+      تنبيه: هذا نموذج ذكاء اصطناعي قد يخطئ، وهو للإعانة فقط وليس بديلًا عن معلّم مجاز.
+      الصوت لا يخرج من جهازك: الموديل يعمل داخل المتصفح.
+    </div>
+    <p class="muted" style="margin:10px 0 6px">
+      موديل <span dir="ltr">obadx/muaalem-fastconformer-base-v1</span> (int8 ≈ ١٢٠ ميجا) وتغليف
+      <span dir="ltr">quran-transcript 0.12.0</span> عبر Pyodide، من مشروع
+      <span dir="ltr">obadx/quran-muaalem</span> (رخصة QML 1.1).
+    </p>
+    <div id="status">جارٍ التحضير…</div>
+    <progress id="bar" value="0" max="100" hidden></progress>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button id="mic" class="rec" disabled>🎙️ سجّل</button>
+      <button id="sample" disabled>استخدم تلاوة جاهزة (١٢ ثانية)</button>
+      <button id="clear" disabled>امسح كاش الموديل</button>
+      <span class="muted" id="hint">سجّل ١٠–١٥ ثانية من آية تعرفها.</span>
+    </div>
+    <div id="out" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <b>القياسات</b>
+    <table id="metrics"><tbody>
+      <tr><td>زمن التحميل الأول (حتى جاهزية الموديل)</td><td class="num" id="m-load">—</td></tr>
+      <tr><td>زمن المعالجة (من الإيقاف حتى النتيجة)</td><td class="num" id="m-infer">—</td></tr>
+      <tr><td>طول المقطع المقاس</td><td class="num" id="m-len">—</td></tr>
+      <tr><td>مقارنة الفونيمات (مسار ب، بدون بايثون)</td><td class="num" id="m-align">—</td></tr>
+      <tr><td>ذاكرة JS بعد التحميل</td><td class="num" id="m-heap">—</td></tr>
+      <tr><td>ذاكرة JS بعد المعالجة</td><td class="num" id="m-heap2">—</td></tr>
+      <tr><td>كاش الموديل على الجهاز (OPFS)</td><td class="num" id="m-cache">—</td></tr>
+      <tr><td>الخيوط</td><td class="num" id="m-threads">—</td></tr>
+    </tbody></table>
+    <div class="muted" id="env"></div>
+  </div>
+
+</main>
+<script src="coi-serviceworker.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script type="module" src="probe.js"></script>
+</body>
+</html>
