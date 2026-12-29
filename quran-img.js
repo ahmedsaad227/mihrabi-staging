@@ -1150,6 +1150,7 @@
         mRow('d-tafsir', T('التفسير', 'Tafsir'), 'book') +
         mRow('d-audio', T('القارئ', 'Reciter'), 'listen', reciter) +
         mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
+        mRow('d-text', T('الوضع النصي', 'Text mode'), 'text', T('وضع تاني', 'second view')) +
         '</div>' +
         mRow('d-home', T('الرئيسية', 'Home'), 'home') +
         '<details class="mm-more"><summary>' + esc(T('المزيد', 'More')) + '</summary>' +
@@ -1159,6 +1160,74 @@
         mRow('d-maani', T('المعاني', 'Word meanings'), 'text', T('غير متوفر', 'Not available')) +
         mRow('d-dl', T('تنزيل الصفحات', 'Download pages'), 'book', dlSummary()) +
         '</details>';
+    }
+    /* ---------------- الوضع النصي ----------------
+       وضع تاني جنب الصفحات المطبوعة، والافتراضي يفضل الصفحة المطبوعة. النص نفسه من
+       نص المصحف المحفوظ في التطبيق، والصفحة المطبوعة لا تتغير. */
+    var TXSIZE = 28;
+    function textAyat(p) {
+      var rows = pageAyahs(p), seen = {}, out = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i]; if (!r.s) continue;
+        var k = r.s + ':' + r.a; if (seen[k]) continue; seen[k] = 1;
+        var txt = ''; try { var row = MIH.ayahOf(r.s, r.a); txt = row ? row[0] : ''; } catch (e) { }
+        if (txt) out.push({ s: r.s, a: r.a, text: txt });
+      }
+      return out;
+    }
+    function closeTextMode() { var t = q('mvi-tx'); if (t) t.remove(); }
+    function openTextMode() {
+      closeTextMode();
+      var root = q('mvi'); if (!root) return;
+      var p = page(), list = textAyat(p), night = nightOn();
+      var wrap = document.createElement('div');
+      wrap.id = 'mvi-tx';
+      wrap.innerHTML =
+        '<style>' +
+        '#mvi-tx{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:#F7F1E4;color:#16222E}' +
+        '#mvi-tx.night{background:#0E1B2A;color:#F4E9CC}' +
+        '#mvi-tx .tx-top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-bottom:1px solid rgba(176,141,79,.35)}' +
+        '#mvi-tx .tx-top b{font-size:14.5px}#mvi-tx .tx-top small{font-size:11.5px;opacity:.72}' +
+        '#mvi-tx .tx-x{border:1px solid rgba(176,141,79,.55);background:transparent;color:inherit;border-radius:12px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}' +
+        '#mvi-tx .tx-body{flex:1;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:16px 18px 40px;box-sizing:border-box}' +
+        '#mvi-tx .tx-txt{font-family:"MushafHafs","Uthmanic Hafs","Mihrabi Mushaf",serif;line-height:2.15;text-align:justify;text-align-last:center}' +
+        '#mvi-tx .tx-sura{text-align:center;border:2px solid #B8933F;border-radius:12px;margin:10px 0 14px;padding:6px 10px;font-size:.8em;color:#8A6A24}' +
+        '#mvi-tx.night .tx-sura{color:#D9B45B}' +
+        '#mvi-tx .tx-num{color:#B8933F;font-size:.82em}' +
+        '</style>' +
+        '<div class="tx-top"><b>' + esc(T('الوضع النصي', 'Text mode')) + '</b>' +
+        '<small>' + esc(T('صفحة ', 'Page ') + ar(p) + ' \u00b7 ' + T('الأصل هو الصفحة المطبوعة', 'the printed page is the default')) + '</small>' +
+        '<button class="tx-x" type="button">' + esc(T('رجوع للصفحة', 'Back to the page')) + '</button></div>' +
+        '<div class="tx-body"><div class="tx-txt"></div></div>';
+      if (night) wrap.classList.add('night');
+      root.appendChild(wrap);
+      var body = wrap.querySelector('.tx-txt'), html = '';
+      list.forEach(function (a) {
+        if (a.a === 1) html += '<div class="tx-sura">' + esc(T('سورة ', 'Surah ') + surahName(a.s)) + '</div>';
+        html += '<span data-aya="' + a.a + '">' + esc(a.text) + ' <span class="tx-num">\uFD3F' + ar(a.a) + '\uFD3E</span> </span>';
+      });
+      body.innerHTML = html || '<p>' + esc(T('لا يوجد نص لهذه الصفحة.', 'No text for this page.')) + '</p>';
+      try { TXSIZE = Number(localStorage.getItem('mihrabi.tx.font')) || 28; } catch (e) { }
+      body.style.fontSize = TXSIZE + 'px';
+      wrap.querySelector('.tx-x').onclick = closeTextMode;
+      var sc = wrap.querySelector('.tx-body'), startGap = 0, baseSize = TXSIZE, anchor = null, anchorTop = 0;
+      var gapOf = function (t) { return Math.sqrt(Math.pow(t[0].clientX - t[1].clientX, 2) + Math.pow(t[0].clientY - t[1].clientY, 2)) || 1; };
+      sc.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 2) return;
+        startGap = gapOf(e.touches); baseSize = TXSIZE;
+        var x = (e.touches[0].clientX + e.touches[1].clientX) / 2, y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        var el = document.elementFromPoint(x, y);
+        anchor = el && el.closest ? el.closest('[data-aya]') : null;
+        anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
+      }, { passive: true });
+      sc.addEventListener('touchmove', function (e) {
+        if (e.touches.length !== 2 || !startGap) return;
+        if (e.cancelable) e.preventDefault();
+        TXSIZE = Math.min(64, Math.max(20, Math.round(baseSize * gapOf(e.touches) / startGap)));
+        body.style.fontSize = TXSIZE + 'px';
+        if (anchor) sc.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
+      }, { passive: false });
+      sc.addEventListener('touchend', function () { if (startGap) { startGap = 0; anchor = null; try { localStorage.setItem('mihrabi.tx.font', TXSIZE); } catch (e) { } } });
     }
     function nightOn() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
     function tintName(t) { return { navy: T('كحلي', 'Navy'), white: T('أبيض', 'White'), grey: T('رمادي', 'Grey'), sand: T('بيج', 'Beige') }[t] || t; }
@@ -1456,6 +1525,7 @@
         case 'anext': ayahStep(1); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
         case 'd-hifz2': closeDrawer(); location.hash = '#/hifz'; break;
+        case 'd-text': closeDrawer(); openTextMode(); break;
         case 'd-home': closeDrawer(); location.hash = '#/home'; break;
         case 'd-mode-flow':
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
