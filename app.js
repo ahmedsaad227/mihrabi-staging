@@ -1,4 +1,4 @@
-window.MIH_BUILD='8e41b7d0';
+window.MIH_BUILD='7c3e18d6';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -7393,6 +7393,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var markLbl = document.querySelector('#mp-mark-btn .aycard-lbl');
     if (markLbl) markLbl.textContent = isMarked(s, a) ? 'إزالة من المفضلة' : 'أضف للمفضلة';
     wrap.hidden = false;
+    wrap.classList.add('bs');
     try { if (!(history.state && history.state.mpSheet)) history.pushState({ mpSheet: 1 }, ''); } catch (e) { }
     place();
     /* the card sizes to its content, which settles one frame later; place it again
@@ -7405,7 +7406,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function close(fromBack) {
     var wrap = document.getElementById('mp-ayah-sheet');
-    if (wrap) wrap.hidden = true;
+    if (wrap) { wrap.hidden = true; wrap.classList.remove('bs'); }
     if (!fromBack) { try { if (history.state && history.state.mpSheet) history.back(); } catch (e) { } }
     Array.prototype.slice.call(document.querySelectorAll('.mp-aya.is-sel')).forEach(function (n) { n.classList.remove('is-sel'); });
     MIH.mpSel = null;
