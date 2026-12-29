@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'e6b41d72';
+const BUILD = 'f1c7a3d8';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
@@ -12,27 +12,27 @@ const SHELL_FILES = [
   './index.html',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=e6b41d72',
-  './improve22.js?v=e6b41d72',
-  './improve23.js?v=e6b41d72',
-  './improve25.js?v=e6b41d72',
-  './improve26.js?v=e6b41d72',
-  './improve27.js?v=e6b41d72',
-  './improve28.js?v=e6b41d72',
-  './improve29.js?v=e6b41d72',
-  './improve31.js?v=e6b41d72',
-  './improve32.js?v=e6b41d72',
-  './improve33.js?v=e6b41d72',
-  './improve34.js?v=e6b41d72',
-  './data/stories-days.js?v=e6b41d72',
-  './data/stories-cats.js?v=e6b41d72',
-  './stories-hub.js?v=e6b41d72',
-  './quran-v2/quran-v2.js?v=e6b41d72',
-  './quran-img.js?v=e6b41d72',
+  './app.js?v=f1c7a3d8',
+  './improve22.js?v=f1c7a3d8',
+  './improve23.js?v=f1c7a3d8',
+  './improve25.js?v=f1c7a3d8',
+  './improve26.js?v=f1c7a3d8',
+  './improve27.js?v=f1c7a3d8',
+  './improve28.js?v=f1c7a3d8',
+  './improve29.js?v=f1c7a3d8',
+  './improve31.js?v=f1c7a3d8',
+  './improve32.js?v=f1c7a3d8',
+  './improve33.js?v=f1c7a3d8',
+  './improve34.js?v=f1c7a3d8',
+  './data/stories-days.js?v=f1c7a3d8',
+  './data/stories-cats.js?v=f1c7a3d8',
+  './stories-hub.js?v=f1c7a3d8',
+  './quran-v2/quran-v2.js?v=f1c7a3d8',
+  './quran-img.js?v=f1c7a3d8',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=e6b41d72',
-  './quran-v2/quran-v2.css?v=e6b41d72',
+  './tajweed-check.js?v=f1c7a3d8',
+  './quran-v2/quran-v2.css?v=f1c7a3d8',
 ];
 
 self.addEventListener('install', event => {
