@@ -1,4 +1,4 @@
-window.MIH_BUILD='2f9a4c07';
+window.MIH_BUILD='b4e70d18';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6275,7 +6275,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   MIH.mxSearchResults = searchResults;
 
-  var lastQuery = '';
+  /* the last search survives closing the app: coming back to #/search shows the word and
+     its results instead of an empty field */
+  var lastQuery = (function () { try { return window.localStorage.getItem('mihrabi.search.last') || ''; } catch (e) { return ''; } })();
   MIH.views.mxSearch = function () {
     return '<div class="view">' + head(tx('mxSearch'), tx('mxSearchSub')) +
       '<input id="mx-q" type="search" autocomplete="off" value="' + esc(lastQuery) + '" placeholder="' + esc(tx('mxSearchPh')) + '" ' +
@@ -6457,6 +6459,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     tmr = setTimeout(function () {
       var box = document.getElementById('mx-sres');
       if (String(lastQuery || '').trim().length >= 2) mxRemember(lastQuery);
+      try { window.localStorage.setItem('mihrabi.search.last', String(lastQuery || '')); } catch (e) { }
       if (box) box.innerHTML = searchResults(lastQuery);
     }, 140);
   });
