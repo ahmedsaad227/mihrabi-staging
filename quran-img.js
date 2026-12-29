@@ -1407,7 +1407,12 @@
         case 'a-minus': autoMin(-1); break;
         case 'a-plus': autoMin(1); break;
         case 'd-index': sheetIndex(); break;
-        case 'd-search': closeDrawer(); location.hash = '#/search'; break;
+        case 'd-search':
+          /* the drawer closes with a history step of its own; setting the hash in the same
+             turn let that step win, so the row looked dead. Give the close its step first. */
+          closeDrawer();
+          setTimeout(function () { if (location.hash !== '#/search') location.hash = '#/search'; }, 120);
+          break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
         case 'd-maani': closeDrawer(); if (CARD) { var cD = CARD; sheetMaani(cD.s, cD.a); } else sheetMaani(); break;
