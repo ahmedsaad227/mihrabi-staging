@@ -98,6 +98,28 @@
       }
       return G2S[g] || null;
     }
+    /* ---------------- the printed lines: where the ink actually is ----------------
+       The page image is a photograph of paper: most of it is margin. The lines of print
+       are already measured for the text view (data/mushaf-lines.json), so the reader uses
+       the same measure to decide whether a finger landed on an ayah at all. */
+    var LINES = null, linesLoading = false;
+    function loadLines() {
+      if (LINES || linesLoading) return;
+      linesLoading = true;
+      fetch('data/mushaf-lines.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && j['1'] && j['1'].lines) LINES = j;
+      }).catch(function () { }).then(function () { linesLoading = false; });
+    }
+    function onInk(p, ix, iy) {
+      var L = LINES && LINES[p]; if (!L || !L.lines) return true;   /* no data: never block a tap */
+      var n = natSize(p), sx = (L.W ? L.W / n.w : 1), sy = (L.H ? L.H / n.h : 1);
+      var x = ix * sx, y = iy * sy, padX = 10, padY = 7;
+      for (var i = 0; i < L.lines.length; i++) {
+        var l = L.lines[i];
+        if (y >= l[0] - padY && y <= l[1] + padY && x >= l[2] - padX && x <= l[3] + padX) return true;
+      }
+      return false;
+    }
     var GEO = null, GEP = {}, GROWS = {}, geometryLoading = false;
     function loadGeometry() {
       if (GEO || geometryLoading) return;
@@ -756,6 +778,9 @@
     function resolveTap(p, ix, iy) {
       var hit = resolveRosette(p, ix, iy);
       if (hit) { hit.rosette = true; return hit; }
+      /* the empty paper, the page border and the gaps between the lines are not targets:
+         the ayah card only comes from a finger on the printed line itself */
+      if (!onInk(p, ix, iy)) return null;
       var w = resolveAyah(p, ix, iy);
       if (w) w.rosette = false;
       return w;
@@ -1679,6 +1704,7 @@
       if (st().auto && st().autoRun) autoArm();
       loadAyat(function () { paintMarks(); });
       loadGeometry();
+      loadLines();
     }
     window.addEventListener('popstate', function () {
       if (q('mvi') && q('mvi').__dw) closeDrawer(true);
