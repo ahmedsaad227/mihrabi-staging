@@ -2446,7 +2446,13 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   MIH.mushafAuto = function (on) {
     if (MIH._msAuto) { clearInterval(MIH._msAuto); MIH._msAuto = null; }
     MIH.state.mushafAuto = !!on;
-    if (MIH.abToggle) { if (!!on !== !!MIH.abRunning()) MIH.abToggle(); }
+    /* the saved flag and the running engine can disagree (a reload leaves the flag on and the
+       engine off), and then the button toggled nothing: align them by what is actually running */
+    try {
+      var running = !!(MIH.abRunning && MIH.abRunning());
+      if (!!on && !running) { if (MIH.abStart) MIH.abStart(); }
+      else if (!on && running) { if (MIH.abPause) MIH.abPause(); }
+    } catch (e) { }
     MIH.save();
   };
 
@@ -3427,6 +3433,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   /* the page itself moves, with the next page stacked underneath so the frame is never empty */
   var plateOverlay = null, platePos = 0;
+  var pageAcc = 0;   /* page-mode auto-browse: whole pages, one per interval */
   function pad3(n) { var s = String(n); while (s.length < 3) s = '0' + s; return s; }
   /* the src of any page image the app is already holding: the visible plate, or the neighbour it
      warmed into the other cell. A saved page is a blob: URL, so its address cannot be written out. */
@@ -3554,6 +3561,12 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       if (flowAcc >= 1) { var whole = Math.floor(flowAcc); flowAcc -= whole; fw.scrollTop = fw.scrollTop + whole; }
       return;
     }
+    /* page mode: he asked for a page turned every interval, not one page scrolled slowly.
+       The old overlay scrolled the page and, when it could not take the page over, did nothing
+       at all - which is the "auto-browse does not run" he reported. */
+    pageAcc += dt;
+    if (pageAcc >= pageDur) { pageAcc = 0; elapsed = 0; lastTs = 0; advance(); return; }
+    return;
     if (!plateOverlay) plateStart();
     if (!plateOverlay) {
       /* never look dead: if the page cannot be taken over, say it in the bar instead of doing nothing */
