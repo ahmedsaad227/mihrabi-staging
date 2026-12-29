@@ -1,4 +1,4 @@
-window.MIH_BUILD='7c31e5b9';
+window.MIH_BUILD='2f9a4c07';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -19976,14 +19976,10 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
   applyTheme();
   applyLang();
   if (!window.location.hash) window.location.hash = '#/home';
-  /* every launch starts on Home, not wherever the last visit ended (a shared #/share link and automated tests are left alone) */
-  try {
-    if (!navigator.webdriver && !sessionStorage.getItem('mih.launched')) {
-      sessionStorage.setItem('mih.launched', '1');
-      var lh = window.location.hash || '';
-      if (lh && !/^#\/(home|share|mushaf)/.test(lh)) window.location.replace('#/home');
-    }
-  } catch (e) { }
+  /* a link is a link: a cold start on #/search, #/azkar, #/stories or #/mushaf opens that
+     screen, not Home. This used to throw every deep link away on the first launch of a
+     session, which broke any link he sent himself or opened from outside the app. Home is
+     still the start when the address carries no route at all (the line above). */
   render();
 
   initBgSync();
