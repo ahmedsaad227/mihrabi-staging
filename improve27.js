@@ -616,6 +616,7 @@
   function saveMarks(m) { try { localStorage.setItem('mihrabi.ayah.marks.v1', JSON.stringify(m)); } catch (e) { } }
   function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
   try { MIH.ayahClose = closeSheet; } catch (e) { }
+  try { MIH.ayahAct = act; } catch (e) { }
   function sheet(ay) {
     var s = document.getElementById('mih-ayahsheet');
     if (!s) {
@@ -688,6 +689,8 @@
       if (MIH.save) MIH.save();
     } catch (e) { }
   }
+  /* the small ayah popup in the reader calls these: the sheet's own buttons are the
+     proven ones, so the popup reuses them instead of growing a second set */
   function act(kind, ay) {
     if (kind === 'mark') {
       var m = marks(), id = ay.s + ':' + ay.a;

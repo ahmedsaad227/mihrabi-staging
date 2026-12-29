@@ -1694,12 +1694,13 @@
           var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
           if (v2 >= 1 && v2 <= TOTAL) { goPage(v2); closeSheet2(); }
           break;
-        case 'm-maani': if (CARD) { var cM = CARD; closeCard(); sheetMaani(cM.s, cM.a); } break;
-        case 'm-tafsir': if (CARD) sheetTafsir(CARD.s, CARD.a); break;
+        /* every row runs the sheet's own proven action: one implementation, no dead rows */
+        case 'm-maani': if (CARD) { var cM = CARD; closeCard(); if (MIH.ayahAct) MIH.ayahAct('words', cM); else sheetMaani(cM.s, cM.a); } break;
+        case 'm-tafsir': if (CARD) { var cT = CARD; if (MIH.ayahAct) { closeCard(); MIH.ayahAct('tafsir', cT); } else sheetTafsir(CARD.s, CARD.a); } break;
         case 'm-trans': if (CARD) { var c0 = CARD; ensureTr(function () { var tr = trText(c0.s, c0.a, st().tr); MIH.sheet(T('الترجمة', 'Translation'), '<div class="mvi-trq">' + esc(ayahTextOf(c0.s, c0.a)) + '</div><div class="mvi-tren" dir="ltr">' + esc(tr || T('لا توجد ترجمة محمّلة.', 'No translation loaded.')) + '</div><div class="mvi-hint">' + esc(T('الترجمة: عبد الله يوسف علي (ت ١٩٥٣) — ملك عام', 'Abdullah Yusuf Ali (d. 1953) - public domain')) + '</div>'); }); } break;
-        case 'm-listen': if (CARD) { var c1 = CARD; closeCard(); MIH.playAyah && MIH.playAyah(c1.s, c1.a); } break;
-        case 'm-fav': if (CARD) toggleFav(CARD.s, CARD.a); break;
-        case 'm-share': if (CARD) shareAyah(CARD.s, CARD.a); break;
+        case 'm-listen': if (CARD) { var c1 = CARD; closeCard(); if (MIH.ayahAct) MIH.ayahAct('audio', c1); else if (MIH.playAyah) MIH.playAyah(c1.s, c1.a); } break;
+        case 'm-fav': if (CARD) { var c2 = CARD; closeCard(); if (MIH.ayahAct) MIH.ayahAct('mark', c2); else toggleFav(c2.s, c2.a); } break;
+        case 'm-share': if (CARD) { var c3 = CARD; closeCard(); if (MIH.ayahAct) MIH.ayahAct('share', c3); else shareAyah(c3.s, c3.a); } break;
       }
     }
 
