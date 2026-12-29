@@ -1667,7 +1667,11 @@
           }
           stage.__lastTap = nowT;
         }
-        if (st().auto) { autoToggleRun(); return; }
+        /* only a run that is actually going takes the tap as a pause. This used to check
+           "auto" (the feature being switched on at any time), so once auto-browse had been
+           used even once, every tap on an ayah toggled the run and the ayah menu never
+           opened again. */
+        if (st().autoRun) { autoToggleRun(); return; }
         /* the ☰ has to win even when the paper is painted over its box: a tap inside the
            menu button's own box opens the mushaf menu and is never read as an ayah tap */
         var mbs = document.querySelectorAll('#mvi [data-mvi="menu"]');
