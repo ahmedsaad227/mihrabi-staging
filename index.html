@@ -4,7 +4,7 @@
    Once per app version this wipes the shell caches and drops the service worker, then loads the
    page once more; the 604 plate images keep their own cache so they are not downloaded again. */
 (function(){try{
-var V='b3d51f8e', K='mih.app.v', S='mih.purge.done', ls=null;
+var V='2f81c9d5', K='mih.app.v', S='mih.purge.done', ls=null;
 try{ ls=window.localStorage; }catch(e){ ls=null; }
 if(!ls) return;                                  /* no storage: nothing to compare, never loop */
 var prev=null; try{ prev=ls.getItem(K); }catch(e){}
@@ -1895,11 +1895,15 @@ html.dark .fq-text mark,[data-theme="dark"] .fq-text mark{background:#5A4A1E}
 .ai-vnote{font-size:13px;padding:6px 10px;margin:6px 0;border-radius:10px;background:rgba(192,57,43,.1)}
 .ai-compose{align-items:flex-end}
 
-/* v99: question and search boxes are always black on white, clearly readable in every theme */
+/* v99: question and search boxes are black on white by default, but a field that sits on a
+   navy card must read as ivory on navy: the ink follows the surface it is drawn on (the
+   marker below sets data-ink="light" by measuring the field's own backdrop). */
 input[type="search"], input[type="text"].ms-input, .ms-input, .ai-compose textarea, #fq-q, #fr-q, #mx-q {
-  background: #fff !important; color: #000 !important; caret-color: #000; border: 1.5px solid #4a5a52 !important; -webkit-text-fill-color: #000;
+  background: #fff; color: #000; caret-color: #000; border: 1.5px solid #4a5a52;
 }
-input[type="search"]::placeholder, .ms-input::placeholder, .ai-compose textarea::placeholder { color: #4a4a4a !important; opacity: 1; -webkit-text-fill-color: #4a4a4a; }
+input[type="search"]::placeholder, .ms-input::placeholder, .ai-compose textarea::placeholder { color: #4a4a4a; opacity: 1; }
+[data-ink="light"]{color:#F6F1E4 !important;caret-color:#F6F1E4 !important;-webkit-text-fill-color:#F6F1E4 !important}
+[data-ink="light"]::placeholder{color:rgba(246,241,228,.68) !important;opacity:1 !important;-webkit-text-fill-color:rgba(246,241,228,.68) !important}
 /* surah headers and their frames on the mushaf: black on the light page, near-white on the dark page */
 .mp-suraframe { color: #000 !important; border-top-color: rgba(0,0,0,.35) !important; }
 .mp-suraframe-in { border: 2px solid #000 !important; background: rgba(201,162,75,.16); }
@@ -3051,8 +3055,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="b3d51f8e">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=b3d51f8e">
+<script src="data/rub.js"></script><meta name="mih-build" content="2f81c9d5">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=2f81c9d5">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3261,29 +3265,29 @@ html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=b3d51f8e" defer></script>
-<script src="improve22.js?v=b3d51f8e" defer></script>
-<script src="improve23.js?v=b3d51f8e" defer></script>
-<script src="improve25.js?v=b3d51f8e" defer></script>
-<script src="improve26.js?v=b3d51f8e" defer></script>
-<script src="improve27.js?v=b3d51f8e" defer></script>
-<script src="improve28.js?v=b3d51f8e" defer></script>
-<script src="improve29.js?v=b3d51f8e" defer></script>
-<script src="improve31.js?v=b3d51f8e" defer></script>
-<script src="improve32.js?v=b3d51f8e" defer></script>
-<script src="improve33.js?v=b3d51f8e" defer></script>
-<script src="improve34.js?v=b3d51f8e" defer></script>
-<script src="data/stories-days.js?v=b3d51f8e" defer></script>
-<script src="data/stories-cats.js?v=b3d51f8e" defer></script>
-<script src="stories-hub.js?v=b3d51f8e" defer></script>
-<script src="adhan.umd.min.js?v=b3d51f8e" defer></script>
-<script src="adhan-settings.js?v=b3d51f8e" defer></script>
-<script src="adhan-system.js?v=b3d51f8e" defer></script>
-<script src="adhan-mount.js?v=b3d51f8e" defer></script>
-<script src="dhikr.js?v=b3d51f8e" defer></script>
-<script src="dhikr-mount.js?v=b3d51f8e" defer></script>
+<script src="app.js?v=2f81c9d5" defer></script>
+<script src="improve22.js?v=2f81c9d5" defer></script>
+<script src="improve23.js?v=2f81c9d5" defer></script>
+<script src="improve25.js?v=2f81c9d5" defer></script>
+<script src="improve26.js?v=2f81c9d5" defer></script>
+<script src="improve27.js?v=2f81c9d5" defer></script>
+<script src="improve28.js?v=2f81c9d5" defer></script>
+<script src="improve29.js?v=2f81c9d5" defer></script>
+<script src="improve31.js?v=2f81c9d5" defer></script>
+<script src="improve32.js?v=2f81c9d5" defer></script>
+<script src="improve33.js?v=2f81c9d5" defer></script>
+<script src="improve34.js?v=2f81c9d5" defer></script>
+<script src="data/stories-days.js?v=2f81c9d5" defer></script>
+<script src="data/stories-cats.js?v=2f81c9d5" defer></script>
+<script src="stories-hub.js?v=2f81c9d5" defer></script>
+<script src="adhan.umd.min.js?v=2f81c9d5" defer></script>
+<script src="adhan-settings.js?v=2f81c9d5" defer></script>
+<script src="adhan-system.js?v=2f81c9d5" defer></script>
+<script src="adhan-mount.js?v=2f81c9d5" defer></script>
+<script src="dhikr.js?v=2f81c9d5" defer></script>
+<script src="dhikr-mount.js?v=2f81c9d5" defer></script>
 <!-- the line layout is fetched when the mushaf opens (data/mushaf-lines.json) -->
-<script src="quran-v2/quran-v2.js?v=b3d51f8e" defer></script>
+<script src="quran-v2/quran-v2.js?v=2f81c9d5" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3917,11 +3921,11 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=b3d51f8e" defer></script>
-<script src="quran-text-page.js?v=b3d51f8e" defer></script>
+<script src="quran-img.js?v=2f81c9d5" defer></script>
+<script src="quran-text-page.js?v=2f81c9d5" defer></script>
 <script src="tajweed-engine.js" defer></script>
 <script src="corrector.js" defer></script>
-<script src="tajweed-check.js?v=b3d51f8e" defer></script>
+<script src="tajweed-check.js?v=2f81c9d5" defer></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4482,7 +4486,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=b3d51f8e',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=2f81c9d5',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5310,5 +5314,39 @@ html:root:root[data-theme="dark"] .more-guide-row,html:root:root[data-theme="dar
       else if (App.exitApp) App.exitApp();
     });
   }
+})();
+</script>
+<script>
+/* A field's ink follows the surface it sits on. Navy cards carry ivory text, a white card
+   carries ink; this measures each field's own backdrop instead of guessing from a class. */
+(function () {
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return null;
+    var p = m[1].split(',').map(Number);
+    if (p.length > 3 && p[3] < 0.35) return null;
+    return 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+  }
+  function onDark(el) {
+    var n = el;
+    while (n && n !== document.documentElement) {
+      var l = lum(getComputedStyle(n).backgroundColor);
+      if (l !== null) return l < 110;
+      n = n.parentElement;
+    }
+    return false;
+  }
+  function mark() {
+    var f = document.querySelectorAll('input,textarea,select');
+    for (var i = 0; i < f.length; i++) {
+      if (onDark(f[i])) f[i].setAttribute('data-ink', 'light');
+      else f[i].removeAttribute('data-ink');
+    }
+  }
+  setInterval(mark, 700);
+  document.addEventListener('click', function () { setTimeout(mark, 80); }, true);
+  window.addEventListener('hashchange', function () { setTimeout(mark, 250); });
+  window.addEventListener('load', mark);
+  mark();
 })();
 </script>
