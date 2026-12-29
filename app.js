@@ -1,4 +1,4 @@
-window.MIH_BUILD='6e15b7a3';
+window.MIH_BUILD='d4f60b91';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -5224,6 +5224,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('credits')) + '</h1>' +
       '<p class="sub">' + esc(t('creditsSub')) + '</p></div></div>' +
       '<p class="footer-note" id="mih-kfgqpc-credit" lang="ar" dir="rtl">' + esc('حقوق مجمع الملك فهد لطباعة المصحف الشريف محفوظة. من إصدارات المجمع: خط نص القرآن KFGQPC HAFS Uthmanic Script — الإصدار 2.2 (يُستخدم كما نزل دون تعديل)، وصور صفحات المصحف الـ٦٠٤. أما التفسير الميسر ومعاني الكلمات فمصدرهما موسوعة القرآن الكريم QuranEnc.com وليست من إصدارات المجمع. التطبيق مجاني بالكامل: بلا إعلانات وبلا اشتراكات وبلا بيع لأي من هذه المواد.') + '</p>' +
+      '<div style="margin-top:12px"><input id="mih-credits-q" type="search" autocomplete="off" placeholder="' + esc(MIH.isAr() ? 'دوّر على مصدر أو ترخيص' : 'Find a source or a licence') + '" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit"></div>' +
       '<div class="card" style="padding:6px 16px">' + rows + '</div>' +
       '<p class="footer-note" id="mih-geometry-credit"><a href="https://github.com/quran-ws/quran-svg" rel="noopener" target="_blank">' + esc(MIH.isAr() ? 'حدود الآيات: quran-ws/quran-svg، ترخيص CC BY 4.0. طوبقت مع الصفحات المؤطّرة.' : 'Ayah geometry: quran-ws/quran-svg (CC BY 4.0), aligned to the framed pages.') + '</a></p>' +
       '<p class="footer-note" id="mih-tafsir-credit" lang="ar" dir="rtl">' + esc("التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن موسوعة القرآن الكريم QuranEnc.com، الإصدار 1.0.1") + '</p>' +
