@@ -1408,10 +1408,12 @@
         case 'a-plus': autoMin(1); break;
         case 'd-index': sheetIndex(); break;
         case 'd-search':
-          /* the drawer closes with a history step of its own; setting the hash in the same
-             turn let that step win, so the row looked dead. Give the close its step first. */
-          closeDrawer();
-          setTimeout(function () { if (location.hash !== '#/search') location.hash = '#/search'; }, 120);
+          /* the drawer is a history entry of its own, and closing it with history.back() ran
+             the router again on the old hash and undid the route the row had just set, so the
+             row looked dead. Drop the drawer's entry without stepping back, then go. */
+          closeDrawer(true);
+          try { if (history.state && history.state.mviDw) history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+          location.hash = '#/search';
           break;
         case 'd-hifz': sheetHifz(); break;
         case 'd-tafsir': sheetTafsir(); break;
