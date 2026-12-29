@@ -6227,7 +6227,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   };
 
   function searchResults(raw) {
-    var I = MIH.intent ? MIH.intent(raw) : { items: [], notes: [], clean: '' };
+    /* opening #/search straight from a cold start runs before the data it reads is there,
+       and the throw left the whole screen blank. A failed read is an empty result, not a crash. */
+    var I; try { I = MIH.intent ? MIH.intent(raw) : { items: [], notes: [], clean: '' }; } catch (e) { I = { items: [], notes: [], clean: '' }; }
+    if (!I || !I.items) I = { items: [], notes: [], clean: '' };
     var r = MIH.mxSearch(raw);
     if (!r) return '<p class="sub">' + esc(tx('mxSearchHint')) + '</p>';
     var html = MIH.intentHtml ? MIH.intentHtml(I) : '';
