@@ -793,6 +793,7 @@
           var dx=r.x-ix, dy=r.y-iy, d=dx*dx+dy*dy;
           if (d<bd) { best=r; bd=d; }
         }
+        if (word) continue;
         for (var k=0;k<r.bands.length;k++) {
           var b=r.bands[k];
           if (b[2] < 10 || b[3] < 10) continue;
@@ -804,6 +805,10 @@
           if (ix >= b[0]+padx && ix < b[0]+b[2]-padx && iy >= b[1]+pady && iy < b[1]+b[3]-pady) { word=r; break; }
         }
       }
+      /* the first ayah whose printed line the finger is on wins. The rows are stored in
+         reading order and their line boxes overlap at the edges, so a later row must not
+         overwrite an earlier hit: that is what made every tap on the page open the last
+         ayah of the page. */
       if (word) return {r:word,near:false};
       /* a page with no line geometry has only the numbers to go by: keep the nearest one,
          but only inside a finger's width, so the page margin stays inert */
