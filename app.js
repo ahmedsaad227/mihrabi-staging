@@ -1,4 +1,4 @@
-window.MIH_BUILD='4f1a8d20';
+window.MIH_BUILD='b61e0d93';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -6146,6 +6146,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* ---------------- search ---------------- */
   var idx = null;
   function buildIndex() {
+    /* the ayah text is its own file: opening #/search straight from a cold start gets here
+       before it has arrived, and indexing an empty array threw "Cannot read properties of
+       undefined (reading '0')" and left the screen blank. Wait for the text, then build. */
+    if (!(MIH.quranTextReady && MIH.quranTextReady())) {
+      if (!buildIndex.waiting) {
+        buildIndex.waiting = 1;
+        MIH.onQuranText.push(function () {
+          buildIndex.waiting = 0; idx = null;
+          try { buildIndex(); } catch (e) { }
+          try { MIH.render && MIH.render(); } catch (e) { }
+        });
+      }
+      return null;
+    }
     var q = MIH.quran, ay = [], st = 0, i, k;
     for (i = 0; i < 114; i++) {
       var n = q.s[i][4];
@@ -6183,14 +6197,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     idx = { ay: ay, az: az, had: had, names: names, pages: pages };
   }
   MIH.mxSearch = function (raw) {
-    if (!idx) buildIndex();
+    if (!idx) { buildIndex(); if (!idx) return null; }
     var q = MIH.norm(String(raw || '')).toLowerCase().trim();
     if (!q) return null;
     var out = { ref: null, surahs: [], ayahs: [], azkar: [], hadith: [], names: [], pages: [] };
     var m = q.match(/^(\d{1,3})\s*[:\s\/.\-]\s*(\d{1,3})$/);
     if (m) {
       var s = +m[1], a = +m[2];
-      if (s >= 1 && s <= 114 && a >= 1 && a <= MIH.quran.s[s - 1][4]) out.ref = { s: s, a: a };
+      if (s >= 1 && s <= 114 && MIH.quran.s[s - 1] && a >= 1 && a <= MIH.quran.s[s - 1][4]) out.ref = { s: s, a: a };
     }
     MIH.quran.s.forEach(function (x, i) {
       if (out.surahs.length < 6 && (MIH.norm(x[0]).indexOf(q) >= 0 || x[1].toLowerCase().indexOf(q) >= 0 || x[2].toLowerCase().indexOf(q) >= 0 || String(i + 1) === q)) {

@@ -1022,8 +1022,20 @@
       var below = ay - ar0.top + 10;
       var top = below;
       if (below + mr.height > ar0.height - 8) top = Math.max(8, (ay - ar0.top) - mr.height - 10);
+      /* whatever the anchor maths says, the menu stays on the screen: a menu parked under
+         the bottom edge is a menu the reader cannot use or close */
+      if (!(top >= 8)) top = 8;
+      var maxTop = Math.max(8, ar0.height - mr.height - 8);
+      if (top > maxTop) top = maxTop;
+      if (!(left >= 8)) left = 8;
+      if (mr.width) { var maxLeft = Math.max(8, ar0.width - mr.width - 8); if (left > maxLeft) left = maxLeft; }
       menu.style.left = Math.round(left * scaleX) + 'px';
       menu.style.top = Math.round(top * scaleY) + 'px';
+      /* first paint can measure before the rows have height; place it once more after layout */
+      if (!mr.height && !paintMenu.retried) {
+        paintMenu.retried = 1;
+        setTimeout(function () { paintMenu.retried = 0; if (CARD) { try { paintMenu(); } catch (e) { } } }, 40);
+      }
     }
     function row(k, icon, label, cls) {
       return '<button class="mvi-mrow' + (cls ? ' ' + cls : '') + '" data-mvi="m-' + k + '">' +
@@ -1270,7 +1282,12 @@
       w.innerHTML = '<div class="mvi-sh"><b>' + esc(title) + '</b><button class="mvi-cx" data-mvi="shclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
         '<div class="mvi-sb">' + html + '</div>';
       var root = q('mvi'); (root || document.body).appendChild(w);
-      requestAnimationFrame(function () { w.classList.add('on'); });
+      /* it opens now, not on a frame that may never come: a sheet left parked under the
+         bottom edge is a panel the reader can neither use nor close */
+      w.classList.add('on');
+      w.style.transform = 'none';
+      requestAnimationFrame(function () { w.classList.add('on'); w.style.transform = 'none'; });
+      setTimeout(function () { if (w.isConnected) { w.classList.add('on'); w.style.transform = 'none'; } }, 260);
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
@@ -1649,6 +1666,16 @@
           stage.__lastTap = nowT;
         }
         if (st().auto) { autoToggleRun(); return; }
+        /* the ☰ has to win even when the paper is painted over its box: a tap inside the
+           menu button's own box opens the mushaf menu and is never read as an ayah tap */
+        var mbs = document.querySelectorAll('#mvi [data-mvi="menu"]');
+        for (var mi = 0; mi < mbs.length; mi++) {
+          var mbr = mbs[mi].getBoundingClientRect();
+          if (!mbr.width) continue;
+          if (t.clientX >= mbr.left - 6 && t.clientX <= mbr.right + 6 && t.clientY >= mbr.top - 6 && t.clientY <= mbr.bottom + 6) {
+            openDrawer(); return;
+          }
+        }
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         /* a tap that is on no ayah is a tap on the page, not on the menu: it puts the card
@@ -1857,6 +1884,13 @@
       if (st().mode==='flow') ensureFlow();
       var stage = q('mvi-stage');
       root.addEventListener('click', onClick);
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        var r2 = q('mvi');
+        if (!r2 || !r2.__dw) return;
+        e.preventDefault();
+        closeDrawer();
+      }, true);
       /* a turn of the phone changes the drawn size of the page; the marks layer is measured
          from that size, so it is repainted now and again after the layout settles, or the wash
          and the bookmark rings stay where they were and land outside the page */
