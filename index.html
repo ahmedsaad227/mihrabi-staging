@@ -3147,11 +3147,17 @@ if(!hit&&x!==null&&y!==null){
 if(inRect(document.getElementById('tx-mn'),x,y)||inRect(document.getElementById('mvi-fab'),x,y))hit=true;
 else if(x>innerWidth-80&&y<90)hit=true;}
 if(!hit)return;if(Date.now()-last<500)return;last=Date.now();
-intent=Date.now()+4000;swallow(900);try{(window.__mihMenuLog=window.__mihMenuLog||[]).push({t:Date.now(),dw:dwOpen(),mih:!!(window.MIH&&MIH.mviDrawerOpen)});}catch(x){}
+intent=Date.now()+4000;swallow(900);try{sessionStorage.setItem('mih-open-menu',String(Date.now()));}catch(x){}
 if(!dwOpen()){go();chase();}}
-function onClose(e){var n=e.target;if(n&&n.closest&&(n.closest('#mvi-veil')||n.closest('[data-mvi="dwclose"]')||n.closest('[data-mvi="veil"]')))intent=0;}
+function onClose(e){var n=e.target;if(n&&n.closest&&(n.closest('#mvi-veil')||n.closest('[data-mvi="dwclose"]')||n.closest('[data-mvi="veil"]'))){intent=0;try{sessionStorage.removeItem('mih-open-menu');}catch(x){}}}
 document.addEventListener('pointerdown',onMenu,true);
-document.addEventListener('pointerdown',onClose,true);})();</script>
+document.addEventListener('pointerdown',onClose,true);
+function consume(){var t=0;try{t=parseInt(sessionStorage.getItem('mih-open-menu')||'0',10);}catch(x){}
+if(!t)return;if(Date.now()-t>10000){try{sessionStorage.removeItem('mih-open-menu');}catch(x){}return;}
+if(dwOpen()){try{sessionStorage.removeItem('mih-open-menu');}catch(x){}return;}
+try{if(window.MIH&&MIH.mviDrawerOpen){MIH.mviDrawerOpen();}}catch(x){}
+setTimeout(consume,150);}
+try{consume();}catch(x){}})();</script>
 <!-- splash removed: the app opens straight to home -->
 <style id="mih-boot-css">
 #boot-shell{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;
