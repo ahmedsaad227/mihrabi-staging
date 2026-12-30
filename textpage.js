@@ -14,7 +14,7 @@
   function chunk(p) { return Math.floor((p - 1) / 40); }
   function curPage() { try { return (MIH.state.mvi && MIH.state.mvi.page) || 1; } catch (e) { return 1; } }
   function isAr() { try { return MIH.isAr ? MIH.isAr() : true; } catch (e) { return true; } }
-  function ar(n) { return MIH.arNum ? MIH.arNum(n) : String(n); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function sname(s) { try { return MIH.surahName ? MIH.surahName(s) : ('سورة ' + s); } catch (e) { return 'سورة ' + s; } }
   function esc(x) { return MIH.esc ? MIH.esc(x) : String(x); }
 
@@ -98,10 +98,17 @@
       '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
       '<span class="tx-tt">المصحف</span>' +
       '<span id="tx-cd" style="display:none;font-size:11px;color:#7A5C1E;font-family:Cairo,sans-serif"></span>' +
-      '<span class="tx-jz">الجزء ' + esc(ar(Math.min(30, Math.max(1, juzOf(p) || Math.ceil(p / 20.2))))) + '</span></div>';
+      '<span class="tx-jz">الجزء ' + esc(ar(Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + '</span></div>';
     var body = r.map(function (ln) {
       var html = ln.map(function (w) {
         var t = String(w);
+        /* علامة نهاية الآية (۝) بيرسمها خط حفص كمدالية سودا — الدايرة الذهبية بتاعتنا بتغني عنها */
+        if (/^[\u06DD\u06DE\u06E9\s]+$/.test(t)) {
+          var nx = ayat[ai]; ai++;
+          if (!nx) return '';
+          lastN = nx.ayah; sCur = nx.surah;
+          return rosette(nx.surah, nx.ayah, ar(nx.ayah));
+        }
         var digits = t.replace(/[^0-9٠-٩۰-۹]/g, '');
         if (!digits.length || digits.length > 3 || t.length > 7) return '<span>' + esc(t) + '</span>';
         var want = digits.replace(/[٠-٩۰-۹]/g, function (d) { var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d); if (i < 0) i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); return String(i); });
