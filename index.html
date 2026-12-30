@@ -5320,6 +5320,9 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
 })();
 </script>
 <script src="textpage.js?v=a2f7e5c1" defer></script>
+<script id="plate-cream">(function(){function paint(){var cs=document.querySelectorAll('#mvi .mvi-cell');for(var i=0;i<cs.length;i++){var c=cs[i];c.style.setProperty('background','#FFFCF7','important');var im=c.querySelector('img');if(im){im.style.setProperty('mix-blend-mode','multiply','important');}}}
+function start(){paint();try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});}catch(e){}setInterval(paint,1200);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start);}else{start();}})();</script>
 </body>
 
 
