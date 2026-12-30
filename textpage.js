@@ -91,6 +91,12 @@
     if (!window.MIH_TEXT_PAGE) return;
     /* صف «الوضع النصي» في القايمة بيقفل صفحة النص ويرجّع الصفحة المطبوعة */
     if (document.body.classList.contains('tx-user-off')) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }
+    try {
+      if (!window.__txUserText) {
+        var sm = localStorage.getItem('mihrabi.view.mode');
+        if (sm !== 'text') { if (ROOT) { ROOT.style.display = 'none'; ROOT.style.opacity = '0'; } hideChrome(false); return; }
+      }
+    } catch (eSM) { }
     if (document.body.classList.contains('tx-drawer')) { if (ROOT) ROOT.style.opacity = '0'; return; }
     if (document.body.classList.contains('tx-plate')) { if (ROOT) ROOT.style.opacity = '0'; return; }
     if ((location.hash || '').indexOf('#/mushaf') !== 0) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }
@@ -103,6 +109,11 @@
     var box = ensureRoot(); if (!box) return;
     box.style.display = 'flex';
     box.style.opacity = '1';
+    /* اللي العين شايفاه حوالين صفحة النص لازم يبقى كريمي زي الورق */
+    try {
+      ['mvi', 'mvi-stage', 'mvi-fit', 'mvi-c0', 'mvi-c1'].forEach(function (id) { var mv = document.getElementById(id); if (mv) mv.style.setProperty('background', '#FFFCF7', 'important'); });
+      document.querySelectorAll('#mvi .mvi-cell').forEach(function (c) { c.style.setProperty('background', '#FFFCF7', 'important'); });
+    } catch (eBg) { }
     hideChrome(true);
     var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0) + ':' + ((window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length) ? 'q' : 'l');
     if (key === CURK && box.__p === p) return;
@@ -216,7 +227,8 @@
       /* الصفحة المطبوعة لازم تكون نفس صفحة النص الحالية، مش أول صفحة */
       try { if (MIH.mviGoPage) MIH.mviGoPage(curPage()); } catch (eG) { }
       try {
-        ['mvi', 'mvi-stage', 'mvi-fit', 'mvi-c0', 'mvi-c1'].forEach(function (id) { var mv = document.getElementById(id); if (mv) mv.style.setProperty('background', '#FFFCF7', 'important'); });
+        ['mvi', 'mvi-stage', 'mvi-fit', 'mvi-c0', 'mvi-c1'].forEach(function (id) { var mv = document.getElementById(id); if (mv) { mv.style.setProperty('background', '#FFFCF7', 'important'); } });
+        document.querySelectorAll('#mvi .mvi-cell').forEach(function (c) { c.style.setProperty('background', '#FFFCF7', 'important'); });
         document.body.style.setProperty('background', '#FFFCF7', 'important');
       } catch (eB) { }
       try { if (MIH.mviNumberHits) MIH.mviNumberHits(curPage()); } catch (e1) { }
@@ -296,7 +308,16 @@
           if (rr.width && e.clientX >= rr.left - 6 && e.clientX <= rr.right + 6 && e.clientY >= rr.top - 6 && e.clientY <= rr.bottom + 6) hitMn = mnEl;
         }
         var bk = n.closest('#txpage .tx-bk');
-        if (bk) { e.preventDefault(); e.stopPropagation(); go(-1); return; }
+        if (bk) {
+          e.preventDefault(); e.stopPropagation();
+          /* الرجوع = نرجع لوضع الصورة على نفس الصفحة */
+          var cp = curPage();
+          try { document.body.classList.add('tx-user-off'); window.__txUserText = false; localStorage.setItem('mihrabi.view.mode', 'image'); } catch (eB1) { }
+          try { var tp2 = document.getElementById('txpage'); if (tp2) { tp2.style.display = 'none'; tp2.style.opacity = '0'; } } catch (eB2) { }
+          try { hideChrome(false); } catch (eB3) { }
+          try { if (MIH.mviGoPage) MIH.mviGoPage(cp); } catch (eB4) { }
+          return;
+        }
         var pill = n.closest('#tx-pill'), bki = n.closest('#txpage .tx-bkic');
         if (pill || bki) {
           e.preventDefault(); e.stopPropagation();
