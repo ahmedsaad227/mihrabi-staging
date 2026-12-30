@@ -151,4 +151,10 @@
     el.setAttribute('aria-checked', on ? 'true' : 'false');
     try { MIH.toast && MIH.toast(on ? 'تم اليوم' : 'اتشالت العلامة'); } catch (err) { }
   });
+
+  /* فتح المسار مباشرة (أو ريلود عليه) بيخلي الراوتر يرسم شاشة القصص القديمة قبل ما الملف ده يشتغل،
+     فالشاشة تفضل فاضية. نعيد الرسم مرة واحدة بعد ما ناخد المسار. */
+  try {
+    if ((location.hash || '').indexOf('#/stories') === 0 && typeof MIH.render === 'function') MIH.render();
+  } catch (e) { }
 })();
