@@ -186,14 +186,10 @@
     box.style.background = CREAM;
     box.style.color = INK;
     var bk = box.querySelector('.tx-bk');
-    if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
     var pv = null, nx = null;
     var pill = box.querySelector('#tx-pill');
-    if (pill) pill.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e2) { } };
     var eye = box.querySelector('.tx-eye');
-    if (eye) eye.onclick = function (e) { e.preventDefault(); e.stopPropagation(); box.classList.toggle('tx-immersive'); };
     var bkic = box.querySelector('.tx-bkic');
-    if (bkic) bkic.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e3) { } };
     if (pv) pv.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
     if (nx) nx.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(1); };
     wireSwipe(box);
@@ -266,6 +262,48 @@
       go(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
+
+  /* ☰ والرجوع والپيل والأيقونات: مستمع مفوّض على document في مرحلة الـcapture،
+     بيتركّب مرة واحدة عند التحميل — فالرندر ما بيضيّعوش وأول دوسة بتشتغل */
+  try {
+    if (!window.__txHeadTap) {
+      window.__txHeadTap = 1;
+      var lastTap = 0;
+      document.addEventListener('pointerdown', function (e) {
+        var n = e.target;
+        if (!n || !n.closest) return;
+        /* هيت-تست بالمكان مش بالعنصر: ساعات طبقة تانية بتاخد اللمسة الأولى
+           (سباق مع أول رندر) — المكان بيحدد إن المستخدم داس على ☰ */
+        var mnEl = document.getElementById('tx-mn');
+        var hitMn = n.closest('#tx-mn');
+        if (!hitMn && mnEl && typeof e.clientX === 'number') {
+          var rr = mnEl.getBoundingClientRect();
+          if (rr.width && e.clientX >= rr.left - 6 && e.clientX <= rr.right + 6 && e.clientY >= rr.top - 6 && e.clientY <= rr.bottom + 6) hitMn = mnEl;
+        }
+        var mn = hitMn;
+        if (mn) {
+          if (Date.now() - lastTap < 500) return;
+          lastTap = Date.now();
+          try { if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (er) { }
+          return;
+        }
+        var bk = n.closest('#txpage .tx-bk');
+        if (bk) { e.preventDefault(); e.stopPropagation(); go(-1); return; }
+        var pill = n.closest('#tx-pill'), bki = n.closest('#txpage .tx-bkic');
+        if (pill || bki) {
+          e.preventDefault(); e.stopPropagation();
+          try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e2) { }
+          return;
+        }
+        var eye = n.closest('#txpage .tx-eye');
+        if (eye) {
+          e.preventDefault(); e.stopPropagation();
+          var tp = document.getElementById('txpage'); if (tp) tp.classList.toggle('tx-immersive');
+          return;
+        }
+      }, true);
+    }
+  } catch (e) { }
   function onMushaf() { return (location.hash || '').indexOf('#/mushaf') === 0 && !!window.MIH_TEXT_PAGE; }
   /* حلقة الآية المحفوظة بتترسم على عنصر الرقم نفسه في الصفحة النصية،
      مش على طبقة البليت (#mvi-numlayer) اللي إحداثياتها من صورة مش موجودة هنا */
@@ -292,18 +330,6 @@
     var box = document.getElementById('txpage');
     if (box && !box.__txclk) {
       box.__txclk = 1;
-      /* ☰ لازم يفتح من أول لمسة: أثناء التصفح التلقائي الرندر بيعيد بناء الهيدر
-         فحدث click بيضيع لأن الزرار اتشال من تحت الصباع — بنمسك pointerdown فورًا */
-      var mnT = 0;
-      ['pointerdown', 'touchstart'].forEach(function (ev) {
-        box.addEventListener(ev, function (e) {
-          var n = e.target;
-          if (!(n && n.closest && n.closest('#tx-mn'))) return;
-          if (Date.now() - mnT < 600) return;
-          mnT = Date.now();
-          try { if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (er) { }
-        }, true);
-      });
       box.addEventListener('click', function (e) {
         var n = e.target;
         if (n && (n.id === 'tx-mn' || (n.closest && n.closest('#tx-mn')))) {
