@@ -62,6 +62,9 @@
     var st = document.getElementById('mvi-stage');
     return st || null;
   }
+  function hideChrome(on) {
+    try { document.body.classList.toggle('txpage-on', !!on); } catch (e) { }
+  }
   function ensureRoot() {
     ROOT = document.getElementById('txpage');
     if (!ROOT) {
@@ -80,7 +83,7 @@
   }
   function render() {
     if (!window.MIH_TEXT_PAGE) return;
-    if ((location.hash || '').indexOf('#/mushaf') !== 0) { if (ROOT) ROOT.style.display = 'none'; return; }
+    if ((location.hash || '').indexOf('#/mushaf') !== 0) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }
     var p = curPage(), st = host();
     if (!st) return;
     var r = rows(p), m = META[p] || { ayat: [] };
@@ -89,6 +92,7 @@
     if (!rows(p)) return;
     var box = ensureRoot(); if (!box) return;
     box.style.display = 'flex';
+    hideChrome(true);
     var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0);
     if (key === CURK && box.__p === p) return;
     CURK = key; box.__p = p;
@@ -98,7 +102,7 @@
       '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
       '<span class="tx-tt">المصحف</span>' +
       '<span id="tx-cd" style="display:none;font-size:11px;color:#7A5C1E;font-family:Cairo,sans-serif"></span>' +
-      '<span class="tx-jz">الجزء ' + esc(ar(Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + '</span></div>';
+      '<span class="tx-jz">الجزء ' + esc(ar(Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span></div>';
     var body = r.map(function (ln) {
       var html = ln.map(function (w) {
         var t = String(w);
@@ -115,7 +119,7 @@
         var n = parseInt(want, 10) || 0;
         if (n === 1 && lastN > 1) sCur++;
         if (n > 0) lastN = n;
-        return rosette(sCur, n, t);
+        return rosette(sCur, n, ar(n));
       }).join('');
       return '<div class="tx-l">' + html + '</div>';
     }).join('');
