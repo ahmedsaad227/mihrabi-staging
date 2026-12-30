@@ -1474,6 +1474,12 @@
     var TINT_INK = { navy: '#F4E9CC', white: '#1B2430', grey: '#1F2A33', sand: '#3A2C18' };
     function applyTint(root, t) {
       if (!root) return;
+      /* في وضع النص الورق كريم #FFFCF7 زي صورة أحمد، مش أبيض ومش لون التلوين */
+      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) {
+        root.style.setProperty('background', '#FFFCF7', 'important');
+        root.style.setProperty('--mv-ink', '#1A1A1A');
+        return;
+      }
       t = TINT_BG[t] ? t : 'navy';
       root.style.setProperty('background', TINT_BG[t], 'important');
       root.style.setProperty('--mv-ink', TINT_INK[t]);
@@ -2113,6 +2119,8 @@
     MIH.mviDrawerOpen = function () { openDrawer(); };
     /* مصدر واحد للصفحة الحالية: النص والكارت والصورة كلهم بيقروا من هنا */
     MIH.mviSetPage = function (p) { setPage(p); };
+    /* نروح لصفحة معيّنة في عرض الصورة المطبوعة (بيستخدمه الرجوع من وضع النص) */
+    MIH.mviGoPage = function (p) { try { goPage(p, true); } catch (e) { } };
     MIH.mviCurrentPage = function () { return page(); };
     MIH.mviAutoPlay = function () { autoPlay(); };
     MIH.mviAutoStop = function () { autoPause(); };

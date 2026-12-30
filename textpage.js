@@ -206,7 +206,16 @@
        (صفحة الصورة المطبوعة) — طلب أحمد 30 ديسمبر 20:21 */
     var full = Z <= 0.9;
     try { document.body.classList.toggle('tx-plate', full); } catch (e0) { }
-    if (full) { try { if (MIH.mviNumberHits) MIH.mviNumberHits(curPage()); } catch (e1) { } return; }
+    if (full) {
+      /* الصفحة المطبوعة لازم تكون نفس صفحة النص الحالية، مش أول صفحة */
+      try { if (MIH.mviGoPage) MIH.mviGoPage(curPage()); } catch (eG) { }
+      try {
+        ['mvi', 'mvi-stage', 'mvi-fit', 'mvi-c0', 'mvi-c1'].forEach(function (id) { var mv = document.getElementById(id); if (mv) mv.style.setProperty('background', '#FFFCF7', 'important'); });
+        document.body.style.setProperty('background', '#FFFCF7', 'important');
+      } catch (eB) { }
+      try { if (MIH.mviNumberHits) MIH.mviNumberHits(curPage()); } catch (e1) { }
+      return;
+    }
     if (!bd || !bd.__fs) return;
     bd.style.fontSize = Math.round(bd.__fs * Z) + 'px';
     try { document.body.classList.toggle('tx-zoomed', Z > 1.001); } catch (eZ) { }
@@ -280,13 +289,6 @@
           var rr = mnEl.getBoundingClientRect();
           if (rr.width && e.clientX >= rr.left - 6 && e.clientX <= rr.right + 6 && e.clientY >= rr.top - 6 && e.clientY <= rr.bottom + 6) hitMn = mnEl;
         }
-        var mn = hitMn;
-        if (mn) {
-          if (Date.now() - lastTap < 500) return;
-          lastTap = Date.now();
-          try { if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (er) { }
-          return;
-        }
         var bk = n.closest('#txpage .tx-bk');
         if (bk) { e.preventDefault(); e.stopPropagation(); go(-1); return; }
         var pill = n.closest('#tx-pill'), bki = n.closest('#txpage .tx-bkic');
@@ -302,6 +304,40 @@
           return;
         }
       }, true);
+    }
+  } catch (e) { }
+
+  /* الدوس على نص الآية = شيت الآية، والدوس على الرقم = علامة. بنمسكها في capture
+     على document عشان محدش تاني (قائمة الصورة) ياخدها قبلنا، وبتشتغل بالماوس واللمس */
+  try {
+    if (!window.__txBodyTap) {
+      window.__txBodyTap = 1;
+      var bodyTap = function (e) {
+        var n = e.target;
+        if (!n || !n.closest) return;
+        var tp = document.getElementById('txpage');
+        if (!tp || !tp.contains(n)) return;
+        var num = n.closest('.tx-num');
+        if (num) {
+          e.preventDefault(); e.stopPropagation();
+          var a1 = (num.getAttribute('data-ayah') || '').split(':');
+          var s1 = parseInt(a1[0], 10), v1 = parseInt(a1[1], 10);
+          if (s1 && v1) {
+            try { if (MIH.ayahAct) MIH.ayahAct('mark', { s: s1, a: v1 }); } catch (er) { }
+            try { if (MIH.toast) MIH.toast(isAr() ? 'علامة الآية' : 'Ayah marked'); } catch (er2) { }
+          }
+          return;
+        }
+        var w = n.closest('.tx-w');
+        if (w) {
+          e.preventDefault(); e.stopPropagation();
+          var a2 = (w.getAttribute('data-ayah') || '').split(':');
+          var s2 = parseInt(a2[0], 10), v2 = parseInt(a2[1], 10);
+          if (s2 && v2) { try { if (MIH.ayahSheetOpen) MIH.ayahSheetOpen(s2, v2); } catch (er3) { } }
+        }
+      };
+      /* click بس: pointerdown + click مع بعض كانوا بيعملوا toggle مرتين (العلامة تتحفظ وتتشال) */
+      document.addEventListener('click', bodyTap, true);
     }
   } catch (e) { }
   function onMushaf() { return (location.hash || '').indexOf('#/mushaf') === 0 && !!window.MIH_TEXT_PAGE; }
