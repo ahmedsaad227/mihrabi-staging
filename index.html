@@ -3139,14 +3139,15 @@ function go(){try{if(window.MIH&&MIH.mviDrawerOpen){MIH.mviDrawerOpen();}}catch(
 function swallow(ms){var t=Date.now();function h(e){if(Date.now()-t>ms){document.removeEventListener('click',h,true);return;}
 e.stopPropagation();e.preventDefault();document.removeEventListener('click',h,true);}
 document.addEventListener('click',h,true);}
-function chase(){if(Date.now()>intent)return;if(!dwOpen())go();setTimeout(chase,150);}
+var everOpened=0;
+function chase(){if(dwOpen()){everOpened=1;}if(Date.now()>intent||everOpened)return;go();setTimeout(chase,150);}
 function onMenu(e){var n=e.target,hit=false,x=(typeof e.clientX==='number')?e.clientX:null,y=(typeof e.clientY==='number')?e.clientY:null;
 if(n&&n.closest&&(n.closest('#tx-mn')||n.closest('#mvi-fab')))hit=true;
 if(!hit&&x!==null&&y!==null){
 if(inRect(document.getElementById('tx-mn'),x,y)||inRect(document.getElementById('mvi-fab'),x,y))hit=true;
 else if(x>innerWidth-80&&y<90)hit=true;}
 if(!hit)return;if(Date.now()-last<500)return;last=Date.now();
-intent=Date.now()+4000;swallow(900);
+intent=Date.now()+4000;swallow(900);try{(window.__mihMenuLog=window.__mihMenuLog||[]).push({t:Date.now(),dw:dwOpen(),mih:!!(window.MIH&&MIH.mviDrawerOpen)});}catch(x){}
 if(!dwOpen()){go();chase();}}
 function onClose(e){var n=e.target;if(n&&n.closest&&(n.closest('#mvi-veil')||n.closest('[data-mvi="dwclose"]')||n.closest('[data-mvi="veil"]')))intent=0;}
 document.addEventListener('pointerdown',onMenu,true);
