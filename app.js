@@ -1,4 +1,4 @@
-window.MIH_BUILD='d4c1b7ed';
+window.MIH_BUILD='d4c1b7ee';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -978,9 +978,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var ar = MIH.isAr(), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
     var L = function (a, e) { return ar ? a : e; };
     var n = function (v) { return ar ? MIH.arNum(v) : String(v); };
-    if (h > 0) return L('باقي ', 'in ') + n(h) + ' ' + L('ساعة', h === 1 ? 'hour' : 'hours') + ' ' + L('و', 'and ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
-    if (m > 0) return L('باقي ', 'in ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
-    return L('باقي ', 'in ') + n(s) + ' ' + L('ثانية', s === 1 ? 'second' : 'seconds');
+    /* held back: the phrase does not fit the hero card yet — a second element draws it at
+       40 px and runs into the prayer name. Back to the clock until the card layout is fixed. */
+    var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
+    return h > 0 ? (h + ':' + p2(m) + ':' + p2(s)) : (p2(m) + ':' + p2(s));
   };
   MIH.prayerName = function (key) {
     return MIH.t(key);
@@ -1459,6 +1460,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!el) return;
     var np = MIH.nextPrayer();
     el.innerHTML = MIH.countdown(np);
+
   };
 
   /* ---------- prayer view ---------- */
@@ -17013,8 +17015,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         '<div class="brand-sub">' + 'MIHRABI' + '</div></div>' +
       '</button>' +
       '<div class="topbar-spacer"></div>' +
-      '<button class="icon-btn lang-tg" data-action="lang-toggle" aria-label="' + (MIH.isAr() ? 'English' : 'العربية') + '">' + (MIH.isAr() ? 'EN' : 'ع') + '</button>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
+      '<button class="icon-btn lang-tg" data-action="lang-toggle" aria-label="' + (MIH.isAr() ? 'English' : 'العربية') + '">' + (MIH.isAr() ? 'EN' : 'ع') + '</button>' +
       '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
 
       '</div>';
