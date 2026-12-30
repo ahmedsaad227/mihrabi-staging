@@ -910,7 +910,15 @@
        It is on <body>, above the page, and it swallows the tap before the page sees it. */
     var NUMHIT = 34;   /* px of target on screen, about 56 natural px */
     function numberHits(p, img) {
-      var host = document.getElementById('mvi-numlayer');
+      var host0 = document.getElementById('mvi-numlayer');
+      /* في الصفحة النصية مفيش بليت مرسوم، فأرقام الآيات عناصر حقيقية جوّا #txpage
+         وحلقة الحفظ بتترسم عليها من textpage.js — الطبقة دي بتتقفل هنا عشان ما ترسمش
+         حلقة على إحداثيات بليت مش موجود */
+      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) {
+        if (host0) { host0.innerHTML = ''; host0.__h = ''; }
+        return;
+      }
+      var host = host0;
       if (!host) {
         host = document.createElement('div');
         host.id = 'mvi-numlayer';
@@ -1360,11 +1368,12 @@
         '<button data-mvi="d-marks">' + mIcon('marks') + esc(T('العلامات', 'Marks')) + '</button>' +
         '<button data-mvi="d-night" aria-pressed="' + (nightOn() ? 'true' : 'false') + '">' + mIcon('night') + esc(T('ليلي', 'Night')) + '</button>' +
         '</div>' +
-        '<div class="mm-dw"><h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
+        '<div class="mm-dw"><h4>' + esc(T('أدوات', 'Tools')) + '</h4>' +
+        mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        '<h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
         mRow('d-hifz', T('سماع الصفحة آية آية', 'Listen page by page'), 'listen') +
         mRow('d-hifz2', T('الحفظ والتسميع', 'Memorise and recite'), 'hifz') +
         '<h4>' + esc(T('القراءة والفهم', 'Reading and meaning')) + '</h4>' +
-        mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
         mRow('d-tafsir', T('التفسير', 'Tafsir'), 'book') +
         mRow('d-audio', T('القارئ', 'Reciter'), 'listen', reciter) +
         mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
@@ -1759,7 +1768,7 @@
         case 'd-mode-flow':
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
-        case 'd-auto': closeDrawer(); autoSet(true); break;
+        case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
         case 'a-play': autoToggleRun(); break;
@@ -2079,6 +2088,7 @@
     /* one engine for auto-browse in the printed reader: the rest of the app asks this one */
     MIH.mviAutoOn = function () { try { return !!st().autoRun; } catch (e) { return false; } };
     MIH.mviAutoPlay = function () { autoPlay(); };
+    MIH.mviAutoStop = function () { autoPause(); };
     MIH.mviAutoPause = function () { autoPause(); };
     MIH.mviAutoToggle = function () { autoToggleRun(); };
     function autoSet(on) {
