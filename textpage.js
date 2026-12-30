@@ -8,7 +8,7 @@
   var MIH = window.MIH; if (!MIH || !MIH.state) return;
   window.MIH_TEXT_PAGE = true;
 
-  var CREAM = '#FFFFFF', INK = '#1A1A1A', GOLD = '#C9A24A';
+  var CREAM = '#FFFCF7', INK = '#1A1A1A', GOLD = '#C9A24A';
   var LINES = {}, LP = {}, META = {}, ROOT = null, CUR = 0, CURK = '', TRIED = {};
 
   function chunk(p) { return Math.floor((p - 1) / 40); }
@@ -75,11 +75,11 @@
     }
     return ROOT;
   }
+  /* الميدالية المزخرفة زي المطبوع: U+06DD في خط Amiri Quran بيرسم الإطار،
+     والأرقام اللي بعده بتتحط جواه. LRM بعد العلامة عشان الترتيب يطلع صح */
   function rosette(s, a, label) {
     return '<button type="button" class="tx-num" data-ayah="' + s + ':' + a + '" aria-label="' + esc(label) + '" style="background:none!important;box-shadow:none!important;border:0!important;-webkit-appearance:none">' +
-      '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.2" fill="none" stroke="' + GOLD + '" stroke-width="1.6"/>' +
-      '<circle cx="17" cy="17" r="12.2" fill="none" stroke="' + GOLD + '" stroke-width=".7" opacity=".75"/></svg>' +
-      '<span>' + esc(label) + '</span></button>';
+      '<span class="tx-ros">\u06DD\u200E' + esc(label) + '\u200E</span></button>';
   }
   function render() {
     if (!window.MIH_TEXT_PAGE) return;
@@ -171,14 +171,9 @@
     var body = '<div class="tx-flow">' + parts.join(' ') + '</div>';
     box.innerHTML = hdr + '<div class="tx-bd">' + body + '</div>' +
       '<div class="tx-ft">' +
-        '<span class="tx-ft-r"><span class="tx-pg">' + esc(ar(p)) + '</span></span>' +
-        '<span class="tx-ft-l">' +
-          '<button type="button" class="tx-ic tx-eye" aria-label="إخفاء الأدوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12s3.8-6.5 10.5-6.5S22.5 12 22.5 12 18.7 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button>' +
-          '<button type="button" class="tx-ic tx-bkic" aria-label="الفهرس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4H19v14.4H6.6A2.6 2.6 0 0 0 4 21z"/><path d="M6.6 18.4H19V21H6.6A2.6 2.6 0 0 1 4 18.4"/><path d="M8.6 8h7"/></svg></button>' +
-        '</span>' +
-      '</div>' +
-      '<div class="tx-nav"><button type="button" class="tx-prev" aria-label="الصفحة السابقة">›</button>' +
-      '<button type="button" class="tx-next" aria-label="الصفحة التالية">‹</button></div>';
+        '<button type="button" class="tx-ic tx-eye" aria-label="إخفاء الأدوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.8 12s3.7-6.2 10.2-6.2S22.2 12 22.2 12 18.5 18.2 12 18.2 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
+        '<button type="button" class="tx-ic tx-bkic" aria-label="الفهرس"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M7 6.5h20a4 4 0 0 1 4 4v23H11a4 4 0 0 1-4-4z" opacity=".16"/><path d="M7 6.5h20a4 4 0 0 1 4 4v23H11a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 29.5h20" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><b class="tx-pg">' + esc(ar(p)) + '</b></button>' +
+      '</div>';
     /* مقاس قراية كبير، والنص بيلفّ بدل ما يتقص: مفيش سحب أفقي في الحجم الافتراضي */
     var bd = box.querySelector('.tx-bd');
     var vh = (window.innerHeight || 800);
@@ -191,7 +186,7 @@
     box.style.color = INK;
     var bk = box.querySelector('.tx-bk');
     if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
-    var pv = box.querySelector('.tx-prev'), nx = box.querySelector('.tx-next');
+    var pv = null, nx = null;
     var pill = box.querySelector('#tx-pill');
     if (pill) pill.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e2) { } };
     var eye = box.querySelector('.tx-eye');

@@ -1778,10 +1778,12 @@
             try { window.MIH_txRender(); } catch (e1) { }
             /* بعد أي تبديل وضع نرجع لبداية الصفحة الحالية بدل ما الشاشة تهبط على فراغ */
             setTimeout(function () {
-              try { goPage(page()); } catch (e4) { }
-              try { var st = q('mvi-fit') || q('mvi-stage'); if (st) st.scrollTop = 0; } catch (e5) { }
-              try { window.scrollTo(0, 0); } catch (e6) { }
-            }, 80);
+              /* نروح لموضع الصفحة الحالية نفسها، مش لأول الحاوية */
+              var p0 = page();
+              var cell = document.querySelector('#mvi [data-p="' + p0 + '"]') || q('mvi-c0') || q('mvi-c1');
+              try { if (cell && cell.scrollIntoView) cell.scrollIntoView({ block: 'start' }); } catch (e4) { }
+              try { var st = q('mvi-fit') || q('mvi-stage'); if (st && cell) { var cr = cell.getBoundingClientRect(), sr = st.getBoundingClientRect(); st.scrollTop += (cr.top - sr.top); } } catch (e5) { }
+            }, 120);
             break;
           }
           openTextMode(); break;
