@@ -1,4 +1,4 @@
-window.MIH_BUILD='d4c1b7ec';
+window.MIH_BUILD='d4c1b7ed';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -968,14 +968,19 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var tt = MIH.times(tomorrow);
     return { key: 'fajr', at: tt.fajr, date: tomorrow, tomorrow: true, nowMin: nowMin };
   };
+  /* the wait in words: «باقي ١١ دقيقة» instead of a ticking 00:11:47. A home screen does not
+     need seconds, and the number he asked for is how long until the adhan. */
   MIH.countdown = function (np) {
     var mins = np.at * 60 - np.nowMin;
     if (np.tomorrow) mins += 1440;
     if (mins < 0) mins += 1440;
     var total = Math.max(0, Math.round(mins * 60));
-    var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
-    var p = function (n) { return (n < 10 ? '0' : '') + n; };
-    return h > 0 ? (h + ':' + p(m) + ':' + p(s)) : (p(m) + ':' + p(s));
+    var ar = MIH.isAr(), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    var L = function (a, e) { return ar ? a : e; };
+    var n = function (v) { return ar ? MIH.arNum(v) : String(v); };
+    if (h > 0) return L('باقي ', 'in ') + n(h) + ' ' + L('ساعة', h === 1 ? 'hour' : 'hours') + ' ' + L('و', 'and ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
+    if (m > 0) return L('باقي ', 'in ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
+    return L('باقي ', 'in ') + n(s) + ' ' + L('ثانية', s === 1 ? 'second' : 'seconds');
   };
   MIH.prayerName = function (key) {
     return MIH.t(key);
@@ -1385,7 +1390,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '</div>' +
           '<span class="pill">' + (np.tomorrow ? esc(t('day')) + ' +1' : esc(t('today'))) + '</span>' +
         '</div>' +
-        '<div class="hero-count num" id="hero-count">' + MIH.countdown(np) + '<span>' + esc(t('remaining')) + '</span></div>' +
+        '<div class="hero-count" id="hero-count">' + MIH.countdown(np) + '</div>' +
         '<div class="hero-at num">' + esc(t('at')) + ' ' + MIH.fmt(np.at) + '</div>' +
         '<div class="hero-meta">' +
           '<span>' + cityName + '</span>' +
@@ -1453,7 +1458,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var el = document.getElementById('hero-count');
     if (!el) return;
     var np = MIH.nextPrayer();
-    el.innerHTML = MIH.countdown(np) + '<span>' + esc(t('remaining')) + '</span>';
+    el.innerHTML = MIH.countdown(np);
   };
 
   /* ---------- prayer view ---------- */
@@ -14008,6 +14013,17 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
     return h + ':' + pad(m) + ':' + pad(s);
   }
+  /* «باقي ١١ دقيقة» — the wait in words, not a ticking clock: the seconds are noise on a
+     home screen, and the number that matters is how long until the adhan. */
+  function cdText(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var ar = MIH.isAr(), h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    var L = function (a, e) { return ar ? a : e; };
+    var n = function (v) { return ar ? MIH.arNum(v) : String(v); };
+    if (h > 0) return L('باقي ', 'in ') + n(h) + ' ' + L('ساعة', h === 1 ? 'hour' : 'hours') + ' ' + L('و', 'and ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
+    if (m > 0) return L('باقي ', 'in ') + n(m) + ' ' + L('دقيقة', m === 1 ? 'minute' : 'minutes');
+    return L('باقي ', 'in ') + n(s) + ' ' + L('ثانية', s === 1 ? 'second' : 'seconds');
+  }
   function snapshot() {
     var np = MIH.nextPrayer(), now = MIH.cityNow();
     var nowSec = now.h * 3600 + now.mi * 60 + (now.s || 0);
@@ -14033,7 +14049,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
       '<div class="car-next"><div class="car-label">' + esc(L('الصلاة القادمة', 'Next prayer')) + '</div>' +
       '<div class="car-name" id="car-name">' + esc(MIH.t(np.key)) + '</div>' +
       '<div class="car-time" id="car-time">' + esc(MIH.fmt(np.at)) + '</div>' +
-      '<div class="car-cd" id="car-cd" dir="ltr">' + cd(sn.left) + '</div></div>' +
+      '<div class="car-cd" id="car-cd">' + cdText(sn.left) + '</div></div>' +
       '<div class="car-times">' + rows + '</div><div class="car-grid">' + big + '</div>' +
       '<p class="car-note" id="car-note">' + esc(L('للمحة سريعة بس. ما تستخدمش الموبايل وانت بتسوق.', 'For a quick glance only. Do not use the phone while driving.')) + ' ' + esc(lockMsg) + '</p></div>';
   };
@@ -14058,7 +14074,7 @@ var msg = e && e.quota ? 'محراب AI مشغول الآن أو بلغ حده �
     if (!/^#\/car/.test(window.location.hash)) { stop(); return; }
     var el = document.getElementById('car-cd'); if (!el) return;
     var sn = snapshot();
-    el.textContent = cd(sn.left);
+    el.textContent = cdText(sn.left);
     var nm = document.getElementById('car-name');
     if (nm && nm.textContent !== MIH.t(sn.np.key)) MIH.render();
   }
@@ -16997,6 +17013,7 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
         '<div class="brand-sub">' + 'MIHRABI' + '</div></div>' +
       '</button>' +
       '<div class="topbar-spacer"></div>' +
+      '<button class="icon-btn lang-tg" data-action="lang-toggle" aria-label="' + (MIH.isAr() ? 'English' : 'العربية') + '">' + (MIH.isAr() ? 'EN' : 'ع') + '</button>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
       '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
 
@@ -17925,6 +17942,7 @@ MIH.render = render;
       MIH.sheet(t('lang'), '<div class="lang-list">' + MIH.langs.map(function (l) { return '<button class="chip' + (l[0] === MIH.lang() ? ' on' : '') + '" data-action="lang" data-v="' + l[0] + '" aria-pressed="' + (l[0] === MIH.lang()) + '">' + MIH.esc(l[1]) + '</button>'; }).join('') + '</div>');
       return;
     }
+    if (a === 'lang-toggle') { MIH.state.lang = MIH.isAr() ? 'en' : 'ar'; saveAndRender(); return; }
     if (a === 'lang') { MIH.closeSheet(); MIH.state.lang = el.getAttribute('data-v'); MIH.state._prayerTab = MIH.state._prayerTab; saveAndRender(); return; }
     if (a === 'theme') { MIH.state.theme = el.getAttribute('data-v'); saveAndRender(); return; }
     if (a === 'toggle-theme') {

@@ -935,8 +935,11 @@
         /* the target belongs to the drawn page: it is kept inside the plate's own rectangle
            (a number printed at the end of a line sits right against the margin), and only
            pulled in further when the plate itself is wider than the screen. */
-        var lx = Math.max(ir.left + half, half), hx = Math.min(ir.right - half, window.innerWidth - half);
-        var ly = Math.max(ir.top + half, half), hy = Math.min(ir.bottom - half, window.innerHeight - half);
+        /* the target keeps its true place: a number printed at the paper's edge used to be
+           pulled 3-4 px inwards and its ring clipped on the left. Only the screen is a bound
+           now, so the ring may hang over the paper instead of sliding off the number. */
+        var lx = 0, hx = window.innerWidth;
+        var ly = 0, hy = window.innerHeight;
         if (hx >= lx) x = Math.max(lx, Math.min(x, hx)); else x = Math.max(half, Math.min(x, window.innerWidth - half));
         if (hy >= ly) y = Math.max(ly, Math.min(y, hy)); else y = Math.max(half, Math.min(y, window.innerHeight - half));
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
