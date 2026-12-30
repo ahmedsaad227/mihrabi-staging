@@ -4,7 +4,7 @@
    Once per app version this wipes the shell caches and drops the service worker, then loads the
    page once more; the 604 plate images keep their own cache so they are not downloaded again. */
 (function(){try{
-var V='d5b2e8f1', K='mih.app.v', S='mih.purge.done', ls=null;
+var V='e7c4b2a1', K='mih.app.v', S='mih.purge.done', ls=null;
 try{ ls=window.localStorage; }catch(e){ ls=null; }
 if(!ls) return;                                  /* no storage: nothing to compare, never loop */
 var prev=null; try{ prev=ls.getItem(K); }catch(e){}
@@ -3078,8 +3078,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="d5b2e8f1">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=d5b2e8f1">
+<script src="data/rub.js"></script><meta name="mih-build" content="e7c4b2a1">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=e7c4b2a1">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3128,7 +3128,7 @@ html:root body.mp-on .mvi-page > .mvi-mk{position:absolute!important;left:0!impo
 html:root body.mp-on #mvi-stage{padding:0!important;background:var(--mihrabi-paper,#FBF7EE)!important}
 html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi-paper,#FBF7EE)!important}
 </style>
-<style id="txpage-css">#txpage{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#F6EEDC;color:#1A1A1A;font-family:'Uthmanic Hafs','Mihrabi Quran','Amiri Quran',serif;box-sizing:border-box;padding:6px 10px 4px}#txpage .tx-hd{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;font-family:'Cairo',sans-serif;font-size:13px;padding:6px 2px 8px;border-bottom:1px solid rgba(201,162,74,.45);white-space:nowrap;overflow:hidden}#txpage .tx-hd>*{flex:0 0 auto}#txpage .tx-mn{background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.55);border-radius:10px;color:#7A5C1E;font-size:16px;line-height:1;padding:0 7px;min-height:30px;min-width:32px}#txpage .tx-sr{font-weight:700;color:#7A5C1E;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}#txpage .tx-jz{font-weight:700;color:#7A5C1E;font-size:12.5px;font-variant-numeric:tabular-nums}#txpage .tx-bk{background:none;border:0;font-size:20px;line-height:1;color:#7A5C1E;padding:0 2px;min-height:30px}#txpage .tx-cd{display:inline-flex;align-items:center;min-height:24px;padding:0 7px;border:1px solid rgba(201,162,74,.55);border-radius:999px;background:rgba(201,162,74,.08);color:#7A5C1E;font:700 11px/1 Cairo,sans-serif;font-variant-numeric:tabular-nums}#txpage .tx-cd[aria-pressed="true"]{background:rgba(201,162,74,.22);border-color:#C9A24A}#txpage .tx-bd{flex:1;display:block;padding:8px 2px 4px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior:contain}#txpage .tx-flow{text-align:right;text-align-last:right;line-height:1.9;word-spacing:0}#txpage .tx-w{display:inline}#txpage .tx-cd{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border:1px solid rgba(201,162,74,.55);border-radius:999px;background:rgba(201,162,74,.08);color:#7A5C1E;font:700 11px/1 Cairo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#txpage .tx-cd[aria-pressed="true"]{background:rgba(201,162,74,.22);border-color:#C9A24A}#txpage .tx-num.tx-marked svg circle:first-of-type{stroke:#B8860B;stroke-width:3.6}#txpage .tx-num.tx-marked{background:radial-gradient(circle,rgba(201,162,74,.22),rgba(201,162,74,0) 70%)!important;border-radius:50%}#txpage .tx-num.tx-marked span{color:#8A6410}#txpage .tx-l{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap}#txpage .tx-z{font-family:'Amiri Quran',serif;font-size:.72em;vertical-align:.62em;margin-left:-.04em}#txpage .tx-num{position:relative;display:inline-block;vertical-align:-.18em;width:1.2em;height:1.2em;margin:0 .1em;background:transparent!important;box-shadow:none!important;border:0!important;padding:0;color:#7A5C1E;font-family:inherit;min-height:0!important}#txpage .tx-num svg{position:absolute;inset:0;width:100%;height:100%}#txpage .tx-num span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.62em;line-height:1;text-align:center;color:#7A5C1E;font-family:'Cairo',sans-serif;font-weight:700;pointer-events:none}body.txpage-on #mvi .mvi-top,body.txpage-on #mvi .mvi-bars{display:none!important}body.tx-drawer #txpage{display:none!important}body.tx-plate #txpage{display:none!important}body.txpage-on #mvi-auto,body.txpage-on #mvi-af,body.txpage-on #mvi-aprog{display:none!important}#txpage .tx-ft{display:flex;justify-content:center;padding:4px 0 2px}#txpage .tx-pg{border:1px solid rgba(201,162,74,.6);border-radius:999px;padding:1px 12px;font-family:'Cairo',sans-serif;font-size:12px;color:#7A5C1E}</style>
+<style id="txpage-css">#txpage{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:#FFFFFF;transition:opacity .2s ease;color:#1A1A1A;font-family:'Uthmanic Hafs','Mihrabi Quran','Amiri Quran',serif;box-sizing:border-box;padding:6px 10px 4px}#txpage .tx-hd{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;font-family:'Cairo',sans-serif;font-size:13px;padding:6px 2px 8px;border-bottom:1px solid rgba(201,162,74,.45);white-space:nowrap;overflow:hidden}#txpage .tx-hd>*{flex:0 0 auto}#txpage .tx-mn{background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.55);border-radius:10px;color:#7A5C1E;font-size:16px;line-height:1;padding:0 7px;min-height:30px;min-width:32px}#txpage .tx-sr{font-weight:700;color:#7A5C1E;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}#txpage .tx-jz{font-weight:700;color:#7A5C1E;font-size:12.5px;font-variant-numeric:tabular-nums}#txpage .tx-bk{background:none;border:0;font-size:20px;line-height:1;color:#7A5C1E;padding:0 2px;min-height:30px}#txpage .tx-cd{display:inline-flex;align-items:center;min-height:24px;padding:0 7px;border:1px solid rgba(201,162,74,.55);border-radius:999px;background:rgba(201,162,74,.08);color:#7A5C1E;font:700 11px/1 Cairo,sans-serif;font-variant-numeric:tabular-nums}#txpage .tx-cd[aria-pressed="true"]{background:rgba(201,162,74,.22);border-color:#C9A24A}#txpage .tx-bd{flex:1;display:block;padding:8px 2px 4px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:none;overscroll-behavior:contain}#txpage .tx-flow{text-align:right;text-align-last:right;line-height:1.9;word-spacing:0}#txpage .tx-w{display:inline}#txpage .tx-cd{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border:1px solid rgba(201,162,74,.55);border-radius:999px;background:rgba(201,162,74,.08);color:#7A5C1E;font:700 11px/1 Cairo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#txpage .tx-cd[aria-pressed="true"]{background:rgba(201,162,74,.22);border-color:#C9A24A}#txpage .tx-num.tx-marked svg circle:first-of-type{stroke:#B8860B;stroke-width:3.6}#txpage .tx-num.tx-marked{background:radial-gradient(circle,rgba(201,162,74,.22),rgba(201,162,74,0) 70%)!important;border-radius:50%}#txpage .tx-num.tx-marked span{color:#8A6410}#txpage .tx-l{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap}#txpage .tx-z{font-family:'Amiri Quran',serif;font-size:.72em;vertical-align:.62em;margin-left:-.04em}#txpage .tx-num{position:relative;display:inline-block;vertical-align:-.18em;width:1.2em;height:1.2em;margin:0 .1em;background:transparent!important;box-shadow:none!important;border:0!important;padding:0;color:#7A5C1E;font-family:inherit;min-height:0!important}#txpage .tx-num svg{position:absolute;inset:0;width:100%;height:100%}#txpage .tx-num span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.62em;line-height:1;text-align:center;color:#7A5C1E;font-family:'Cairo',sans-serif;font-weight:700;pointer-events:none}body.txpage-on #mvi .mvi-top,body.txpage-on #mvi .mvi-bars{display:none!important}body.tx-drawer #txpage{opacity:0;pointer-events:none}body.tx-plate #txpage{opacity:0;pointer-events:none}body.txpage-on #mvi-auto,body.txpage-on #mvi-af,body.txpage-on #mvi-aprog{display:none!important}#txpage .tx-ft{display:flex;justify-content:center;padding:4px 0 2px}#txpage .tx-pg{border:1px solid rgba(201,162,74,.6);border-radius:999px;padding:1px 12px;font-family:'Cairo',sans-serif;font-size:12px;color:#7A5C1E}</style>
 </head>
 <body>
 <!-- splash removed: the app opens straight to home -->
@@ -3305,30 +3305,30 @@ html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=d5b2e8f1" defer></script>
-<script src="improve22.js?v=d5b2e8f1" defer></script>
-<script src="improve23.js?v=d5b2e8f1" defer></script>
-<script src="improve25.js?v=d5b2e8f1" defer></script>
-<script src="improve26.js?v=d5b2e8f1" defer></script>
-<script src="improve27.js?v=d5b2e8f1" defer></script>
-<script src="improve28.js?v=d5b2e8f1" defer></script>
-<script src="improve28.js?v=d5b2e8f1" defer></script>
-<script src="improve29.js?v=d5b2e8f1" defer></script>
-<script src="improve31.js?v=d5b2e8f1" defer></script>
-<script src="improve32.js?v=d5b2e8f1" defer></script>
-<script src="improve33.js?v=d5b2e8f1" defer></script>
-<script src="improve34.js?v=d5b2e8f1" defer></script>
-<script src="data/stories-days.js?v=d5b2e8f1" defer></script>
-<script src="data/stories-cats.js?v=d5b2e8f1" defer></script>
-<script src="stories-hub.js?v=d5b2e8f1" defer></script>
-<script src="adhan.umd.min.js?v=d5b2e8f1" defer></script>
-<script src="adhan-settings.js?v=d5b2e8f1" defer></script>
-<script src="adhan-system.js?v=d5b2e8f1" defer></script>
-<script src="adhan-mount.js?v=d5b2e8f1" defer></script>
-<script src="dhikr.js?v=d5b2e8f1" defer></script>
-<script src="dhikr-mount.js?v=d5b2e8f1" defer></script>
+<script src="app.js?v=e7c4b2a1" defer></script>
+<script src="improve22.js?v=e7c4b2a1" defer></script>
+<script src="improve23.js?v=e7c4b2a1" defer></script>
+<script src="improve25.js?v=e7c4b2a1" defer></script>
+<script src="improve26.js?v=e7c4b2a1" defer></script>
+<script src="improve27.js?v=e7c4b2a1" defer></script>
+<script src="improve28.js?v=e7c4b2a1" defer></script>
+<script src="improve28.js?v=e7c4b2a1" defer></script>
+<script src="improve29.js?v=e7c4b2a1" defer></script>
+<script src="improve31.js?v=e7c4b2a1" defer></script>
+<script src="improve32.js?v=e7c4b2a1" defer></script>
+<script src="improve33.js?v=e7c4b2a1" defer></script>
+<script src="improve34.js?v=e7c4b2a1" defer></script>
+<script src="data/stories-days.js?v=e7c4b2a1" defer></script>
+<script src="data/stories-cats.js?v=e7c4b2a1" defer></script>
+<script src="stories-hub.js?v=e7c4b2a1" defer></script>
+<script src="adhan.umd.min.js?v=e7c4b2a1" defer></script>
+<script src="adhan-settings.js?v=e7c4b2a1" defer></script>
+<script src="adhan-system.js?v=e7c4b2a1" defer></script>
+<script src="adhan-mount.js?v=e7c4b2a1" defer></script>
+<script src="dhikr.js?v=e7c4b2a1" defer></script>
+<script src="dhikr-mount.js?v=e7c4b2a1" defer></script>
 <!-- the line layout is fetched when the mushaf opens (data/mushaf-lines.json) -->
-<script src="quran-v2/quran-v2.js?v=d5b2e8f1" defer></script>
+<script src="quran-v2/quran-v2.js?v=e7c4b2a1" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3962,11 +3962,11 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=d5b2e8f1" defer></script>
-<script src="quran-text-page.js?v=d5b2e8f1" defer></script>
+<script src="quran-img.js?v=e7c4b2a1" defer></script>
+<script src="quran-text-page.js?v=e7c4b2a1" defer></script>
 <script src="tajweed-engine.js" defer></script>
 <script src="corrector.js" defer></script>
-<script src="tajweed-check.js?v=d5b2e8f1" defer></script>
+<script src="tajweed-check.js?v=e7c4b2a1" defer></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4550,7 +4550,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=d5b2e8f1',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=e7c4b2a1',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5310,7 +5310,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   })();
 })();
 </script>
-<script src="textpage.js?v=d5b2e8f1" defer></script>
+<script src="textpage.js?v=e7c4b2a1" defer></script>
 </body>
 
 

@@ -1,4 +1,4 @@
-window.MIH_BUILD='d5b2e8f1';
+window.MIH_BUILD='e7c4b2a1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -24731,12 +24731,14 @@ window.MP_NOFIT = 1;
       if (d && Math.abs(d - curPage) > 1) build(d);
     }
   }
-  var lastT = 0, acc = 0;
+  var lastT = 0, acc = 0, flowRaf = 0;
   function tick(ts) {
-    requestAnimationFrame(tick);
+    flowRaf = 0;
     if (!flowEl) { lastT = ts; return; }
     var on = false; try { on = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { }
+    /* الرسم بيقف خالص لما التصفح التلقائي مقفول: صفحة ساكنة = صفر frames */
     if (!on || !lastT) { lastT = ts; return; }
+    flowRaf = requestAnimationFrame(tick);
     var dt = Math.min(200, ts - lastT); lastT = ts;
     var st = stage(); if (!st) return;
     var dur = 60000, hh = 574;
@@ -24748,7 +24750,8 @@ window.MP_NOFIT = 1;
   function start() {
     var st = stage();
     if (st && !st.__mihFlowScroll) { st.__mihFlowScroll = 1; st.addEventListener('scroll', onScroll, { passive: true }); }
-    requestAnimationFrame(tick);
+    var on = false; try { on = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { }
+    if (on && !flowRaf) flowRaf = requestAnimationFrame(tick);
   }
   setInterval(function () { try { sync(); start(); } catch (e) { } }, 500);
   window.mihFlow = { rebuild: function () { flowEl = null; lastHash = ''; sync(); } };

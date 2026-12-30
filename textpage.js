@@ -8,7 +8,7 @@
   var MIH = window.MIH; if (!MIH || !MIH.state) return;
   window.MIH_TEXT_PAGE = true;
 
-  var CREAM = '#F6EEDC', INK = '#1A1A1A', GOLD = '#C9A24A';
+  var CREAM = '#FFFFFF', INK = '#1A1A1A', GOLD = '#C9A24A';
   var LINES = {}, LP = {}, META = {}, ROOT = null, CUR = 0, CURK = '', TRIED = {};
 
   function chunk(p) { return Math.floor((p - 1) / 40); }
@@ -83,8 +83,8 @@
   }
   function render() {
     if (!window.MIH_TEXT_PAGE) return;
-    if (document.body.classList.contains('tx-drawer')) return;
-    if (document.body.classList.contains('tx-plate')) { if (ROOT) ROOT.style.display = 'none'; return; }
+    if (document.body.classList.contains('tx-drawer')) { if (ROOT) ROOT.style.opacity = '0'; return; }
+    if (document.body.classList.contains('tx-plate')) { if (ROOT) ROOT.style.opacity = '0'; return; }
     if ((location.hash || '').indexOf('#/mushaf') !== 0) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }
     var p = curPage(), st = host();
     if (!st) return;
@@ -94,8 +94,9 @@
     if (!rows(p)) return;
     var box = ensureRoot(); if (!box) return;
     box.style.display = 'flex';
+    box.style.opacity = '1';
     hideChrome(true);
-    var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0);
+    var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0) + ':' + ((window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length) ? 'q' : 'l');
     if (key === CURK && box.__p === p) return;
     CURK = key; box.__p = p;
     var ayat = (m.ayat || []).slice(), ai = 0, sCur = (ayat.length ? ayat[0].surah : (surahOfPage(p) || 1)), lastN = 0;
@@ -107,16 +108,46 @@
       '<button type="button" class="tx-bk" aria-label="رجوع">‹</button></div>';
     /* إعادة اللف (reflow): كلمات الصفحة بالترتيب في نص متصل بيلفّ على عرض الشاشة،
        مش سطور مصحف ثابتة. الدوائر الذهبية inline في مكانها جوه النص. */
-    var parts = [];
-    r.forEach(function (ln) {
+    /* أرقام الآيات ونصها من قايمة آية الصفحة نفسها (مطابقة ٦٠٤/٦٠٤ لـayat.json):
+       كل آية بتترسم من نصها الكامل ثم دايرتها — مش من علامات ۝ اللي في بيانات السطور،
+       لأن علامة ناقصة هناك كانت بتزحزح ترقيم الصفحة كلها */
+    var parts = [], fromQ = false;
+    if (window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length && ayat.length) {
+      var qix = {}, okq = true, i0;
+      for (i0 = 0; i0 < window.MIH_QURAN.a.length; i0++) { var rr = window.MIH_QURAN.a[i0]; qix[rr[1] + ':' + rr[2]] = rr[0]; }
+      for (i0 = 0; i0 < ayat.length; i0++) { if (!qix[ayat[i0].surah + ':' + ayat[i0].ayah]) { okq = false; break; } }
+      if (okq) {
+        ayat.forEach(function (x) {
+          var ws = String(qix[x.surah + ':' + x.ayah]).split(/\s+/);
+          for (var j = 0; j < ws.length; j++) {
+            if (!ws[j]) continue;
+            parts.push('<span class="tx-w">' + esc(ws[j]).replace(/\u06DF/g, '<span class="tx-z">\u06DF</span>') + '</span>');
+          }
+          parts.push(rosette(x.surah, x.ayah, ar(x.ayah)));
+        });
+        fromQ = true;
+      }
+    }
+    if (!fromQ && !window.__txQWait) {
+      /* نص القرآن بيتحمّل بعد أول رسم: نستنى وصوله ونعيد الرسم مرة واحدة
+         عشان الترقيم يبقى من قايمة الصفحة مش من علامات السطور */
+      window.__txQWait = 1;
+      /* نص القرآن بيتحمّل عند الطلب — نطلبه بنفسنا مرة واحدة */
+      if (!window.MIH_QURAN || !window.MIH_QURAN.a || !window.MIH_QURAN.a.length) {
+        if (!window.__txQLoad) { window.__txQLoad = 1; var qs = document.createElement('script'); qs.src = 'data/quran-text.js'; document.head.appendChild(qs); }
+      }
+      var tries = 0, tq = setInterval(function () {
+        tries++;
+        if (window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length) { clearInterval(tq); window.__txQWait = 0; CURK = ''; try { render(); } catch (e) { } }
+        else if (tries > 60) { clearInterval(tq); window.__txQWait = 0; }
+      }, 300);
+    }
+    if (!fromQ) r.forEach(function (ln) {
       ln.forEach(function (w) {
         var t = String(w);
         /* علامة نهاية الآية (۝) بيرسمها خط حفص كمدالية سودا — الدايرة الذهبية بتاعتنا بتغني عنها */
         if (/^[\u06DD\u06DE\u06E9\s]+$/.test(t)) {
-          var nx = ayat[ai]; ai++;
-          if (!nx) return;
-          lastN = nx.ayah; sCur = nx.surah;
-          parts.push(rosette(nx.surah, nx.ayah, ar(nx.ayah)));
+          /* مؤقت: من غير أرقام لحد ما نص القرآن يوصل — الترقيم مايتخمّنش أبدًا */
           return;
         }
         var digits = t.replace(/[^0-9٠-٩۰-۹]/g, '');
@@ -126,11 +157,7 @@
           parts.push('<span class="tx-w">' + esc(t).replace(/\u06DF/g, '<span class="tx-z">\u06DF</span>') + '</span>');
           return;
         }
-        var want = digits.replace(/[٠-٩۰-۹]/g, function (d) { var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d); if (i < 0) i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); return String(i); });
-        var n = parseInt(want, 10) || 0;
-        if (n === 1 && lastN > 1) sCur++;
-        if (n > 0) lastN = n;
-        parts.push(rosette(sCur, n, ar(n)));
+        return;
       });
     });
     var body = '<div class="tx-flow">' + parts.join(' ') + '</div>';
@@ -165,6 +192,31 @@
     if (!bd || !bd.__fs) return;
     bd.style.fontSize = Math.round(bd.__fs * Z) + 'px';
   }
+
+  /* إعادة الرسم لما القايمة أو وضع الصفحة الكاملة يتغيّروا — الصفحة ما تفضلش فاضية */
+  try {
+    var __lastCls = document.body.className;
+    setInterval(function () {
+      var c = document.body.className;
+      if (c === __lastCls) return;
+      __lastCls = c;
+      if (!document.body.classList.contains('tx-drawer') && !document.body.classList.contains('tx-plate')) {
+        CURK = ''; try { render(); } catch (e) { }
+      }
+    }, 400);
+  } catch (e) { }
+
+  /* بعد أي لمسة بإصبعين (بينش) بنمنع اللمسة المفردة اللي بعدها من إنها تفتح شيت
+     أو تعمل تحديد — البينش مالوش علاقة بالشيتات */
+  try {
+    window.__txPinchT = 0;
+    document.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length > 1) window.__txPinchT = Date.now(); }, true);
+    ['touchend', 'click'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (window.__txPinchT && Date.now() - window.__txPinchT < 500) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
+    });
+  } catch (e) { }
   function onMushaf() { return (location.hash || '').indexOf('#/mushaf') === 0 && !!window.MIH_TEXT_PAGE; }
   /* حلقة الآية المحفوظة بتترسم على عنصر الرقم نفسه في الصفحة النصية،
      مش على طبقة البليت (#mvi-numlayer) اللي إحداثياتها من صورة مش موجودة هنا */
