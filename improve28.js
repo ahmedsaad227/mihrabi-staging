@@ -115,7 +115,64 @@
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
   }
 
-  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); }
+
+  /* ---------- 4) a daily-ayah reminder at a time he picks ---------- */
+  var AK = 'mihrabi.dailyAyah.v1';
+  function ayahCfg() { try { return JSON.parse(localStorage.getItem(AK) || '{"on":false,"h":8,"m":0}'); } catch (e) { return { on: false, h: 8, m: 0 }; } }
+  function saveCfg(c) { try { localStorage.setItem(AK, JSON.stringify(c)); } catch (e) { } }
+  function ayahToday() {
+    try { var d = M.mxDailyAyah ? M.mxDailyAyah() : null; return d ? { s: d[0], a: d[1] } : null; } catch (e) { return null; }
+  }
+  function ayahRow() {
+    if ((location.hash || '').indexOf('#/reminder') !== 0) return;
+    var host = document.querySelector('.view');
+    if (!host || document.getElementById('day-card')) return;
+    var c = ayahCfg();
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'day-card';
+    var hh = '', mm = '';
+    for (var i = 0; i < 24; i++) hh += '<option value="' + i + '"' + (i === c.h ? ' selected' : '') + '>' + (i < 10 ? '0' + i : i) + '</option>';
+    for (var j = 0; j < 60; j += 5) mm += '<option value="' + j + '"' + (j === c.m ? ' selected' : '') + '>' + (j < 10 ? '0' + j : j) + '</option>';
+    card.innerHTML = '<div style="display:flex;align-items:center;gap:10px">' +
+      '<div style="flex:1"><div style="font-size:15px;font-weight:700">' + esc(L('تنبيه آية اليوم', 'Daily ayah reminder')) + '</div>' +
+      '<div style="font-size:13px;opacity:.78;margin-top:3px">' + esc(L('توصلك آية اليوم في الوقت اللي تختاره.', 'The ayah of the day arrives at the time you pick.')) + '</div></div>' +
+      '<button type="button" id="day-tog" style="border:1px solid rgba(201,162,74,.55);background:' + (c.on ? 'rgba(201,162,74,.22)' : 'transparent') + ';color:inherit;border-radius:99px;padding:10px 16px;font:inherit;font-weight:700;min-height:44px">' + esc(c.on ? L('شغال', 'On') : L('متوقف', 'Off')) + '</button></div>' +
+      '<div id="day-time" style="display:flex;gap:8px;align-items:center;margin-top:10px">' +
+      '<select id="day-h" style="min-height:44px;border-radius:10px;padding:8px 10px;font:inherit">' + hh + '</select><b>:</b>' +
+      '<select id="day-m" style="min-height:44px;border-radius:10px;padding:8px 10px;font:inherit">' + mm + '</select></div>' +
+      '<div id="day-note" style="font-size:12px;opacity:.7;margin-top:8px">' + esc(L('التنبيه بيشتغل والتطبيق مفتوح. الإشعار والتطبيق مقفول محتاج دعم في نسخة الأندرويد.', 'The reminder fires while the app is open. A notification with the app closed needs the Android build.')) + '</div>';
+    var anchor = host.querySelector('.card') || host.firstElementChild;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
+    card.addEventListener('click', function (e) {
+      if (!e.target.closest('#day-tog')) return;
+      var c2 = ayahCfg(); c2.on = !c2.on;
+      if (c2.on) { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (x) { } }
+      saveCfg(c2);
+      var b = card.querySelector('#day-tog');
+      b.textContent = c2.on ? L('شغال', 'On') : L('متوقف', 'Off');
+      b.style.background = c2.on ? 'rgba(201,162,74,.22)' : 'transparent';
+    });
+    card.addEventListener('change', function () {
+      var c3 = ayahCfg();
+      c3.h = parseInt((card.querySelector('#day-h') || {}).value, 10) || 0;
+      c3.m = parseInt((card.querySelector('#day-m') || {}).value, 10) || 0;
+      saveCfg(c3);
+    });
+  }
+  function ayahFire() {
+    var c = ayahCfg();
+    if (!c.on) return;
+    var now = new Date();
+    if (now.getHours() !== c.h || now.getMinutes() !== c.m) return;
+    var day = now.toISOString().slice(0, 10);
+    if (localStorage.getItem('mihrabi.dailyAyah.fired') === day) return;
+    try { localStorage.setItem('mihrabi.dailyAyah.fired', day); } catch (e) { }
+    var ay = ayahToday();
+    var txt = L('آية اليوم', 'Ayah of the day') + (ay ? ' — ' + (M.surahName ? M.surahName(ay.s) : '') + ' ' + arNum(ay.a) : '');
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('محرابي', { body: txt }); else if (M.toast) M.toast(txt); } catch (e2) { }
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
