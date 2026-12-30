@@ -120,7 +120,12 @@
           return;
         }
         var digits = t.replace(/[^0-9٠-٩۰-۹]/g, '');
-        if (!digits.length || digits.length > 3 || t.length > 7) { parts.push('<span class="tx-w">' + esc(t) + '</span>'); return; }
+        if (!digits.length || digits.length > 3 || t.length > 7) {
+          /* ۟ (U+06DF) في خط حفص بيرسمها مدالية سودا، والمطبوع بيرسمها دايرة صغيرة مفتوحة —
+             بنرسمها بخط قرآني تاني (Amiri Quran) عشان تطابق الصفحة المطبوعة */
+          parts.push('<span class="tx-w">' + esc(t).replace(/\u06DF/g, '<span class="tx-z">\u06DF</span>') + '</span>');
+          return;
+        }
         var want = digits.replace(/[٠-٩۰-۹]/g, function (d) { var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d); if (i < 0) i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); return String(i); });
         var n = parseInt(want, 10) || 0;
         if (n === 1 && lastN > 1) sCur++;
