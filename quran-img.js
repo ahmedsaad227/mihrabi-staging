@@ -1778,8 +1778,8 @@
           /* الوضع النصي الحقيقي هو صفحة النص (#txpage). لو مفعّلة بنبدّل بينها وبين الصفحة المطبوعة */
           if (window.MIH_TEXT_PAGE && window.MIH_txRender) {
             var showingText = !document.body.classList.contains('tx-user-off');
-            if (showingText) { document.body.classList.add('tx-user-off'); MIH.state.mvi.mode = 'page'; }
-            else { document.body.classList.remove('tx-user-off'); MIH.state.mvi.mode = 'text'; }
+            if (showingText) { document.body.classList.add('tx-user-off'); MIH.state.mvi.mode = 'page'; try { localStorage.setItem('mihrabi.view.mode', 'image'); } catch (eS1) { } }
+            else { document.body.classList.remove('tx-user-off'); MIH.state.mvi.mode = 'text'; try { localStorage.setItem('mihrabi.view.mode', 'text'); } catch (eS2) { } }
             try { var tp = document.getElementById('txpage'); if (tp) { tp.style.display = showingText ? 'none' : 'flex'; tp.style.opacity = showingText ? '0' : '1'; } } catch (e0) { }
             try { window.MIH_txRender(); } catch (e1) { }
             /* بعد أي تبديل وضع نرجع لبداية الصفحة الحالية بدل ما الشاشة تهبط على فراغ */

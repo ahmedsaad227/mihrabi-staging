@@ -1,4 +1,4 @@
-window.MIH_BUILD='b9e5f1c3';
+window.MIH_BUILD='e6c1a9d4';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23695,7 +23695,7 @@ window.mihTapOk = function (btn, on) {
   }
 
   function layout() { return ls('mih.mpLayout', 'h'); }
-  function paper() { return ls('mih.mpPaper', '#FFFFFF'); }
+  function paper() { return ls('mih.mpPaper', '#FFFCF7'); }
   function dark() {
     try {
       var bg = getComputedStyle(document.body).backgroundColor || '';
@@ -24413,11 +24413,13 @@ window.MP_NOFIT = 1;
     var stA = document.getElementById('mp-stage');
     if (stA) { try { stA.style.setProperty('align-items', img ? 'center' : 'stretch', 'important'); } catch (e) { } }
     try {
-      document.body.style.setProperty('background', '#FFFFFF', 'important');
-      document.body.style.setProperty('background-color', '#FFFFFF', 'important');
-      if (v) { v.style.setProperty('background', '#FFFFFF', 'important'); v.style.setProperty('background-color', '#FFFFFF', 'important'); }
+      /* ورق المصحف من التفضيل نفسه (كريمي #FFFCF7 افتراضيًا)، مش أبيض ثابت */
+      var pp = paper();
+      document.body.style.setProperty('background', pp, 'important');
+      document.body.style.setProperty('background-color', pp, 'important');
+      if (v) { v.style.setProperty('background', pp, 'important'); v.style.setProperty('background-color', pp, 'important'); }
       var stW = document.getElementById('mp-stage');
-      if (stW) stW.style.setProperty('background', '#FFFFFF', 'important');
+      if (stW) stW.style.setProperty('background', pp, 'important');
     } catch (eW) { }
     if (suppressPanel) hidePanel();
     var pnl = document.getElementById('mp-panel');
@@ -26290,7 +26292,7 @@ window.MP_NOFIT = 1;
 (function () {
   'use strict';
   var MIH = window.MIH; if (!MIH) return;
-  var PAPER = '#F7F1E4';
+  var PAPER = '#FFFCF7';
   function here() { return (window.location.hash || '').indexOf('#/mushaf-img') === 0; }
   function style() {
     if (document.getElementById('mih-fit3')) return;
@@ -26318,7 +26320,8 @@ window.MP_NOFIT = 1;
     if (top) top.style.setProperty('background', 'transparent', 'important');
     var st2 = document.getElementById('mvi-stage');
     /* page mode: the surround is the plate's own paper, so the page reads as a page on a page */
-    if (st2) { st2.style.setProperty('background', '#FFFFFF', 'important'); }
+    if (st2) { st2.style.setProperty('background', PAPER || '#FFFCF7', 'important'); }
+    try { document.body.style.setProperty('background', PAPER, 'important'); } catch (ePB) { }
     /* one plate width everywhere: exactly the width the page view gives the plate,
        min(stage width, stage height x 843/1140). vertical mode reads the same number. */
     if (st2 && root) {

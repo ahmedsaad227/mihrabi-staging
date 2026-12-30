@@ -7,6 +7,12 @@
   'use strict';
   var MIH = window.MIH; if (!MIH || !MIH.state) return;
   window.MIH_TEXT_PAGE = true;
+  /* الوضع النصي ما يفتحش لوحده: بنسترجع آخر اختيار للمستخدم، والافتراضي صفحة الصورة */
+  try {
+    var savedMode = localStorage.getItem('mihrabi.view.mode');
+    if (savedMode !== 'text') document.body.classList.add('tx-user-off');
+    document.documentElement.style.setProperty('--mihrabi-paper', '#FFFCF7');
+  } catch (eM) { }
 
   var CREAM = '#FFFCF7', INK = '#1A1A1A', GOLD = '#C9A24A';
   var LINES = {}, LP = {}, META = {}, ROOT = null, CUR = 0, CURK = '', TRIED = {};
