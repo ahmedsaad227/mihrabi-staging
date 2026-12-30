@@ -172,7 +172,40 @@
     try { if (window.Notification && Notification.permission === 'granted') new Notification('محرابي', { body: txt }); else if (M.toast) M.toast(txt); } catch (e2) { }
   }
 
-  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); }
+
+  /* ---------- 5) one downloads screen: what is on the device, how big, and delete ---------- */
+  function mb(b) { var v = (b || 0) / 1048576; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + ' MB'; }
+  function dls() { try { return (M.state && M.state.downloads) || {}; } catch (e) { return {}; } }
+  function dlCard() {
+    var h = location.hash || '';
+    if (h.indexOf('#/audio') !== 0 && h.indexOf('#/downloads') !== 0) return;
+    var host = document.querySelector('.view');
+    if (!host || document.getElementById('dl-card')) return;
+    var d = dls(), keys = Object.keys(d).filter(function (k) { return d[k] && d[k].total; });
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'dl-card';
+    var rows = keys.length ? keys.map(function (k) {
+      var r = d[k], done = r.state === 'done', nm = (M.surahName ? M.surahName(+k) : ('#' + k));
+      var pct = Math.round((r.got || 0) / (r.total || 1) * 100);
+      return '<div class="dl-row" data-k="' + k + '" style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.18)">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + esc(nm) + (done ? ' <span style="font-size:11px;font-weight:700;color:#2e7d32">' + esc(L('متاح بدون نت', 'Offline')) + '</span>' : '') + '</div>' +
+        '<div style="font-size:12px;opacity:.75">' + (done ? mb(r.bytes) : pct + '% · ' + arNum(r.got || 0) + '/' + arNum(r.total)) + '</div></div>' +
+        '<button type="button" class="dl-del" data-del="' + k + '" style="border:1px solid rgba(180,60,60,.5);background:transparent;color:inherit;border-radius:10px;padding:9px 13px;font:inherit;min-height:44px">' + esc(L('حذف', 'Delete')) + '</button></div>';
+    }).join('') : '<div style="font-size:13px;opacity:.75">' + esc(L('مفيش سور محمّلة على الجهاز.', 'No surahs saved on this device yet.')) + '</div>';
+    var total = keys.reduce(function (n, k) { return n + ((d[k].bytes || 0)); }, 0);
+    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">' + esc(L('المحمّل', 'Downloads')) + '</b>' +
+      '<span style="font-size:13px;opacity:.8">' + arNum(keys.length) + ' ' + esc(L('سورة', 'surahs')) + ' · ' + mb(total) + '</span></div>' + rows;
+    var anchor = host.querySelector('.card') || host.firstElementChild;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del]'); if (!b) return;
+      var n = parseInt(b.getAttribute('data-del'), 10);
+      try { if (M.downloads && M.downloads.remove) M.downloads.remove(n); } catch (x) { }
+      card.remove(); setTimeout(dlCard, 300);
+    });
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
