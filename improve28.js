@@ -9,6 +9,8 @@
   function L(a, e) { return (M.isAr && !M.isAr()) ? e : a; }
   function esc(s) { return (M.esc ? M.esc(s) : String(s == null ? '' : s)); }
   function arNum(n) { return M.arNum ? M.arNum(n) : String(n); }
+  /* Arabic-Indic digits in Arabic, Western digits in every other language */
+  function num(n) { return (M.isAr && M.isAr()) ? arNum(n) : String(n); }
   function css() {
     if (document.getElementById('cn28-css')) return;
     var st = document.createElement('style');
@@ -56,7 +58,7 @@
     card.className = 'card';
     card.id = 'cnt-card';
     card.innerHTML = '<div class="cnt-t"><p class="cnt-h">' + esc(L('كمّل من حيث وقفت', 'Continue where you stopped')) + '</p>' +
-      '<p class="cnt-s">' + esc((M.surahName ? M.surahName(lr.s) : '') + ' · ' + L('آية ', 'ayah ') + arNum(lr.a)) + '</p></div>' +
+      '<p class="cnt-s">' + esc((M.surahName ? M.surahName(lr.s) : '') + ' · ' + L('آية ', 'ayah ') + num(lr.a)) + '</p></div>' +
       '<button type="button" data-cnt-go="' + p + '">' + esc(L('فتح', 'Open')) + '</button>';
     anchor.parentNode.insertBefore(card, anchor.nextSibling);
     card.addEventListener('click', function (e) {
@@ -112,9 +114,9 @@
     card.className = 'card'; card.id = 'khp-card';
     card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
       '<b style="font-size:15px">' + esc(L('تقدّم الختمة', 'Khatma progress')) + '</b>' +
-      '<span style="font-size:13px;opacity:.8">' + arNum(n) + ' / ' + arNum(TOTAL_PAGES) + ' ' + esc(L('صفحة', 'pages')) + '</span></div>' +
+      '<span style="font-size:13px;opacity:.8">' + num(n) + ' / ' + num(TOTAL_PAGES) + ' ' + esc(L('صفحة', 'pages')) + '</span></div>' +
       '<div style="height:10px;border-radius:6px;background:rgba(127,127,127,.22);margin:10px 0 6px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.min(100, pct) + '%;background:#c9a24a"></i></div>' +
-      '<div style="font-size:13px;opacity:.8">' + esc(L('قرأت ', 'Read ')) + arNum(n) + esc(L(' صفحة من ٦٠٤ — ', ' of 604 pages — ')) + arNum(pct) + '%</div>';
+      '<div style="font-size:13px;opacity:.8">' + esc(L('قرأت ', 'Read ')) + num(n) + esc(L(' صفحة من ٦٠٤ — ', ' of 604 pages — ')) + num(pct) + '%</div>';
     var anchor = host.querySelector('.card') || host.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
   }
@@ -172,7 +174,7 @@
     if (localStorage.getItem('mihrabi.dailyAyah.fired') === day) return;
     try { localStorage.setItem('mihrabi.dailyAyah.fired', day); } catch (e) { }
     var ay = ayahToday();
-    var txt = L('آية اليوم', 'Ayah of the day') + (ay ? ' — ' + (M.surahName ? M.surahName(ay.s) : '') + ' ' + arNum(ay.a) : '');
+    var txt = L('آية اليوم', 'Ayah of the day') + (ay ? ' — ' + (M.surahName ? M.surahName(ay.s) : '') + ' ' + num(ay.a) : '');
     try { if (window.Notification && Notification.permission === 'granted') new Notification('محرابي', { body: txt }); else if (M.toast) M.toast(txt); } catch (e2) { }
   }
 
@@ -193,12 +195,12 @@
       var pct = Math.round((r.got || 0) / (r.total || 1) * 100);
       return '<div class="dl-row" data-k="' + k + '" style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.18)">' +
         '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + esc(nm) + (done ? ' <span style="font-size:11px;font-weight:700;color:#2e7d32">' + esc(L('متاح بدون نت', 'Offline')) + '</span>' : '') + '</div>' +
-        '<div style="font-size:12px;opacity:.75">' + (done ? mb(r.bytes) : pct + '% · ' + arNum(r.got || 0) + '/' + arNum(r.total)) + '</div></div>' +
+        '<div style="font-size:12px;opacity:.75">' + (done ? mb(r.bytes) : pct + '% · ' + num(r.got || 0) + '/' + num(r.total)) + '</div></div>' +
         '<button type="button" class="dl-del" data-del="' + k + '" style="border:1px solid rgba(180,60,60,.5);background:transparent;color:inherit;border-radius:10px;padding:9px 13px;font:inherit;min-height:44px">' + esc(L('حذف', 'Delete')) + '</button></div>';
     }).join('') : '<div style="font-size:13px;opacity:.75">' + esc(L('مفيش سور محمّلة على الجهاز.', 'No surahs saved on this device yet.')) + '</div>';
     var total = keys.reduce(function (n, k) { return n + ((d[k].bytes || 0)); }, 0);
     card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">' + esc(L('المحمّل', 'Downloads')) + '</b>' +
-      '<span style="font-size:13px;opacity:.8">' + arNum(keys.length) + ' ' + esc(L('سورة', 'surahs')) + ' · ' + mb(total) + '</span></div>' + rows;
+      '<span style="font-size:13px;opacity:.8">' + num(keys.length) + ' ' + esc(L('سورة', 'surahs')) + ' · ' + mb(total) + '</span></div>' + rows;
     var anchor = host.querySelector('.card') || host.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
     card.addEventListener('click', function (e) {
@@ -237,7 +239,7 @@
     if (!bar) return;
     var st = mState(), pct = Math.round((st.done || 0) / TOTAL_PAGES * 100);
     bar.style.width = Math.min(100, pct) + '%';
-    if (lab) lab.textContent = arNum(st.done || 0) + ' / ' + arNum(TOTAL_PAGES) + ' · ' + arNum(pct) + '%';
+    if (lab) lab.textContent = num(st.done || 0) + ' / ' + num(TOTAL_PAGES) + ' · ' + num(pct) + '%';
     if (btn) btn.textContent = mRunning ? L('إيقاف', 'Pause') : (st.done >= TOTAL_PAGES ? L('محمّل بالكامل', 'Fully saved') : L('تحميل', 'Download'));
   }
   function mushafCard() {
@@ -249,7 +251,7 @@
     card.className = 'card'; card.id = 'mush-card';
     card.innerHTML = '<div style="display:flex;align-items:center;gap:10px">' +
       '<div style="flex:1"><div style="font-size:15px;font-weight:700">' + esc(L('المصحف كامل على الجهاز', 'The whole mushaf on this device')) + '</div>' +
-      '<div id="mush-dl-lab" style="font-size:12px;opacity:.78;margin-top:3px">' + arNum(mState().done || 0) + ' / ' + arNum(TOTAL_PAGES) + '</div></div>' +
+      '<div id="mush-dl-lab" style="font-size:12px;opacity:.78;margin-top:3px">' + num(mState().done || 0) + ' / ' + num(TOTAL_PAGES) + '</div></div>' +
       '<button type="button" id="mush-dl-btn" style="border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.16);color:inherit;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;min-height:44px">' + esc(L('تحميل', 'Download')) + '</button></div>' +
       '<div style="height:8px;border-radius:5px;background:rgba(127,127,127,.22);margin-top:10px;overflow:hidden"><i id="mush-dl-bar" style="display:block;height:100%;width:0%;background:#c9a24a;transition:width .3s"></i></div>' +
       '<div style="font-size:12px;opacity:.7;margin-top:7px">' + esc(L('٦٠٤ صفحة — بيتحفظ على جهازك ويفتح بدون نت.', '604 pages — saved on your device and opens offline.')) + '</div>';
