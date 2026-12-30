@@ -587,7 +587,12 @@
           try { var d = JSON.parse(f.responseText); CROP = d && d.pages ? d.pages : {}; } catch (e) { CROP = {}; }
           /* the table can land before or after the plate is drawn: re-fit on both sides of
              the image load so a cold open gets the same crop a resize does */
-          var refit = function () { try { applyZoom(); } catch (e2) { } };
+          var refit = function () {
+            try { applyZoom(); } catch (e2) { }
+            /* the number layer is measured from the plate's own rect: after a fit it has to be
+               laid out again, or a bookmark ring keeps the place it had before the crop */
+            try { numberHits(page(), q('mvi-img')); } catch (e3) { }
+          };
           refit();
           setTimeout(refit, 120); setTimeout(refit, 400); setTimeout(refit, 900);
         };
