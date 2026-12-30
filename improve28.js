@@ -80,7 +80,42 @@
     bar.classList.toggle('on', navigator.onLine === false);
   }
 
-  function tick() { css(); build(); netBar(); }
+
+  /* ---------- 3) khatma progress by page ---------- */
+  var PK = 'mihrabi.pages.read.v1', TOTAL_PAGES = 604;
+  function pagesRead() { try { return JSON.parse(localStorage.getItem(PK) || '[]'); } catch (e) { return []; } }
+  function markPage(p) {
+    if (!(p >= 1 && p <= TOTAL_PAGES)) return;
+    var a = pagesRead();
+    if (a.indexOf(p) >= 0) return;
+    a.push(p); try { localStorage.setItem(PK, JSON.stringify(a)); } catch (e) { }
+  }
+  function trackPage() {
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('#/mushaf') !== 0) return;
+      var p = (M.__mvi && M.__mvi.page) ? M.__mvi.page() : (M.state && M.state.mushafImgPage);
+      markPage(parseInt(p, 10));
+    } catch (e) { }
+  }
+  function khatmaCard() {
+    var h = location.hash || '';
+    if (h.indexOf('#/khatma') !== 0 && h.indexOf('#/progress') !== 0) return;
+    var host = document.querySelector('.view');
+    if (!host || document.getElementById('khp-card')) return;
+    var n = pagesRead().length, pct = Math.round(n / TOTAL_PAGES * 1000) / 10;
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'khp-card';
+    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
+      '<b style="font-size:15px">' + esc(L('تقدّم الختمة', 'Khatma progress')) + '</b>' +
+      '<span style="font-size:13px;opacity:.8">' + arNum(n) + ' / ' + arNum(TOTAL_PAGES) + ' ' + esc(L('صفحة', 'pages')) + '</span></div>' +
+      '<div style="height:10px;border-radius:6px;background:rgba(127,127,127,.22);margin:10px 0 6px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.min(100, pct) + '%;background:#c9a24a"></i></div>' +
+      '<div style="font-size:13px;opacity:.8">' + esc(L('قرأت ', 'Read ')) + arNum(n) + esc(L(' صفحة من ٦٠٤ — ', ' of 604 pages — ')) + arNum(pct) + '%</div>';
+    var anchor = host.querySelector('.card') || host.firstElementChild;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
