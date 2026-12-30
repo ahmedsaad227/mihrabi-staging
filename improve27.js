@@ -242,7 +242,12 @@
     st.textContent =
       '.hadith-ar,.hadith-en{font-size:var(--reading-fs,20px) !important;line-height:2 !important}' +
       '.sto-p{font-size:var(--reading-fs,20px) !important}' +
-      '.az-text,.azkar-text,.dhikr-text{font-size:var(--reading-fs,20px) !important}' +
+      '.az-text,.azkar-text,.dhikr-text,.zikr-text,.zikr-show-text{font-size:var(--reading-fs,20px) !important}' +
+      /* the same control now reaches every screen that is mostly text: the Quran text view,
+         duas, fiqh, and the home cards that carry a passage */
+      '.ayah-text,.ar-text,.mp-ar,.mp-tafsir-text,.mp-tr-text{font-size:var(--reading-fs,20px) !important;line-height:2.1 !important}' +
+      '.dua-text,.fq-text,.zs-text{font-size:var(--reading-fs,20px) !important;line-height:2 !important}' +
+      '.home-ayah,.home-ayah-ar,.daily-ayah-text{font-size:var(--reading-fs,20px) !important}' +
       '#rfs-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}' +
       '#rfs-row button{border:1px solid rgba(201,162,74,.5);background:transparent;color:inherit;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px}' +
       '#rfs-row button.on{background:rgba(201,162,74,.18);border-color:#c9a24a}' +
@@ -260,7 +265,7 @@
     var card = document.createElement('div');
     card.className = 'card';
     card.id = 'rfs-card';
-    card.innerHTML = '<div class="rfs-lab">حجم خط القراءة — يطبّق على الحديث والأذكار والقصص</div>' +
+    card.innerHTML = '<div class="rfs-lab">حجم الخط — يطبّق على نص القرآن والأدعية والفقه والحديث والأذكار والقصص</div>' +
       '<div id="rfs-row">' + STEPS.map(function (s) {
         return '<button type="button" data-rfs="' + s.k + '" class="' + (read() === s.k ? 'on' : '') + '">' + s.t + '</button>';
       }).join('') + '</div>' +

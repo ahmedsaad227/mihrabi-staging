@@ -1,4 +1,4 @@
-window.MIH_BUILD='d4c1b7ee';
+window.MIH_BUILD='d4c1b7ef';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -978,10 +978,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     var ar = MIH.isAr(), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
     var L = function (a, e) { return ar ? a : e; };
     var n = function (v) { return ar ? MIH.arNum(v) : String(v); };
-    /* held back: the phrase does not fit the hero card yet — a second element draws it at
-       40 px and runs into the prayer name. Back to the clock until the card layout is fixed. */
-    var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
-    return h > 0 ? (h + ':' + p2(m) + ':' + p2(s)) : (p2(m) + ':' + p2(s));
+    if (h > 0) return L('باقي ', 'in ') + n(h) + L(' س ', 'h ') + n(m) + L(' د', 'm');
+    if (m > 0) return L('باقي ', 'in ') + n(m) + L(' دقيقة', ' min');
+    return L('باقي ', 'in ') + n(s) + L(' ثانية', ' s');
   };
   MIH.prayerName = function (key) {
     return MIH.t(key);
