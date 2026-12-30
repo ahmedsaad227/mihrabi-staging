@@ -1,124 +1,89 @@
-/* 1) the heavy data lives in its own files now, not inside app.js: the azkar, the hadith, the
-   stories and the minhaj load when the screen that reads them opens, and a screen that needs
-   them waits for them instead of drawing an empty page. Nothing about the screens changed. */
+/* MIHRABI — two small things on top of the app, kept out of the main bundle:
+   1) «كمّل من حيث وقفت» on home, when there is a last read.
+   2) a plain offline bar with a retry, instead of a screen that silently shows nothing.
+   Nothing here touches the mushaf plate or any approved design: it adds one card on home
+   and one bar that only appears when the connection is actually gone. */
 (function () {
   'use strict';
-  var SETS = {
-    '#/azkar': ['MIH_AZKAR', 'data/azkar.js'],
-    '#/hadith': ['MIH_HADITH', 'data/hadith.js'],
-    '#/fiqh': ['MIH_MINHAJ', 'data/minhaj.js'],
-    '#/stories': ['MIH_STORIES', 'data/stories.js']
-  };
-  var loading = {};
-  function load(glob, file) {
-    if (window[glob]) return Promise.resolve(true);
-    if (loading[glob]) return loading[glob];
-    loading[glob] = new Promise(function (res) {
-      var s = document.createElement('script');
-      s.src = file; s.async = true;
-      s.onload = function () { res(true); };
-      s.onerror = function () { res(false); };
-      document.head.appendChild(s);
-    });
-    return loading[glob];
+  var M = window.MIH || {};
+  function L(a, e) { return (M.isAr && !M.isAr()) ? e : a; }
+  function esc(s) { return (M.esc ? M.esc(s) : String(s == null ? '' : s)); }
+  function arNum(n) { return M.arNum ? M.arNum(n) : String(n); }
+  function css() {
+    if (document.getElementById('cn28-css')) return;
+    var st = document.createElement('style');
+    st.id = 'cn28-css';
+    st.textContent =
+      '#cnt-card{margin:10px 0;padding:14px 16px;display:flex;align-items:center;gap:12px}' +
+      '#cnt-card .cnt-t{flex:1;min-width:0}' +
+      '#cnt-card .cnt-h{font-size:15px;font-weight:700;margin:0 0 3px}' +
+      '#cnt-card .cnt-s{font-size:13px;opacity:.78;margin:0}' +
+      '#cnt-card button{border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.14);color:inherit;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;min-height:44px}' +
+      '#net-bar{position:fixed;inset-inline:0;bottom:64px;z-index:60;display:none;align-items:center;gap:10px;padding:10px 14px;background:#7a1c1c;color:#fff;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.25)}' +
+      '#net-bar.on{display:flex}' +
+      '#net-bar .nb-t{flex:1;min-width:0}' +
+      '#net-bar button{background:#fff;color:#7a1c1c;border:0;border-radius:10px;padding:10px 14px;font:700 14px/1 system-ui,sans-serif;min-height:44px}';
+    document.head.appendChild(st);
   }
-  /* the two live references app.js took when it booted: they have to point at the real data once it arrives */
-  function rewire() {
+
+  /* ---------- 1) continue where you stopped ---------- */
+  function pageOf(s, a) {
+    try { if (M.pageOfAyah) return M.pageOfAyah(s, a); } catch (e) { }
     try {
-      if (window.MIH) {
-        if (window.MIH_AZKAR) MIH.azkar = window.MIH_AZKAR;
-        if (window.MIH_AZKAR_SRC) MIH.azkarSrc = window.MIH_AZKAR_SRC;
+      var G = window.MIH_PAGES && window.MIH_PAGES.p;
+      if (G) for (var i = 0; i < G.length; i++) {
+        var p = G[i]; if (!p) continue;
+        if (p.s < s || (p.s === s && p.a <= a)) { if (!p.e || p.e.s > s || (p.e.s === s && p.e.a >= a)) return i + 1; }
       }
-    } catch (e) { }
+    } catch (e2) { }
+    return (M.state && M.state.mushafImgPage) || 1;
   }
-  function routeOf(h) { var p = String(h || '').replace(/^#?\/?/, '').split('/').filter(Boolean); return '#/' + (p[0] || ''); }
-  function needFor(h) { return SETS[routeOf(h)] || null; }
-  function ensure(h, done) {
-    var n = needFor(h);
-    if (!n) { done(false); return; }
-    load(n[0], n[1]).then(function (ok) { rewire(); done(ok); });
-  }
-  /* the Qur'an text is its own file now (moved verbatim out of app.js): the surah index is in
-     app.js from the first frame, the ayah text arrives here, and every screen that reads it
-     waits for it instead of drawing an empty page. */
-  function textReady() { return !!(window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length); }
-  var tLoad = null;
-  function loadText(cb) {
-    if (textReady()) { cb(true); return; }
-    if (!tLoad) tLoad = new Promise(function (res) {
-      var s = document.createElement('script');
-      s.src = 'data/quran-text.js'; s.async = true;
-      s.onload = function () { res(textReady()); };
-      s.onerror = function () { tLoad = null; res(false); };
-      document.head.appendChild(s);
+  function build() {
+    if ((location.hash || '').indexOf('#/home') !== 0) return;
+    if (document.getElementById('cnt-card')) return;
+    var lr = M.state && M.state.lastRead;
+    if (!lr || !lr.s) return;
+    var host = document.querySelector('.view');
+    if (!host) return;
+    var anchor = document.querySelector('.hero') || host.firstElementChild;
+    if (!anchor || !anchor.parentNode) return;
+    var p = pageOf(lr.s, lr.a);
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'cnt-card';
+    card.innerHTML = '<div class="cnt-t"><p class="cnt-h">' + esc(L('كمّل من حيث وقفت', 'Continue where you stopped')) + '</p>' +
+      '<p class="cnt-s">' + esc((M.surahName ? M.surahName(lr.s) : '') + ' · ' + L('آية ', 'ayah ') + arNum(lr.a) + ' · ' + L('صفحة ', 'page ') + arNum(p)) + '</p></div>' +
+      '<button type="button" data-cnt-go="' + p + '">' + esc(L('فتح', 'Open')) + '</button>';
+    anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cnt-go]'); if (!b) return;
+      location.hash = '#/mushaf-img';
+      try { if (M.__mvi && M.__mvi.goPage) M.__mvi.goPage(parseInt(b.getAttribute('data-cnt-go'), 10)); } catch (x) { }
     });
-    tLoad.then(cb);
-  }
-  /* screens that never read an ayah draw at once; everything else waits for the text */
-  var NO_TEXT = { '#/home': 1, '#/prayer': 1, '#/qibla': 1, '#/azkar': 1, '#/hadith': 1, '#/fiqh': 1,
-    '#/settings': 1, '#/more': 1, '#/tasbih': 1, '#/tasbih-focus': 1, '#/calendar': 1, '#/mosques': 1,
-    '#/audio': 1, '#/mushaf': 1, '#/mushaf-img': 1, '#/mushaf-flow': 1, '#/credits': 1, '#/status': 1,
-    '#/videos': 1, '#/sadaqah': 1, '#/wird': 1, '#/dua-journal': 1, '#/weekly': 1, '#/car': 1, '#/plan': 1 };
-  function allowNoText() {
-    var h = location.hash || '';
-    if (!h || h === '#/' || h === '#' || h === '#/home') return true;   /* the app opens on home */
-    return !!NO_TEXT[routeOf(h)];
   }
 
-  var patched = false;
-  function patch() {
-    if (patched || !window.MIH || typeof MIH.render !== 'function') return patched;
-    patched = true;
-    var orig = MIH.render;
-    MIH.render = function () {
-      var args = arguments;
-      var n = needFor(location.hash || '#/home');
-      if (n && !window[n[0]]) {
-        /* hold the screen he is on, bring the data, then draw the screen he asked for */
-        ensure(location.hash, function (ok) { if (ok) { try { orig.apply(MIH, args); } catch (e) { } } });
-        return;
-      }
-      if (!textReady() && !allowNoText()) {
-        /* the ayah text is still coming: hold this screen, then draw it with the text in hand */
-        loadText(function () { try { orig.apply(MIH, args); } catch (e) { } });
-        return;
-      }
-      return orig.apply(MIH, args);
-    };
-    return true;
-  }
-  var t = setInterval(function () { if (patch()) clearInterval(t); }, 40);
-  setTimeout(function () { clearInterval(t); }, 10000);
-  patch();
-  window.addEventListener('hashchange', function () {
-    var n = needFor(location.hash || '');
-    if (n && !window[n[0]]) {
-      ensure(location.hash, function (ok) { if (ok && window.MIH && MIH.render) { try { MIH.render(); } catch (e) { } } });
-    }
-  });
-
-  /* the two small ones feed numbers on the home screen, so they come in quietly after the first paint;
-     the two big ones (stories, minhaj) wait until their screen opens */
-  function warm() {
-    var warmers = [['MIH_AZKAR', 'data/azkar.js'], ['MIH_HADITH', 'data/hadith.js']];
-    warmers.forEach(function (w) {
-      load(w[0], w[1]).then(function (ok) {
-        if (!ok) return;
-        rewire();
-        try { if (window.MIH && MIH.render && /^#?\/?(home)?$/.test(location.hash || '')) MIH.render(); } catch (e) { }
+  /* ---------- 2) no connection ---------- */
+  function netBar() {
+    var bar = document.getElementById('net-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'net-bar';
+      bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span class="nb-t">' + esc(L('مفيش اتصال بالإنترنت — اللي محفوظ على جهازك شغال عادي.', 'No internet — what is saved on your device still works.')) + '</span>' +
+        '<button type="button" id="net-retry">' + esc(L('إعادة المحاولة', 'Retry')) + '</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('#net-retry').addEventListener('click', function () {
+        if (navigator.onLine === false) { bar.querySelector('.nb-t').textContent = L('لسه مفيش اتصال. جرّب تاني بعد شوية.', 'Still offline. Try again in a moment.'); return; }
+        location.reload();
       });
-    });
+    }
+    bar.classList.toggle('on', navigator.onLine === false);
   }
-  /* bring the ayah text right after the first paint, so a text screen is ready before he asks */
-  function warmText() {
-    loadText(function (ok) {
-      if (!ok) return;
-      try {
-        var h = routeOf(location.hash || '#/home');
-        if (h === '#/home' && window.MIH && MIH.render) MIH.render();
-      } catch (e) { }
-    });
-  }
-  if (document.readyState === 'complete') { setTimeout(warm, 1200); setTimeout(warmText, 150); }
-  else window.addEventListener('load', function () { setTimeout(warm, 1200); setTimeout(warmText, 150); });
+
+  function tick() { css(); build(); netBar(); }
+  window.addEventListener('online', tick);
+  window.addEventListener('offline', tick);
+  window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
+  setTimeout(tick, 900); setTimeout(tick, 1900);
+  setInterval(tick, 1800);
 })();
