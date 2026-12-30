@@ -945,7 +945,7 @@
 
 /* ── التصفح التلقائي متشال من الواجهة (أحمد، 30 ديسمبر 14:43: «شيله خالص») ──
    الكود كله لسه موجود في quran-img.js و app.js؛ رجّع الفلاج ده true يرجع زي ما كان. */
-window.MIH_AUTO_BROWSE = false;
+window.MIH_AUTO_BROWSE = true; /* رجّعه أحمد 30 Dec 18:48 — الكود ظاهر تاني */
 (function () {
   'use strict';
   if (window.MIH_AUTO_BROWSE) return;
