@@ -205,7 +205,63 @@
     });
   }
 
-  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); }
+
+  /* ---------- 6) the whole mushaf on the device, with pause and resume ---------- */
+  var MK = 'mihrabi.mushaf.dl.v1', MCACHE = 'mihrabi-mushaf-img', mRunning = false;
+  function mState() { try { return JSON.parse(localStorage.getItem(MK) || '{"done":0}'); } catch (e) { return { done: 0 }; } }
+  function mSave(o) { try { localStorage.setItem(MK, JSON.stringify(o)); } catch (e) { } }
+  function pad3(n) { return ('000' + n).slice(-3); }
+  async function mushafRun() {
+    if (mRunning) return;
+    mRunning = true;
+    var st = mState();
+    try {
+      var cache = await caches.open(MCACHE);
+      for (var p = (st.done || 0) + 1; p <= TOTAL_PAGES; p++) {
+        if (!mRunning) break;
+        var u = 'pages/' + pad3(p) + '.webp';
+        try { var hit = await cache.match(u); if (!hit) { var res = await fetch(u); if (res.ok) await cache.put(u, res.clone()); } } catch (e) { }
+        mSave({ done: p, at: Date.now() });
+        if (p % 5 === 0) mPaint();
+      }
+      if (mRunning) { mSave({ done: TOTAL_PAGES, at: Date.now(), full: true }); }
+    } catch (e2) { }
+    mRunning = false; mPaint();
+  }
+  function mPaint() {
+    var bar = document.getElementById('mush-dl-bar'), lab = document.getElementById('mush-dl-lab'), btn = document.getElementById('mush-dl-btn');
+    if (!bar) return;
+    var st = mState(), pct = Math.round((st.done || 0) / TOTAL_PAGES * 100);
+    bar.style.width = Math.min(100, pct) + '%';
+    if (lab) lab.textContent = arNum(st.done || 0) + ' / ' + arNum(TOTAL_PAGES) + ' · ' + arNum(pct) + '%';
+    if (btn) btn.textContent = mRunning ? L('إيقاف', 'Pause') : (st.done >= TOTAL_PAGES ? L('محمّل بالكامل', 'Fully saved') : L('تحميل', 'Download'));
+  }
+  function mushafCard() {
+    var h = location.hash || '';
+    if (h.indexOf('#/audio') !== 0 && h.indexOf('#/downloads') !== 0) return;
+    var host = document.querySelector('.view');
+    if (!host || document.getElementById('mush-card')) return;
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'mush-card';
+    card.innerHTML = '<div style="display:flex;align-items:center;gap:10px">' +
+      '<div style="flex:1"><div style="font-size:15px;font-weight:700">' + esc(L('المصحف كامل على الجهاز', 'The whole mushaf on this device')) + '</div>' +
+      '<div id="mush-dl-lab" style="font-size:12px;opacity:.78;margin-top:3px">' + arNum(mState().done || 0) + ' / ' + arNum(TOTAL_PAGES) + '</div></div>' +
+      '<button type="button" id="mush-dl-btn" style="border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.16);color:inherit;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;min-height:44px">' + esc(L('تحميل', 'Download')) + '</button></div>' +
+      '<div style="height:8px;border-radius:5px;background:rgba(127,127,127,.22);margin-top:10px;overflow:hidden"><i id="mush-dl-bar" style="display:block;height:100%;width:0%;background:#c9a24a;transition:width .3s"></i></div>' +
+      '<div style="font-size:12px;opacity:.7;margin-top:7px">' + esc(L('٦٠٤ صفحة — بيتحفظ على جهازك ويفتح بدون نت.', '604 pages — saved on your device and opens offline.')) + '</div>';
+    var anchor = host.querySelector('.card') || host.firstElementChild;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
+    card.addEventListener('click', function (e) {
+      if (!e.target.closest('#mush-dl-btn')) return;
+      if (mRunning) { mRunning = false; mPaint(); return; }
+      if (mState().done >= TOTAL_PAGES) return;
+      mushafRun();
+      setTimeout(mPaint, 60);
+    });
+    mPaint();
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); mushafCard(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
