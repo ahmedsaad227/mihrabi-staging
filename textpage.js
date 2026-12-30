@@ -102,9 +102,9 @@
     var body = r.map(function (ln) {
       var html = ln.map(function (w) {
         var t = String(w);
-        var digits = t.replace(/[^0-9٠-٩]/g, '');
+        var digits = t.replace(/[^0-9٠-٩۰-۹]/g, '');
         if (!digits.length || digits.length > 3 || t.length > 7) return '<span>' + esc(t) + '</span>';
-        var want = digits.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+        var want = digits.replace(/[٠-٩۰-۹]/g, function (d) { var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d); if (i < 0) i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); return String(i); });
         var n = parseInt(want, 10) || 0;
         if (n === 1 && lastN > 1) sCur++;
         if (n > 0) lastN = n;
