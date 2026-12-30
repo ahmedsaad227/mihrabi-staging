@@ -3,38 +3,38 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'd4c1b7ea';
+const BUILD = 'd4c1b7eb';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
 const SHELL_FILES = [
   './',
   './index.html',
-  './data/rosette-points-d4c1b7ea.json',
+  './data/rosette-points-d4c1b7eb.json',
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=d4c1b7ea',
-  './improve22.js?v=d4c1b7ea',
-  './improve23.js?v=d4c1b7ea',
-  './improve25.js?v=d4c1b7ea',
-  './improve26.js?v=d4c1b7ea',
-  './improve27.js?v=d4c1b7ea',
-  './improve28.js?v=d4c1b7ea',
-  './improve29.js?v=d4c1b7ea',
-  './improve31.js?v=d4c1b7ea',
-  './improve32.js?v=d4c1b7ea',
-  './improve33.js?v=d4c1b7ea',
-  './improve34.js?v=d4c1b7ea',
-  './data/stories-days.js?v=d4c1b7ea',
-  './data/stories-cats.js?v=d4c1b7ea',
-  './stories-hub.js?v=d4c1b7ea',
-  './quran-v2/quran-v2.js?v=d4c1b7ea',
-  './quran-img.js?v=d4c1b7ea',
+  './app.js?v=d4c1b7eb',
+  './improve22.js?v=d4c1b7eb',
+  './improve23.js?v=d4c1b7eb',
+  './improve25.js?v=d4c1b7eb',
+  './improve26.js?v=d4c1b7eb',
+  './improve27.js?v=d4c1b7eb',
+  './improve28.js?v=d4c1b7eb',
+  './improve29.js?v=d4c1b7eb',
+  './improve31.js?v=d4c1b7eb',
+  './improve32.js?v=d4c1b7eb',
+  './improve33.js?v=d4c1b7eb',
+  './improve34.js?v=d4c1b7eb',
+  './data/stories-days.js?v=d4c1b7eb',
+  './data/stories-cats.js?v=d4c1b7eb',
+  './stories-hub.js?v=d4c1b7eb',
+  './quran-v2/quran-v2.js?v=d4c1b7eb',
+  './quran-img.js?v=d4c1b7eb',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=d4c1b7ea',
-  './quran-v2/quran-v2.css?v=d4c1b7ea',
+  './tajweed-check.js?v=d4c1b7eb',
+  './quran-v2/quran-v2.css?v=d4c1b7eb',
 ];
 
 self.addEventListener('install', event => {
