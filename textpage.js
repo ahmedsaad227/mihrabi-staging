@@ -101,7 +101,7 @@
       '<button type="button" class="tx-bk" aria-label="رجوع">‹</button>' +
       '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
       '<span class="tx-tt">المصحف</span>' +
-      '<button type="button" id="tx-ab" class="tx-ab" aria-label="التصفح التلقائي"><span id="tx-cd">تلقائي</span></button>' +
+      '<span id="tx-cd" class="tx-cd">تلقائي</span>' +
       '<span class="tx-jz">الجزء ' + esc(ar(juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span></div>';
     var body = r.map(function (ln) {
       var html = ln.map(function (w) {
@@ -190,14 +190,6 @@
     if (box && !box.__txclk) {
       box.__txclk = 1;
       box.addEventListener('click', function (e) {
-        var t = e.target; while (t && t !== box && !(t.id === 'tx-ab')) t = t.parentNode;
-        if (t && t.id === 'tx-ab') {
-          e.preventDefault(); e.stopPropagation();
-          var on = false; try { on = !!(MIH.mviAutoOn && MIH.mviAutoOn()); } catch (er) { }
-          try { if (on) { MIH.mviAutoStop && MIH.mviAutoStop(); } else { MIH.mviAutoPlay && MIH.mviAutoPlay(); } } catch (er2) { }
-          try { countdown(); } catch (er3) { }
-          return;
-        }
         var n = e.target;
         if (n && n.classList && n.classList.contains('tx-num')) { setTimeout(syncMarks, 250); setTimeout(syncMarks, 700); }
       }, true);
@@ -247,22 +239,13 @@
     window.addEventListener('touchend', function (e) { if (!e.touches || e.touches.length < 2) d0 = 0; }, { capture: true, passive: true });
   }
   function countdown() {
-    var el = document.getElementById('tx-cd'), btn = document.getElementById('tx-ab'); if (!el || !btn) return;
+    var el = document.getElementById('tx-cd'); if (!el) return;
     var A = window.__MIH_AUTO || {};
     var on = false; try { on = !!(MIH.mviAutoOn && MIH.mviAutoOn()); } catch (e) { }
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (btn.__b !== 1) {
-      btn.__b = 1;
-      btn.onclick = function (e) {
-        e.preventDefault(); e.stopPropagation();
-        var now = false; try { now = !!(MIH.mviAutoOn && MIH.mviAutoOn()); } catch (er) { }
-        try { if (now) { if (MIH.mviAutoStop) MIH.mviAutoStop(); else if (MIH.state && MIH.state.mvi) { MIH.state.mvi.auto = false; MIH.state.mvi.autoRun = false; } } else { MIH.mviAutoPlay && MIH.mviAutoPlay(); } } catch (er2) { }
-        countdown();
-      };
-    }
-    if (!on) { el.textContent = 'تلقائي ▶'; return; }
+    if (!on) { el.textContent = 'تلقائي متوقف'; el.setAttribute('aria-pressed', 'false'); return; }
     var left = Math.max(0, Math.round(((A.armedAt || 0) + (A.delay || 0) - Date.now()) / 1000));
-    el.textContent = '⏸ ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+    el.textContent = 'تلقائي · ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+    el.setAttribute('aria-pressed', 'true');
   }
   function tick() { try { render(); pinchBind(); countdown(); syncMarks(); } catch (e) { } }
   window.MIH_txRender = render;
