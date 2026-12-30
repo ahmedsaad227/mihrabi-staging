@@ -261,7 +261,34 @@
     mPaint();
   }
 
-  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); mushafCard(); }
+
+  /* ---------- 7) reachability: 48 px targets and a name for every icon button ---------- */
+  function a11y() {
+    if (!document.getElementById('a11y-css')) {
+      var st = document.createElement('style');
+      st.id = 'a11y-css';
+      st.textContent =
+        /* the mushaf plate is untouched: this is about the app's own screens */
+        '.view button,.view a.btn,.view select,.view input[type="text"],.view input[type="email"],.view input[type="password"]{min-height:48px}' +
+        '.view button.chip{min-height:44px}' +
+        '.tabbar a,.tabbar button{min-height:52px}';
+      document.head.appendChild(st);
+    }
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.closest('#mvi')) continue;                 /* the mushaf plate keeps its own labels */
+      if (b.getAttribute('aria-label') || b.getAttribute('aria-labelledby')) continue;
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.length > 1) continue;                       /* it already says what it is */
+      var act = b.getAttribute('data-action') || b.getAttribute('data-to') || '';
+      var lbl = L('زر', 'Button');
+      if (act) lbl = act.replace(/[-_]/g, ' ');
+      b.setAttribute('aria-label', lbl);
+    }
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); mushafCard(); a11y(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });
