@@ -27,15 +27,19 @@
   }
 
   /* ---------- 1) continue where you stopped ---------- */
+  /* MIH_PAGES.p is [surah, first ayah on that page, page] in mushaf order: the page of an
+     ayah is the last row that starts at or before it. */
   function pageOf(s, a) {
-    try { if (M.pageOfAyah) return M.pageOfAyah(s, a); } catch (e) { }
     try {
-      var G = window.MIH_PAGES && window.MIH_PAGES.p;
+      var G = window.MIH_PAGES && window.MIH_PAGES.p, best = 0;
       if (G) for (var i = 0; i < G.length; i++) {
-        var p = G[i]; if (!p) continue;
-        if (p.s < s || (p.s === s && p.a <= a)) { if (!p.e || p.e.s > s || (p.e.s === s && p.e.a >= a)) return i + 1; }
+        var r = G[i];
+        if (!r) continue;
+        if (r[0] < s || (r[0] === s && r[1] <= a)) best = r[2];
+        else if (r[0] > s) break;
       }
-    } catch (e2) { }
+      if (best) return best;
+    } catch (e) { }
     return (M.state && M.state.mushafImgPage) || 1;
   }
   function build() {
@@ -52,7 +56,7 @@
     card.className = 'card';
     card.id = 'cnt-card';
     card.innerHTML = '<div class="cnt-t"><p class="cnt-h">' + esc(L('كمّل من حيث وقفت', 'Continue where you stopped')) + '</p>' +
-      '<p class="cnt-s">' + esc((M.surahName ? M.surahName(lr.s) : '') + ' · ' + L('آية ', 'ayah ') + arNum(lr.a) + ' · ' + L('صفحة ', 'page ') + arNum(p)) + '</p></div>' +
+      '<p class="cnt-s">' + esc((M.surahName ? M.surahName(lr.s) : '') + ' · ' + L('آية ', 'ayah ') + arNum(lr.a)) + '</p></div>' +
       '<button type="button" data-cnt-go="' + p + '">' + esc(L('فتح', 'Open')) + '</button>';
     anchor.parentNode.insertBefore(card, anchor.nextSibling);
     card.addEventListener('click', function (e) {
