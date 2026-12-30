@@ -73,7 +73,7 @@
     return ROOT;
   }
   function rosette(s, a, label) {
-    return '<button type="button" class="mvi-numhit tx-num" data-ayah="' + s + ':' + a + '" aria-label="' + esc(label) + '">' +
+    return '<button type="button" class="mvi-numhit tx-num" data-ayah="' + s + ':' + a + '" aria-label="' + esc(label) + '" style="background:none!important;box-shadow:none!important;border:0!important;-webkit-appearance:none">' +
       '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.2" fill="none" stroke="' + GOLD + '" stroke-width="1.6"/>' +
       '<circle cx="17" cy="17" r="12.2" fill="none" stroke="' + GOLD + '" stroke-width=".7" opacity=".75"/></svg>' +
       '<span>' + esc(label) + '</span></button>';
@@ -89,7 +89,7 @@
     if (!rows(p)) return;
     var box = ensureRoot(); if (!box) return;
     box.style.display = 'flex';
-    var key = p + ':' + st.clientWidth + 'x' + st.clientHeight;
+    var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0);
     if (key === CURK && box.__p === p) return;
     CURK = key; box.__p = p;
     var ayat = (m.ayat || []).slice(), ai = 0, sCur = (ayat.length ? ayat[0].surah : (surahOfPage(p) || 1)), lastN = 0;
@@ -98,12 +98,13 @@
       '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
       '<span class="tx-tt">المصحف</span>' +
       '<span id="tx-cd" style="display:none;font-size:11px;color:#7A5C1E;font-family:Cairo,sans-serif"></span>' +
-      '<span class="tx-jz">الجزء ' + esc(ar(juzOf(p) || Math.max(1, Math.min(30, Math.ceil(p / 20.2))))) + '</span></div>';
+      '<span class="tx-jz">الجزء ' + esc(ar(Math.min(30, Math.max(1, juzOf(p) || Math.ceil(p / 20.2))))) + '</span></div>';
     var body = r.map(function (ln) {
       var html = ln.map(function (w) {
         var t = String(w);
-        if (!/^[٠-٩0-9]+$/.test(t)) return '<span>' + esc(t) + '</span>';
-        var want = t.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+        var digits = t.replace(/[^0-9٠-٩]/g, '');
+        if (!digits.length || digits.length > 3 || t.length > 7) return '<span>' + esc(t) + '</span>';
+        var want = digits.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
         var n = parseInt(want, 10) || 0;
         if (n === 1 && lastN > 1) sCur++;
         if (n > 0) lastN = n;
@@ -130,6 +131,14 @@
       bd.style.lineHeight = Math.floor(h / n) + 'px';
     }
     bd.__fs = fs; bd.__lh = Math.floor(h / n);
+    /* السطر القصير (زي الفاتحة) يتساب بتباعده الطبيعي بدل ما يتوزّع على العرض كله */
+    var ls2 = bd.querySelectorAll('.tx-l');
+    for (var i3 = 0; i3 < ls2.length; i3++) {
+      var sum = 0, ch = ls2[i3].children;
+      for (var c2 = 0; c2 < ch.length; c2++) sum += ch[c2].getBoundingClientRect().width;
+      ls2[i3].style.justifyContent = (sum < bd.clientWidth * 0.82) ? 'flex-start' : 'space-between';
+      if (sum < bd.clientWidth * 0.82) ls2[i3].style.gap = '0.18em';
+    }
     applyZoom();
     box.style.background = CREAM;
     box.style.color = INK;
@@ -169,6 +178,7 @@
   }
   function tick() { try { render(); pinchBind(); countdown(); } catch (e) { } }
   window.MIH_txRender = render;
+  window.MIH_txMeta = function(p){ return META[p] || null; };
   window.MIH_txDbg = function(){ return {page:curPage(), hash:location.hash, stage:!!host(), rows:!!rows(curPage()), meta:!!META[curPage()], tried:Object.keys(TRIED)}; };
   document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 600); setTimeout(tick, 1600); });
   window.addEventListener('hashchange', function () { setTimeout(tick, 350); });
