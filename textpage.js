@@ -83,6 +83,8 @@
   }
   function render() {
     if (!window.MIH_TEXT_PAGE) return;
+    /* صف «الوضع النصي» في القايمة بيقفل صفحة النص ويرجّع الصفحة المطبوعة */
+    if (document.body.classList.contains('tx-user-off')) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }
     if (document.body.classList.contains('tx-drawer')) { if (ROOT) ROOT.style.opacity = '0'; return; }
     if (document.body.classList.contains('tx-plate')) { if (ROOT) ROOT.style.opacity = '0'; return; }
     if ((location.hash || '').indexOf('#/mushaf') !== 0) { if (ROOT) ROOT.style.display = 'none'; hideChrome(false); return; }

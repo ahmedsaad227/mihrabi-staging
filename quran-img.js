@@ -969,6 +969,8 @@
        the page has settled, and again whenever the window or the image changes. */
     var nhRaf = 0;
     function scheduleNumberHits() {
+      /* في الصفحة النصية مفيش بليت ومفيش أرقام على طبقة منفصلة، فمفيش داعي لأي frame */
+      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) return;
       if (nhRaf) return;
       nhRaf = requestAnimationFrame(function () {
         nhRaf = 0;
@@ -1382,7 +1384,7 @@
         mRow('d-text', T('الوضع النصي', 'Text mode'), 'text', T('وضع تاني', 'second view')) +
         '</div>' +
         mRow('d-home', T('الرئيسية', 'Home'), 'home') +
-        '<details class="mm-more"><summary>' + esc(T('المزيد', 'More')) + '</summary>' +
+        '<details class="mm-more" open><summary>' + esc(T('المزيد', 'More')) + ' \u25be</summary>' +
         mRow('d-mode-flow', T('عرض رأسي', 'Vertical view'), 'text', v.mode === 'flow' ? T('مفعّل', 'On') : '') +
         mRow('d-tint', T('لون مصحفك', 'Page surround'), 'text', tintName(v.tint)) +
         mRow('d-markcolor', T('تلوين العلامات', 'Colour the bookmarks'), 'marks', v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) +
@@ -1765,7 +1767,18 @@
         case 'anext': ayahStep(1); break;
         case 'd-now': closeDrawer(); goPage(page()); break;
         case 'd-hifz2': closeDrawer(); location.hash = '#/hifz'; break;
-        case 'd-text': closeDrawer(); openTextMode(); break;
+        case 'd-text':
+          closeDrawer();
+          /* الوضع النصي الحقيقي هو صفحة النص (#txpage). لو مفعّلة بنبدّل بينها وبين الصفحة المطبوعة */
+          if (window.MIH_TEXT_PAGE && window.MIH_txRender) {
+            var showingText = !document.body.classList.contains('tx-user-off');
+            if (showingText) { document.body.classList.add('tx-user-off'); MIH.state.mvi.mode = 'page'; }
+            else { document.body.classList.remove('tx-user-off'); MIH.state.mvi.mode = 'text'; }
+            try { var tp = document.getElementById('txpage'); if (tp && showingText) tp.style.display = 'none'; } catch (e0) { }
+            try { window.MIH_txRender(); } catch (e1) { }
+            break;
+          }
+          openTextMode(); break;
         case 'd-home': closeDrawer(); location.hash = '#/home'; break;
         case 'd-mode-flow':
           st().mode = st().mode === 'flow' ? 'page' : 'flow';

@@ -1,4 +1,4 @@
-window.MIH_BUILD='f3a7d9c2';
+window.MIH_BUILD='a9c3f7d2';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -24565,10 +24565,15 @@ window.MP_NOFIT = 1;
       lab.textContent = '\u0627\u0644\u062c\u0632\u0621 \u0641\u064a ' + m + ' \u062f\u0642\u064a\u0642\u0629';
     }
   }
-  var pend = false;
-  function kick() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { ensure(); } catch (e) { } try { whitePage(); } catch (e) { } try { syncSpeedRow(); } catch (e) { } try { syncBar(); } catch (e) { } }); }
+  var pend = false, lastKick = 0;
+  function kick() {
+    if (pend) return; pend = true; lastKick = Date.now();
+    requestAnimationFrame(function () { pend = false; try { ensure(); } catch (e) { } try { whitePage(); } catch (e) { } try { syncSpeedRow(); } catch (e) { } try { syncBar(); } catch (e) { } });
+  }
+  /* the panel's own writes are mutations too: ignore the echo of our last kick,
+     otherwise every kick schedules the next one and the page never goes idle */
   try {
-    new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (Date.now() - lastKick < 300) return; kick(); }).observe(document.body, { childList: true, subtree: true });
   } catch (e) { }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('#mp-panel [data-act="auto"]') : null;
@@ -24603,7 +24608,9 @@ window.MP_NOFIT = 1;
     var t = e.target;
     if (t && t.closest && t.closest('#mp-stage,.mp-view .mp-bar')) setTimeout(kick, 60);
   }, true);
-  setInterval(kick, 700);
+  /* the panel only needs a heartbeat while auto-browse is running; when it is off,
+     a static page must not schedule frames at all */
+  setInterval(function () { var on = false; try { on = !!(MIH.abRunning && MIH.abRunning()); } catch (e) { } if (on) kick(); }, 2000);
   kick();
 })();
 
