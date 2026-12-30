@@ -942,3 +942,35 @@
   }
   noPageButtons(); setInterval(noPageButtons, 700);
 })();
+
+/* ── التصفح التلقائي متشال من الواجهة (أحمد، 30 ديسمبر 14:43: «شيله خالص») ──
+   الكود كله لسه موجود في quran-img.js و app.js؛ رجّع الفلاج ده true يرجع زي ما كان. */
+window.MIH_AUTO_BROWSE = false;
+(function () {
+  'use strict';
+  if (window.MIH_AUTO_BROWSE) return;
+  var pending = false;
+  function kill() {
+    pending = false;
+    try { if (window.MIH && MIH.abRunning && MIH.abRunning() && MIH.abStop) MIH.abStop(); } catch (e) { }
+    try { if (window.MIH && MIH.mviAutoOn && MIH.mviAutoOn() && MIH.mviAutoPause) MIH.mviAutoPause(); } catch (e2) { }
+    ['mih-ab-fab', 'mih-ab-mini', 'mih-ab-panel', 'mih-ab-drawer', 'mih-ab-cfg', 'mih-ab-scroll', 'mih-ab-toggle', 'mvi-auto'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.remove();
+    });
+    var q = '[data-ab-plate],[data-ab-act],[data-mvi="d-auto"],[data-mab],[data-ab-fail],[data-ab-panel]';
+    var n = document.querySelectorAll(q);
+    for (var i = 0; i < n.length; i++) n[i].remove();
+    /* أي صف/زر ظاهر بيقول «التصفح التلقائي» */
+    var all = document.querySelectorAll('button,a,li,[role="button"]');
+    for (var j = 0; j < all.length; j++) {
+      var t = all[j].textContent || '';
+      if (t.length < 60 && /التصفح التلقائي|Auto-browse|ابدأ التصفح|Start auto-browse/.test(t)) all[j].remove();
+    }
+  }
+  function soon() { if (pending) return; pending = true; setTimeout(kill, 60); }
+  [200, 800, 2000, 4000].forEach(function (ms) { setTimeout(kill, ms); });
+  document.addEventListener('DOMContentLoaded', soon);
+  window.addEventListener('hashchange', soon);
+  try { new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  window.MIH_killAuto = kill;
+})();
