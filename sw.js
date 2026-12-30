@@ -3,40 +3,40 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'c7e2a4b8';
+const BUILD = 'b9e5f1c3';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
 const SHELL_FILES = [
   './',
   './index.html',
-  './data/rosette-points-c7e2a4b8.json',
+  './data/rosette-points-b9e5f1c3.json',
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=c7e2a4b8',
-  './improve22.js?v=c7e2a4b8',
-  './improve23.js?v=c7e2a4b8',
-  './improve25.js?v=c7e2a4b8',
-  './improve26.js?v=c7e2a4b8',
-  './improve27.js?v=c7e2a4b8',
-  './improve28.js?v=c7e2a4b8',
-  './textpage.js?v=c7e2a4b8',
-  './improve28.js?v=c7e2a4b8',
-  './improve29.js?v=c7e2a4b8',
-  './improve31.js?v=c7e2a4b8',
-  './improve32.js?v=c7e2a4b8',
-  './improve33.js?v=c7e2a4b8',
-  './improve34.js?v=c7e2a4b8',
-  './data/stories-days.js?v=c7e2a4b8',
-  './data/stories-cats.js?v=c7e2a4b8',
-  './stories-hub.js?v=c7e2a4b8',
-  './quran-v2/quran-v2.js?v=c7e2a4b8',
-  './quran-img.js?v=c7e2a4b8',
+  './app.js?v=b9e5f1c3',
+  './improve22.js?v=b9e5f1c3',
+  './improve23.js?v=b9e5f1c3',
+  './improve25.js?v=b9e5f1c3',
+  './improve26.js?v=b9e5f1c3',
+  './improve27.js?v=b9e5f1c3',
+  './improve28.js?v=b9e5f1c3',
+  './textpage.js?v=b9e5f1c3',
+  './improve28.js?v=b9e5f1c3',
+  './improve29.js?v=b9e5f1c3',
+  './improve31.js?v=b9e5f1c3',
+  './improve32.js?v=b9e5f1c3',
+  './improve33.js?v=b9e5f1c3',
+  './improve34.js?v=b9e5f1c3',
+  './data/stories-days.js?v=b9e5f1c3',
+  './data/stories-cats.js?v=b9e5f1c3',
+  './stories-hub.js?v=b9e5f1c3',
+  './quran-v2/quran-v2.js?v=b9e5f1c3',
+  './quran-img.js?v=b9e5f1c3',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=c7e2a4b8',
-  './quran-v2/quran-v2.css?v=c7e2a4b8',
+  './tajweed-check.js?v=b9e5f1c3',
+  './quran-v2/quran-v2.css?v=b9e5f1c3',
 ];
 
 self.addEventListener('install', event => {
