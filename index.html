@@ -4,7 +4,7 @@
    Once per app version this wipes the shell caches and drops the service worker, then loads the
    page once more; the 604 plate images keep their own cache so they are not downloaded again. */
 (function(){try{
-var V='e6c1a9d4', K='mih.app.v', S='mih.purge.done', ls=null;
+var V='f1c8b3d6', K='mih.app.v', S='mih.purge.done', ls=null;
 try{ ls=window.localStorage; }catch(e){ ls=null; }
 if(!ls) return;                                  /* no storage: nothing to compare, never loop */
 var prev=null; try{ prev=ls.getItem(K); }catch(e){}
@@ -3078,8 +3078,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="e6c1a9d4">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=e6c1a9d4">
+<script src="data/rub.js"></script><meta name="mih-build" content="f1c8b3d6">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=f1c8b3d6">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3132,8 +3132,12 @@ html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi
 </head>
 <body>
 <script>(function(){var last=0;function open(e){var n=e.target,el=document.getElementById('tx-mn');if(!el)return;var hit=n&&n.closest?n.closest('#tx-mn'):null;
-if(!hit&&typeof e.clientX==='number'){var r=el.getBoundingClientRect();if(r.width&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)hit=el;}
-if(!hit)return;if(Date.now()-last<500)return;last=Date.now();try{if(window.MIH&&MIH.mviDrawerOpen)MIH.mviDrawerOpen();}catch(x){}};
+if(!hit&&typeof e.clientX==='number'){var r=el.getBoundingClientRect();if(r.width&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)hit=el;
+else if(e.clientX>innerWidth-80&&e.clientY<80)hit=el;}
+if(!hit)return;if(Date.now()-last<500)return;last=Date.now();
+function go(){try{if(window.MIH&&MIH.mviDrawerOpen){MIH.mviDrawerOpen();return true;}}catch(x){}return false;}
+if(!go()){var n2=0,iv=setInterval(function(){n2++;if(go()||n2>20)clearInterval(iv);},60);}
+setTimeout(function(){try{if(!document.body.classList.contains('tx-drawer'))go();}catch(x){}},700);};
 document.addEventListener('pointerdown',open,true);})();</script>
 <!-- splash removed: the app opens straight to home -->
 <style id="mih-boot-css">
@@ -3309,30 +3313,30 @@ document.addEventListener('pointerdown',open,true);})();</script>
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=e6c1a9d4" defer></script>
-<script src="improve22.js?v=e6c1a9d4" defer></script>
-<script src="improve23.js?v=e6c1a9d4" defer></script>
-<script src="improve25.js?v=e6c1a9d4" defer></script>
-<script src="improve26.js?v=e6c1a9d4" defer></script>
-<script src="improve27.js?v=e6c1a9d4" defer></script>
-<script src="improve28.js?v=e6c1a9d4" defer></script>
-<script src="improve28.js?v=e6c1a9d4" defer></script>
-<script src="improve29.js?v=e6c1a9d4" defer></script>
-<script src="improve31.js?v=e6c1a9d4" defer></script>
-<script src="improve32.js?v=e6c1a9d4" defer></script>
-<script src="improve33.js?v=e6c1a9d4" defer></script>
-<script src="improve34.js?v=e6c1a9d4" defer></script>
-<script src="data/stories-days.js?v=e6c1a9d4" defer></script>
-<script src="data/stories-cats.js?v=e6c1a9d4" defer></script>
-<script src="stories-hub.js?v=e6c1a9d4" defer></script>
-<script src="adhan.umd.min.js?v=e6c1a9d4" defer></script>
-<script src="adhan-settings.js?v=e6c1a9d4" defer></script>
-<script src="adhan-system.js?v=e6c1a9d4" defer></script>
-<script src="adhan-mount.js?v=e6c1a9d4" defer></script>
-<script src="dhikr.js?v=e6c1a9d4" defer></script>
-<script src="dhikr-mount.js?v=e6c1a9d4" defer></script>
+<script src="app.js?v=f1c8b3d6" defer></script>
+<script src="improve22.js?v=f1c8b3d6" defer></script>
+<script src="improve23.js?v=f1c8b3d6" defer></script>
+<script src="improve25.js?v=f1c8b3d6" defer></script>
+<script src="improve26.js?v=f1c8b3d6" defer></script>
+<script src="improve27.js?v=f1c8b3d6" defer></script>
+<script src="improve28.js?v=f1c8b3d6" defer></script>
+<script src="improve28.js?v=f1c8b3d6" defer></script>
+<script src="improve29.js?v=f1c8b3d6" defer></script>
+<script src="improve31.js?v=f1c8b3d6" defer></script>
+<script src="improve32.js?v=f1c8b3d6" defer></script>
+<script src="improve33.js?v=f1c8b3d6" defer></script>
+<script src="improve34.js?v=f1c8b3d6" defer></script>
+<script src="data/stories-days.js?v=f1c8b3d6" defer></script>
+<script src="data/stories-cats.js?v=f1c8b3d6" defer></script>
+<script src="stories-hub.js?v=f1c8b3d6" defer></script>
+<script src="adhan.umd.min.js?v=f1c8b3d6" defer></script>
+<script src="adhan-settings.js?v=f1c8b3d6" defer></script>
+<script src="adhan-system.js?v=f1c8b3d6" defer></script>
+<script src="adhan-mount.js?v=f1c8b3d6" defer></script>
+<script src="dhikr.js?v=f1c8b3d6" defer></script>
+<script src="dhikr-mount.js?v=f1c8b3d6" defer></script>
 <!-- the line layout is fetched when the mushaf opens (data/mushaf-lines.json) -->
-<script src="quran-v2/quran-v2.js?v=e6c1a9d4" defer></script>
+<script src="quran-v2/quran-v2.js?v=f1c8b3d6" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3966,11 +3970,11 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=e6c1a9d4" defer></script>
-<script src="quran-text-page.js?v=e6c1a9d4" defer></script>
+<script src="quran-img.js?v=f1c8b3d6" defer></script>
+<script src="quran-text-page.js?v=f1c8b3d6" defer></script>
 <script src="tajweed-engine.js" defer></script>
 <script src="corrector.js" defer></script>
-<script src="tajweed-check.js?v=e6c1a9d4" defer></script>
+<script src="tajweed-check.js?v=f1c8b3d6" defer></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4554,7 +4558,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=e6c1a9d4',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=f1c8b3d6',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5314,7 +5318,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   })();
 })();
 </script>
-<script src="textpage.js?v=e6c1a9d4" defer></script>
+<script src="textpage.js?v=f1c8b3d6" defer></script>
 </body>
 
 
