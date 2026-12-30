@@ -100,12 +100,11 @@
     CURK = key; box.__p = p;
     var ayat = (m.ayat || []).slice(), ai = 0, sCur = (ayat.length ? ayat[0].surah : (surahOfPage(p) || 1)), lastN = 0;
     var hdr = '<div class="tx-hd">' +
-      '<button type="button" class="tx-bk" aria-label="رجوع">‹</button>' +
       '<button type="button" class="tx-mn" id="tx-mn" aria-label="قائمة المصحف">\u2630</button>' +
       '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
-      '<span class="tx-tt">المصحف</span>' +
+      '<span class="tx-jz">' + esc(ar(juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span>' +
       '<span id="tx-cd" class="tx-cd">تلقائي</span>' +
-      '<span class="tx-jz">الجزء ' + esc(ar(juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span></div>';
+      '<button type="button" class="tx-bk" aria-label="رجوع">‹</button></div>';
     /* إعادة اللف (reflow): كلمات الصفحة بالترتيب في نص متصل بيلفّ على عرض الشاشة،
        مش سطور مصحف ثابتة. الدوائر الذهبية inline في مكانها جوه النص. */
     var parts = [];
@@ -134,7 +133,8 @@
       '<div class="tx-ft"><span class="tx-pg">' + esc(ar(p)) + '</span></div>';
     /* مقاس قراية كبير، والنص بيلفّ بدل ما يتقص: مفيش سحب أفقي في الحجم الافتراضي */
     var bd = box.querySelector('.tx-bd');
-    var fs = Math.round(Math.min(38, Math.max(26, (bd.clientWidth || 340) / 10.9)));
+    var vh = (window.innerHeight || 800);
+    var fs = Math.round(Math.min(38, Math.max(26, Math.min((bd.clientWidth || 340) / 10.9, vh / 10))));
     bd.__fs = fs;
     bd.style.fontSize = fs + 'px';
     if (CUR !== p) { try { bd.scrollTop = 0; bd.scrollLeft = 0; } catch (e7) { } }
