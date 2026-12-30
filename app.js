@@ -1,4 +1,4 @@
-window.MIH_BUILD='d4c1b7e8';
+window.MIH_BUILD='d4c1b7e9';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -3961,7 +3961,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH._abOn) return;
     /* the reader's own controls stay live during a run: without this the ☰ never opens and the mode
        switch he uses constantly becomes unreachable the moment a run starts */
-    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume, #mvi .mvi-top, #mvi .mvi-dw, #mih-ab-fab, #mih-ab-mini, #mih-ab-panel') : null;
+    var el = e.target && e.target.closest ? e.target.closest('#ab-bar, #ab-resume, #mvi .mvi-top, #mvi .mvi-dw, #mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mvi-auto, #mvi-af, #mvi-aprog, #mvi-card, #mvi-veil, #mvi-toast, #mvi-sheet, #mvi-fab') : null;
     if (el) return;
     e.preventDefault();
     e.stopPropagation();
@@ -4010,7 +4010,9 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH._abOn) return;
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet')) return;
+    /* the plate's own controls are not the paper: tapping ▶ or − must do what it says, not
+       stop the run and swallow the tap. Only a tap on the page itself pauses. */
+    if (t.closest('#mih-ab-fab, #mih-ab-mini, #mih-ab-panel, #mp-ayah-sheet, #mvi-auto, #mvi-af, #mvi-aprog, #mvi-dw, #mvi-card, #mvi-veil, #mvi-toast, #mvi-fab')) return;
     if (!t.closest('#mvi-stage, #mvi')) return;
     e.preventDefault(); e.stopPropagation();
     MIH.abStop();
