@@ -162,7 +162,9 @@
     });
     var body = '<div class="tx-flow">' + parts.join(' ') + '</div>';
     box.innerHTML = hdr + '<div class="tx-bd">' + body + '</div>' +
-      '<div class="tx-ft"><span class="tx-pg">' + esc(ar(p)) + '</span></div>';
+      '<div class="tx-ft"><span class="tx-pg">' + esc(ar(p)) + '</span></div>' +
+      '<div class="tx-nav"><button type="button" class="tx-prev" aria-label="الصفحة السابقة">›</button>' +
+      '<button type="button" class="tx-next" aria-label="الصفحة التالية">‹</button></div>';
     /* مقاس قراية كبير، والنص بيلفّ بدل ما يتقص: مفيش سحب أفقي في الحجم الافتراضي */
     var bd = box.querySelector('.tx-bd');
     var vh = (window.innerHeight || 800);
@@ -174,7 +176,11 @@
     box.style.background = CREAM;
     box.style.color = INK;
     var bk = box.querySelector('.tx-bk');
-    if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); location.hash = '#/home'; };
+    if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
+    var pv = box.querySelector('.tx-prev'), nx = box.querySelector('.tx-next');
+    if (pv) pv.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
+    if (nx) nx.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(1); };
+    wireSwipe(box);
     CUR = p;
   }
   /* الافتراضي مقاس قراية كبير (طلب أحمد 30 ديسمبر 19:46): عرض الصفحة = عرض الشاشة،
@@ -217,6 +223,30 @@
       }, true);
     });
   } catch (e) { }
+
+  /* تنقل واضح في وضع النص: أزرار سابق/تالي، و‹ في الهيدر بترجع صفحة مش #/home،
+     وسحب أفقي (يمين/شمال) بيقلّب الصفحة بدل ما يحدّد نص */
+  function go(d) {
+    var p = curPage() + d;
+    if (p < 1 || p > 604) return;
+    try { MIH.state.mvi.page = p; MIH.state.mushafImgPage = p; } catch (e) { }
+    CURK = ''; try { render(); } catch (e) { }
+  }
+  function wireSwipe(box) {
+    var bd = box.querySelector('.tx-bd'); if (!bd || bd.__sw) return;
+    bd.__sw = 1; var x0 = 0, y0 = 0, t0 = 0, live = false;
+    bd.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { live = false; return; }
+      live = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    bd.addEventListener('touchend', function (e) {
+      if (!live) return; live = false;
+      var t = (e.changedTouches && e.changedTouches[0]); if (!t) return;
+      var dx = t.clientX - x0, dy = t.clientY - y0, dt = Date.now() - t0;
+      if (dt > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
   function onMushaf() { return (location.hash || '').indexOf('#/mushaf') === 0 && !!window.MIH_TEXT_PAGE; }
   /* حلقة الآية المحفوظة بتترسم على عنصر الرقم نفسه في الصفحة النصية،
      مش على طبقة البليت (#mvi-numlayer) اللي إحداثياتها من صورة مش موجودة هنا */
