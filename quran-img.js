@@ -1372,6 +1372,7 @@
         '<button data-mvi="d-marks">' + mIcon('marks') + esc(T('العلامات', 'Marks')) + '</button>' +
         '<button data-mvi="d-night" aria-pressed="' + (nightOn() ? 'true' : 'false') + '">' + mIcon('night') + esc(T('ليلي', 'Night')) + '</button>' +
         '</div>' +
+        mRow('d-text', T('الوضع النصي', 'Text mode'), 'text', T('وضع تاني', 'second view')) +
         '<div class="mm-dw"><h4>' + esc(T('أدوات', 'Tools')) + '</h4>' +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
         '<h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
@@ -1381,7 +1382,6 @@
         mRow('d-tafsir', T('التفسير', 'Tafsir'), 'book') +
         mRow('d-audio', T('القارئ', 'Reciter'), 'listen', reciter) +
         mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
-        mRow('d-text', T('الوضع النصي', 'Text mode'), 'text', T('وضع تاني', 'second view')) +
         '</div>' +
         mRow('d-home', T('الرئيسية', 'Home'), 'home') +
         '<details class="mm-more" open><summary>' + esc(T('المزيد', 'More')) + ' \u25be</summary>' +
@@ -2111,6 +2111,9 @@
     /* one engine for auto-browse in the printed reader: the rest of the app asks this one */
     MIH.mviAutoOn = function () { try { return !!st().autoRun; } catch (e) { return false; } };
     MIH.mviDrawerOpen = function () { openDrawer(); };
+    /* مصدر واحد للصفحة الحالية: النص والكارت والصورة كلهم بيقروا من هنا */
+    MIH.mviSetPage = function (p) { setPage(p); };
+    MIH.mviCurrentPage = function () { return page(); };
     MIH.mviAutoPlay = function () { autoPlay(); };
     MIH.mviAutoStop = function () { autoPause(); };
     MIH.mviAutoPause = function () { autoPause(); };

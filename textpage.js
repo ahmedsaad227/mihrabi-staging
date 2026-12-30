@@ -101,6 +101,7 @@
     var key = p + ':' + st.clientWidth + 'x' + st.clientHeight + ':' + ((META[p] && META[p].ayat) ? META[p].ayat.length : 0) + ':' + ((window.MIH_QURAN && window.MIH_QURAN.a && window.MIH_QURAN.a.length) ? 'q' : 'l');
     if (key === CURK && box.__p === p) return;
     CURK = key; box.__p = p;
+    try { if (MIH.mviSetPage && MIH.mviCurrentPage && MIH.mviCurrentPage() !== p) MIH.mviSetPage(p); } catch (eS) { }
     var ayat = (m.ayat || []).slice(), ai = 0, sCur = (ayat.length ? ayat[0].surah : (surahOfPage(p) || 1)), lastN = 0;
     var JZ = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
     var jzN = juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13)));
@@ -129,7 +130,7 @@
           var ws = String(qix[x.surah + ':' + x.ayah]).split(/\s+/);
           for (var j = 0; j < ws.length; j++) {
             if (!ws[j]) continue;
-            parts.push('<span class="tx-w">' + esc(ws[j]).replace(/\u06DF/g, '<span class="tx-z">\u06DF</span>') + '</span>');
+            parts.push('<span class="tx-w" data-ayah="' + x.surah + ':' + x.ayah + '">' + esc(ws[j]).replace(/\u06DF/g, '<span class="tx-z">\u06DF</span>') + '</span>');
           }
           parts.push(rosette(x.surah, x.ayah, ar(x.ayah)));
         });
@@ -246,6 +247,8 @@
     var p = curPage() + d;
     if (p < 1 || p > 604) return;
     try { MIH.state.mvi.page = p; MIH.state.mushafImgPage = p; } catch (e) { }
+    /* نفس مصدر الصفحة اللي الكارت والصورة بيقروا منه */
+    try { if (MIH.mviSetPage) MIH.mviSetPage(p); } catch (e2) { }
     CURK = ''; try { render(); } catch (e) { }
   }
   function wireSwipe(box) {
@@ -308,13 +311,23 @@
           try { if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (er) { }
           return;
         }
+        /* الدوس على الرقم = حفظ علامة على طول (طلب أحمد ٢٣ ديسمبر) */
+        var hitW = n && n.closest ? n.closest('.tx-w') : null;
+        if (hitW) {
+          e.preventDefault(); e.stopPropagation();
+          var aw = (hitW.getAttribute('data-ayah') || '').split(':');
+          var sw = parseInt(aw[0], 10), aa2 = parseInt(aw[1], 10);
+          if (sw && aa2) { try { if (MIH.ayahSheetOpen) MIH.ayahSheetOpen(sw, aa2); } catch (er) { } }
+          return;
+        }
         var hitN = n && n.closest ? n.closest('.tx-num') : null;
         if (hitN) {
           e.preventDefault(); e.stopPropagation();
           var ay = (hitN.getAttribute('data-ayah') || '').split(':');
           var ss = parseInt(ay[0], 10), aa = parseInt(ay[1], 10);
           if (ss && aa) {
-            try { if (MIH.ayahSheetOpen) MIH.ayahSheetOpen(ss, aa); } catch (er) { }
+            try { if (MIH.ayahAct) MIH.ayahAct('mark', { s: ss, a: aa }); } catch (er) { }
+            try { if (MIH.toast) MIH.toast(isAr() ? 'علامة الآية' : 'Ayah marked'); } catch (er2) { }
           }
           setTimeout(syncMarks, 400); setTimeout(syncMarks, 1200);
         }
