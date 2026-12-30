@@ -150,6 +150,7 @@
       ls2[i3].style.justifyContent = (sum < bd.clientWidth * 0.82) ? 'flex-start' : 'space-between';
       if (sum < bd.clientWidth * 0.82) ls2[i3].style.gap = '0.18em';
     }
+    if (CUR !== p) { try { bd.scrollTop = 0; bd.scrollLeft = 0; } catch (e7) { } }
     applyZoom();
     box.style.background = CREAM;
     box.style.color = INK;
@@ -157,7 +158,11 @@
     if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); location.hash = '#/home'; };
     CUR = p;
   }
-  var Z = 1;
+  /* الافتراضي مقاس قراية كبير (طلب أحمد 30 ديسمبر 19:46): عرض الصفحة = عرض الشاشة،
+     والخط أكبر من اللي يدخل الشاشة، فالصفحة أطول من الشاشة وبتتسكرول رأسيًا.
+     Z نسبة للحجم اللي بيَدخّل السطر في العرض. */
+  var ZDEFAULT = 2;
+  var Z = ZDEFAULT;
   function applyZoom() {
     var bd = document.querySelector('#txpage .tx-bd'); if (!bd || !bd.__fs) return;
     bd.style.fontSize = Math.floor(bd.__fs * Z) + 'px';
