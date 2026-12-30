@@ -103,53 +103,37 @@
       '<span class="tx-tt">المصحف</span>' +
       '<span id="tx-cd" class="tx-cd">تلقائي</span>' +
       '<span class="tx-jz">الجزء ' + esc(ar(juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span></div>';
-    var body = r.map(function (ln) {
-      var html = ln.map(function (w) {
+    /* إعادة اللف (reflow): كلمات الصفحة بالترتيب في نص متصل بيلفّ على عرض الشاشة،
+       مش سطور مصحف ثابتة. الدوائر الذهبية inline في مكانها جوه النص. */
+    var parts = [];
+    r.forEach(function (ln) {
+      ln.forEach(function (w) {
         var t = String(w);
         /* علامة نهاية الآية (۝) بيرسمها خط حفص كمدالية سودا — الدايرة الذهبية بتاعتنا بتغني عنها */
         if (/^[\u06DD\u06DE\u06E9\s]+$/.test(t)) {
           var nx = ayat[ai]; ai++;
-          if (!nx) return '';
+          if (!nx) return;
           lastN = nx.ayah; sCur = nx.surah;
-          return rosette(nx.surah, nx.ayah, ar(nx.ayah));
+          parts.push(rosette(nx.surah, nx.ayah, ar(nx.ayah)));
+          return;
         }
         var digits = t.replace(/[^0-9٠-٩۰-۹]/g, '');
-        if (!digits.length || digits.length > 3 || t.length > 7) return '<span>' + esc(t) + '</span>';
+        if (!digits.length || digits.length > 3 || t.length > 7) { parts.push('<span class="tx-w">' + esc(t) + '</span>'); return; }
         var want = digits.replace(/[٠-٩۰-۹]/g, function (d) { var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d); if (i < 0) i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); return String(i); });
         var n = parseInt(want, 10) || 0;
         if (n === 1 && lastN > 1) sCur++;
         if (n > 0) lastN = n;
-        return rosette(sCur, n, ar(n));
-      }).join('');
-      return '<div class="tx-l">' + html + '</div>';
-    }).join('');
+        parts.push(rosette(sCur, n, ar(n)));
+      });
+    });
+    var body = '<div class="tx-flow">' + parts.join(' ') + '</div>';
     box.innerHTML = hdr + '<div class="tx-bd">' + body + '</div>' +
       '<div class="tx-ft"><span class="tx-pg">' + esc(ar(p)) + '</span></div>';
-    /* الخط والحجم: ١٥ سطر تملأ الطول */
+    /* مقاس قراية كبير، والنص بيلفّ بدل ما يتقص: مفيش سحب أفقي في الحجم الافتراضي */
     var bd = box.querySelector('.tx-bd');
-    var n = r.length || 15;
-    var h = bd.clientHeight || (st.clientHeight - 90);
-    var fs = Math.max(15, Math.min(46, Math.floor(h / n * 0.62)));
+    var fs = Math.round(Math.min(42, Math.max(26, (bd.clientWidth || 340) / 9.5)));
+    bd.__fs = fs;
     bd.style.fontSize = fs + 'px';
-    bd.style.lineHeight = Math.floor(h / n) + 'px';
-    /* صغّر لحد ما أوسع سطر يدخل الشاشة */
-    for (var k = 0; k < 14; k++) {
-      var wide = 0, ls = bd.querySelectorAll('.tx-l');
-      for (var i2 = 0; i2 < ls.length; i2++) wide = Math.max(wide, ls[i2].scrollWidth);
-      if (!wide || wide <= bd.clientWidth + 1) break;
-      fs = Math.max(13, Math.floor(fs * (bd.clientWidth / wide) * 0.98));
-      bd.style.fontSize = fs + 'px';
-      bd.style.lineHeight = Math.floor(h / n) + 'px';
-    }
-    bd.__fs = fs; bd.__lh = Math.floor(h / n);
-    /* السطر القصير (زي الفاتحة) يتساب بتباعده الطبيعي بدل ما يتوزّع على العرض كله */
-    var ls2 = bd.querySelectorAll('.tx-l');
-    for (var i3 = 0; i3 < ls2.length; i3++) {
-      var sum = 0, ch = ls2[i3].children;
-      for (var c2 = 0; c2 < ch.length; c2++) sum += ch[c2].getBoundingClientRect().width;
-      ls2[i3].style.justifyContent = (sum < bd.clientWidth * 0.82) ? 'flex-start' : 'space-between';
-      if (sum < bd.clientWidth * 0.82) ls2[i3].style.gap = '0.18em';
-    }
     if (CUR !== p) { try { bd.scrollTop = 0; bd.scrollLeft = 0; } catch (e7) { } }
     applyZoom();
     box.style.background = CREAM;
@@ -161,12 +145,11 @@
   /* الافتراضي مقاس قراية كبير (طلب أحمد 30 ديسمبر 19:46): عرض الصفحة = عرض الشاشة،
      والخط أكبر من اللي يدخل الشاشة، فالصفحة أطول من الشاشة وبتتسكرول رأسيًا.
      Z نسبة للحجم اللي بيَدخّل السطر في العرض. */
-  var ZDEFAULT = 2;
+  var ZDEFAULT = 1;
   var Z = ZDEFAULT;
   function applyZoom() {
     var bd = document.querySelector('#txpage .tx-bd'); if (!bd || !bd.__fs) return;
-    bd.style.fontSize = Math.floor(bd.__fs * Z) + 'px';
-    bd.style.lineHeight = Math.floor(bd.__lh * Z) + 'px';
+    bd.style.fontSize = Math.round(bd.__fs * Z) + 'px';
   }
   function onMushaf() { return (location.hash || '').indexOf('#/mushaf') === 0 && !!window.MIH_TEXT_PAGE; }
   /* حلقة الآية المحفوظة بتترسم على عنصر الرقم نفسه في الصفحة النصية،
@@ -213,7 +196,7 @@
     window.addEventListener('touchmove', function (e) {
       if (!onMushaf() || !e.touches) return;
       if (e.touches.length === 2 && d0) {
-        Z = Math.max(1, Math.min(2.6, z0 * dist(e.touches) / d0));
+        Z = Math.max(1, Math.min(1.8, z0 * dist(e.touches) / d0));
         applyZoom();
         var b = bd();
         if (b && z0) { b.scrollTop = mid * (Z / z0) - (cy0 - b.getBoundingClientRect().top); }
