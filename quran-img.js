@@ -1774,8 +1774,14 @@
             var showingText = !document.body.classList.contains('tx-user-off');
             if (showingText) { document.body.classList.add('tx-user-off'); MIH.state.mvi.mode = 'page'; }
             else { document.body.classList.remove('tx-user-off'); MIH.state.mvi.mode = 'text'; }
-            try { var tp = document.getElementById('txpage'); if (tp && showingText) tp.style.display = 'none'; } catch (e0) { }
+            try { var tp = document.getElementById('txpage'); if (tp) { tp.style.display = showingText ? 'none' : 'flex'; tp.style.opacity = showingText ? '0' : '1'; } } catch (e0) { }
             try { window.MIH_txRender(); } catch (e1) { }
+            /* بعد أي تبديل وضع نرجع لبداية الصفحة الحالية بدل ما الشاشة تهبط على فراغ */
+            setTimeout(function () {
+              try { goPage(page()); } catch (e4) { }
+              try { var st = q('mvi-fit') || q('mvi-stage'); if (st) st.scrollTop = 0; } catch (e5) { }
+              try { window.scrollTo(0, 0); } catch (e6) { }
+            }, 80);
             break;
           }
           openTextMode(); break;

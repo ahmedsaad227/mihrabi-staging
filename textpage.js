@@ -394,8 +394,10 @@
   try {
     MIH.onMviDrawer = function (on) {
       document.body.classList.toggle('tx-drawer', !!on);
+      /* الصفحة تفضل مركّبة بعرضها الحقيقي ورا الدرج — الدرج طبقة فوقها،
+         مش سبب لتصفير مساحة القراءة */
       var b = document.getElementById('txpage');
-      if (b) b.style.display = on ? 'none' : '';
+      if (b) { b.style.opacity = on ? '0' : '1'; b.style.pointerEvents = on ? 'none' : ''; }
       if (!on) setTimeout(function () { try { render(); syncMarks(); } catch (e) { } }, 60);
     };
   } catch (e) { }
