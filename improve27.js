@@ -622,6 +622,7 @@
   function closeSheet() { var s = document.getElementById('mih-ayahsheet'); if (s) s.classList.remove('on'); }
   try { MIH.ayahClose = closeSheet; } catch (e) { }
   try { MIH.ayahAct = act; } catch (e) { }
+  try { MIH.ayahSheetOpen = function (s, a) { sheet({ s: s, a: a }); }; } catch (e) { }
   function sheet(ay) {
     var s = document.getElementById('mih-ayahsheet');
     if (!s) {
@@ -633,7 +634,8 @@
     var nm = String((window.MIH && MIH.surahName) ? MIH.surahName(ay.s) : ay.s).replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
     s.querySelector('.ah b').textContent = nm + ' · الآية ' + ay.a;
     var box = s.querySelector('.ab'); box.innerHTML = '';
-    [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['علامة على الآية', 'mark']].forEach(function (b) {
+    var mk0 = marks(), isMk = !!mk0[ay.s + ':' + ay.a];
+    [['التفسير', 'tafsir'], ['الاستماع للآية', 'audio'], ['معنى الكلمات', 'words'], ['مشاركة', 'share'], ['نسخ الآية', 'copy'], [isMk ? 'إزالة العلامة' : 'حفظ العلامة', 'mark']].forEach(function (b) {
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b[0];
       btn.onclick = function () { act(b[1], ay); };
       box.appendChild(btn);
@@ -710,6 +712,14 @@
         }
       } catch (e) { }
       toast(m[id] ? ('حفظت علامة على ' + ay.s + ':' + ay.a) : ('أزيلت العلامة من ' + ay.s + ':' + ay.a));
+      closeSheet(); return;
+    }
+    if (kind === 'copy') {
+      var tx = ''; try { var rr = MIH.ayahOf(ay.s, ay.a); tx = rr ? rr[0] : ''; } catch (e) { }
+      if (!tx) { toast('مش لاقي نص الآية'); return; }
+      var snm = ''; try { snm = MIH.surahName ? MIH.surahName(ay.s) : ''; } catch (e) { }
+      var body2 = tx + '\n' + '\uFD3E' + String(snm || '').replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]/g, '') + ' ' + (MIH.arNum ? MIH.arNum(ay.a) : ay.a) + '\uFD3F';
+      try { navigator.clipboard.writeText(body2).then(function () { toast('اتنسخت الآية'); }).catch(function () { toast('مقدرتش أنسخ'); }); } catch (e) { toast('مقدرتش أنسخ'); }
       closeSheet(); return;
     }
     if (kind === 'audio') {

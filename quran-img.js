@@ -1298,6 +1298,7 @@
       d.style.bottom = '0';
     }
     function openDrawer() {
+      try { if (MIH.onMviDrawer) MIH.onMviDrawer(true); } catch (e0) { }
       /* one panel at a time: the drawer closes any open sheet first */
       try { closeSheet2(); } catch (e) { }
       try { if (MIH.ayahClose) MIH.ayahClose(); } catch (e) { }
@@ -1310,6 +1311,7 @@
       try { history.pushState({ mviDw: 1 }, ''); } catch (e) { }
     }
     function closeDrawer(fromBack) {
+      try { if (MIH.onMviDrawer) MIH.onMviDrawer(false); } catch (e0) { }
       var d = dw(), v = q('mvi-veil'), was = q('mvi') && q('mvi').__dw;
       if (d) { d.hidden = true; d.classList.remove('on'); }
       if (v) v.hidden = true;
@@ -2087,6 +2089,7 @@
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     /* one engine for auto-browse in the printed reader: the rest of the app asks this one */
     MIH.mviAutoOn = function () { try { return !!st().autoRun; } catch (e) { return false; } };
+    MIH.mviDrawerOpen = function () { openDrawer(); };
     MIH.mviAutoPlay = function () { autoPlay(); };
     MIH.mviAutoStop = function () { autoPause(); };
     MIH.mviAutoPause = function () { autoPause(); };
