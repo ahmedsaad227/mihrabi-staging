@@ -102,12 +102,18 @@
     if (key === CURK && box.__p === p) return;
     CURK = key; box.__p = p;
     var ayat = (m.ayat || []).slice(), ai = 0, sCur = (ayat.length ? ayat[0].surah : (surahOfPage(p) || 1)), lastN = 0;
+    var JZ = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون','الثاني والعشرون','الثالث والعشرون','الرابع والعشرون','الخامس والعشرون','السادس والعشرون','السابع والعشرون','الثامن والعشرون','التاسع والعشرون','الثلاثون'];
+    var jzN = juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13)));
+    var jzName = 'الجزء ' + (JZ[jzN - 1] || '');
+    var suraN = sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur));
+    /* الشكل من صورة أحمد (30 ديسمبر 21:56): ☰ يمين، الجزء، پيل «المصحف»، السورة صغيرة، سهم رجوع شمال */
     var hdr = '<div class="tx-hd">' +
       '<button type="button" class="tx-mn" id="tx-mn" aria-label="قائمة المصحف">\u2630</button>' +
-      '<span class="tx-sr">' + esc(sname(ayat.length ? ayat[0].surah : (surahOfPage(p) || sCur))) + '</span>' +
-      '<span class="tx-jz">' + esc(ar(juzOf(p) || Math.min(30, Math.max(1, Math.ceil(p / 20.13))))) + ' / ' + esc(ar(30)) + '</span>' +
-      '<span id="tx-cd" class="tx-cd">تلقائي</span>' +
-      '<button type="button" class="tx-bk" aria-label="رجوع">‹</button></div>';
+      '<span class="tx-jz">' + esc(jzName) + '</span>' +
+      '<button type="button" class="tx-pill" id="tx-pill">المصحف \u2304</button>' +
+      '<span class="tx-sr">' + esc('سورة ' + suraN) + '</span>' +
+      '<button type="button" class="tx-bk" aria-label="رجوع">\u2190</button>' +
+      '<span id="tx-cd" class="tx-cd" style="display:none">تلقائي</span></div>';
     /* إعادة اللف (reflow): كلمات الصفحة بالترتيب في نص متصل بيلفّ على عرض الشاشة،
        مش سطور مصحف ثابتة. الدوائر الذهبية inline في مكانها جوه النص. */
     /* أرقام الآيات ونصها من قايمة آية الصفحة نفسها (مطابقة ٦٠٤/٦٠٤ لـayat.json):
@@ -164,7 +170,13 @@
     });
     var body = '<div class="tx-flow">' + parts.join(' ') + '</div>';
     box.innerHTML = hdr + '<div class="tx-bd">' + body + '</div>' +
-      '<div class="tx-ft"><span class="tx-pg">' + esc(ar(p)) + '</span></div>' +
+      '<div class="tx-ft">' +
+        '<span class="tx-ft-r"><span class="tx-pg">' + esc(ar(p)) + '</span></span>' +
+        '<span class="tx-ft-l">' +
+          '<button type="button" class="tx-ic tx-eye" aria-label="إخفاء الأدوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 12s3.8-6.5 10.5-6.5S22.5 12 22.5 12 18.7 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button>' +
+          '<button type="button" class="tx-ic tx-bkic" aria-label="الفهرس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4H19v14.4H6.6A2.6 2.6 0 0 0 4 21z"/><path d="M6.6 18.4H19V21H6.6A2.6 2.6 0 0 1 4 18.4"/><path d="M8.6 8h7"/></svg></button>' +
+        '</span>' +
+      '</div>' +
       '<div class="tx-nav"><button type="button" class="tx-prev" aria-label="الصفحة السابقة">›</button>' +
       '<button type="button" class="tx-next" aria-label="الصفحة التالية">‹</button></div>';
     /* مقاس قراية كبير، والنص بيلفّ بدل ما يتقص: مفيش سحب أفقي في الحجم الافتراضي */
@@ -180,6 +192,12 @@
     var bk = box.querySelector('.tx-bk');
     if (bk) bk.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
     var pv = box.querySelector('.tx-prev'), nx = box.querySelector('.tx-next');
+    var pill = box.querySelector('#tx-pill');
+    if (pill) pill.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e2) { } };
+    var eye = box.querySelector('.tx-eye');
+    if (eye) eye.onclick = function (e) { e.preventDefault(); e.stopPropagation(); box.classList.toggle('tx-immersive'); };
+    var bkic = box.querySelector('.tx-bkic');
+    if (bkic) bkic.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { if (MIH.mviSheetIndex) MIH.mviSheetIndex(); else if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (e3) { } };
     if (pv) pv.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(-1); };
     if (nx) nx.onclick = function (e) { e.preventDefault(); e.stopPropagation(); go(1); };
     wireSwipe(box);
@@ -199,6 +217,7 @@
     if (full) { try { if (MIH.mviNumberHits) MIH.mviNumberHits(curPage()); } catch (e1) { } return; }
     if (!bd || !bd.__fs) return;
     bd.style.fontSize = Math.round(bd.__fs * Z) + 'px';
+    try { document.body.classList.toggle('tx-zoomed', Z > 1.001); } catch (eZ) { }
   }
 
   /* إعادة الرسم لما القايمة أو وضع الصفحة الكاملة يتغيّروا — الصفحة ما تفضلش فاضية */

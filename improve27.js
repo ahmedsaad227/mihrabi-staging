@@ -942,12 +942,13 @@
     } catch (e0) { }
     last = null; render();
   }, true);
-  setInterval(function () { if (document.getElementById('dr')) render(); }, 900);
+  /* الـbar بيتحدّث بس وهو ظاهر: الكتابة على عناصر مخفية كانت بتصحّي MutationObserver كل ٠.٩ ثانية */
+  setInterval(function () { var d = document.getElementById('dr'); if (d && (d.offsetParent || d.getClientRects().length)) render(); }, 900);
   /* the page carries no control of its own, whatever else tries to bring one back */
   function noPageButtons() {
     ['mih-ab-toggle', 'mih-ab-cfg', 'mih-ab-fab', 'mih-ab-mini'].forEach(function (id) {
       var e = document.getElementById(id);
-      if (e) { try { e.style.setProperty('display', 'none', 'important'); } catch (x) { } }
+      if (e && e.style.display !== 'none') { try { e.style.setProperty('display', 'none', 'important'); } catch (x) { } }
     });
   }
   noPageButtons(); setInterval(noPageButtons, 700);
