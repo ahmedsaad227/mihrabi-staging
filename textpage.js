@@ -294,6 +294,18 @@
     var box = document.getElementById('txpage');
     if (box && !box.__txclk) {
       box.__txclk = 1;
+      /* ☰ لازم يفتح من أول لمسة: أثناء التصفح التلقائي الرندر بيعيد بناء الهيدر
+         فحدث click بيضيع لأن الزرار اتشال من تحت الصباع — بنمسك pointerdown فورًا */
+      var mnT = 0;
+      ['pointerdown', 'touchstart'].forEach(function (ev) {
+        box.addEventListener(ev, function (e) {
+          var n = e.target;
+          if (!(n && n.closest && n.closest('#tx-mn'))) return;
+          if (Date.now() - mnT < 600) return;
+          mnT = Date.now();
+          try { if (MIH.mviDrawerOpen) MIH.mviDrawerOpen(); } catch (er) { }
+        }, true);
+      });
       box.addEventListener('click', function (e) {
         var n = e.target;
         if (n && (n.id === 'tx-mn' || (n.closest && n.closest('#tx-mn')))) {
