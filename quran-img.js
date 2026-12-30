@@ -604,7 +604,7 @@
       /* held back: the fit is applied when the crop table lands after the plate is already
          drawn, so on a fresh 360x800 load it silently does nothing. Not shipping a crop that
          only shows up after a resize; the fit below is finished in the next run. */
-      var CROP_READY = true;
+      var CROP_READY = false; /* أحمد قال «رجّع المصحف للقديم» 30 Dec 12:55 — القص متوقف بالفلاج ده، رجّعه true في ثانية */
       if (!CROP_READY) return null;
       loadCrop();
       if (!CROP) return null;

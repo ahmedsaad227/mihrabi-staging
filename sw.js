@@ -3,39 +3,39 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'b7c2e14a';
+const BUILD = 'c1a94d3f';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
 const SHELL_FILES = [
   './',
   './index.html',
-  './data/rosette-points-b7c2e14a.json',
+  './data/rosette-points-c1a94d3f.json',
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=b7c2e14a',
-  './improve22.js?v=b7c2e14a',
-  './improve23.js?v=b7c2e14a',
-  './improve25.js?v=b7c2e14a',
-  './improve26.js?v=b7c2e14a',
-  './improve27.js?v=b7c2e14a',
-  './improve28.js?v=b7c2e14a',
-  './improve28.js?v=b7c2e14a',
-  './improve29.js?v=b7c2e14a',
-  './improve31.js?v=b7c2e14a',
-  './improve32.js?v=b7c2e14a',
-  './improve33.js?v=b7c2e14a',
-  './improve34.js?v=b7c2e14a',
-  './data/stories-days.js?v=b7c2e14a',
-  './data/stories-cats.js?v=b7c2e14a',
-  './stories-hub.js?v=b7c2e14a',
-  './quran-v2/quran-v2.js?v=b7c2e14a',
-  './quran-img.js?v=b7c2e14a',
+  './app.js?v=c1a94d3f',
+  './improve22.js?v=c1a94d3f',
+  './improve23.js?v=c1a94d3f',
+  './improve25.js?v=c1a94d3f',
+  './improve26.js?v=c1a94d3f',
+  './improve27.js?v=c1a94d3f',
+  './improve28.js?v=c1a94d3f',
+  './improve28.js?v=c1a94d3f',
+  './improve29.js?v=c1a94d3f',
+  './improve31.js?v=c1a94d3f',
+  './improve32.js?v=c1a94d3f',
+  './improve33.js?v=c1a94d3f',
+  './improve34.js?v=c1a94d3f',
+  './data/stories-days.js?v=c1a94d3f',
+  './data/stories-cats.js?v=c1a94d3f',
+  './stories-hub.js?v=c1a94d3f',
+  './quran-v2/quran-v2.js?v=c1a94d3f',
+  './quran-img.js?v=c1a94d3f',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=b7c2e14a',
-  './quran-v2/quran-v2.css?v=b7c2e14a',
+  './tajweed-check.js?v=c1a94d3f',
+  './quran-v2/quran-v2.css?v=c1a94d3f',
 ];
 
 self.addEventListener('install', event => {
