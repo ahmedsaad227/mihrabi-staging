@@ -604,7 +604,7 @@
       /* held back: the fit is applied when the crop table lands after the plate is already
          drawn, so on a fresh 360x800 load it silently does nothing. Not shipping a crop that
          only shows up after a resize; the fit below is finished in the next run. */
-      var CROP_READY = false; /* أحمد قال «رجّع المصحف للقديم» 30 Dec 12:55 — القص متوقف بالفلاج ده، رجّعه true في ثانية */
+      var CROP_READY = true; /* القص على الجوانب بس (أحمد 30 Dec 12:57). لو رجع قال «رجّع القديم» خلّيها false */
       if (!CROP_READY) return null;
       loadCrop();
       if (!CROP) return null;
@@ -622,7 +622,8 @@
       if (!(cw > 0 && ch > 0)) return null;
       var cwI = nw - b[0] - b[2], chI = nh - b[1] - b[3];
       if (cwI <= 0 || chI <= 0) return null;
-      var s = Math.min(cw / cwI, ch / chI);
+      /* الطول كامل: الصورة تتقاس على ارتفاع الخلية بالظبط، والقص في العرض بس (بياض الجوانب) */
+      var s = ch / nh;
       if (!(s > 0)) return null;
       /* only while the whole page is on screen: a zoom is his own framing, not ours.
          The test is the drawn box against the cell, not a float compare against a
@@ -639,7 +640,7 @@
       var baseT = ir.top - cr.top - parseFloat(cs.paddingTop);
       img.style.transform = keep;
       var tx = (cw - cwI * s) / 2 - baseL - b[0] * c * k;
-      var ty = (ch - chI * s) / 2 - baseT - b[1] * c * k;
+      var ty = -baseT;   /* مفيش أي إزاحة رأسية: أعلى الصفحة على أعلى الخلية، والطول زي ما هو */
       return 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + k.toFixed(5) + ')';
     }
     /* drag the enlarged plate with two fingers: only plateX/plateY change */
