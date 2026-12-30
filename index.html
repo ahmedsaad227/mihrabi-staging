@@ -3134,7 +3134,8 @@ html:root body.mp-on #mvi,html:root body.mp-on .mp-view{background:var(--mihrabi
 <script>(function(){var last=0;
 function inRect(el,x,y,pad){if(!el)return false;var r=el.getBoundingClientRect();if(!r||!r.width||!r.height)return false;pad=pad||8;
 return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;}
-function go(){try{if(window.MIH&&MIH.mviDrawerOpen){MIH.mviDrawerOpen();return true;}}catch(x){}return false;}
+function dwOpen(){var d=document.getElementById('mvi-dw');return !!(d&&d.classList.contains('on')&&!d.hidden);}
+function go(){try{if(window.MIH&&MIH.mviDrawerOpen){MIH.mviDrawerOpen();return dwOpen();}}catch(x){}return false;}
 function swallow(ms){var t=Date.now();function h(e){if(Date.now()-t>ms){document.removeEventListener('click',h,true);return;}
 e.stopPropagation();e.preventDefault();document.removeEventListener('click',h,true);}
 document.addEventListener('click',h,true);}
@@ -3145,7 +3146,7 @@ if(inRect(document.getElementById('tx-mn'),x,y)||inRect(document.getElementById(
 else if(x>innerWidth-80&&y<90)hit=true;}
 if(!hit)return;if(Date.now()-last<500)return;last=Date.now();
 if(go()){swallow(900);return;}
-var k=0,iv=setInterval(function(){k++;if(go()){swallow(900);clearInterval(iv);return;}if(k>25)clearInterval(iv);},60);}
+var k=0,iv=setInterval(function(){k++;if(go()){swallow(900);clearInterval(iv);return;}if(k>50)clearInterval(iv);},60);}
 document.addEventListener('pointerdown',open,true);})();</script>
 <!-- splash removed: the app opens straight to home -->
 <style id="mih-boot-css">
