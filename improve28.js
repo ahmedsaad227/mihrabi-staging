@@ -288,7 +288,35 @@
     }
   }
 
-  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); mushafCard(); a11y(); }
+
+  /* ---------- 8) what left the bar lives in ☰: dark mode and the downloads ---------- */
+  function drawerRows() {
+    var dr = document.getElementById('dr');
+    if (!dr || dr.querySelector('#dr-extra')) return;
+    var card = document.createElement('div');
+    card.className = 'dr-card'; card.id = 'dr-extra';
+    card.innerHTML = '<h4>' + esc(L('أدوات', 'Tools')) + '</h4>' +
+      '<button class="dr-row" type="button" data-drx="theme"><span>' + esc(L('الوضع الليلي', 'Dark mode')) + '</span></button>' +
+      '<button class="dr-row" type="button" data-drx="dl"><span>' + esc(L('التنزيلات المحفوظة', 'Downloads')) + '</span></button>';
+    dr.insertBefore(card, dr.firstChild);   /* at the top: a tool nobody scrolls to is a tool nobody finds */
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-drx]'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      var k = b.getAttribute('data-drx');
+      if (k === 'theme') {
+        var tmp = document.createElement('button');
+        tmp.setAttribute('data-action', 'toggle-theme'); tmp.style.display = 'none';
+        document.body.appendChild(tmp); tmp.click(); tmp.remove();
+        return;
+      }
+      if (k === 'dl') {
+        if (window.MIH_DLSHOW) { window.MIH_DLSHOW(); return; }
+        location.hash = '#/audio';
+      }
+    });
+  }
+
+  function tick() { css(); build(); netBar(); trackPage(); khatmaCard(); ayahRow(); ayahFire(); dlCard(); mushafCard(); a11y(); drawerRows(); }
   window.addEventListener('online', tick);
   window.addEventListener('offline', tick);
   window.addEventListener('hashchange', function () { setTimeout(tick, 220); setTimeout(tick, 800); });

@@ -1,4 +1,4 @@
-window.MIH_BUILD='d4c1b7f6';
+window.MIH_BUILD='d4c1b7f7';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -17016,7 +17016,8 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
       '<div class="topbar-spacer"></div>' +
       '<button class="icon-btn" data-action="nav" data-to="#/search" aria-label="' + MIH.esc(MIH.tx('mxSearch')) + '"><svg><use href="#i-search"/></svg></button>' +
       '<button class="icon-btn lang-tg" data-action="lang-toggle" aria-label="' + (MIH.isAr() ? 'English' : 'العربية') + '">' + (MIH.isAr() ? 'EN' : 'ع') + '</button>' +
-      '<button class="icon-btn" data-action="toggle-theme" aria-label="' + MIH.esc(t('theme')) + '"><svg><use href="#' + (dark ? 'i-sun' : 'i-moon') + '"/></svg></button>' +
+      /* the theme switch moved into ☰ with the downloads: the bar keeps ☰, login, search,
+         the language and the mark, so the name is never squeezed */
 
       '</div>';
   }
