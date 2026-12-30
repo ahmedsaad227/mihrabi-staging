@@ -121,7 +121,7 @@
       (async function () {
         var t0 = performance.now(), ok = false, ms = 0;
         try {
-          var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+          var r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
           ok = r.ok; ms = Math.round(performance.now() - t0);
         } catch (e) { ms = Math.round(performance.now() - t0); }
         body.innerHTML = kv([
