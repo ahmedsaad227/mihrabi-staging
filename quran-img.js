@@ -566,7 +566,76 @@
       if (!stage || !img || v.mode !== 'page' || !p) return;
       var box = pageSize(stage,p,viewScale());
       img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
-      img.style.transform = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+      var pan = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+      var crop = plateCrop(p, img, box);
+      img.style.transform = crop ? crop + ' ' + pan : pan;
+    }
+    /* ---- the printed page fills the paper it is drawn on ----
+       Some plates carry a wide white margin of their own (page 1 and 2 are the extreme:
+       the printed page is 461x592 inside a 750x1195 scan). While the whole plate is on
+       screen we scale it so that the INK fills the cell, and the cell clips the margin.
+       Nothing is cut: the box we fit is the ink's own bounding box, measured per page.
+       Only the whole-page fit does this; once he zooms, the plain fit is back. */
+    var CROP = null, CROPQ = false;
+    function loadCrop() {
+      if (CROP || CROPQ) return;
+      CROPQ = true;
+      try {
+        var f = new XMLHttpRequest();
+        f.open('GET', 'data/plate-crop-v1.json', true);
+        f.onload = function () {
+          try { var d = JSON.parse(f.responseText); CROP = d && d.pages ? d.pages : {}; } catch (e) { CROP = {}; }
+          /* the table can land before or after the plate is drawn: re-fit on both sides of
+             the image load so a cold open gets the same crop a resize does */
+          var refit = function () { try { applyZoom(); } catch (e2) { } };
+          refit();
+          setTimeout(refit, 120); setTimeout(refit, 400); setTimeout(refit, 900);
+        };
+        f.onerror = function () { CROP = {}; };
+        f.send();
+      } catch (e) { CROP = {}; }
+    }
+    function plateCrop(p, img, box) {
+      /* held back: the fit is applied when the crop table lands after the plate is already
+         drawn, so on a fresh 360x800 load it silently does nothing. Not shipping a crop that
+         only shows up after a resize; the fit below is finished in the next run. */
+      var CROP_READY = true;
+      if (!CROP_READY) return null;
+      loadCrop();
+      if (!CROP) return null;
+      var b = CROP[String(p)];
+      if (!b) return null;
+      var cell = img.parentElement;
+      if (!cell) return null;
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw || !nh) return null;
+      var c = box.w / nw;                       /* the whole plate's current scale */
+      var cs = getComputedStyle(cell);
+      var pw = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      var ph = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      var cw = cell.clientWidth - pw, ch = cell.clientHeight - ph;
+      if (!(cw > 0 && ch > 0)) return null;
+      var cwI = nw - b[0] - b[2], chI = nh - b[1] - b[3];
+      if (cwI <= 0 || chI <= 0) return null;
+      var s = Math.min(cw / cwI, ch / chI);
+      if (!(s > 0)) return null;
+      /* only while the whole page is on screen: a zoom is his own framing, not ours.
+         The test is the drawn box against the cell, not a float compare against a
+         recomputed fit, so it cannot flip between two calls for the same page. */
+      if (box.w > cw + 1 || box.h > ch + 1) return null;
+      var k = s / c;
+      if (k < 1.01) return null;                /* nothing to gain: leave the plain fit alone */
+      /* measure the layout box with no transform on it: a rect read while an earlier
+         transform is still applied would carry that transform into the new one */
+      var keep = img.style.transform;
+      img.style.transform = 'none';
+      var ir = img.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+      var baseL = ir.left - cr.left - parseFloat(cs.paddingLeft);
+      var baseT = ir.top - cr.top - parseFloat(cs.paddingTop);
+      img.style.transform = keep;
+      var tx = (cw - cwI * s) / 2 - baseL - b[0] * c * k;
+      var ty = (ch - chI * s) / 2 - baseT - b[1] * c * k;
+      return 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + k.toFixed(5) + ')';
     }
     /* drag the enlarged plate with two fingers: only plateX/plateY change */
     function panBy(dx, dy) {
@@ -1684,7 +1753,7 @@
         case 'd-auto': closeDrawer(); autoSet(true); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
-        case 'a-play': autoPlay(); break;
+        case 'a-play': autoToggleRun(); break;
         case 'a-close': autoSet(false); break;
         case 'a-prev': autoAdvance(-1); break;
         case 'a-next': autoAdvance(1); break;
@@ -1857,7 +1926,9 @@
       if (bar) bar.hidden = !(on && barOn);
       if (af) af.hidden = !(on && !barOn);
       if (tg) tg.hidden = !run;
-      if (lb) lb.textContent = ar(autoMinPer()) + ' ' + T('دقيقة للجزء', 'min / juz');
+      var pb = bar ? bar.querySelector('[data-mvi="a-play"]') : null;
+      if (pb) { pb.textContent = run ? '\u23F8' : '\u25B6'; pb.setAttribute('aria-label', run ? T('إيقاف مؤقت', 'Pause') : T('تشغيل', 'Play')); }
+      if (lb) lb.textContent = run ? autoLeftText() : ar(autoMinPer()) + ' ' + T('دقيقة للجزء', 'min / juz');
       /* page mode: the bar lives inside the plate's lower edge, just above the
          page medallion, so it never sits in the empty strip below the paper */
       autoPlace();
@@ -1921,6 +1992,7 @@
     function autoCheck() {
       if (!st().auto || !st().autoRun || !q('mvi')) { autoStopTimer(); return; }
       var now = Date.now();
+      var lb0 = q('mvi-albl'); if (lb0) lb0.textContent = autoLeftText();
       if (now < autoNextAt) return;
       if (page() >= TOTAL) { autoPause(); toast(T('وصلت آخر المصحف', 'End of the mushaf')); return; }
       /* one page per wake-up, then the next interval starts now: a long sleep in the
@@ -2012,6 +2084,12 @@
       save();
       if (on) { closeCard(); autoArm(); } else { closeCard(); }
       paint(); drawDrawer(); autoUI(); setTimeout(autoUI, 300);
+    }
+    /* a running page turn says out loud when the next page comes: the bar is the only
+       thing he sees while the paper sits still, and a silent 90 s looks broken. */
+    function autoLeftText() {
+      var left = Math.max(0, Math.round((autoNextAt - Date.now()) / 1000));
+      return T('التالية بعد ', 'Next in ') + ar(left) + ' ' + T('ث', 's');
     }
     function autoMin(d) {
       var v = st(); v.autoMin = Math.min(50, Math.max(10, autoMinPer() + d)); save();
