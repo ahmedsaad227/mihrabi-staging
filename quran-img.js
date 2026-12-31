@@ -1182,7 +1182,8 @@
         /* no ring around the number: the rosette itself glows (see .mvi-numhit::after) */
         html += '<button type="button" class="mvi-numhit" data-marked="' + (isMarked ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
-          'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px"></button>';
+          'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px">' +
+          '<i class="mvi-glow" aria-hidden="true"></i></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
@@ -1212,7 +1213,8 @@
           var mk0 = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
           html += '<button type="button" class="mvi-numhit" data-marked="' + (mk0 ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
-            '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto"></button>';
+            '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto">' +
+            '<i class="mvi-glow" aria-hidden="true"></i></button>';
         }
         if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
       }
@@ -2494,17 +2496,38 @@
         var p2 = (h.getAttribute('data-ayah') || '').split(':');
         var s2 = parseInt(p2[0], 10), a2 = parseInt(p2[1], 10);
         if (!s2 || !a2) return;
+        /* toggleFav updates the saved list after the write, so the new state is read from
+           the intent: the tap flips whatever the ayah was a moment ago */
+        var wasMarked = false;
+        try { wasMarked = (S.bookmarks || []).some(function (b) { return b.s === s2 && b.a === a2; }); } catch (eW) { }
         try { toggleFav(s2, a2); } catch (err) { }
         /* the saved state is shown on the number itself: a short gold pulse, then a quiet glow.
            No ring and no box are drawn around the printed rosette. */
-        var nowMarked = false;
-        try { nowMarked = (S.bookmarks || []).some(function (b) { return b.s === s2 && b.a === a2; }); } catch (err2) { }
+        var nowMarked = !wasMarked;
         h.setAttribute('data-marked', nowMarked ? '1' : '0');
-        if (nowMarked) {
-          h.classList.remove('saved');
-          void h.offsetWidth;
-          h.classList.add('saved');
-          setTimeout(function () { h.classList.remove('saved'); }, 520);
+        var glow = h.querySelector('.mvi-glow');
+        if (nowMarked && glow) {
+          /* 420ms on transform + opacity only, easeOutQuint. Motion (vendored, vanilla) drives
+             it when present, the Web Animations API otherwise; a reduced-motion user gets the
+             quiet end state with no movement. */
+          var reduce = false;
+          try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eR) { }
+          var frames = [
+            { opacity: 0, transform: 'scale(.55)' },
+            { opacity: 1, transform: 'scale(1.4)' },
+            { opacity: .55, transform: 'scale(1)' }
+          ];
+          var ease = 'cubic-bezier(.22,1,.36,1)';
+          try { if (window.BezierEasing) ease = window.BezierEasing(.22, 1, .36, 1); } catch (eB) { }
+          try {
+            if (reduce) { glow.style.opacity = '.55'; glow.style.transform = 'scale(1)'; }
+            else if (window.Motion && typeof window.Motion.animate === 'function') {
+              window.Motion.animate(glow, { opacity: [0, 1, .55], transform: ['scale(.55)', 'scale(1.4)', 'scale(1)'] },
+                { duration: 0.42, easing: ease });
+            } else if (glow.animate) {
+              glow.animate(frames, { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' });
+            }
+          } catch (eA) { }
         }
       }
       document.addEventListener('click', numHit, true);
