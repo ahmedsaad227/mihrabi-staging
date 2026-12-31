@@ -566,8 +566,8 @@
            سطرها المطبوع بمساحة من لون الورق نفسه، بدون إطار ولا ظل، عشان ميبقاش
            فيه اسم بالخط العادي ولا كارتونة فاضية معلّقة */
         if (j === 0) {
-          var px0 = Math.max(0, b.x0 - 5), px1 = Math.min(750, b.x1 + 5);
-          var py0 = Math.max(0, b.y0 - 2), py1 = Math.min(1195, b.y1 + 2);
+          var px0 = Math.max(0, b.x0 - 14), px1 = Math.min(750, b.x1 + 14);
+          var py0 = Math.max(0, b.y0 - 8), py1 = Math.min(1195, b.y1 + 14);
           h += '<span class="ah-cv" style="left:' + (px0 / 7.5).toFixed(2) + '%;top:' + (py0 / 11.95).toFixed(2) + '%;' +
                'width:' + ((px1 - px0) / 7.5).toFixed(2) + '%;height:' + ((py1 - py0) / 11.95).toFixed(2) + '%;' +
                'position:absolute;background:#fff;border:0;box-shadow:none;pointer-events:none"></span>';
