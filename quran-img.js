@@ -2662,6 +2662,8 @@
       function numHit(e) {
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
+        /* أثناء التصفح التلقائي الرقم مش هدف: الدوسة على الصفحة متعملش حاجة والتصفح بيكمل */
+        if (st().autoRun) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); return; }
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         var now = Date.now();
@@ -2733,6 +2735,18 @@
         if (e.target && e.target.closest && e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab')) return;
         try { e.stopPropagation(); } catch (e0) { }
         try { e.preventDefault(); } catch (e1) { }
+        /* حزام أمان: لو أي هاندلر تاني لسه بيقلب الوضع، بنرجّعه رأسي على نفس المكان */
+        try {
+          setTimeout(function () {
+            var rA1 = q('mvi');
+            if (st().autoRun && rA1 && rA1.getAttribute('data-mode') !== 'flow') {
+              st().mode = 'flow';
+              try { setMode(); paint(); } catch (eA1) { }
+              try { var sbA = flowBox(); if (sbA && flowKeepTop > 0) sbA.scrollTop = flowKeepTop; } catch (eA2) { }
+              try { startFlowScroll(); } catch (eA3) { }
+            }
+          }, 60);
+        } catch (eA0) { }
       }, true);
       document.addEventListener('touchstart', function (e) {
         var r0 = q('mvi');
