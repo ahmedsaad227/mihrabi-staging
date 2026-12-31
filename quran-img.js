@@ -2505,8 +2505,15 @@
            No ring and no box are drawn around the printed rosette. */
         var nowMarked = !wasMarked;
         h.setAttribute('data-marked', nowMarked ? '1' : '0');
-        var glow = h.querySelector('.mvi-glow');
-        if (nowMarked && glow) {
+        /* a save repaints the number layer, so the tapped node is replaced before it can
+           animate: the pulse runs on the live node for this ayah, one frame later */
+        var pulseSaved = function () {
+          var live = null;
+          try { live = document.querySelector('.mvi-numhit[data-ayah="' + s2 + ':' + a2 + '"]'); } catch (eQ) { }
+          if (!live) return;
+          live.setAttribute('data-marked', '1');
+          var glow = live.querySelector('.mvi-glow');
+          if (!glow) return;
           /* 420ms on transform + opacity only, easeOutQuint. Motion (vendored, vanilla) drives
              it when present, the Web Animations API otherwise; a reduced-motion user gets the
              quiet end state with no movement. */
@@ -2528,7 +2535,8 @@
               glow.animate(frames, { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' });
             }
           } catch (eA) { }
-        }
+        };
+        try { requestAnimationFrame(function () { requestAnimationFrame(pulseSaved); }); } catch (eP) { setTimeout(pulseSaved, 40); }
       }
       document.addEventListener('click', numHit, true);
       document.addEventListener('pointerup', numHit, true);
