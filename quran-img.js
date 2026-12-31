@@ -2245,7 +2245,7 @@
     });
     setInterval(function () {
       var root=q('mvi');
-      if (root) { if (!root.__mvi) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoGeo) { clearInterval(autoGeo); autoGeo = null; } }
+      if (root) { if (!root.__mvi) mount(); } else if (mounted) { mounted = 0; if (autoT) { clearTimeout(autoT); autoT = null; } if (autoTick) { clearInterval(autoTick); autoTick = null; } }
     }, 350);
     MIH.mushafImgGo = function (p) { goPage(p); };
     /* the menu in app.js asks for a repaint when it opens and closes, so the highlight
