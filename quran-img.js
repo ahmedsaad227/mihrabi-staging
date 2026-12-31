@@ -1179,12 +1179,8 @@
         if (hx >= lx) x = Math.max(lx, Math.min(x, hx)); else x = Math.max(half, Math.min(x, window.innerWidth - half));
         if (hy >= ly) y = Math.max(ly, Math.min(y, hy)); else y = Math.max(half, Math.min(y, window.innerHeight - half));
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
-        if (isMarked) {
-          var RS = 34 / z;
-          html += '<b class="mvi-numring" aria-hidden="true" style="left:' + ((x - RS / 2) / 1).toFixed(1) +
-            'px;top:' + ((y - RS / 2) / 1).toFixed(1) + 'px;width:' + RS.toFixed(1) + 'px;height:' + RS.toFixed(1) + 'px"></b>';
-        }
-        html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
+        /* no ring around the number: the rosette itself glows (see .mvi-numhit::after) */
+        html += '<button type="button" class="mvi-numhit" data-marked="' + (isMarked ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px"></button>';
       }
@@ -1213,7 +1209,8 @@
           var r = rows[j]; if (r.x == null) continue;
           var nn = (r.space === 'framed') ? nF : n;
           var lx = (r.x / nn.w * 100).toFixed(3), ly = (r.y / nn.h * 100).toFixed(3);
-          html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
+          var mk0 = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
+          html += '<button type="button" class="mvi-numhit" data-marked="' + (mk0 ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
             '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto"></button>';
         }
@@ -2498,8 +2495,17 @@
         var s2 = parseInt(p2[0], 10), a2 = parseInt(p2[1], 10);
         if (!s2 || !a2) return;
         try { toggleFav(s2, a2); } catch (err) { }
-        h.classList.add('hit');
-        setTimeout(function () { h.classList.remove('hit'); }, 340);
+        /* the saved state is shown on the number itself: a short gold pulse, then a quiet glow.
+           No ring and no box are drawn around the printed rosette. */
+        var nowMarked = false;
+        try { nowMarked = (S.bookmarks || []).some(function (b) { return b.s === s2 && b.a === a2; }); } catch (err2) { }
+        h.setAttribute('data-marked', nowMarked ? '1' : '0');
+        if (nowMarked) {
+          h.classList.remove('saved');
+          void h.offsetWidth;
+          h.classList.add('saved');
+          setTimeout(function () { h.classList.remove('saved'); }, 520);
+        }
       }
       document.addEventListener('click', numHit, true);
       document.addEventListener('pointerup', numHit, true);
