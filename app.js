@@ -1,4 +1,4 @@
-window.MIH_BUILD='c7a2e9f4';
+window.MIH_BUILD='d4b8f1c6';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -15772,18 +15772,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '') +
       '<div class="sp3-prog" role="progressbar" aria-label="' + B.ar + '"><i></i></div><div class="sp3-msg" id="sp3-msg"></div>';
     document.body.appendChild(d);
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { try { if (!d.getAttribute('data-tp')) d.setAttribute('data-tp', Date.now()); } catch (e) { } });
     /* a progress bar that follows the real boot, not a timer: what is drawn is how far the
        app actually got, and the line under it says «بيجهّز…» only when it is really taking time */
     var ST = document.getElementById('sp3-style');
     if (!ST) {
       ST = document.createElement('style'); ST.id = 'sp3-style';
-      ST.textContent = '#splash .sp3-prog{width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}' +
-        '#splash .sp3-prog i{display:block;height:100%;width:8%;background:#D7B47A;border-radius:3px;transition:width .35s ease}' +
-        '#splash .sp3-msg{min-height:16px;font-size:12.5px;color:#D7B47A;letter-spacing:.2px;opacity:.95}'+
-        '#splash .sp3-logo{width:96px;height:96px;display:block;margin:0 auto 10px}'+
-        '#splash .sp3-name{font-size:34px;font-weight:700;color:#F7F1DF;font-family:Cairo,sans-serif;letter-spacing:.5px}'+
-        '#splash .sp3-en{font-size:12px;letter-spacing:4px;color:#D7B47A;margin-top:6px}'+
-        '#splash .sp3-by{margin-top:14px;font-size:15px;color:#F0E6C8;font-family:Cairo,sans-serif}';
+      ST.textContent = [
+        "#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#244B69;color:#F5F0E6;overflow:hidden;transition:opacity .45s ease;cursor:pointer}",
+        "#splash.out{opacity:0;pointer-events:none}",
+        "#splash::before{content:\"\";position:absolute;top:-40px;right:-40px;left:auto;bottom:auto;width:220px;height:220px;background-image:url(\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%233E6B8E' stroke-opacity='0.5' stroke-width='1'%3E%3Cpath d='M48 4 62 18 48 32 34 18Z'/%3E%3Cpath d='M48 64 62 78 48 92 34 78Z'/%3E%3Cpath d='M4 48 18 34 32 48 18 62Z'/%3E%3Cpath d='M64 48 78 34 92 48 78 62Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E\");opacity:.35;pointer-events:none}",
+        "#splash::after{content:\"\";position:absolute;bottom:-40px;left:-40px;width:220px;height:220px;background-image:url(\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%233E6B8E' stroke-opacity='0.5' stroke-width='1'%3E%3Cpath d='M48 4 62 18 48 32 34 18Z'/%3E%3Cpath d='M48 64 62 78 48 92 34 78Z'/%3E%3Cpath d='M4 48 18 34 32 48 18 62Z'/%3E%3Cpath d='M64 48 78 34 92 48 78 62Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E\");opacity:.35;pointer-events:none}",
+        "#splash .sp3-logo{width:min(44vw,190px);height:auto;display:block;border-radius:22%;opacity:0;transform:scale(.88);animation:sp3In .4s .04s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(0 10px 18px rgba(8,50,38,.28))}",
+        "#splash .sp3-name{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.25;margin-top:18px;color:#F5F0E6;opacity:0;animation:sp3Fade .3s .14s ease forwards}",
+        "#splash .sp3-en{font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;margin-top:2px;padding-left:.42em;color:#D7B47A;opacity:0;animation:sp3Fade .3s .22s ease forwards}",
+        "#splash .sp3-by{position:absolute;bottom:8vh;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;color:#C9D6E2;opacity:0;animation:sp3Fade .3s .3s ease forwards}",
+        "#splash .sp3-by i{display:block;width:26px;height:1.5px;background:#D7B47A}",
+        "#splash .sp3-by b{display:block;width:6px;height:6px;background:#D7B47A;transform:rotate(45deg)}",
+        "#splash .sp3-prog{width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:20px}",
+        "#splash .sp3-prog i{display:block;height:100%;width:8%;background:#D7B47A;border-radius:3px;transition:width .35s ease}",
+        "#splash .sp3-msg{min-height:17px;font-size:12.5px;color:#D7B47A;letter-spacing:.2px;opacity:.95;margin-top:9px}",
+        "@keyframes sp3In{to{opacity:1;transform:none}}",
+        "@keyframes sp3Fade{to{opacity:1}}",
+        "@media (prefers-reduced-motion:reduce){#splash .sp3-logo,#splash .sp3-name,#splash .sp3-en,#splash .sp3-by{animation:none;opacity:1;transform:none}}",
+      ].join('');
       document.head.appendChild(ST);
     }
     var bar = d.querySelector('.sp3-prog i'), msg = d.querySelector('#sp3-msg'), pct = 8;
@@ -15792,7 +15804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       if (window.MIH) setP(70);
       if (window.MIH_BOOT_READY) { setP(100); clearInterval(tick); }
     }, 150);
-    setTimeout(function () { if (!window.MIH_BOOT_READY && msg) msg.textContent = 'بيجهّز…'; }, 4000);
+    setTimeout(function () { if (!window.MIH_BOOT_READY && msg) msg.textContent = 'جاري التحميل…'; }, 2000);
     setP(35);
     var gone = false;
     function out() { if (gone) return; gone = true; clearInterval(tick); setP(100); d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 600); }

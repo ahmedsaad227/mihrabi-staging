@@ -4,7 +4,7 @@
    Once per app version this wipes the shell caches and drops the service worker, then loads the
    page once more; the 604 plate images keep their own cache so they are not downloaded again. */
 (function(){try{
-var V='c7a2e9f4', K='mih.app.v', S='mih.purge.done', ls=null;
+var V='d4b8f1c6', K='mih.app.v', S='mih.purge.done', ls=null;
 try{ ls=window.localStorage; }catch(e){ ls=null; }
 if(!ls) return;                                  /* no storage: nothing to compare, never loop */
 var prev=null; try{ prev=ls.getItem(K); }catch(e){}
@@ -49,7 +49,7 @@ function ready(){
   window.MIH_BOOT_READY=true;
   try{var c=document.getElementById('mih-guard-card');if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}
   try{sessionStorage.removeItem(KEY);}catch(e){}
-  try{var sp=document.getElementById('splash');if(sp&&sp.parentNode){var _t0=+(sp.getAttribute('data-t0')||0);var _wait=Math.max(0,1800-(Date.now()-_t0));setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},_wait);}}catch(e){}
+  try{var sp=document.getElementById('splash');if(sp&&sp.parentNode){var _t0=+(sp.getAttribute('data-tp')||sp.getAttribute('data-t0')||0);var _wait=Math.max(0,700-(Date.now()-_t0));setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},_wait);}}catch(e){}
 }
 window.MIH_GUARD_READY=ready;
 function say(t){try{var m=document.getElementById('boot-msg');if(m&&m.textContent!==t)m.textContent=t;}catch(e){}}
@@ -1943,18 +1943,6 @@ select option { background: var(--surface); color: var(--ink); }
 [data-theme="dark"] .nm-ar { color: #F7F1DF !important; }
 .quick-btn span { opacity: .92 !important; }
 /* splash */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 38%,#2D5877 0%,#0B2E23 62%,#071E17 100%);color:#F7F1DF;transition:opacity .5s ease;cursor:pointer}
-#splash.out{opacity:0;pointer-events:none}
-#splash .sp-logo{width:96px;height:96px;color:#D7B47A;animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
-#splash .sp-name{font-size:34px;font-weight:700;letter-spacing:.5px;animation:spUp .8s .25s ease both}
-#splash .sp-sub{font-size:12px;letter-spacing:4px;color:#D7B47A;animation:spUp .8s .4s ease both}
-#splash .sp-by{margin-top:18px;font-size:16px;color:#F0E6C8;animation:spUp .8s .7s ease both}
-#splash .sp-line{width:56px;height:2px;background:#D7B47A;border-radius:2px;animation:spLine .9s .55s ease both}
-@keyframes spIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
-@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes spLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){#splash .sp-logo,#splash .sp-name,#splash .sp-sub,#splash .sp-by,#splash .sp-line{animation:none}#splash{transition:none}}
-#splash .sp-by{display:flex;align-items:center;gap:10px}#splash .sp-mark{width:34px;height:34px;flex:none}
 .by-mark{display:inline-block;width:20px;height:20px;vertical-align:middle;margin-inline-end:6px}
 .az-short-count .az-side-l{font-size:15px;font-weight:700;color:var(--text,#244B69)}
 .az-short-count .az-side-l .num{font-size:18px}
@@ -1968,18 +1956,6 @@ select option { background: var(--surface); color: var(--ink); }
 .ayp-range{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink,#12241E)}
 
 /* splash, about 10 s: each piece enters from outside the screen */
-#splash{overflow:hidden}
-#splash .sp-logo{animation:spLogo 2.2s cubic-bezier(.16,.9,.2,1) both,spGlow 3s 3s ease-in-out infinite}
-#splash .sp-name{animation:spFromRight 2.2s 1.4s cubic-bezier(.16,.9,.2,1) both}
-#splash .sp-sub{animation:spFromLeft 2s 2.6s cubic-bezier(.16,.9,.2,1) both}
-#splash .sp-line{animation:spLine 1.6s 3.8s ease both}
-#splash .sp-by{animation:spFromBelow 2s 4.8s cubic-bezier(.16,.9,.2,1) both}
-@keyframes spLogo{from{opacity:0;transform:translateY(-120vh) scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
-@keyframes spFromRight{from{opacity:0;transform:translateX(120vw)}to{opacity:1;transform:none}}
-@keyframes spFromLeft{from{opacity:0;transform:translateX(-120vw)}to{opacity:1;transform:none}}
-@keyframes spFromBelow{from{opacity:0;transform:translateY(120vh)}to{opacity:1;transform:none}}
-@keyframes spGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(230,200,121,0))}50%{filter:drop-shadow(0 0 14px rgba(230,200,121,.55))}}
-@media (prefers-reduced-motion:reduce){#splash .sp-logo,#splash .sp-name,#splash .sp-sub,#splash .sp-by,#splash .sp-line{animation:none}}
 .kid-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .kid-tile{border:2.5px solid;border-radius:20px;padding:14px 8px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;cursor:pointer}
 .kid-tile .kid-n{font-size:13px;font-weight:700;opacity:.8}.kid-tile small{font-size:13px}
@@ -2268,14 +2244,6 @@ html:root:root .topbar .icon-btn{flex:0 0 auto!important}
 .nav{background-color:var(--cg-bar1)!important}
 
 /* splash v123: the final logo artwork on warm cream, a soft entrance, the credit line with a light shadow */
-#splash{background:#244B69!important;gap:0;transition:opacity .7s ease}
-#splash .sp3-logo{width:min(66vw,300px);height:auto;border-radius:22%;opacity:0;transform:scale(.88);animation:sp3In 1.3s .15s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(0 10px 18px rgba(8,50,38,.28))}
-#splash .sp3-by{position:absolute;bottom:7vh;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Cairo',sans-serif;font-size:15px;color:#5E4A12;text-shadow:0 1px 3px rgba(94,74,18,.28),0 0 10px rgba(205,174,98,.35);opacity:0;animation:sp3Fade 1s 1.2s ease forwards}
-#splash .sp3-by i{display:block;width:26px;height:1.5px;background:#C9A961}
-#splash .sp3-by b{display:block;width:6px;height:6px;background:#A67C1E;transform:rotate(45deg)}
-@keyframes sp3In{to{opacity:1;transform:none}}
-@keyframes sp3Fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#splash .sp3-logo,#splash .sp3-by{animation:none;opacity:1;transform:none}}
 
 /* ===== v123: light theme is all cream and gold; green only as text, icons and small accents. Dark mode (opt-in) is unchanged. ===== */
 :root:not([data-theme="dark"]){--cg-bar1:#FBF3DC;--cg-bar2:#F1E3B8;--cg-on-bar:#244B69;--gk:#C9A961;--gk-ink:#1F2F40}
@@ -2580,21 +2548,6 @@ html:root:root .acc-by svg{color:var(--ink)!important;stroke:var(--ink)!importan
 html:root:root .sp3-by,html:root:root .sp3-by *{background:transparent!important;color:var(--ink)!important}
 
 /* splash v124: readable creator name in both themes, Reem Kufi wordmark */
-#splash{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#splash .sp3-logo{width:min(44vw,190px)!important}
-#splash .sp3-name{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.25;margin-top:18px;color:#0F4A38;opacity:0;animation:sp3Fade 1s .7s ease forwards}
-#splash .sp3-en{font-family:'Cairo',sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;margin-top:2px;padding-left:.42em;color:#8A6A1A;opacity:0;animation:sp3Fade 1s .9s ease forwards}
-#splash .sp3-by{font-weight:700!important;font-size:19px!important;bottom:8vh!important}
-html:root:root #splash .sp3-by,html:root:root #splash .sp3-by *{color:#3F3008!important}
-html:root:root #splash .sp3-by i{background:#B8902F!important}
-html:root:root #splash .sp3-by b{background:#8A6A1A!important}
-html[data-theme="dark"] #splash{background:#244B69!important}
-html[data-theme="dark"] #splash .sp3-name{color:#F4EBD8}
-html[data-theme="dark"] #splash .sp3-en{color:#D9BE7A}
-html[data-theme="dark"] #splash .sp3-by{text-shadow:none!important}
-html:root[data-theme="dark"]:root #splash .sp3-by,html:root[data-theme="dark"]:root #splash .sp3-by *{color:#F4E3B0!important}
-html:root[data-theme="dark"]:root #splash .sp3-by i{background:#D9BE7A!important}
-html:root[data-theme="dark"]:root #splash .sp3-by b{background:#E6CB82!important}
 html:root:root .ai-compose{background:var(--bg)!important;border-top:1px solid var(--line)!important}
 html:root:root .ai-send{background:var(--green-700)!important;color:var(--bg)!important}
 html:root:root[data-theme="dark"] .ai-send{background:#F8F4EC!important;color:#2D5877!important}
@@ -2848,13 +2801,6 @@ html:root:root[data-theme="dark"] body::before{opacity:.3;background-image:url("
 body{background:var(--bg);color:var(--ink)}
 </style>
 <style id="mih-brand-navy">
-#splash{background:#244B69!important;color:#F5F0E6}
-#splash::before{content:"";position:absolute;top:-40px;right:-40px;left:auto;bottom:auto;width:220px;height:220px;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%233E6B8E' stroke-opacity='0.5' stroke-width='1'%3E%3Cpath d='M48 4 62 18 48 32 34 18Z'/%3E%3Cpath d='M48 64 62 78 48 92 34 78Z'/%3E%3Cpath d='M4 48 18 34 32 48 18 62Z'/%3E%3Cpath d='M64 48 78 34 92 48 78 62Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");opacity:.35;pointer-events:none}
-#splash::after{content:"";position:absolute;bottom:-40px;left:-40px;width:220px;height:220px;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%233E6B8E' stroke-opacity='0.5' stroke-width='1'%3E%3Cpath d='M48 4 62 18 48 32 34 18Z'/%3E%3Cpath d='M48 64 62 78 48 92 34 78Z'/%3E%3Cpath d='M4 48 18 34 32 48 18 62Z'/%3E%3Cpath d='M64 48 78 34 92 48 78 62Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");opacity:.35;pointer-events:none}
-#splash .sp3-name{color:#F5F0E6!important}
-#splash .sp3-en{color:#D7B47A!important}
-#splash .sp3-by{color:#C9D6E2!important}
-#splash .sp3-by i{background:#D7B47A!important}
 /* next-prayer beige box (his 3:58) */
 #app .card.pt-strip .prayer-row.current{background:#D7B47A!important;border-radius:12px!important}
 .pt-strip .prayer-row.current .prayer-name,#app .card.pt-strip .prayer-row.current .prayer-name,.pt-strip .prayer-row.current .prayer-time,#app .card.pt-strip .prayer-row.current .prayer-time{color:#244B69!important;font-weight:700}
@@ -3078,8 +3024,8 @@ body.mp-ui #mp-chips,#mp-chips{display:none!important}
 html[data-mp-layout="v"] #mp-sheet .mp-flowfoot,html[data-mp-layout="v"] #mp-sheet .mp-flowrule,html[data-mp-layout="v"] #mp-sheet .mp-pagenum{display:none!important}
 #mp-panel{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:86%!important;max-width:none!important;max-height:none!important;height:100%!important;border-radius:20px 0 0 20px!important;overflow:auto!important;padding:6px 14px 24px!important}
 </style>
-<script src="data/rub.js"></script><meta name="mih-build" content="c7a2e9f4">
-<link rel="stylesheet" href="quran-v2/quran-v2.css?v=c7a2e9f4">
+<script src="data/rub.js"></script><meta name="mih-build" content="d4b8f1c6">
+<link rel="stylesheet" href="quran-v2/quran-v2.css?v=d4b8f1c6">
 <script>/* Recover the staging shell without touching saved offline content. */
 (function(){try{
 if(sessionStorage.getItem('mih-heal')==='1'||location.protocol!=='https:')return;
@@ -3332,31 +3278,31 @@ try{consume();}catch(x){}})();</script>
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
-<script src="app.js?v=c7a2e9f4" defer></script>
-<script src="improve22.js?v=c7a2e9f4" defer></script>
-<script src="improve23.js?v=c7a2e9f4" defer></script>
-<script src="improve25.js?v=c7a2e9f4" defer></script>
-<script src="improve26.js?v=c7a2e9f4" defer></script>
-<script src="improve27.js?v=c7a2e9f4" defer></script>
-<script src="improve28.js?v=c7a2e9f4" defer></script>
-<script src="improve28.js?v=c7a2e9f4" defer></script>
-<script src="improve29.js?v=c7a2e9f4" defer></script>
-<script src="improve31.js?v=c7a2e9f4" defer></script>
-<script src="improve32.js?v=c7a2e9f4" defer></script>
-<script src="improve33.js?v=c7a2e9f4" defer></script>
-<script src="improve34.js?v=c7a2e9f4" defer></script>
-<script src="improve35.js?v=c7a2e9f4" defer></script>
-<script src="data/stories-days.js?v=c7a2e9f4" defer></script>
-<script src="data/stories-cats.js?v=c7a2e9f4" defer></script>
-<script src="stories-hub.js?v=c7a2e9f4" defer></script>
-<script src="adhan.umd.min.js?v=c7a2e9f4" defer></script>
-<script src="adhan-settings.js?v=c7a2e9f4" defer></script>
-<script src="adhan-system.js?v=c7a2e9f4" defer></script>
-<script src="adhan-mount.js?v=c7a2e9f4" defer></script>
-<script src="dhikr.js?v=c7a2e9f4" defer></script>
-<script src="dhikr-mount.js?v=c7a2e9f4" defer></script>
+<script src="app.js?v=d4b8f1c6" defer></script>
+<script src="improve22.js?v=d4b8f1c6" defer></script>
+<script src="improve23.js?v=d4b8f1c6" defer></script>
+<script src="improve25.js?v=d4b8f1c6" defer></script>
+<script src="improve26.js?v=d4b8f1c6" defer></script>
+<script src="improve27.js?v=d4b8f1c6" defer></script>
+<script src="improve28.js?v=d4b8f1c6" defer></script>
+<script src="improve28.js?v=d4b8f1c6" defer></script>
+<script src="improve29.js?v=d4b8f1c6" defer></script>
+<script src="improve31.js?v=d4b8f1c6" defer></script>
+<script src="improve32.js?v=d4b8f1c6" defer></script>
+<script src="improve33.js?v=d4b8f1c6" defer></script>
+<script src="improve34.js?v=d4b8f1c6" defer></script>
+<script src="improve35.js?v=d4b8f1c6" defer></script>
+<script src="data/stories-days.js?v=d4b8f1c6" defer></script>
+<script src="data/stories-cats.js?v=d4b8f1c6" defer></script>
+<script src="stories-hub.js?v=d4b8f1c6" defer></script>
+<script src="adhan.umd.min.js?v=d4b8f1c6" defer></script>
+<script src="adhan-settings.js?v=d4b8f1c6" defer></script>
+<script src="adhan-system.js?v=d4b8f1c6" defer></script>
+<script src="adhan-mount.js?v=d4b8f1c6" defer></script>
+<script src="dhikr.js?v=d4b8f1c6" defer></script>
+<script src="dhikr-mount.js?v=d4b8f1c6" defer></script>
 <!-- the line layout is fetched when the mushaf opens (data/mushaf-lines.json) -->
-<script src="quran-v2/quran-v2.js?v=c7a2e9f4" defer></script>
+<script src="quran-v2/quran-v2.js?v=d4b8f1c6" defer></script>
 <style id="adhkar-short-fix">
 /* short adhkar: one dhikr per screen, like the full reader. Navigation sits above the entry and the
    count control above the text, so neither can be pushed below the fold by a long dhikr. */
@@ -3852,7 +3798,6 @@ html[dir=ltr] .am-row{text-align:left}
 /* the AI composer's field was wider than the bar, so the text ran off the screen */
 .ai-compose textarea{min-width:0}
 /* mih-tap-resilience: the splash must never sit over the app and swallow a tap */
-#splash{pointer-events:none!important}
 </style>
 
 <!-- azkar-advance removed: the reader owns its own counting (patch-adhkar-daily) -->
@@ -3990,11 +3935,11 @@ html:root:root .hg-box .tile:active .tile-disc{transform:scale(.97);transition-d
 })();
 </script>
 <script type="module" src="auth-mod.js"></script>
-<script src="quran-img.js?v=c7a2e9f4" defer></script>
-<script src="quran-text-page.js?v=c7a2e9f4" defer></script>
+<script src="quran-img.js?v=d4b8f1c6" defer></script>
+<script src="quran-text-page.js?v=d4b8f1c6" defer></script>
 <script src="tajweed-engine.js" defer></script>
 <script src="corrector.js" defer></script>
-<script src="tajweed-check.js?v=c7a2e9f4" defer></script>
+<script src="tajweed-check.js?v=d4b8f1c6" defer></script>
 <script>
 /* mih-boot-rescue: if a phone lands on a dead shell (a stale service worker, a
    script that never arrived), drop the worker and reopen once with a fresh URL.
@@ -4578,7 +4523,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
     if(!pages.length)return;
     t.postMessage({type:'store-plates',pages:pages});
   }
-  navigator.serviceWorker.register('sw.js?v=c7a2e9f4',{scope:'./',updateViaCache:'none'}).then(function(reg){
+  navigator.serviceWorker.register('sw.js?v=d4b8f1c6',{scope:'./',updateViaCache:'none'}).then(function(reg){
     navigator.serviceWorker.addEventListener('message', function(e){
       var d=e.data||{}; if(d.type!=='plates-stored')return;
       setTimeout(function(){ ask(reg); }, 250);
@@ -5338,7 +5283,7 @@ body:has(#mvi[data-mode="flow"]) #mih-ab-scroll{display:none!important}
   })();
 })();
 </script>
-<script src="textpage.js?v=c7a2e9f4" defer></script>
+<script src="textpage.js?v=d4b8f1c6" defer></script>
 </body>
 
 
