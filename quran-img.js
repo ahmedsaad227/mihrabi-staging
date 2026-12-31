@@ -393,7 +393,7 @@
         '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0405);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475)}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475);left:calc(var(--ah-fw)*0.324);right:calc(var(--ah-fw)*0.313)}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-fh)*0.0905);height:calc(var(--ah-fh)*0.0455);display:flex;align-items:center;' +
         'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
@@ -612,23 +612,32 @@
       if (jz) jz.textContent = T('الجزء ' + ar(hz ? hz.juz : inf.j), 'Juz ' + (hz ? hz.juz : inf.j));
       if (hb) hb.textContent = T('الحزب ' + ar(hz ? hz.hizb : inf.j * 2), 'Hizb ' + (hz ? hz.hizb : inf.j * 2));
       /* the name may never outgrow its cartouche: measured, not guessed */
-      try {
-        var box = fw ? fw * 0.414 : (q('ah-su') ? q('ah-su').clientWidth : 0);
-        [su, pn, jz, hb].forEach(function (el) {
-          if (!el) return;
-          el.style.fontSize = '';
-          /* the label spans the whole frame, so its own width says nothing about the
-             text: measure the text run itself against the cartouche opening */
+      fitFrameLabels(fw);
+      /* something repaints the labels right after a page change, so fit again once the
+         layout has settled: the last word on the size has to be the measurement */
+      try { requestAnimationFrame(function () { fitFrameLabels(fw); }); } catch (eRA) { }
+      try { setTimeout(function () { fitFrameLabels(fw); }, 220); } catch (eST) { }
+    }
+    function fitFrameLabels(fw) {
+      var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
+      if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
+      var box = fw ? fw * 0.363 : (su ? su.clientWidth : 0);
+      if (!box) return;
+      [su, pn, jz, hb].forEach(function (el) {
+        if (!el) return;
+        el.style.fontSize = '';
+        var lim = (el === su || el === pn) ? (box * 0.90) : (box * 0.72);
+        if (!lim) return;
+        for (var it = 0; it < 6; it++) {
+          void el.offsetWidth;
           var w = 0;
-          try { var rg = document.createRange(); rg.selectNodeContents(el); w = Math.round(rg.getBoundingClientRect().width); } catch (eRG) { w = 0; }
+          try { var rg = document.createRange(); rg.selectNodeContents(el); w = rg.getBoundingClientRect().width; } catch (eRG) { w = 0; }
           if (!w) w = el.scrollWidth;
-          var lim = (el === su || el === pn) ? (box || el.clientWidth) : (box * 0.72);
-          if (lim && w > lim) {
-            var cur = parseFloat(getComputedStyle(el).fontSize) || 16;
-            el.style.fontSize = Math.max(9, cur * lim / w * 0.97).toFixed(1) + 'px';
-          }
-        });
-      } catch (eFT) { }
+          if (!w || w <= lim) break;
+          var cur = parseFloat(getComputedStyle(el).fontSize) || 16;
+          el.style.setProperty('font-size', Math.max(8, cur * lim / w * 0.99).toFixed(1) + 'px', 'important');
+        }
+      });
     }
     function frameFit() {
       var root = q('mvi'); if (!root) return;
