@@ -21,6 +21,9 @@
   }
 
   function start(MIH) {
+    /* a running auto-browse must never survive a reload: a stale flag made every tap on the
+       paper read as "stop the run" instead of opening the ayah menu */
+    try { var vInit = st(); if (vInit.autoRun) { vInit.autoRun = 0; vInit.auto = 0; save(); } } catch (eInit) { }
     /* the 604 pages ship with the app (pages/NNN.webp). The reader used to pull 843 px
        jpgs from the github.io pages repo, so a phone with no connection - or a slow one -
        got an empty mushaf. Local first, the repo only as a fallback. */
@@ -646,12 +649,16 @@
       var v = st(), root = q('mvi');
       if (root) root.setAttribute('data-mode', v.mode);
       if (v.mode === 'flow') {
+        /* the fixed number layer belongs to the single-page reader: left over, its buttons
+           sat invisibly over the vertical page and swallowed taps meant for the words */
+        try { var nl0 = q('mvi-numlayer'); if (nl0) { nl0.innerHTML = ''; nl0.__h = ''; nl0.style.display = 'none'; } } catch (eNL) { }
         ensureFlow();
         var f = flowBox();
         if (f) { var el = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) f.scrollTop = el.offsetTop;
           /* the plates arrive after the first paint; re-snap so the top of the page is never cut */
           setTimeout(function () { try { var e2 = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (e2) f.scrollTop = e2.offsetTop; } catch (e3) { } }, 420); }
       } else {
+        try { var nl1 = q('mvi-numlayer'); if (nl1) nl1.style.display = ''; } catch (eNL2) { }
         /* come back to the page he was on, in the front layer, with the turn state reset */
         var cells = [q('mvi-c0'), q('mvi-c1')];
         curCell = 0; turning = false;
@@ -1023,8 +1030,15 @@
       /* load a couple of pages either side of the visible one */
       for (var k = -1; k <= 1; k++) { var el = flow.querySelector('.mvi-blk[data-p="' + (page() + k) + '"]'); if (el && !el.__got) { el.__got = 1; var im = el.querySelector('img'); if (im) putImg(im, page() + k); } }
     }
+    var flowLastTop = 0;
     function flowScroll() {
-      if (CARD) closeCard();
+      /* a tap can nudge the scroller by a pixel or two; that must not shut the menu the
+         same tap just opened */
+      var stage0 = flowBox();
+      if (stage0) {
+        if (CARD && Math.abs(stage0.scrollTop - flowLastTop) > 6) closeCard();
+        flowLastTop = stage0.scrollTop;
+      } else if (CARD) closeCard();
       if (!autoFlowFrame) flowSync();
     }
     function paintChromeOnly() {
@@ -1460,25 +1474,15 @@
         var n0 = natSize(p0);
         anchor = {x: frame.left + frame.width * mark.x / n0.w, y: frame.top + frame.height * mark.y / n0.h};
         if (mark.bands.length) {
-          mark.bands.forEach(function (b) {
-            var el=document.createElement('i'); el.className='mvi-ayah-band'; el.setAttribute('aria-hidden','true');
-            el.style.left=((frame.left-origin.left+frame.width*b[0]/n0.w)*scaleX)+'px';
-            el.style.top=((frame.top-origin.top+frame.height*b[1]/n0.h)*scaleY)+'px';
-            el.style.width=(frame.width*b[2]/n0.w*scaleX)+'px'; el.style.height=(frame.height*b[3]/n0.h*scaleY)+'px';
-            root.appendChild(el);
-          });
+          /* no wash, no band, no ring: the menu alone says which ayah was tapped
+             (Ahmed, 31 Dec: «مفيش تظليل خالص») */
           var last=mark.bands[mark.bands.length-1];
           anchor={x:clamp(frame.left+frame.width*(last[0]+last[2]/2)/n0.w,origin.left+10,origin.right-10),y:clamp(frame.top+frame.height*(last[1]+last[3])/n0.h,origin.top+54,origin.bottom-10)};
-        } else {
-        var ring = document.createElement('i');
-        ring.id = 'mvi-ayah-ring'; ring.setAttribute('aria-hidden', 'true');
-        ring.style.left = ((anchor.x - origin.left) * scaleX) + 'px'; ring.style.top = ((anchor.y - origin.top) * scaleY) + 'px';
-        root.appendChild(ring);
         }
       }
 
       var menu = document.createElement('div');
-      menu.id = 'mvi-menu2'; menu.className = 'mvi-menu2';
+      menu.id = 'mvi-menu2'; menu.className = 'mvi-menu2'; menu.__born = Date.now();
       menu.innerHTML =
         row('tafsir', 'i-book', T('التفسير', 'Tafsir'), '') +
         row('maani', 'i-book', T('المعاني', 'Word meanings'), '') +
@@ -2014,6 +2018,10 @@
       var b = e.target.closest ? e.target.closest('[data-mvi]') : null;
       if (!b) return;
       var w = b.getAttribute('data-mvi');
+      /* the tap that opens the ayah menu also produces a click on the row that appears under
+         the finger; that click is not a choice the reader made */
+      var mm0 = b.closest ? b.closest('#mvi-menu2') : null;
+      if (mm0 && mm0.__born && Date.now() - mm0.__born < 420) return;
       var inf = pageInfo(page());
       switch (w) {
         case 'menu': openDrawer(); break;
@@ -2211,6 +2219,10 @@
             openDrawer(); return;
           }
         }
+        /* the vertical reader reads its own taps (see the document handler): this stage
+           handler used to run too and shut the menu the same tap had just opened */
+        var rootNow = q('mvi');
+        if (rootNow && rootNow.getAttribute('data-mode') === 'flow') return;
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         /* a tap that is on no ayah is a tap on the page, not on the menu: it puts the card
@@ -2370,6 +2382,45 @@
       i.style.transition = 'width ' + autoPerPage() + 's linear';
       i.style.width = '100%';
     }
+    /* the vertical reader scrolls continuously: pixels per second come from the same
+       juz reading time the page turner used, so the pace the reader chose still holds */
+    var flowAutoRaf = null, flowRunOn = false;
+    function stopFlowScroll() {
+      flowRunOn = false;
+      if (flowAutoRaf != null) { try { cancelAnimationFrame(flowAutoRaf); } catch (e) { } flowAutoRaf = null; }
+    }
+    function startFlowScroll() {
+      stopFlowScroll();
+      var stage = flowBox();
+      if (!stage) return;
+      flowRunOn = true;
+      var last = 0, pos = stage.scrollTop;
+      function step(ts) {
+        var rootEl = q('mvi');
+        var flowOn = !!rootEl && rootEl.getAttribute('data-mode') === 'flow';
+        if (!flowRunOn || !flowOn || !stage.isConnected) { flowAutoRaf = null; return; }
+        if (!last) last = ts;
+        var dt = Math.min(0.12, (ts - last) / 1000); last = ts;
+        /* one page of scrolling is the distance between two page blocks, not the block's
+           own box: that distance is what the reader sees move */
+        var blk = stage.querySelector('.mvi-blk[data-p="' + page() + '"]');
+        var nxt = stage.querySelector('.mvi-blk[data-p="' + (page() + 1) + '"]');
+        var ph = (blk && nxt) ? (nxt.offsetTop - blk.offsetTop) : (blk ? blk.offsetHeight : 0);
+        if (!(ph > 100)) ph = stage.clientHeight;
+        /* the browser rounds a scroll offset to whole pixels, so the position is kept here
+           and written as one running number instead of adding a fraction to scrollTop */
+        if (Math.abs(stage.scrollTop - pos) > 2) pos = stage.scrollTop;
+        pos += (ph / autoPerPage()) * dt;
+        stage.scrollTop = pos;
+        if (stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2) {
+          flowAutoRaf = null; autoPause();
+          try { toast(T('وصلت آخر المصحف', 'End of the mushaf')); } catch (eT2) { }
+          return;
+        }
+        flowAutoRaf = requestAnimationFrame(step);
+      }
+      flowAutoRaf = requestAnimationFrame(step);
+    }
     var autoFlowFrame = null;
     function stopFlowAuto() {
       if (autoFlowFrame==null) return;
@@ -2402,7 +2453,7 @@
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
     function autoPause() {
-      var v = st(); v.autoRun = 0; autoStopTimer(); keepAwake(false); stopFlowAuto();
+      var v = st(); v.autoRun = 0; autoStopTimer(); keepAwake(false); stopFlowAuto(); stopFlowScroll();
       /* الرجوع للوضع اللي كان فيه قبل التشغيل */
       if (v.autoBack) { v.mode = v.autoBack; v.autoBack = 0; save();
         try { setMode(); paint(); autoUI(); } catch (e) { }
@@ -2430,6 +2481,7 @@
         } catch (e) { }
       }
       keepAwake(true); autoArm(); autoUI();
+      try { if (q('mvi') && q('mvi').getAttribute('data-mode') === 'flow') startFlowScroll(); } catch (eFS) { }
     }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
     /* one engine for auto-browse in the printed reader: the rest of the app asks this one */
@@ -2547,6 +2599,59 @@
         };
         try { requestAnimationFrame(function () { requestAnimationFrame(pulseSaved); }); } catch (eP) { setTimeout(pulseSaved, 40); }
       }
+      /* the vertical reader is a different element from the page stage, so its taps are
+         read here: a tap on the words opens the ayah menu, a tap on the number bookmarks,
+         and nothing is highlighted */
+      var fTx = null, fTy = null, fMoved = false;
+      document.addEventListener('touchstart', function (e) {
+        var r0 = q('mvi');
+        if (!r0 || r0.getAttribute('data-mode') !== 'flow' || e.touches.length !== 1) { fTx = null; return; }
+        fTx = e.touches[0].clientX; fTy = e.touches[0].clientY; fMoved = false;
+      }, true);
+      document.addEventListener('touchmove', function (e) {
+        if (fTx == null || !e.touches.length) return;
+        var t = e.touches[0];
+        if (Math.abs(t.clientX - fTx) > 10 || Math.abs(t.clientY - fTy) > 10) fMoved = true;
+      }, true);
+      document.addEventListener('touchend', function (e) {
+        if (fTx == null) return;
+        var r1 = q('mvi'); if (!r1 || r1.getAttribute('data-mode') !== 'flow') { fTx = null; return; }
+        if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) { fTx = null; return; }
+        if (!e.changedTouches.length) { fTx = null; return; }
+        var t = e.changedTouches[0], mv = fMoved; fTx = null;
+        if (mv) return;
+        if (st().autoRun) { autoPause(); return; }
+        var h = hitTest(t.clientX, t.clientY);
+        if (h && !h.outside && h.s != null) {
+          if (h.rosette) {
+            var hadMark = isFav(h.s, h.a);
+            toggleFav(h.s, h.a);
+            S.lastRead = { s: h.s, a: h.a, at: Date.now() };
+            save(); paintMarks();
+            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (eT) { }
+            return;
+          }
+          TAPX = t.clientX; TAPY = t.clientY;
+          openCard(h.s, h.a, h.p);
+          return;
+        }
+        /* the printed numbers sit on their own line, so the nearest one is the line the
+           finger landed on - no coordinate-space guesswork needed */
+        var cands = document.querySelectorAll('#mvi-flow .mvi-numhit'), best = null, bestD = 1e9;
+        for (var ci = 0; ci < cands.length; ci++) {
+          var cr = cands[ci].getBoundingClientRect();
+          if (!cr.width) continue;
+          var dyc = Math.abs(t.clientY - (cr.top + cr.height / 2));
+          if (dyc > 46) continue;
+          var d2 = dyc + Math.abs(t.clientX - (cr.left + cr.width / 2)) * 0.12;
+          if (d2 < bestD) { bestD = d2; best = cands[ci]; }
+        }
+        if (!best) { if (CARD) closeCard(); return; }
+        var ay = (best.getAttribute('data-ayah') || '').split(':');
+        if (!ay.length || !ay[0]) return;
+        TAPX = t.clientX; TAPY = t.clientY;
+        openCard(parseInt(ay[0], 10), parseInt(ay[1], 10), page());
+      }, true);
       document.addEventListener('click', numHit, true);
       document.addEventListener('pointerup', numHit, true);
       document.addEventListener('touchend', numHit, true);
