@@ -934,7 +934,11 @@
       watchPlate(img);
       var ir = img.getBoundingClientRect();
       if (!ir.width) { host.innerHTML = ''; host.__h = ''; return; }
-      var n = { w: img.naturalWidth, h: img.naturalHeight };
+      /* the ayah rows are authored in the artwork's own space (807x1205, 843x1140 for the
+         two opening pages); the page files are 750x1195. Dividing by the image's natural
+         size pushed every number ~7% to the right, so a tap landed on the wrong ayah. The
+         row space is the denominator; the image rect does the rest. */
+      var n = natSize(p);
       var z = 1; try { var de = document.documentElement; z = (de.getBoundingClientRect().width / de.offsetWidth) || 1; } catch (e) { }
       /* S is the module's saved state: never shadow it here (it hid every bookmark ring) */
       var rows = pageAyahs(p), html = '', SIZE = NUMHIT / z;
