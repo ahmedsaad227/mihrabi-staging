@@ -2730,7 +2730,7 @@
       document.addEventListener('touchend', function (e) {
         var rA0 = q('mvi');
         if (!rA0 || rA0.getAttribute('data-mode') !== 'flow' || !st().autoRun) return;
-        if (e.target && e.target.closest && e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab,.mvi-numhit')) return;
+        if (e.target && e.target.closest && e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab')) return;
         try { e.stopPropagation(); } catch (e0) { }
         try { e.preventDefault(); } catch (e1) { }
       }, true);
