@@ -1074,10 +1074,26 @@
         if (CARD && Math.abs(stage0.scrollTop - flowLastTop) > 6) closeCard();
         flowLastTop = stage0.scrollTop;
       } else if (CARD) closeCard();
-      if (!autoFlowFrame) flowSync();
+      flowSync();
+    }
+    /* in the vertical flow the page on screen is the block at the reading line, never a stale state value */
+    function visiblePage() {
+      try {
+        var root = q('mvi');
+        if (root && root.getAttribute('data-mode') === 'flow') {
+          var flow = q('mvi-flow'), stage = flowBox();
+          if (flow && stage) {
+            var y = stage.scrollTop + Math.round(stage.clientHeight * 0.4), blk = flow.querySelectorAll('.mvi-blk'), best = null;
+            for (var i = 0; i < blk.length; i++) { if (blk[i].offsetTop <= y) best = blk[i]; else break; }
+            var bp = best ? parseInt(best.getAttribute('data-p'), 10) : 0;
+            if (bp >= 1 && bp <= TOTAL) return bp;
+          }
+        }
+      } catch (eV) { }
+      return page();
     }
     function paintChromeOnly() {
-      var p = page(), inf = pageFacts(p);
+      var p = visiblePage(), inf = pageFacts(p);
       /* every page change rewrites the frame's own header, not just the top bar */
       try { var rt0 = q('mvi'); frameText(p, rt0 ? (parseFloat(getComputedStyle(rt0).getPropertyValue('--ah-fw')) || 0) : 0); } catch (eF0) { }
       var su = q('mvi-sura'), sub = q('mvi-sub');

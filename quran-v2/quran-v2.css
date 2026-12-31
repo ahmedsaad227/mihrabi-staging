@@ -927,7 +927,9 @@ html:root:root:root:root:root #mvi{position:fixed!important;inset:0!important;z-
 
 /* the ayah menu: a compact panel under the finger, cream, five rows, thin rules */
 #mvi .mvi-menu2{position:absolute;z-index:26;width:186px;background:#FBF3E2;border:1px solid #E3D3B4;border-radius:14px;
-  box-shadow:0 8px 20px rgba(10,22,32,.28);padding:4px 0;overflow:hidden;animation:mviMenuIn .12s ease}
+  box-shadow:0 8px 20px rgba(10,22,32,.28);padding:4px 0;overflow:hidden;animation:mviMenuIn .12s ease;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mvi .mvi-menu2 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @keyframes mviMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #mvi .mvi-mrow{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;background:transparent;border:0;
   border-bottom:1px solid rgba(176,141,79,.22);color:#3A2E18;font:inherit;font-size:14px;text-align:right;direction:rtl}
@@ -1118,3 +1120,7 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
    height never grows under the finger while the plates lazy-load (the page ratio is fixed) */
 #mvi[data-mode="flow"] .mvi-blk .mvi-pl{aspect-ratio:807/1205 !important;height:auto !important}
 #mvi[data-mode="flow"] .mvi-blk[data-p="6"] .mvi-pl{aspect-ratio:1000/1594 !important}
+/* the page-mode plate (per-page cartouches + the paper cover over the printed surah line)
+   has page geometry; in the vertical flow it lands in the wrong place and paints a white
+   block over the reader (seen over the ayah menu). It belongs to page mode only. */
+#mvi[data-mode="flow"] .ah-plate{display:none!important}
