@@ -1,4 +1,4 @@
-window.MIH_BUILD='f1c3a7b2';
+window.MIH_BUILD='a9e4c6d1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -15769,10 +15769,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     var B = (window.MIH && MIH.BRAND) || { ar: 'محرابي', en: 'MIHRABI', by: '' };
     d.innerHTML = '<img class="sp3-logo" src="icon-512.png" alt="' + B.en + '" width="512" height="512" decoding="async">' +
       '<div class="sp3-name" lang="ar">' + B.ar + '</div><div class="sp3-en">' + B.en + '</div>' +
-      (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '');
+      (B.by ? '<div class="sp3-by"><i></i><b></b><i></i><span>' + B.by + '</span></div>' : '') +
+      '<div class="sp3-prog" role="progressbar" aria-label="' + B.ar + '"><i></i></div><div class="sp3-msg" id="sp3-msg"></div>';
     document.body.appendChild(d);
+    /* a progress bar that follows the real boot, not a timer: what is drawn is how far the
+       app actually got, and the line under it says «بيجهّز…» only when it is really taking time */
+    var ST = document.getElementById('sp3-style');
+    if (!ST) {
+      ST = document.createElement('style'); ST.id = 'sp3-style';
+      ST.textContent = '#splash .sp3-prog{width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}' +
+        '#splash .sp3-prog i{display:block;height:100%;width:8%;background:#D7B47A;border-radius:3px;transition:width .35s ease}' +
+        '#splash .sp3-msg{min-height:16px;font-size:12.5px;color:#D7B47A;letter-spacing:.2px;opacity:.95}';
+      document.head.appendChild(ST);
+    }
+    var bar = d.querySelector('.sp3-prog i'), msg = d.querySelector('#sp3-msg'), pct = 8;
+    function setP(v) { if (v > pct) { pct = v; if (bar) bar.style.width = v + '%'; } }
+    var tick = setInterval(function () {
+      if (window.MIH) setP(70);
+      if (window.MIH_BOOT_READY) { setP(100); clearInterval(tick); }
+    }, 150);
+    setTimeout(function () { if (!window.MIH_BOOT_READY && msg) msg.textContent = 'بيجهّز…'; }, 4000);
+    setP(35);
     var gone = false;
-    function out() { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 600); }
+    function out() { if (gone) return; gone = true; clearInterval(tick); setP(100); d.classList.add('out'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 600); }
     d.addEventListener('click', out);
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(out, rm ? 1800 : 3200); /* a gentle entrance, then it fades; tap anywhere to skip */
@@ -20079,6 +20098,10 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
       var scope = new URL('./', location.href).href;
       var original = new URL('sw.js', scope).href;
       var sw = navigator.serviceWorker;
+      /* was a worker already in charge of this page before we registered? A first visit has
+         none: the new worker claims the page and that is it, no reload (a first visit used to
+         cost a third load, 24s, because claim() fired controllerchange and we reloaded on it) */
+      var HAD_SW = !!sw.controller;
       sw.getRegistration(scope).then(function (prior) {
         var old = prior && (prior.active || prior.waiting || prior.installing);
         /* the page registers sw.js with a ?v= build query; without stripping it this check failed
@@ -20118,7 +20141,7 @@ window.MIH_RUQYAH = {"v":2,"hadith":[{"id":"muslim-2186","topic":"marad","book":
       /* a new worker has taken over: reload once, so the page, app.js and the
          reader are all the new build without him clearing anything */
       try {
-        if (navigator.serviceWorker.controller && !sessionStorage.getItem('mih.reloaded')) {
+        if (HAD_SW && navigator.serviceWorker.controller && !sessionStorage.getItem('mih.reloaded')) {
           sessionStorage.setItem('mih.reloaded', '1');
           setTimeout(function () { location.reload(); }, 80);
         }
