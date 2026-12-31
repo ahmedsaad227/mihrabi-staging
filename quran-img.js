@@ -311,6 +311,10 @@
         '<button class="mvi-ico" data-mvi="bm" id="mvi-bm" aria-label="' + esc(T('علامة على هذه الصفحة', 'Bookmark this page')) + '">\u2606</button>' +
         '</div>' +
         '<div class="mvi-stage" id="mvi-stage"></div>' +
+        '<div class="mvi-auto2" id="mvi-auto2">' +
+        '<button class="a2-b" id="mvi-a2play" data-mvi="a2play" aria-label="' + esc(T('تشغيل التصفح التلقائي', 'Start auto-browse')) + '">\u25B6</button>' +
+        '<button class="a2-b" id="mvi-a2set" data-mvi="a2set" aria-label="' + esc(T('مدة قراءة الجزء', 'Juz reading time')) + '">\u2699</button>' +
+        '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
         '<button class="mvi-seg" data-mvi="seg" data-seg="surah"><span></span></button>' +
@@ -327,20 +331,7 @@
         '<span class="mvi-pg" id="mvi-pg"></span>' +
         '<button class="mvi-pb2" data-mvi="pset" aria-label="' + esc(T('إعدادات الاستماع', 'Listening settings')) + '">\u2699</button>' +
         '</div></div>' +
-        '<div class="mvi-auto" id="mvi-auto" hidden>' +
-        '<button class="a-b" data-mvi="a-prev" aria-label="' + esc(T('الصفحة السابقة', 'Previous page')) + '">\u23EE</button>' +
-        '<button class="a-c" data-mvi="a-minus" aria-label="' + esc(T('أقل', 'Fewer')) + '">\u2212</button>' +
-        '<span class="a-lbl" id="mvi-albl"></span>' +
-        '<button class="a-c" data-mvi="a-plus" aria-label="' + esc(T('أكثر', 'More')) + '">+</button>' +
-        '<button class="a-b" data-mvi="a-next" aria-label="' + esc(T('الصفحة التالية', 'Next page')) + '">\u23ED</button>' +
-        '<button class="a-p" data-mvi="a-play" aria-label="' + esc(T('تشغيل', 'Play')) + '">\u25B6</button>' +
-        '<button class="a-x" data-mvi="a-close" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button>' +
-        '</div>' +
         '<div class="mvi-aprog" id="mvi-aprog" hidden><i></i></div>' +
-        '<div class="mvi-af" id="mvi-af" hidden>' +
-        '<button class="af-g" id="mvi-afg" data-mvi="aset" aria-label="' + esc(T('إعدادات التصفح التلقائي', 'Auto-browse settings')) + '">\u2699</button>' +
-        '<button class="af-p" id="mvi-atog" data-mvi="atog" aria-label="' + esc(T('إيقاف مؤقت', 'Pause')) + '">\u23F8</button>' +
-        '</div>' +
         '<div class="mvi-veil" id="mvi-veil" data-mvi="veil" hidden></div>' +
         '<aside class="mvi-dw" id="mvi-dw" hidden></aside>' +
         '<div class="mvi-card" id="mvi-card" hidden></div>' +
@@ -350,6 +341,15 @@
         /* الصفحة و☰ بس: مفيش شريط فوق ولا تحت، والقائمة زر عايم فوق الصفحة */
         '#mvi.no-chrome .mvi-top{display:none!important}#mvi.no-chrome .mvi-bars{display:none!important}' +
         '#mvi .mvi-fab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:10px;z-index:7;width:44px;height:44px;border-radius:15px;border:1px solid #d9b45b66;background:rgba(18,34,52,.86);color:#f4efe2;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.22)}' +
+        '#mvi .mvi-auto2{display:flex;align-items:center;justify-content:center;gap:16px;padding:5px 0 7px;flex:0 0 auto;position:relative;z-index:5}' +
+        '#mvi .mvi-auto2 .a2-b{width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.9);color:#f4efe2;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}' +
+        '#mvi .mvi-auto2 .a2-b.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
+        '#mvi .mvi-auto2 .a2-b:active{transform:scale(.96)}' +
+        '#mvi-a2sheet{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:12;background:#122234;border:1px solid var(--mv-line);border-radius:16px;padding:10px 12px 12px;max-height:60vh;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.45)}' +
+        '#mvi-a2sheet .a2s-h{font:700 13px/1.4 Cairo,sans-serif;color:#F4E9CC;margin:2px 0 9px;text-align:center}' +
+        '#mvi-a2sheet .a2s-g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}' +
+        '#mvi-a2sheet .a2s-g button{padding:9px 0;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:#F4E9CC;font:700 13px/1 Cairo,sans-serif}' +
+        '#mvi-a2sheet .a2s-g button.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi.no-fab .mvi-fab{display:none}' +
         /* خط التقدم الذهبي ٣px فوق */
         '#mvi .mvi-aprog{position:absolute!important;top:0!important;bottom:auto!important;left:0!important;width:100%!important;height:3px!important;background:rgba(255,255,255,.14);z-index:6;pointer-events:none;border-radius:0}' +
@@ -908,13 +908,18 @@
     /* The printed number is a real element: a transparent button centred on the rosette,
        placed from the drawn page's own rectangle so no transformed parent can move it.
        It is on <body>, above the page, and it swallows the tap before the page sees it. */
+    /* the text page is the page the reader is on, not a hash prefix: '#/mushaf-img'
+       begins with '#/mushaf' and that test was closing the plate's number layer */
+    function inTextPage() {
+      try { return !!(window.MIH_TEXT_PAGE && document.body && document.body.classList.contains('txpage-on')); } catch (e) { return false; }
+    }
     var NUMHIT = 34;   /* px of target on screen, about 56 natural px */
     function numberHits(p, img) {
       var host0 = document.getElementById('mvi-numlayer');
       /* في الصفحة النصية مفيش بليت مرسوم، فأرقام الآيات عناصر حقيقية جوّا #txpage
          وحلقة الحفظ بتترسم عليها من textpage.js — الطبقة دي بتتقفل هنا عشان ما ترسمش
          حلقة على إحداثيات بليت مش موجود */
-      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) {
+      if (inTextPage()) {
         if (host0) { host0.innerHTML = ''; host0.__h = ''; }
         return;
       }
@@ -970,7 +975,7 @@
     var nhRaf = 0;
     function scheduleNumberHits() {
       /* في الصفحة النصية مفيش بليت ومفيش أرقام على طبقة منفصلة، فمفيش داعي لأي frame */
-      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) return;
+      if (inTextPage()) return;
       if (nhRaf) return;
       nhRaf = requestAnimationFrame(function () {
         nhRaf = 0;
@@ -997,6 +1002,9 @@
     function dots(layer, p, img) {
       /* the ayah whose menu is open keeps a soft highlight behind its words */
       var selBands = function (n) {
+        /* Ahmed, 31 Dec: «شيل التظليل عادي» — the ayah that opens the menu is not washed.
+           The menu alone says which ayah was tapped. */
+        return '';
         var sel = MIH.mpSel;
         if (!sel) return '';
         var rows = pageAyahs(p), out = '';
@@ -1338,6 +1346,12 @@
       return '<button class="mm-row" data-mvi="' + k + '"' + (extra || '') + '>' + mIcon(ic) +
         '<span>' + esc(label) + '</span><em>' + (val == null ? '\u2039' : esc(val)) + '</em></button>';
     }
+
+    function mSwitch(id, label, on, disabled) {
+      return '<button class="mm-sw' + (disabled ? ' off' : '') + '" data-mvi="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        (disabled ? ' aria-disabled="true" data-soon="1"' : '') + '>' +
+        '<span>' + esc(label) + '</span><i></i></button>';
+    }
     function drawDrawer() {
       var d = dw(); if (!d) return;
       var v = st(), p = page(), inf = pageInfo(p);
@@ -1359,6 +1373,15 @@
         '.mm-row:active,.mm-q button:active{transform:scale(.98)}' +
         '.mm-row svg,.mm-q svg{width:22px;height:22px;fill:none;stroke:#d9b45b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}' +
         '.mm-more{margin-top:6px}.mm-more summary{color:#d9b45b;font-size:13.5px;margin:14px 6px 8px;cursor:pointer;list-style:none}' +
+        '.mm-seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}' +
+        '.mm-seg2 button{padding:11px 8px;border-radius:14px;border:1px solid #ffffff1a;background:#ffffff0d;color:#f4efe2;font:inherit;font-size:13.5px;cursor:pointer}' +
+        '.mm-seg2 button[aria-pressed="true"]{background:#d9b45b;border-color:#d9b45b;color:#122234;font-weight:700}' +
+        '.mm-sw{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:8px;text-align:right;border-radius:16px;border:1px solid #ffffff1a;background:#ffffff0d;color:#f4efe2;font:inherit;cursor:pointer}' +
+        '.mm-sw span{flex:1;font-size:15px}' +
+        '.mm-sw i{flex:none;width:42px;height:24px;border-radius:999px;background:#ffffff26;position:relative;transition:background .15s}' +
+        '.mm-sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#f4efe2;transition:transform .15s}' +
+        '.mm-sw[aria-pressed="true"] i{background:#d9b45b}.mm-sw[aria-pressed="true"] i::after{transform:translateX(-18px)}' +
+        '.mm-sw.off{opacity:.45}' +
         '</style>' +
         '<div class="mm-h"><b>' + esc(T('قائمة المصحف', 'Mushaf menu')) + '</b>' +
         '<button class="mm-x" data-mvi="dwclose" aria-label="' + esc(T('إغلاق', 'Close')) + '">\u2715</button></div>' +
@@ -1366,30 +1389,30 @@
         '<b>' + esc(T('سورة ', 'Surah ') + surahName(inf.s)) + '</b>' +
         '<small>' + esc(T('صفحة ', 'Page ') + ar(p) + T(' من ', ' of ') + ar(TOTAL)) + '</small>' +
         '<div class="mm-bar"><i style="width:' + (p / TOTAL * 100).toFixed(2) + '%"></i></div></button>' +
-        '<div class="mm-q">' +
-        '<button data-mvi="d-index">' + mIcon('index') + esc(T('الفهرس', 'Index')) + '</button>' +
-        '<button data-mvi="d-search">' + mIcon('search') + esc(T('البحث', 'Search')) + '</button>' +
-        '<button data-mvi="d-marks">' + mIcon('marks') + esc(T('العلامات', 'Marks')) + '</button>' +
-        '<button data-mvi="d-night" aria-pressed="' + (nightOn() ? 'true' : 'false') + '">' + mIcon('night') + esc(T('ليلي', 'Night')) + '</button>' +
+        '<div class="mm-seg2">' +
+        '<button data-mvi="d-mode-seg" data-m="flow" aria-pressed="' + (v.mode === 'flow' ? 'true' : 'false') + '">' + esc(T('المصحف الرأسي', 'Vertical mushaf')) + '</button>' +
+        '<button data-mvi="d-mode-seg" data-m="page" aria-pressed="' + (v.mode !== 'flow' ? 'true' : 'false') + '">' + esc(T('المصحف الأفقي', 'Horizontal mushaf')) + '</button>' +
         '</div>' +
-        mRow('d-text', T('الوضع النصي', 'Text mode'), 'text', T('وضع تاني', 'second view')) +
-        '<div class="mm-dw"><h4>' + esc(T('أدوات', 'Tools')) + '</h4>' +
+        mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-index', T('الفهرس', 'Index'), 'index') +
+        mRow('d-search', T('البحث', 'Search'), 'search') +
         '<h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
         mRow('d-hifz', T('سماع الصفحة آية آية', 'Listen page by page'), 'listen') +
         mRow('d-hifz2', T('الحفظ والتسميع', 'Memorise and recite'), 'hifz') +
-        '<h4>' + esc(T('القراءة والفهم', 'Reading and meaning')) + '</h4>' +
+        '<h4>' + esc(T('الخصائص', 'Features')) + '</h4>' +
         mRow('d-tafsir', T('التفسير', 'Tafsir'), 'book') +
-        mRow('d-audio', T('القارئ', 'Reciter'), 'listen', reciter) +
+        mRow('d-maani', T('المعاني', 'Word meanings'), 'text', T('غير متوفر', 'Not available')) +
+        mRow('d-audio', T('الصوتيات', 'Audio'), 'listen', reciter) +
         mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
-        '</div>' +
-        mRow('d-home', T('الرئيسية', 'Home'), 'home') +
-        '<details class="mm-more" open><summary>' + esc(T('المزيد', 'More')) + ' \u25be</summary>' +
-        mRow('d-mode-flow', T('عرض رأسي', 'Vertical view'), 'text', v.mode === 'flow' ? T('مفعّل', 'On') : '') +
+        mSwitch('d-night', T('الوضع الليلي', 'Night mode'), nightOn()) +
+        mSwitch('d-newplate', T('الإصدار الجديد للمصحف', 'New mushaf edition'), !!q('mvi-tx')) +
+        '<h4>' + esc(T('المزيد', 'More')) + '</h4>' +
+        mRow('d-marks', T('العلامات', 'Bookmarks'), 'marks') +
         mRow('d-tint', T('لون مصحفك', 'Page surround'), 'text', tintName(v.tint)) +
         mRow('d-markcolor', T('تلوين العلامات', 'Colour the bookmarks'), 'marks', v.marks ? T('مفعّل', 'On') : T('مغلق', 'Off')) +
-        mRow('d-maani', T('المعاني', 'Word meanings'), 'text', T('غير متوفر', 'Not available')) +
         mRow('d-dl', T('تنزيل الصفحات', 'Download pages'), 'book', dlSummary()) +
+        mRow('d-home', T('الرئيسية', 'Home'), 'home') +
         '</details>';
     }
     /* ---------------- الوضع النصي ----------------
@@ -1475,7 +1498,7 @@
     function applyTint(root, t) {
       if (!root) return;
       /* في وضع النص الورق كريم #FFFCF7 زي صورة أحمد، مش أبيض ومش لون التلوين */
-      if (window.MIH_TEXT_PAGE && (location.hash || '').indexOf('#/mushaf') === 0) {
+      if (inTextPage()) {
         root.style.setProperty('background', '#FFFCF7', 'important');
         root.style.setProperty('--mv-ink', '#1A1A1A');
         return;
@@ -1794,12 +1817,22 @@
           }
           openTextMode(); break;
         case 'd-home': closeDrawer(); location.hash = '#/home'; break;
+        case 'd-mode-seg':
+          st().mode = b.getAttribute('data-m') === 'flow' ? 'flow' : 'page';
+          save(); closeCard(); setMode(); paint(); drawDrawer(); break;
+        case 'd-plate':
+          st().mode = 'page'; save(); closeDrawer(); setMode(); paint(); break;
+        case 'd-newplate':
+          if (q('mvi-tx')) { closeTextMode(); } else { openTextMode(); }
+          paint(); drawDrawer(); break;
         case 'd-mode-flow':
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
+        case 'a2play': autoToggleRun(); break;
+        case 'a2set': autoSheet(); break;
         case 'a-play': autoToggleRun(); break;
         case 'a-close': autoSet(false); break;
         case 'a-prev': autoAdvance(-1); break;
@@ -1961,59 +1994,40 @@
        minutes per juz / 20 pages is the pace; the turn itself is the same paper
        turn as a swipe, so nothing new can hitch. */
     var autoT = null;
-    function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 50) ? m : 30; }
+    function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 60) ? m : 30; }
     function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
     function autoUI() {
-      var v = st(), on = !!v.auto, run = !!v.autoRun, barOn = !!v.autoBar;
+      var v = st(), run = !!v.autoRun;
       /* the app's bar reads _abOn: keep it a mirror of this engine, never a second one */
       try { MIH._abOn = !!v.autoRun; if (MIH.onMviAuto) MIH.onMviAuto(!!v.autoRun); } catch (e) { }
       /* nothing may sit over the page while it turns by itself */
       if (v.autoRun) { try { closeCard(); } catch (e2) { } }
-      var bar = q('mvi-auto'), af = q('mvi-af'), tg = q('mvi-atog'), lb = q('mvi-albl');
-      if (bar) bar.hidden = !(on && barOn);
-      if (af) af.hidden = !(on && !barOn);
-      if (tg) tg.hidden = !run;
-      var pb = bar ? bar.querySelector('[data-mvi="a-play"]') : null;
-      if (pb) { pb.textContent = run ? '\u23F8' : '\u25B6'; pb.setAttribute('aria-label', run ? T('إيقاف مؤقت', 'Pause') : T('تشغيل', 'Play')); }
-      if (lb) lb.textContent = run ? autoLeftText() : ar(autoMinPer()) + ' ' + T('دقيقة للجزء', 'min / juz');
-      /* page mode: the bar lives inside the plate's lower edge, just above the
-         page medallion, so it never sits in the empty strip below the paper */
-      autoPlace();
-      if ((bar && !bar.hidden) || (af && !af.hidden)) autoGeoLoop();
-    }
-    /* the plate's own rect decides where the bar sits: flush under the paper so
-       the page number and the ayat stay clear, inside the plate only when there
-       is no room below. Re-measured while visible, because a plate that is still
-       loading changes the box under it. */
-    var autoGeo = null;
-    function autoGeoLoop() {
-      if (autoGeo) return;
-      autoGeo = setInterval(function () {
-        var bar = q('mvi-auto'), af = q('mvi-af');
-        if (!q('mvi') || (!bar || bar.hidden) && (!af || af.hidden)) { clearInterval(autoGeo); autoGeo = null; return; }
-        autoPlace();
-      }, 400);
-    }
-    function autoPlace() {
-      var v = st(), bar = q('mvi-auto'), af = q('mvi-af'), img = q('mvi-img');
-      if (!bar || !img) return;
-      if (v.mode !== 'page') {
-        bar.style.top = ''; bar.style.bottom = '';
-        if (af) { af.style.top = ''; af.style.bottom = ''; }
-        return;
+      var pb = q('mvi-a2play'), sb = q('mvi-a2set');
+      if (pb) {
+        pb.textContent = run ? '\u23F8' : '\u25B6';
+        if (run) pb.classList.add('on'); else pb.classList.remove('on');
+        pb.setAttribute('aria-label', run ? T('إيقاف التصفح التلقائي', 'Stop auto-browse') : T('تشغيل التصفح التلقائي', 'Start auto-browse'));
       }
-      var r = img.getBoundingClientRect();
-      if (!r.height) return;
-      var h = bar.offsetHeight || 44;
-      var bars = q('mvi-bars'), root0 = q('mvi');
-      var bt = (bars && bars.offsetHeight) ? bars.getBoundingClientRect().top : (root0 ? root0.getBoundingClientRect().bottom - 8 : 1e9);
-      var top = (bt - r.bottom >= h + 6) ? r.bottom + 2 : r.bottom - h - 4;
-      bar.style.bottom = 'auto';
-      bar.style.top = Math.round(top) + 'px';
-      /* measure what actually landed and take out any residual offset once */
-      var root = q('mvi'), got = bar.getBoundingClientRect().top - (root ? root.getBoundingClientRect().top : 0);
-      if (Math.abs(got - top) > 1) bar.style.top = Math.round(top - (got - top)) + 'px';
-      if (af) { af.style.bottom = 'auto'; af.style.top = Math.round(r.bottom - 24 - 46) + 'px'; }
+      if (sb) sb.setAttribute('aria-label', T('مدة قراءة الجزء: ' + ar(autoMinPer()) + ' دقيقة', 'Juz reading time: ' + autoMinPer() + ' min'));
+    }
+    /* the juz duration: one sheet, 10..60 minutes, the choice is what the reader keeps */
+    function autoSheet() {
+      var old = q('mvi-a2sheet');
+      if (old) { old.remove(); return; }
+      var root = q('mvi'); if (!root) return;
+      var d = document.createElement('div');
+      d.id = 'mvi-a2sheet';
+      var cur = autoMinPer(), h = '<div class="a2s-h">' + esc(T('الجزء يتقرا في كام دقيقة؟', 'How long should a juz take?')) + '</div><div class="a2s-g">';
+      for (var m = 10; m <= 60; m++) h += '<button data-m="' + m + '"' + (m === cur ? ' class="on"' : '') + '>' + ar(m) + '</button>';
+      d.innerHTML = h + '</div>';
+      d.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button[data-m]') : null;
+        if (!b) return;
+        var v = st(); v.autoMin = +b.getAttribute('data-m'); save();
+        if (v.autoRun) autoArm();
+        autoUI(); d.remove();
+      });
+      root.appendChild(d);
     }
     /* The schedule is a wall clock, not a chain of timers: a tick that the WebView
        throttles, skips or suspends cannot stretch or stop the interval, and coming
@@ -2146,7 +2160,7 @@
       return T('التالية بعد ', 'Next in ') + ar(left) + ' ' + T('ث', 's');
     }
     function autoMin(d) {
-      var v = st(); v.autoMin = Math.min(50, Math.max(10, autoMinPer() + d)); save();
+      var v = st(); v.autoMin = Math.min(60, Math.max(10, autoMinPer() + d)); save();
       if (v.autoRun) autoArm();
       autoUI();
     }
