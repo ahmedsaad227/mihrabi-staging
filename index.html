@@ -4,7 +4,7 @@
    Once per app version this wipes the shell caches and drops the service worker, then loads the
    page once more; the 604 plate images keep their own cache so they are not downloaded again. */
 (function(){try{
-var V='a2f7e5c1', K='mih.app.v', S='mih.purge.done', ls=null;
+var V='a9e4c6d1', K='mih.app.v', S='mih.purge.done', ls=null;
 try{ ls=window.localStorage; }catch(e){ ls=null; }
 if(!ls) return;                                  /* no storage: nothing to compare, never loop */
 var prev=null; try{ prev=ls.getItem(K); }catch(e){}
