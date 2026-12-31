@@ -369,7 +369,7 @@
         /* الصفحة و☰ بس: مفيش شريط فوق ولا تحت، والقائمة زر عايم فوق الصفحة */
         '#mvi.no-chrome .mvi-top{display:none!important}#mvi.no-chrome .mvi-bars{display:none!important}' +
         '#mvi .mvi-fab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:10px;z-index:7;width:44px;height:44px;border-radius:15px;border:1px solid #d9b45b66;background:rgba(18,34,52,.86);color:#f4efe2;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.22)}' +
-        '#mvi .mvi-auto2{display:flex;align-items:center;justify-content:center;gap:16px;padding:5px 0 7px;flex:0 0 auto;position:relative;z-index:5}' +
+        '#mvi .mvi-auto2{display:flex;align-items:center;justify-content:center;gap:16px;padding:5px 0 7px;flex:0 0 auto;position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:9}' +
         '#mvi .mvi-auto2 .a2-b{width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.9);color:#f4efe2;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}' +
         '#mvi .mvi-auto2 .a2-b.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi .mvi-auto2 .a2-b:active{transform:scale(.96)}' +
@@ -412,7 +412,7 @@
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0345);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
         '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475);left:calc(var(--ah-fw)*0.324);right:calc(var(--ah-fw)*0.313)}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
-        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-fh)*0.0905);height:calc(var(--ah-fh)*0.0455);display:flex;align-items:center;' +
+        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-fh)*0.1015);height:calc(var(--ah-fh)*0.0425);display:flex;align-items:center;' +
         'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
         'width:auto;padding:0 calc(var(--ah-fh)*0.014);justify-content:center;background:#F3E4C2;border-radius:999px;' +
         'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
@@ -424,7 +424,7 @@
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
 '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
-        '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
+        '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
@@ -659,19 +659,31 @@
         }
       });
     }
+    /* المقاس الحقيقي هو اللي المستخدم شايفه: على كروم أندرويد شريط العنوان بياكل جزء،
+       وvisualViewport هو اللي بيقوله. الفريم بيغطي المستطيل ده بالحرف، والصفحة بتتظبط
+       جوّاه كاملة — ولا حرف بيتقص */
+    var PAGE_ASPECT = 750 / 1195;
+    function visibleBox() {
+      var vv = window.visualViewport;
+      var w = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 360);
+      var h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 640);
+      return { w: w, h: h, top: Math.round((vv && vv.offsetTop) || 0) };
+    }
     function frameFit() {
       var root = q('mvi'); if (!root) return;
       root.classList.add('ah-framed');
-      var vw = root.clientWidth || window.innerWidth, vh = root.clientHeight || window.innerHeight;
-      /* cover, not contain: the frame has to reach all four edges, and what gets cropped
-         is the page's own white margin and the frame's ornament, never the printed text */
-      var fw = Math.max(vw, vh * FRAME_ASPECT), fh = fw / FRAME_ASPECT;
-      var fx = (vw - fw) / 2, fy = (vh - fh) / 2;
+      var vb = visibleBox(), vw = vb.w, vh = vb.h;
+      /* الفريم بيغطي الشاشة كلها: الصورة تتمدد على المستطيل المرئي، فمفيش فراغ على أي حرف */
+      var fw = vw, fh = vh, fx = 0, fy = 0;
       var st = root.style;
+      st.setProperty('--ah-vh', vh + 'px');
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
       st.setProperty('--ah-fx', fx.toFixed(2) + 'px'); st.setProperty('--ah-fy', fy.toFixed(2) + 'px');
-      st.setProperty('--ah-iw', (fw * FR_IN.w).toFixed(2) + 'px'); st.setProperty('--ah-ih', (fh * FR_IN.h).toFixed(2) + 'px');
-      st.setProperty('--ah-ix', (fx + fw * FR_IN.x).toFixed(2) + 'px'); st.setProperty('--ah-iy', (fy + fh * FR_IN.y).toFixed(2) + 'px');
+      /* والصفحة كلها جوّه المستطيل ده — أي مقاس، ولا حرف يتقص */
+      var pw = Math.min(vw, vh * PAGE_ASPECT), ph = pw / PAGE_ASPECT;
+      var px = (vw - pw) / 2, py = (vh - ph) / 2;
+      st.setProperty('--ah-iw', pw.toFixed(2) + 'px'); st.setProperty('--ah-ih', ph.toFixed(2) + 'px');
+      st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
       try {
         var fit = q('mvi-fit');
@@ -687,7 +699,15 @@
       var su = q('ah-su'), pn = q('ah-pn');
       fitCartouche(su, fw, 0.0372), fitCartouche(pn, fw, 0.0365);
     }
-    window.addEventListener('resize', function () { try { frameFit(); } catch (e) { } });
+    var vvTimer = null;
+    function vvAgain() { clearTimeout(vvTimer); vvTimer = setTimeout(function () { try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { } }, 120); }
+    window.addEventListener('resize', vvAgain);
+    try {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', vvAgain);
+        window.visualViewport.addEventListener('scroll', vvAgain);
+      }
+    } catch (eV) { }
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { frameFit(); } catch (e) { } }, 250); });
 
     /* ---------------- the stage: page mode ---------------- */
@@ -2495,6 +2515,14 @@
       if (flowAutoRaf != null) { try { cancelAnimationFrame(flowAutoRaf); } catch (e) { } flowAutoRaf = null; }
     }
     var flowKeepTop = 0;   /* المكان اللي وقف عنده القارئ، بيفضل صح حتى لو الفلو اتبنى تاني */
+    var tapPaused = 0;     /* إيقاف بالدوس: الدوسة اللي بعدها تكمّل من نفس المكان */
+    var tapPausedAt = 0;
+    function holdFlowTop() {
+      if (!(flowKeepTop > 0)) return;
+      var put = function () { try { var sb = flowBox(); if (sb && Math.abs(sb.scrollTop - flowKeepTop) > 3) sb.scrollTop = flowKeepTop; } catch (e) { } };
+      try { requestAnimationFrame(put); } catch (e1) { }
+      [80, 200, 450, 900].forEach(function (d) { try { setTimeout(put, d); } catch (e) { } });
+    }
     /* الوضع الحقيقي هو اللي على الشاشة، مش اللي في الحالة (الحالة بتتبدّل بالحفظ وتبقى قديمة) */
     function modeNow() { var r = q('mvi'); return r ? (r.getAttribute('data-mode') || 'page') : (st().mode || 'page'); }
     function startFlowScroll() {
@@ -2583,6 +2611,7 @@
       /* الإيقاف مؤقت مش خروج: القارئ بيفضل في الرأسي على نفس المكان، والاستئناف بيكمّل منه */
       v.autoBack = 0;
       save(); autoUI(); autoProg();
+      holdFlowTop();
     }
     function autoPlay() {
       var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0;
@@ -2681,8 +2710,8 @@
       function numHit(e) {
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
-        /* أثناء التصفح التلقائي الرقم مش هدف: الدوسة على الصفحة متعملش حاجة والتصفح بيكمل */
-        if (st().autoRun) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); return; }
+        /* أثناء التصفح التلقائي الرقم مش هدف، وكذلك الـclick اللي بييجي بعد دوسة الإيقاف */
+        if (st().autoRun || (tapPausedAt && Date.now() - tapPausedAt < 500)) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); return; }
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
         var now = Date.now();
@@ -2746,26 +2775,50 @@
          read here: a tap on the words opens the ayah menu, a tap on the number bookmarks,
          and nothing is highlighted */
       var fTx = null, fTy = null, fMoved = false;
-      /* في مرحلة الالتقاط: أي دوسة على الصفحة أثناء التصفح التلقائي بتت swallowed قبل ما
-         توصل لأي هاندلر تاني (تقليب صفحة، منيو، إلخ) — التصفح بيكمل زي ما هو */
+      /* دوسة الصفحة في الرأسي كلها من هنا: أثناء التصفح = إيقاف مؤقت في نفس المكان،
+         ووقفة بالدوس = أي دوسة تكمّل، ودوسة على آية = منيوها. مرحلة الالتقاط عشان
+         مفيش هاندلر تاني يخطف الدوسة أو يرجّع الصفحة لأولها */
+      var fcap = { x: 0, y: 0, moved: false, t: 0 };
+      document.addEventListener('touchstart', function (e) {
+        var r0 = q('mvi');
+        if (!r0 || r0.getAttribute('data-mode') !== 'flow' || e.touches.length !== 1) { fcap.t = 0; return; }
+        fcap = { x: e.touches[0].clientX, y: e.touches[0].clientY, moved: false, t: Date.now() };
+      }, true);
+      document.addEventListener('touchmove', function (e) {
+        if (!fcap.t || !e.touches.length) return;
+        var t = e.touches[0];
+        if (Math.abs(t.clientX - fcap.x) > 10 || Math.abs(t.clientY - fcap.y) > 10) fcap.moved = true;
+      }, true);
       document.addEventListener('touchend', function (e) {
-        var rA0 = q('mvi');
-        if (!rA0 || rA0.getAttribute('data-mode') !== 'flow' || !st().autoRun) return;
+        if (!fcap.t) return;
+        var started = fcap.t; fcap.t = 0;
+        if (fcap.moved || Date.now() - started > 900) return;
+        var r0 = q('mvi');
+        if (!r0 || r0.getAttribute('data-mode') !== 'flow') return;
         if (e.target && e.target.closest && e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab')) return;
-        try { e.stopPropagation(); } catch (e0) { }
-        try { e.preventDefault(); } catch (e1) { }
-        /* حزام أمان: لو أي هاندلر تاني لسه بيقلب الوضع، بنرجّعه رأسي على نفس المكان */
-        try {
-          setTimeout(function () {
-            var rA1 = q('mvi');
-            if (st().autoRun && rA1 && rA1.getAttribute('data-mode') !== 'flow') {
-              st().mode = 'flow';
-              try { setMode(); paint(); } catch (eA1) { }
-              try { var sbA = flowBox(); if (sbA && flowKeepTop > 0) sbA.scrollTop = flowKeepTop; } catch (eA2) { }
-              try { startFlowScroll(); } catch (eA3) { }
-            }
-          }, 60);
-        } catch (eA0) { }
+        if (!e.changedTouches.length) return;
+        var t = e.changedTouches[0];
+        var stop = function () { try { e.stopPropagation(); } catch (e0) { } try { e.preventDefault(); } catch (e1) { } };
+        if (st().autoRun) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
+        if (!tapPaused) return;
+        stop();
+        var hh = hitTest(t.clientX, t.clientY);
+        tapPaused = 0;
+        if (hh && !hh.outside && hh.s != null) {
+          if (hh.rosette) {
+            var hadM = isFav(hh.s, hh.a);
+            toggleFav(hh.s, hh.a);
+            S.lastRead = { s: hh.s, a: hh.a, at: Date.now() };
+            save(); paintMarks();
+            try { MIH.toast && MIH.toast(hadM ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (eTM) { }
+            return;
+          }
+          TAPX = t.clientX; TAPY = t.clientY;
+          openCard(hh.s, hh.a, hh.p);
+          holdFlowTop();   /* المنيو ما يرجّعش القارئ لأول الصفحة */
+          return;
+        }
+        autoPlay(); holdFlowTop();
       }, true);
       document.addEventListener('touchstart', function (e) {
         var r0 = q('mvi');
@@ -2782,23 +2835,14 @@
         }
       }, true);
       document.addEventListener('touchend', function (e) {
-        var rA = q('mvi');
-        if (rA && rA.getAttribute('data-mode') === 'flow' && st().autoRun && e.target && e.target.closest &&
-            !e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil')) {
-          /* الدوس على الصفحة أثناء التصفح التلقائي: مفيش أي رد فعل، والتصفح بيكمل */
-          fTx = null;
-          try { e.stopPropagation(); } catch (eS0) { }
-          try { e.preventDefault(); } catch (eP0) { }
-          return;
-        }
         if (fTx == null) return;
         var r1 = q('mvi'); if (!r1 || r1.getAttribute('data-mode') !== 'flow') { fTx = null; return; }
-        if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) { fTx = null; return; }
         if (!e.changedTouches.length) { fTx = null; return; }
         var t = e.changedTouches[0], mv = fMoved; fTx = null;
         if (mv) return;
-        /* الدوس على الصفحة أثناء التصفح التلقائي مبيوقّفوش ومبيغيّرش الوضع */
-        if (st().autoRun) { return; }
+        /* الدوس على الصفحة أثناء التصفح = إيقاف مؤقت في نفس المكان، مش خروج من الرأسي
+           ولا رجوع لأول الصفحة — وبيتقرأ قبل طبقة الأرقام */
+        if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) { fTx = null; return; }
         var h = hitTest(t.clientX, t.clientY);
         if (h && !h.outside && h.s != null) {
           if (h.rosette) {
@@ -2810,9 +2854,11 @@
             return;
           }
           TAPX = t.clientX; TAPY = t.clientY;
+          tapPaused = 0;
           openCard(h.s, h.a, h.p);
           return;
         }
+        if (tapPaused) { tapPaused = 0; autoPlay(); holdFlowTop(); return; }
         /* the printed numbers sit on their own line, so the nearest one is the line the
            finger landed on - no coordinate-space guesswork needed */
         var cands = document.querySelectorAll('#mvi-flow .mvi-numhit'), best = null, bestD = 1e9;
