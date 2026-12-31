@@ -429,13 +429,14 @@
         '#mvi .mvi-plate-note,#mvi-plate-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 20px;border-radius:16px;border:1px solid #B8933F;background:#FBF3E2;color:#1E1206;font:inherit;text-align:center;box-shadow:0 10px 26px rgba(12,22,32,.28);cursor:pointer}' +
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
-'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.155)}' +
-        '#mvi.ah-framed .mvi-fab{width:36px;height:36px;top:4px;inset-inline-start:6px;font-size:17px;border-radius:12px}' +
+'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
+        '#mvi.ah-framed .mvi-fab{width:36px;height:36px;top:calc(var(--ah-bt) + 8px);inset-inline-start:8px;font-size:17px;border-radius:12px;z-index:8}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
+        '#mvi.ah-framed[data-mode="flow"] .ah-band{display:none}' +
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
         '#mvi[data-mode="flow"] .mvi-blk{position:relative;aspect-ratio:672/1447!important;height:auto!important;overflow:hidden}' +
         '#mvi[data-mode="flow"] .mvi-blk .mvi-pl{position:absolute!important;left:1.0417%!important;top:14.2364%!important;width:97.7679%!important;height:71.3891%!important;line-height:0;overflow:hidden}' +
@@ -695,6 +696,20 @@
       var fw = vw, fh = vh;
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
       st.setProperty('--ah-bt', bt.toFixed(2) + 'px'); st.setProperty('--ah-bb', bb.toFixed(2) + 'px');
+      /* زر القائمة على ورق الصفحة الفاضي تحت الشريط، مش على الشريط: ما يلمسش أي كلمة ولا شارة.
+         مكتوب inline لأنه بيغلب أي قاعدة في الستايل */
+      var fab = q('mvi-fab');
+      if (fab) {
+        if (root.getAttribute('data-mode') === 'flow') {
+          ['top', 'inset-inline-start', 'width', 'height', 'border-radius'].forEach(function (k) { fab.style.removeProperty(k); });
+        } else {
+          fab.style.setProperty('top', (bt + 8).toFixed(1) + 'px', 'important');
+          fab.style.setProperty('inset-inline-start', '8px', 'important');
+          fab.style.setProperty('width', '36px', 'important');
+          fab.style.setProperty('height', '36px', 'important');
+          fab.style.setProperty('border-radius', '12px', 'important');
+        }
+      }
       /* الشريطين بيتقصّوا من صورة الفريم نفسها: صف اسم السورة فوق، وصف رقم الصفحة تحت،
          والباقي (الزخرفة) برّه الشاشة. مفيش قص على أي كلمة ولا على رقم */
       var IMG_W = 672, IMG_H = 1447;
