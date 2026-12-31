@@ -314,6 +314,7 @@
         '<div class="mvi-auto2" id="mvi-auto2">' +
         '<button class="a2-b" id="mvi-a2play" data-mvi="a2play" aria-label="' + esc(T('تشغيل التصفح التلقائي', 'Start auto-browse')) + '">\u25B6</button>' +
         '<button class="a2-b" id="mvi-a2set" data-mvi="a2set" aria-label="' + esc(T('مدة قراءة الجزء', 'Juz reading time')) + '">\u2699</button>' +
+        '<button class="a2-b a2-stop" id="mvi-a2stop" data-mvi="a2stop" aria-label="' + esc(T('إيقاف التصفح التلقائي', 'Stop auto-browse')) + '">\u23F8</button>' +
         '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
         '<div class="mvi-nav" id="mvi-nav">' +
@@ -345,6 +346,14 @@
         '#mvi .mvi-auto2 .a2-b{width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.9);color:#f4efe2;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}' +
         '#mvi .mvi-auto2 .a2-b.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi .mvi-auto2 .a2-b:active{transform:scale(.96)}' +
+        '#mvi .a2-b.a2-stop{display:none}' +
+        '#mvi .mvi-auto2.running #mvi-a2set,#mvi .mvi-auto2.running #mvi-a2play{display:none}' +
+        '#mvi .mvi-auto2.running .a2-b.a2-stop{display:flex;background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
+        '#mvi-a2sheet .a2s-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px}' +
+        '#mvi-a2sheet .a2s-row button{width:46px;height:46px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff0d;color:#F4E9CC;font:700 22px/1 Cairo,sans-serif}' +
+        '#mvi-a2sheet .a2s-row b{min-width:96px;text-align:center;font:700 20px/1.2 Cairo,sans-serif;color:#FFF3DF}' +
+        '#mvi-a2sheet .a2s-f{display:flex;justify-content:center;margin-top:4px}' +
+        '#mvi-a2sheet .a2s-f button{padding:10px 26px;border-radius:12px;border:0;background:#A2804F;color:#FFF3DF;font:700 15px/1 Cairo,sans-serif}' +
         '#mvi-a2sheet{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:12;background:#122234;border:1px solid var(--mv-line);border-radius:16px;padding:10px 12px 12px;max-height:60vh;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.45)}' +
         '#mvi-a2sheet .a2s-h{font:700 13px/1.4 Cairo,sans-serif;color:#F4E9CC;margin:2px 0 9px;text-align:center}' +
         '#mvi-a2sheet .a2s-g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}' +
@@ -360,13 +369,22 @@
         '#mvi .ah-fr{display:none}' +
         '#mvi.ah-framed .ah-fr{display:block;position:absolute;left:var(--ah-fx);top:var(--ah-fy);width:var(--ah-fw);height:var(--ah-fh);z-index:6;pointer-events:none}' +
         '#mvi.ah-framed .ah-fr>img{display:block;width:100%;height:100%;max-width:none;max-height:none}' +
-        '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Amiri Quran\',\'Mihrabi Quran\',serif;color:#2B1B07;font-size:calc(var(--ah-fh)*0.0265);line-height:1;white-space:nowrap;overflow:hidden;direction:rtl}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0905);height:calc(var(--ah-fh)*0.0455)}' +
-        '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8640);height:calc(var(--ah-fh)*0.0455);font-size:calc(var(--ah-fh)*0.024)}' +
+        '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0405);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475)}' +
+        '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
+        '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
+        '#mvi[data-mode="flow"] .mvi-blk{position:relative;aspect-ratio:672/1447!important;height:auto!important;overflow:hidden}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl{position:absolute!important;left:1.0417%!important;top:14.2364%!important;width:97.7679%!important;height:71.3891%!important;line-height:0;overflow:hidden}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fimg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu,#mvi[data-mode="flow"] .mvi-blk .ah-fpn{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font-family:\'Reem Kufi\',Cairo,sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;pointer-events:none;z-index:4;direction:rtl}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:8.95%;height:4.75%;font-size:calc(8.72vw * var(--fs,1))}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fpn{top:86.35%;height:4.65%;font-size:7.86vw}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-med,#mvi[data-mode="flow"] .mvi-blk .mvi-med span{display:none!important}' +
         '</style>' +
         '</div>';
     };
@@ -431,6 +449,34 @@
       for (var s = 1; s <= 114; s++) { try { if (MIH.pageForAyah(s, 1) === p) out.push(s); } catch (e) { } }
       return out;
     }
+    /* the cartouche is a fixed cream shape: the word has to sit inside it, so the size
+       is the largest that still fits this page's name - big, but never spilling over */
+    function fitCartouche(el, fw, ratio) {
+      if (!el) return;
+      var avail = fw * 0.45 * 0.92, max = Math.max(14, (fw / 0.4645) * ratio);
+      var cv = fitCartouche._c || (fitCartouche._c = document.createElement('canvas'));
+      var ctx = cv.getContext('2d');
+      function measure(px) { ctx.font = '700 ' + px.toFixed(1) + 'px "Reem Kufi", Cairo, sans-serif'; return ctx.measureText(el.textContent || '').width; }
+      var size = max, w = measure(size);
+      if (w > avail && w > 0) size = Math.max(15, max * avail / w);
+      el.style.fontSize = size.toFixed(1) + 'px';
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+        try { var w2 = measure(parseFloat(el.style.fontSize) || size); if (w2 > avail && w2 > 0) el.style.fontSize = Math.max(15, (parseFloat(el.style.fontSize) || size) * avail / w2).toFixed(1) + 'px'; } catch (e) { }
+      });
+    }
+    /* how much of the base cartouche size this name needs: the cream shape is 0.45 of the
+       frame width, and both the text and the shape scale with the screen, so one ratio
+       per name is enough for every width */
+    var CARTOUCHE_REF = 474.8;
+    function cartoucheScale(label) {
+      try {
+        var cv = cartoucheScale._c || (cartoucheScale._c = document.createElement('canvas'));
+        var ctx = cv.getContext('2d');
+        ctx.font = '700 100px "Reem Kufi", Cairo, sans-serif';
+        var w = ctx.measureText(label || '').width;
+        return w > 0 ? Math.min(1, CARTOUCHE_REF / w).toFixed(3) : 1;
+      } catch (e) { return 1; }
+    }
     function frameFit() {
       var root = q('mvi'); if (!root) return;
       root.classList.add('ah-framed');
@@ -446,6 +492,7 @@
       var su = q('ah-su'), pn = q('ah-pn');
       if (su) su.textContent = 'سورة ' + surahName(first) + (starts.length > 1 ? ' وغيرها' : '');
       if (pn) pn.textContent = ar(p);
+      fitCartouche(su, fw, 0.0405), fitCartouche(pn, fw, 0.0365);
     }
     window.addEventListener('resize', function () { try { frameFit(); } catch (e) { } });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { frameFit(); } catch (e) { } }, 250); });
@@ -483,7 +530,9 @@
       if (v.mode === 'flow') {
         ensureFlow();
         var f = flowBox();
-        if (f) { var el = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) f.scrollTop = el.offsetTop; }
+        if (f) { var el = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (el) f.scrollTop = el.offsetTop;
+          /* the plates arrive after the first paint; re-snap so the top of the page is never cut */
+          setTimeout(function () { try { var e2 = f.querySelector('.mvi-blk[data-p="' + page() + '"]'); if (e2) f.scrollTop = e2.offsetTop; } catch (e3) { } }, 420); }
       } else {
         /* come back to the page he was on, in the front layer, with the turn state reset */
         var cells = [q('mvi-c0'), q('mvi-c1')];
@@ -811,7 +860,12 @@
     function flowHTML() {
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
+        var inf0 = pageFacts(p), nm0 = surahName(inf0.s), multi = surahsStartingOn(p).length > 1;
+        var label = 'سورة ' + nm0 + (multi ? ' وغيرها' : '');
         out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+          '<img class="ah-fimg" src="frame-ahmed-672.png" alt="" aria-hidden="true">' +
+          '<span class="ah-fsu" style="--fs:' + cartoucheScale(label) + '">' + esc(label) + '</span>' +
+          '<span class="ah-fpn">' + ar(p) + '</span>' +
           '<div class="mvi-med"><span>' + ar(p) + '</span></div></div>';
       }
       return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
@@ -1882,6 +1936,7 @@
         case 'atog': autoToggleRun(); break;
         case 'a2play': autoToggleRun(); break;
         case 'a2set': autoSheet(); break;
+        case 'a2stop': autoPause(); break;
         case 'a-play': autoToggleRun(); break;
         case 'a-close': autoSet(false); break;
         case 'a-prev': autoAdvance(-1); break;
@@ -2051,6 +2106,7 @@
       try { MIH._abOn = !!v.autoRun; if (MIH.onMviAuto) MIH.onMviAuto(!!v.autoRun); } catch (e) { }
       /* nothing may sit over the page while it turns by itself */
       if (v.autoRun) { try { closeCard(); } catch (e2) { } }
+      try { var bar = document.querySelector('#mvi .mvi-auto2'); if (bar) bar.classList.toggle('running', !!run); } catch (eB) { }
       var pb = q('mvi-a2play'), sb = q('mvi-a2set');
       if (pb) {
         pb.textContent = run ? '\u23F8' : '\u25B6';
@@ -2066,15 +2122,24 @@
       var root = q('mvi'); if (!root) return;
       var d = document.createElement('div');
       d.id = 'mvi-a2sheet';
-      var cur = autoMinPer(), h = '<div class="a2s-h">' + esc(T('الجزء يتقرا في كام دقيقة؟', 'How long should a juz take?')) + '</div><div class="a2s-g">';
-      for (var m = 10; m <= 60; m++) h += '<button data-m="' + m + '"' + (m === cur ? ' class="on"' : '') + '>' + ar(m) + '</button>';
-      d.innerHTML = h + '</div>';
+      var cur = autoMinPer();
+      d.innerHTML = '<div class="a2s-h">' + esc(T('الجزء يتقرا في كام دقيقة؟', 'How long should a juz take?')) + '</div>' +
+        '<div class="a2s-row"><button data-step="1" aria-label="' + esc(T('زيادة', 'More')) + '">+</button>' +
+        '<b id="a2s-v">' + ar(cur) + ' ' + esc(T('دقيقة', 'min')) + '</b>' +
+        '<button data-step="-1" aria-label="' + esc(T('أقل', 'Less')) + '">−</button></div>' +
+        '<div class="a2s-f"><button data-done="1">' + esc(T('تم', 'Done')) + '</button></div>';
       d.addEventListener('click', function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('button[data-m]') : null;
+        var b = e.target && e.target.closest ? e.target.closest('button') : null;
         if (!b) return;
-        var v = st(); v.autoMin = +b.getAttribute('data-m'); save();
+        if (b.hasAttribute('data-done')) { autoUI(); d.remove(); return; }
+        var step = +b.getAttribute('data-step');
+        if (!step) return;
+        var v = st();
+        v.autoMin = Math.min(60, Math.max(10, (v.autoMin || 30) + step));
+        save();
+        var lab = q('a2s-v'); if (lab) lab.textContent = ar(v.autoMin) + ' ' + T('دقيقة', 'min');
         if (v.autoRun) autoArm();
-        autoUI(); d.remove();
+        autoUI();
       });
       root.appendChild(d);
     }
