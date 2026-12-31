@@ -397,10 +397,17 @@
         '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
         /* في العرض الأفقي الصفحة بتتوسّط، فالفراغ على الجنبين ياخد لون محيط الصفحة
            نفسه بدل ما يبان مستطيل أبيض بلون تالت */
-        '#mvi.ah-framed{--ah-fw:0px;--ah-fh:0px;--ah-fx:0px;--ah-fy:0px;--ah-ix:0px;--ah-iy:0px;--ah-iw:0px;--ah-ih:0px}' +
+        '#mvi.ah-framed{--ah-fw:0px;--ah-fh:0px;--ah-fx:0px;--ah-fy:0px;--ah-ix:0px;--ah-iy:0px;--ah-iw:0px;--ah-ih:0px;--ah-bt:0px;--ah-bb:0px}' +
         '#mvi .ah-fr{display:none}' +
-        '#mvi.ah-framed .ah-fr{display:block;position:absolute;left:var(--ah-fx);top:var(--ah-fy);width:var(--ah-fw);height:var(--ah-fh);z-index:6;pointer-events:none}' +
-        '#mvi.ah-framed .ah-fr>img{display:block;width:100%;height:100%;max-width:none;max-height:none}' +
+        '#mvi.ah-framed .ah-fr{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:7;pointer-events:none}' +
+        '#mvi.ah-framed .ah-fr>img{display:none}' +
+        /* الشريط العلوي والسفلي بيتقصّوا من صورة الفريم نفسها: الزخرفة تخرج برّه الشاشة،
+           وأما الشريط اللي فيه اسم السورة والأرقام يفضل كامل. الصفحة بتاخد العرض كله */
+        '#mvi .ah-band{display:none}' +
+        '#mvi.ah-framed .ah-band{display:block;position:absolute;left:0;right:0;overflow:hidden;z-index:6;pointer-events:none}' +
+        '#mvi.ah-framed .ah-band>img{position:absolute;display:block;max-width:none;max-height:none;margin:0}' +
+        '#mvi.ah-framed .ah-band-top{top:0;height:var(--ah-bt)}' +
+        '#mvi.ah-framed .ah-band-bot{top:calc(var(--ah-vh) - var(--ah-bb));height:var(--ah-bb)}' +
         '#mvi .ah-plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;aspect-ratio:750/1195;pointer-events:none;z-index:50}' +
         '#mvi .ah-plate .ah-ct{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
         '#mvi .ah-plate .ah-ct>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
@@ -410,19 +417,20 @@
         '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0345);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475);left:calc(var(--ah-fw)*0.324);right:calc(var(--ah-fw)*0.313)}' +
-        '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
-        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-fh)*0.1015);height:calc(var(--ah-fh)*0.0425);display:flex;align-items:center;' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.20);height:calc(var(--ah-bt)*0.62);left:calc(var(--ah-fw)*0.324);right:calc(var(--ah-fw)*0.313);font-size:calc(var(--ah-bt)*0.52)}' +
+        '#mvi.ah-framed .ah-pn{top:calc(var(--ah-vh) - var(--ah-bb) + var(--ah-bb)*0.20);height:calc(var(--ah-bb)*0.60);font-size:calc(var(--ah-bb)*0.54)}' +
+        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-bt)*0.22);height:calc(var(--ah-bt)*0.56);display:flex;align-items:center;' +
         'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
-        'width:auto;padding:0 calc(var(--ah-fh)*0.014);justify-content:center;background:#F3E4C2;border-radius:999px;' +
+        'width:auto;padding:0 calc(var(--ah-bt)*0.16);justify-content:center;background:#F3E4C2;border-radius:999px;' +
         'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
-        'font-size:calc(var(--ah-fh)*0.0265)}' +
+        'font-size:calc(var(--ah-bt)*0.34)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
         '#mvi.ah-framed .ah-su{z-index:1}' +
         '#mvi .mvi-plate-note,#mvi-plate-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 20px;border-radius:16px;border:1px solid #B8933F;background:#FBF3E2;color:#1E1206;font:inherit;text-align:center;box-shadow:0 10px 26px rgba(12,22,32,.28);cursor:pointer}' +
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
-'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
+'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.155)}' +
+        '#mvi.ah-framed .mvi-fab{width:36px;height:36px;top:4px;inset-inline-start:6px;font-size:17px;border-radius:12px}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
@@ -677,18 +685,32 @@
       var root = q('mvi'); if (!root) return;
       root.classList.add('ah-framed');
       var vb = visibleBox(), vw = vb.w, vh = vb.h;
-      /* الفريم بيغطي الشاشة كلها: الصورة تتمدد على المستطيل المرئي، فمفيش فراغ على أي حرف */
-      var fw = vw, fh = vh, fx = 0, fy = 0;
       var st = root.style;
       st.setProperty('--ah-vh', vh + 'px');
+      /* الصفحة بتاخد العرض كله — مفيش فراغ يمين ولا شمال. الشرايط بتاخد اللي فضل،
+         والزخرفة اللي فوق وتحت بتخرج برّه حدود الشاشة (زخرفة، مش نص) */
+      var pw = vw, ph = pw / PAGE_ASPECT;
+      if (ph > vh - 40) { ph = vh - 40; pw = ph * PAGE_ASPECT; }
+      var px = (vw - pw) / 2, py = (vh - ph) / 2, bt = py, bb = vh - py - ph;
+      var fw = vw, fh = vh;
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
-      st.setProperty('--ah-fx', fx.toFixed(2) + 'px'); st.setProperty('--ah-fy', fy.toFixed(2) + 'px');
-      /* والصفحة كلها جوّه نافذة الفريم الداخلية (الكريمي بين الشريط العلوي والسفلي):
-         الشرايط مالهاش حق تغطي على أي سطر. المقاس بيتظبط على النافذة نفسها مش على الشاشة */
-      var winX = fx + fw * FR_IN.x, winY = fy + fh * FR_IN.y;
-      var winW = fw * FR_IN.w, winH = fh * FR_IN.h;
-      var pw = Math.min(winW, winH * PAGE_ASPECT), ph = pw / PAGE_ASPECT;
-      var px = winX + (winW - pw) / 2, py = winY + (winH - ph) / 2;
+      st.setProperty('--ah-bt', bt.toFixed(2) + 'px'); st.setProperty('--ah-bb', bb.toFixed(2) + 'px');
+      /* الشريطين بيتقصّوا من صورة الفريم نفسها: صف اسم السورة فوق، وصف رقم الصفحة تحت،
+         والباقي (الزخرفة) برّه الشاشة. مفيش قص على أي كلمة ولا على رقم */
+      var IMG_W = 672, IMG_H = 1447;
+      var WINT = FR_IN.y * IMG_H, WINB = (FR_IN.y + FR_IN.h) * IMG_H;
+      var sx = vw / (IMG_W * FR_IN.w);
+      var TOPROW = WINT - 100, BOTROW = 74;
+      var syT = bt / TOPROW, syB = bb / BOTROW;
+      var bT = q('ah-bt-i'), bB = q('ah-bb-i');
+      if (bT) {
+        bT.style.width = (IMG_W * sx).toFixed(2) + 'px'; bT.style.height = (IMG_H * syT).toFixed(2) + 'px';
+        bT.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bT.style.top = (-100 * syT).toFixed(2) + 'px';
+      }
+      if (bB) {
+        bB.style.width = (IMG_W * sx).toFixed(2) + 'px'; bB.style.height = (IMG_H * syB).toFixed(2) + 'px';
+        bB.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bB.style.top = (-WINB * syB).toFixed(2) + 'px';
+      }
       st.setProperty('--ah-iw', pw.toFixed(2) + 'px'); st.setProperty('--ah-ih', ph.toFixed(2) + 'px');
       st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
@@ -730,6 +752,8 @@
         '<div class="mvi-cell" id="mvi-c1"><img id="mvi-img2" alt=""></div>' +
         '<div class="mvi-mk" id="mvi-mk"></div>' +
         '</div>' +
+        '<div class="ah-band ah-band-top" id="ah-bt" aria-hidden="true"><img id="ah-bt-i" src="frame-ahmed-672.png" alt=""></div>' +
+        '<div class="ah-band ah-band-bot" id="ah-bb" aria-hidden="true"><img id="ah-bb-i" src="frame-ahmed-672.png" alt=""></div>' +
         '<div class="ah-fr" id="ah-fr" aria-hidden="true"><img src="frame-ahmed-672.png" alt="">' +
         '<span class="ah-jz" id="ah-jz"></span><span class="ah-su" id="ah-su"></span>' +
         '<span class="ah-hz" id="ah-hz"></span><span class="ah-pn" id="ah-pn"></span></div>' +
