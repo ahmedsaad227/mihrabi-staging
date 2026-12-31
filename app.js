@@ -1,4 +1,4 @@
-window.MIH_BUILD='a9e4c6d1';
+window.MIH_BUILD='b3f1d8a7';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -15765,7 +15765,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   if (navigator.webdriver && !/[?&]splash=1/.test(location.search)) return; /* automated tests are not slowed down */
   function build() {
     if (document.getElementById('splash') || !document.body) return;
-    var d = document.createElement('div'); d.id = 'splash'; d.setAttribute('role', 'presentation');
+    var d = document.createElement('div'); d.id = 'splash'; d.setAttribute('role', 'presentation'); d.setAttribute('data-t0', Date.now());
     var B = (window.MIH && MIH.BRAND) || { ar: 'محرابي', en: 'MIHRABI', by: '' };
     d.innerHTML = '<img class="sp3-logo" src="icon-512.png" alt="' + B.en + '" width="512" height="512" decoding="async">' +
       '<div class="sp3-name" lang="ar">' + B.ar + '</div><div class="sp3-en">' + B.en + '</div>' +
