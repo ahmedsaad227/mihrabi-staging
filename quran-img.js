@@ -1962,6 +1962,15 @@
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
+    /* الخروج من المصحف يقفل اللي مفتوح: التفسير والمعاني والكارت ما يفضلوش معلّقين فوق صفحة تانية */
+    function closeMushafLayers() {
+      try { closeSheet2(); } catch (e1) { }
+      try { closeCard(); } catch (e2) { }
+      try { closeDrawer(1); } catch (e3) { }
+    }
+    window.addEventListener('hashchange', function () {
+      try { if (String(location.hash).indexOf('/mushaf-img') < 0) closeMushafLayers(); } catch (e) { }
+    });
     MIH.mviClosePanels = function () { try { closeSheet2(); } catch (e) { } try { closeDrawer(1); } catch (e) { } };
 
     function sheetIndex() {
