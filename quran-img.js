@@ -1215,7 +1215,7 @@
           var lx = (r.x / nn.w * 100).toFixed(3), ly = (r.y / nn.h * 100).toFixed(3);
           html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
-            '%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:auto"></button>';
+            '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto"></button>';
         }
         if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
       }
