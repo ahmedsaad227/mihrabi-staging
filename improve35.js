@@ -17,13 +17,14 @@
     /* 1. the bottom bar never sits on the last row of a screen */
     'body{padding-bottom:calc(var(--mih35-nav,64px) + env(safe-area-inset-bottom,0px))}',
     /* 2. back to top */
-    '#mih35-top{position:fixed;inset-inline-end:14px;bottom:calc(var(--mih35-nav,64px) + 18px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.92);color:#f4efe2;font-size:18px;line-height:1;display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}',
+    '#mih35-top{position:fixed;inset-inline-start:14px;bottom:calc(var(--mih35-nav,64px) + 18px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.92);color:#f4efe2;font-size:18px;line-height:1;display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}',
     '#mih35-top.on{display:grid}',
     /* 3. azkar progress */
     '.azkar-card{position:relative;overflow:hidden}',
     '.mih35-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff1f}',
     '.mih35-bar i{display:block;height:100%;background:#d9b45b;width:0;transition:width .25s ease}',
-    '.mih35-done{position:absolute;inset-inline-start:10px;top:10px;font-size:11px;font-weight:700;color:#12241E;background:#d9b45b;border-radius:999px;padding:3px 9px}',
+    '.mih35-done{position:absolute;inset-inline-end:8px;top:8px;font-size:10.5px;font-weight:700;color:#12241E;background:#d9b45b;border-radius:999px;padding:2px 8px;line-height:1.4}',
+    '.azkar-card.mih35-fin{padding-top:36px}',
     /* 5. build line */
     '#mih35-build{margin:18px 6px 6px;text-align:center;font-size:11.5px;color:#cdbf9d;opacity:.85}',
     /* 6. no double-tap zoom, no accidental pinch on the shell */
@@ -86,8 +87,10 @@
         tick.className = 'mih35-done';
         tick.textContent = AR() ? 'تم اليوم' : 'Done today';
         c.appendChild(tick);
+        c.classList.add('mih35-fin');
       } else if (!finished && tick) {
         tick.parentNode.removeChild(tick);
+        c.classList.remove('mih35-fin');
       }
     }
   }
