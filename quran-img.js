@@ -639,6 +639,7 @@
     function ensureFlow() {
       var w = flowBox(); if (!w || w.__built) return;
       w.__built = 1; w.innerHTML = flowHTML(); flowBind();
+      try { setTimeout(function () { try { flowNumberHits(); } catch (e) { } }, 400); } catch (e0) { }
     }
     function setMode() {
       stopFlowAuto(); cancelPageTurn();
@@ -1081,6 +1082,7 @@
           if (layer) { var im = blk[i].querySelector('img'), p0 = +blk[i].getAttribute('data-p');
             if (positionMarkLayer(layer, im, p0, layer.parentElement, true)) dots(layer, p0, im); }
         }
+        try { flowNumberHits(); } catch (eNH) { }
         return;
       }
       var layer2 = q('mvi-mk'), stage2 = q('mvi-fit'), img = visiblePlate();
@@ -1187,6 +1189,36 @@
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px"></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
+    }
+    /* الوضع الرأسي: كل بلوك ليه بلاطته، فأرقام الآيات بتترسم جوّه طبقة البلوك نفسها
+       (نسبة من عرض/طول البلاطة) عشان الدوس على الرقم يحفظ علامة زي الوضع الأفقي */
+    function flowNumberHits() {
+      var flow = q('mvi-flow'); if (!flow) return;
+      var blks = flow.querySelectorAll('.mvi-blk');
+      for (var i = 0; i < blks.length; i++) {
+        var blk = blks[i], mk = blk.querySelector('.mvi-mk'), img = blk.querySelector('img');
+        if (!mk || !img) continue;
+        var p = +blk.getAttribute('data-p');
+        if (!p) continue;
+        var wrap = mk.querySelector('.mvi-nhwrap');
+        if (!wrap) {
+          wrap = document.createElement('div'); wrap.className = 'mvi-nhwrap';
+          wrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:3';
+          mk.appendChild(wrap);
+        }
+        if (!img.naturalWidth) { if (wrap.__h) { wrap.innerHTML = ''; wrap.__h = ''; } continue; }
+        var n = { w: img.naturalWidth, h: img.naturalHeight }, nF = natSize(p);
+        var rows = pageAyahs(p), html = '';
+        for (var j = 0; j < rows.length; j++) {
+          var r = rows[j]; if (r.x == null) continue;
+          var nn = (r.space === 'framed') ? nF : n;
+          var lx = (r.x / nn.w * 100).toFixed(3), ly = (r.y / nn.h * 100).toFixed(3);
+          html += '<button type="button" class="mvi-numhit" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
+            esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
+            '%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:auto"></button>';
+        }
+        if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
+      }
     }
     MIH.mviNumberHits = numberHits;
     /* the plate can be re-measured by anything that paints after this point (a bookmark band,
