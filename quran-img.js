@@ -568,8 +568,11 @@
         if (j === 0) {
           /* حدود الحبر الحقيقية + لون الورق المقاس من البكسل المجاور (في ملف المربعات) */
           var col = b[4] || '#ffffff';
-          h += '<span class="ah-cv" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
-               'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - b.y0) / 11.95).toFixed(2) + '%;' +
+          /* سطر الاسم لو في أول الصفحة، اللي فوقه ورق فاضي — الغطا يطلع لحد أول الصفحة
+             عشان أي طرف حرف طالع فوق المربع يتغطى */
+          var cy0 = (b.y0 < 60) ? 0 : b.y0;
+          h += '<span class="ah-cv" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (cy0 / 11.95).toFixed(2) + '%;' +
+               'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - cy0) / 11.95).toFixed(2) + '%;' +
                'position:absolute;background:' + col + ';border:0;box-shadow:none;pointer-events:none"></span>';
           continue;
         }
