@@ -1113,3 +1113,8 @@ html:root:root:root:root:root #mv2 .mv2-sheet.dp-on{ transform:none !important; 
    plate's own paper white rather than the app cream, so it reads as a page on a page. */
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell{align-items:center !important}
 #mvi[data-mode="page"] .mvi-stage:not(.is-zoom){background:#FFFFFF}
+
+/* vertical mushaf: every plate reserves its page height from the first paint, so the scroll
+   height never grows under the finger while the plates lazy-load (the page ratio is fixed) */
+#mvi[data-mode="flow"] .mvi-blk .mvi-pl{aspect-ratio:807/1205 !important;height:auto !important}
+#mvi[data-mode="flow"] .mvi-blk[data-p="6"] .mvi-pl{aspect-ratio:1000/1594 !important}
