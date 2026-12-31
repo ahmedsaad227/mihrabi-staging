@@ -3,14 +3,14 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'a7c4e2d5';
+const BUILD = 'b3e9c7f1';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
 const SHELL_FILES = [
   './',
   './index.html',
-  './data/rosette-points-a2f7e5c1.json',
+  './data/rosette-points.json',
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',

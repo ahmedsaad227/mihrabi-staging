@@ -156,7 +156,7 @@
     function loadRosettes() {
       if (RP || rpLoading) return;
       rpLoading = true;
-      fetch('data/rosette-points-' + (window.MIH_BUILD || 'v1') + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      fetch('data/rosette-points.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { if (j) return j; return fetch('data/rosette-points-' + (window.MIH_BUILD || 'v1') + '.json').then(function (r2) { return r2.ok ? r2.json() : null; }); }).then(function (j) {
         if (!j || !j.pages) return;
         RP = j.pages; GROWS = {};
         if (q('mvi')) paint();
@@ -164,12 +164,12 @@
     }
     function withRosettes(p, out) {
       var mine = RP[p];
-      if (!mine) return out.map(function (r) { return {s: r.s, a: r.a, x: null, y: null, bands: r.bands || []}; });
+      if (!mine) return out.map(function (r) { return {s: r.s, a: r.a, x: null, y: null, space: 'framed', bands: r.bands || []}; });
       var by = {};
       out.forEach(function (r) { by[r.s + ':' + r.a] = r; });
       return mine.map(function (t) {
         var o = by[t[0] + ':' + t[1]];
-        return {s: t[0], a: t[1], x: t[2], y: t[3], bands: (o && o.bands) || []};
+        return {s: t[0], a: t[1], x: t[2], y: t[3], space: 'plate', bands: (o && o.bands) || []};
       });
     }
     function pageAyahs(p) {
@@ -934,18 +934,18 @@
       watchPlate(img);
       var ir = img.getBoundingClientRect();
       if (!ir.width) { host.innerHTML = ''; host.__h = ''; return; }
-      /* the ayah rows are authored in the artwork's own space (807x1205, 843x1140 for the
-         two opening pages); the page files are 750x1195. Dividing by the image's natural
-         size pushed every number ~7% to the right, so a tap landed on the wrong ayah. The
-         row space is the denominator; the image rect does the rest. */
-      var n = natSize(p);
+      /* two coordinate spaces meet here: a measured rosette centre is in plate pixels
+         (the page file's own 750x1195), while a fallback framed row is in the artwork's
+         807x1205. Each row carries its space, and the divisor follows it. */
+      var nPlate = { w: img.naturalWidth, h: img.naturalHeight }, nFramed = natSize(p);
       var z = 1; try { var de = document.documentElement; z = (de.getBoundingClientRect().width / de.offsetWidth) || 1; } catch (e) { }
       /* S is the module's saved state: never shadow it here (it hid every bookmark ring) */
       var rows = pageAyahs(p), html = '', SIZE = NUMHIT / z;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i]; if (r.x == null) continue;
-        var x = ir.left + (r.x / n.w) * ir.width;
-        var y = ir.top + (r.y / n.h) * ir.height;
+        var nn = (r.space === 'framed') ? nFramed : nPlate;
+        var x = ir.left + (r.x / nn.w) * ir.width;
+        var y = ir.top + (r.y / nn.h) * ir.height;
         /* keep the whole target on the screen AND inside the drawn page: a number at the very
            edge used to sit 6 px off the left edge, and a stale measure could put a whole row
            outside the image. Anything the clamp had to move is logged for the check. */
