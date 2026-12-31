@@ -25,6 +25,7 @@
     '.mih35-bar i{display:block;height:100%;background:#d9b45b;width:0;transition:width .25s ease}',
     '.mih35-done{position:absolute;inset-inline-end:8px;top:8px;font-size:10.5px;font-weight:700;color:#12241E;background:#d9b45b;border-radius:999px;padding:2px 8px;line-height:1.4}',
     '.azkar-card.mih35-fin{padding-top:36px}',
+    '.azkar-card.mih35-copied{outline:2px solid #d9b45b;outline-offset:-2px}',
     /* 5. build line */
     '#mih35-build{margin:18px 6px 6px;text-align:center;font-size:11.5px;color:#cdbf9d;opacity:.85}',
     /* 6. no double-tap zoom, no accidental pinch on the shell */
@@ -105,27 +106,26 @@
     }, true);
   } catch (e) { }
 
-  /* 7. come back to where you were: every screen remembers its own scroll */
-  var POS = {};
-  function routeKey() { return (location.hash || '#/home'); }
-  function savePos() {
-    var box = scrollBox();
-    POS[routeKey()] = box ? box.scrollTop : (window.scrollY || 0);
-  }
-  function restorePos() {
-    var y = POS[routeKey()] || 0;
-    if (!y) return;
-    var box = scrollBox();
-    if (box) box.scrollTop = y;
-    try { window.scrollTo(0, y); } catch (e) { }
-  }
-  window.addEventListener('scroll', function () { try { savePos(); } catch (e) { } }, true);
-  window.addEventListener('hashchange', function () {
-    setTimeout(function () { try { restorePos(); } catch (e) { } }, 120);
-    setTimeout(function () { try { restorePos(); } catch (e) { } }, 500);
-    setTimeout(function () { try { restorePos(); } catch (e) { } }, 900);
-    setTimeout(function () { try { restorePos(); } catch (e) { } }, 1400);
-  });
+
+  /* 7. press and hold an azkar card: its text goes to the clipboard */
+  try {
+    var holdTimer = null;
+    doc.addEventListener('pointerdown', function (e) {
+      var c = e.target && e.target.closest ? e.target.closest('.azkar-card') : null;
+      if (!c) return;
+      holdTimer = setTimeout(function () {
+        var txt = (c.querySelector('b') ? c.querySelector('b').textContent : '') + ' — ' + (c.textContent || '').trim();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+        } catch (x) { }
+        try { if (MIH.toast) MIH.toast(AR() ? 'اتنسخ اسم الذكر' : 'Copied'); } catch (x2) { }
+        c.classList.add('mih35-copied');
+        setTimeout(function () { c.classList.remove('mih35-copied'); }, 600);
+      }, 550);
+    }, true);
+    doc.addEventListener('pointerup', function () { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }, true);
+    doc.addEventListener('pointercancel', function () { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }, true);
+  } catch (e) { }
 
   /* 8. respect the phone's "reduce motion": no slide, no pulse, just the state */
   try {
