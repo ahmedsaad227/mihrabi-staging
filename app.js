@@ -1,4 +1,4 @@
-window.MIH_BUILD='b3f1d8a7';
+window.MIH_BUILD='c7a2e9f4';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -15779,7 +15779,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       ST = document.createElement('style'); ST.id = 'sp3-style';
       ST.textContent = '#splash .sp3-prog{width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}' +
         '#splash .sp3-prog i{display:block;height:100%;width:8%;background:#D7B47A;border-radius:3px;transition:width .35s ease}' +
-        '#splash .sp3-msg{min-height:16px;font-size:12.5px;color:#D7B47A;letter-spacing:.2px;opacity:.95}';
+        '#splash .sp3-msg{min-height:16px;font-size:12.5px;color:#D7B47A;letter-spacing:.2px;opacity:.95}'+
+        '#splash .sp3-logo{width:96px;height:96px;display:block;margin:0 auto 10px}'+
+        '#splash .sp3-name{font-size:34px;font-weight:700;color:#F7F1DF;font-family:Cairo,sans-serif;letter-spacing:.5px}'+
+        '#splash .sp3-en{font-size:12px;letter-spacing:4px;color:#D7B47A;margin-top:6px}'+
+        '#splash .sp3-by{margin-top:14px;font-size:15px;color:#F0E6C8;font-family:Cairo,sans-serif}';
       document.head.appendChild(ST);
     }
     var bar = d.querySelector('.sp3-prog i'), msg = d.querySelector('#sp3-msg'), pct = 8;
