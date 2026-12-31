@@ -356,6 +356,17 @@
         '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
         /* في العرض الأفقي الصفحة بتتوسّط، فالفراغ على الجنبين ياخد لون محيط الصفحة
            نفسه بدل ما يبان مستطيل أبيض بلون تالت */
+        '#mvi.ah-framed{--ah-fw:0px;--ah-fh:0px;--ah-fx:0px;--ah-fy:0px;--ah-ix:0px;--ah-iy:0px;--ah-iw:0px;--ah-ih:0px}' +
+        '#mvi .ah-fr{display:none}' +
+        '#mvi.ah-framed .ah-fr{display:block;position:absolute;left:var(--ah-fx);top:var(--ah-fy);width:var(--ah-fw);height:var(--ah-fh);z-index:6;pointer-events:none}' +
+        '#mvi.ah-framed .ah-fr>img{display:block;width:100%;height:100%;max-width:none;max-height:none}' +
+        '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Amiri Quran\',\'Mihrabi Quran\',serif;color:#2B1B07;font-size:calc(var(--ah-fh)*0.0265);line-height:1;white-space:nowrap;overflow:hidden;direction:rtl}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0905);height:calc(var(--ah-fh)*0.0455)}' +
+        '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8640);height:calc(var(--ah-fh)*0.0455);font-size:calc(var(--ah-fh)*0.024)}' +
+        '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
+        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
+        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
+        '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
         '</style>' +
         '</div>';
     };
@@ -376,6 +387,7 @@
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
       root.setAttribute('data-mode', v.mode);
+      try { frameFit(); } catch (eF) { }
       root.setAttribute('data-tint', v.tint);
       applyTint(root, v.tint);
       var su = q('mvi-sura'), sub = q('mvi-sub');
@@ -407,6 +419,37 @@
       return T('مشاري العفاسي', 'al-Afasy');
     }
 
+    /* ---------------- the official frame (Ahmed's own) ---------------- */
+    /* One image, 672x1447, with an empty cartouche top and bottom. The printed page sits
+       inside its window, the surah name goes in the top cartouche and the page number in
+       the bottom one. The window is 0.6360 and the plate 0.6276, so the plate is fitted by
+       height: a hair of margin at each side, and not one printed line is cut. */
+    var FRAME_ASPECT = 672 / 1447, FR_IN = { x: 0.0104167, y: 0.1423635, w: 0.9776786, h: 0.7138908 };
+    function surahsStartingOn(p) {
+      var out = [];
+      if (!MIH.pageForAyah) return out;
+      for (var s = 1; s <= 114; s++) { try { if (MIH.pageForAyah(s, 1) === p) out.push(s); } catch (e) { } }
+      return out;
+    }
+    function frameFit() {
+      var root = q('mvi'); if (!root) return;
+      root.classList.add('ah-framed');
+      var vw = root.clientWidth || window.innerWidth, vh = root.clientHeight || window.innerHeight;
+      var fw = Math.min(vw, vh * FRAME_ASPECT), fh = fw / FRAME_ASPECT;
+      var fx = (vw - fw) / 2, fy = (vh - fh) / 2;
+      var st = root.style;
+      st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
+      st.setProperty('--ah-fx', fx.toFixed(2) + 'px'); st.setProperty('--ah-fy', fy.toFixed(2) + 'px');
+      st.setProperty('--ah-iw', (fw * FR_IN.w).toFixed(2) + 'px'); st.setProperty('--ah-ih', (fh * FR_IN.h).toFixed(2) + 'px');
+      st.setProperty('--ah-ix', (fx + fw * FR_IN.x).toFixed(2) + 'px'); st.setProperty('--ah-iy', (fy + fh * FR_IN.y).toFixed(2) + 'px');
+      var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
+      var su = q('ah-su'), pn = q('ah-pn');
+      if (su) su.textContent = 'سورة ' + surahName(first) + (starts.length > 1 ? ' وغيرها' : '');
+      if (pn) pn.textContent = ar(p);
+    }
+    window.addEventListener('resize', function () { try { frameFit(); } catch (e) { } });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { try { frameFit(); } catch (e) { } }, 250); });
+
     /* ---------------- the stage: page mode ---------------- */
     var curCell = 0, turning = false;
     function flowBox() { return q('mvi-flowwrap'); }
@@ -420,6 +463,8 @@
         '<div class="mvi-cell" id="mvi-c1"><img id="mvi-img2" alt=""></div>' +
         '<div class="mvi-mk" id="mvi-mk"></div>' +
         '</div>' +
+        '<div class="ah-fr" id="ah-fr" aria-hidden="true"><img src="frame-ahmed-672.png" alt="">' +
+        '<span class="ah-su" id="ah-su"></span><span class="ah-pn" id="ah-pn"></span></div>' +
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
       applyZoom();
