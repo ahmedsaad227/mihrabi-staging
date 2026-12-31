@@ -400,6 +400,8 @@
         'width:auto;padding:0 calc(var(--ah-fh)*0.014);justify-content:center;background:#F3E4C2;border-radius:999px;' +
         'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
         'font-size:calc(var(--ah-fh)*0.0265)}' +
+        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
+        '#mvi.ah-framed .ah-su{z-index:1}' +
         '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
@@ -603,6 +605,7 @@
     }
     function frameText(p, fw) {
       var inf = pageInfo(p), hz = hizbOfPage(p);
+      if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
       var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
       if (su) su.textContent = 'سورة ' + surahName(inf.s);
       if (pn) pn.textContent = ar(p);
@@ -614,7 +617,12 @@
         [su, pn, jz, hb].forEach(function (el) {
           if (!el) return;
           el.style.fontSize = '';
-          var w = el.scrollWidth, lim = (el === su || el === pn) ? (box || el.clientWidth) : (box * 0.24);
+          /* the label spans the whole frame, so its own width says nothing about the
+             text: measure the text run itself against the cartouche opening */
+          var w = 0;
+          try { var rg = document.createRange(); rg.selectNodeContents(el); w = Math.round(rg.getBoundingClientRect().width); } catch (eRG) { w = 0; }
+          if (!w) w = el.scrollWidth;
+          var lim = (el === su || el === pn) ? (box || el.clientWidth) : (box * 0.72);
           if (lim && w > lim) {
             var cur = parseFloat(getComputedStyle(el).fontSize) || 16;
             el.style.fontSize = Math.max(9, cur * lim / w * 0.97).toFixed(1) + 'px';
