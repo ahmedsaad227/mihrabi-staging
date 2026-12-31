@@ -113,7 +113,11 @@
       linesLoading = true;
       fetch('data/mushaf-lines.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (j && j['1'] && j['1'].lines) LINES = j;
-      }).catch(function () { }).then(function () { linesLoading = false; });
+      }).catch(function () { }).then(function () {
+        linesLoading = false;
+        /* the cartouches are drawn from this data: once it lands, draw them */
+        try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { }
+      });
     }
     function onInk(p, ix, iy) {
       var L = LINES && LINES[p]; if (!L || !L.lines) return true;   /* no data: never block a tap */
@@ -377,6 +381,14 @@
         '#mvi .ah-fr{display:none}' +
         '#mvi.ah-framed .ah-fr{display:block;position:absolute;left:var(--ah-fx);top:var(--ah-fy);width:var(--ah-fw);height:var(--ah-fh);z-index:6;pointer-events:none}' +
         '#mvi.ah-framed .ah-fr>img{display:block;width:100%;height:100%;max-width:none;max-height:none}' +
+        '#mvi .ah-plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;aspect-ratio:750/1195;pointer-events:none;z-index:50}' +
+        '#mvi .ah-plate .ah-ct{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
+        '#mvi .ah-plate .ah-ct>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
+        '#mvi .ah-plate .ah-ct>b{position:relative;z-index:1}' +
+        '#mvi .ah-plate .ah-ct b{font-family:\'Reem Kufi\',Cairo,sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;' +
+          'font-size:calc(var(--pw,100vw) * var(--bw,0.25) * var(--k,0.7))}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0405);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
         '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475)}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
@@ -476,6 +488,17 @@
        frame width, and both the text and the shape scale with the screen, so one ratio
        per name is enough for every width */
     var CARTOUCHE_REF = 474.8;
+    /* the printed line is narrow: the name has to sit inside the plaque's cream area,
+       which is about 0.72 of its width */
+    function cartoucheFit(label) {
+      try {
+        var cv = cartoucheFit._c || (cartoucheFit._c = document.createElement('canvas'));
+        var ctx = cv.getContext('2d');
+        ctx.font = '700 100px "Reem Kufi", Cairo, sans-serif';
+        var w = ctx.measureText(label || '').width;
+        return w > 0 ? (72 / w).toFixed(4) : 0.7;
+      } catch (e) { return 0.7; }
+    }
     function cartoucheScale(label) {
       try {
         var cv = cartoucheScale._c || (cartoucheScale._c = document.createElement('canvas'));
@@ -484,6 +507,67 @@
         var w = ctx.measureText(label || '').width;
         return w > 0 ? Math.min(1, CARTOUCHE_REF / w).toFixed(3) : 1;
       } catch (e) { return 1; }
+    }
+    /* the printed surah line inside the page: an ink line with no ayah words, narrow and
+       centred, sitting right above the basmala. The reader wants the frame's cartouche there
+       instead of the small printed name - over that line only, never over a verse. */
+    /* the ink geometry of every page, one file: the cartouches need it before the
+       per-page word chunks are around */
+    var GEO = null, GEOP = null;
+    function loadGeo() {
+      if (GEO || GEOP) return;
+      GEOP = [];
+      fetch('data/mushaf-lines.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        GEO = j || {};
+      }).catch(function () { GEO = {}; }).then(function () {
+        GEOP = null;
+        try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { }
+      });
+    }
+    var CARTO = null, CARTOLOAD = false;
+    function loadCarto() {
+      if (CARTO || CARTOLOAD) return; CARTOLOAD = true;
+      fetch('data/cartouche-boxes.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        CARTO = j || {};
+      }).catch(function () { CARTO = {}; }).then(function () {
+        try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { }
+      });
+    }
+    /* the printed surah line inside the page, as boxes over the plate (750x1195):
+       precomputed from the ink geometry so nothing depends on a chunk being loaded */
+    function headerBoxes(p) {
+      if (!CARTO) { loadCarto(); return []; }
+      var b = CARTO[p] || CARTO[String(p)]; if (!b) return [];
+      var out = [];
+      for (var i = 0; i < b.length; i++) out.push({ x0: b[i][0], y0: b[i][1], x1: b[i][2], y1: b[i][3] });
+      return out;
+    }
+    function refreshFlowCartouches() {
+      var flow = q('mvi-flow'); if (!flow) return;
+      var blks = flow.querySelectorAll('.mvi-blk');
+      for (var i = 0; i < blks.length; i++) {
+        var pl = blks[i].querySelector('.mvi-pl'); if (!pl || pl.querySelector('.ah-plate')) continue;
+        var html = cartoucheHTML(+blks[i].getAttribute('data-p'));
+        if (html) { var box = document.createElement('div'); box.innerHTML = html; pl.appendChild(box.firstChild); }
+      }
+    }
+    function cartoucheHTML(p) {
+      var boxes = headerBoxes(p); if (!boxes.length) return '';
+      var starts = surahsStartingOn(p), names = [];
+      for (var i = 0; i < starts.length; i++) names.push('سورة ' + surahName(starts[i]));
+      /* only a surah that really begins on this page gets a cartouche: a page that carries
+         on with the same surah has no header line of its own to cover */
+      if (!names.length) return '';
+      if (boxes.length > names.length) boxes = boxes.slice(0, names.length);
+      var h = '';
+      for (var j = 0; j < boxes.length; j++) {
+        var b = boxes[j], nm = names[j];
+        h += '<span class="ah-ct" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
+             'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - b.y0) / 11.95).toFixed(2) + '%;' +
+             '--bw:' + ((b.x1 - b.x0) / 750).toFixed(4) + ';--k:' + cartoucheFit(nm) + '">' +
+             '<img src="cartouche-cream.png" alt=""><b>' + esc(nm) + '</b></span>';
+      }
+      return '<div class="ah-plate">' + h + '</div>';
     }
     function frameFit() {
       var root = q('mvi'); if (!root) return;
@@ -497,6 +581,16 @@
       st.setProperty('--ah-iw', (fw * FR_IN.w).toFixed(2) + 'px'); st.setProperty('--ah-ih', (fh * FR_IN.h).toFixed(2) + 'px');
       st.setProperty('--ah-ix', (fx + fw * FR_IN.x).toFixed(2) + 'px'); st.setProperty('--ah-iy', (fy + fh * FR_IN.y).toFixed(2) + 'px');
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
+      try {
+        var fit = q('mvi-fit');
+        if (fit) {
+          var oldc = fit.querySelector('.ah-plate'); if (oldc) oldc.parentNode.removeChild(oldc);
+          var html = cartoucheHTML(p);
+          if (html) { var box = document.createElement('div'); box.innerHTML = html; var el = box.firstChild; fit.appendChild(el);
+            el.style.setProperty('--pw', (el.clientWidth || 320) + 'px'); }
+        }
+      } catch (eC) { }
+
       var su = q('ah-su'), pn = q('ah-pn');
       if (su) su.textContent = 'سورة ' + surahName(first);
       if (pn) pn.textContent = ar(p);
@@ -811,6 +905,7 @@
         var q = LINEP[c] || []; delete LINEP[c];
         for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { } }
         paintTx();
+        try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (eL) { }
       };
       document.head.appendChild(s);
     }
@@ -869,7 +964,7 @@
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
         var label = 'سورة ' + surahName(pageFacts(p).s);
-        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
+        out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div>' + cartoucheHTML(p) + '</div>' +
           '<img class="ah-fimg" src="frame-ahmed-672.png" alt="" aria-hidden="true">' +
           '<span class="ah-fsu" style="--fs:' + cartoucheScale(label) + '">' + esc(label) + '</span>' +
           '<span class="ah-fpn">' + ar(p) + '</span>' +
@@ -2272,6 +2367,7 @@
     MIH.mviDrawerOpen = function () { openDrawer(); };
     /* مصدر واحد للصفحة الحالية: النص والكارت والصورة كلهم بيقروا من هنا */
     MIH.mviSetPage = function (p) { setPage(p); };
+    MIH.__carto = function () { try { var L=GEO&&GEO[page()]; return { geo: GEO ? Object.keys(GEO).length : 0, page: page(), keys: L? Object.keys(L).slice(0,6): null, type: L? (Array.isArray(L)?'array':typeof L):'none', first: L&&L[0]? JSON.stringify(L[0]).slice(0,120):null, boxes: headerBoxes(page()) }; } catch (e) { return { err: String(e) }; } };
     /* نروح لصفحة معيّنة في عرض الصورة المطبوعة (بيستخدمه الرجوع من وضع النص) */
     MIH.mviGoPage = function (p) { try { goPage(p, true); } catch (e) { } };
     MIH.mviCurrentPage = function () { return page(); };
