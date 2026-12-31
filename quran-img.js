@@ -395,6 +395,13 @@
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0405);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
         '#mvi.ah-framed .ah-su{top:calc(var(--ah-fh)*0.0895);height:calc(var(--ah-fh)*0.0475)}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-fh)*0.8635);height:calc(var(--ah-fh)*0.0465);font-size:calc(var(--ah-fh)*0.0365)}' +
+        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-fh)*0.0905);height:calc(var(--ah-fh)*0.0455);display:flex;align-items:center;' +
+        'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
+        'width:auto;padding:0 calc(var(--ah-fh)*0.014);justify-content:center;background:#F3E4C2;border-radius:999px;' +
+        'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
+        'font-size:calc(var(--ah-fh)*0.0265)}' +
+        '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
+        '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
@@ -587,6 +594,34 @@
       }
       return '<div class="ah-plate">' + h + '</div>';
     }
+    /* the four header labels, all read from the page on screen: surah, page, juz, hizb */
+    function hizbOfPage(p) {
+      var t = window.MIH_RUB; if (!t || !p) return null;
+      var r = null;
+      for (var i = 0; i < t.length; i++) { if (t[i][1] <= p) r = t[i]; else break; }
+      return r ? { hizb: r[4], juz: r[5] } : null;
+    }
+    function frameText(p, fw) {
+      var inf = pageInfo(p), hz = hizbOfPage(p);
+      var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
+      if (su) su.textContent = 'سورة ' + surahName(inf.s);
+      if (pn) pn.textContent = ar(p);
+      if (jz) jz.textContent = T('الجزء ' + ar(hz ? hz.juz : inf.j), 'Juz ' + (hz ? hz.juz : inf.j));
+      if (hb) hb.textContent = T('الحزب ' + ar(hz ? hz.hizb : inf.j * 2), 'Hizb ' + (hz ? hz.hizb : inf.j * 2));
+      /* the name may never outgrow its cartouche: measured, not guessed */
+      try {
+        var box = fw ? fw * 0.414 : (q('ah-su') ? q('ah-su').clientWidth : 0);
+        [su, pn, jz, hb].forEach(function (el) {
+          if (!el) return;
+          el.style.fontSize = '';
+          var w = el.scrollWidth, lim = (el === su || el === pn) ? (box || el.clientWidth) : (box * 0.24);
+          if (lim && w > lim) {
+            var cur = parseFloat(getComputedStyle(el).fontSize) || 16;
+            el.style.fontSize = Math.max(9, cur * lim / w * 0.97).toFixed(1) + 'px';
+          }
+        });
+      } catch (eFT) { }
+    }
     function frameFit() {
       var root = q('mvi'); if (!root) return;
       root.classList.add('ah-framed');
@@ -609,9 +644,8 @@
         }
       } catch (eC) { }
 
+      frameText(p, fw);
       var su = q('ah-su'), pn = q('ah-pn');
-      if (su) su.textContent = 'سورة ' + surahName(first);
-      if (pn) pn.textContent = ar(p);
       fitCartouche(su, fw, 0.0372), fitCartouche(pn, fw, 0.0365);
     }
     window.addEventListener('resize', function () { try { frameFit(); } catch (e) { } });
@@ -631,7 +665,8 @@
         '<div class="mvi-mk" id="mvi-mk"></div>' +
         '</div>' +
         '<div class="ah-fr" id="ah-fr" aria-hidden="true"><img src="frame-ahmed-672.png" alt="">' +
-        '<span class="ah-su" id="ah-su"></span><span class="ah-pn" id="ah-pn"></span></div>' +
+        '<span class="ah-jz" id="ah-jz"></span><span class="ah-su" id="ah-su"></span>' +
+        '<span class="ah-hz" id="ah-hz"></span><span class="ah-pn" id="ah-pn"></span></div>' +
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
       applyZoom();
@@ -1043,6 +1078,8 @@
     }
     function paintChromeOnly() {
       var p = page(), inf = pageFacts(p);
+      /* every page change rewrites the frame's own header, not just the top bar */
+      try { var rt0 = q('mvi'); frameText(p, rt0 ? (parseFloat(getComputedStyle(rt0).getPropertyValue('--ah-fw')) || 0) : 0); } catch (eF0) { }
       var su = q('mvi-sura'), sub = q('mvi-sub');
       if (su) su.textContent = surahName(inf.s);
       if (sub) sub.textContent = T('صفحة ' + ar(p) + ' · ' + juzName(inf.j), 'Page ' + p + ' · ' + juzName(inf.j));
