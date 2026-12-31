@@ -679,9 +679,12 @@
       st.setProperty('--ah-vh', vh + 'px');
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
       st.setProperty('--ah-fx', fx.toFixed(2) + 'px'); st.setProperty('--ah-fy', fy.toFixed(2) + 'px');
-      /* والصفحة كلها جوّه المستطيل ده — أي مقاس، ولا حرف يتقص */
-      var pw = Math.min(vw, vh * PAGE_ASPECT), ph = pw / PAGE_ASPECT;
-      var px = (vw - pw) / 2, py = (vh - ph) / 2;
+      /* والصفحة كلها جوّه نافذة الفريم الداخلية (الكريمي بين الشريط العلوي والسفلي):
+         الشرايط مالهاش حق تغطي على أي سطر. المقاس بيتظبط على النافذة نفسها مش على الشاشة */
+      var winX = fx + fw * FR_IN.x, winY = fy + fh * FR_IN.y;
+      var winW = fw * FR_IN.w, winH = fh * FR_IN.h;
+      var pw = Math.min(winW, winH * PAGE_ASPECT), ph = pw / PAGE_ASPECT;
+      var px = winX + (winW - pw) / 2, py = winY + (winH - ph) / 2;
       st.setProperty('--ah-iw', pw.toFixed(2) + 'px'); st.setProperty('--ah-ih', ph.toFixed(2) + 'px');
       st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
@@ -2521,7 +2524,7 @@
       if (!(flowKeepTop > 0)) return;
       var put = function () { try { var sb = flowBox(); if (sb && Math.abs(sb.scrollTop - flowKeepTop) > 3) sb.scrollTop = flowKeepTop; } catch (e) { } };
       try { requestAnimationFrame(put); } catch (e1) { }
-      [80, 200, 450, 900].forEach(function (d) { try { setTimeout(put, d); } catch (e) { } });
+      [80, 200, 450, 900, 1500, 2400].forEach(function (d) { try { setTimeout(put, d); } catch (e) { } });
     }
     /* الوضع الحقيقي هو اللي على الشاشة، مش اللي في الحالة (الحالة بتتبدّل بالحفظ وتبقى قديمة) */
     function modeNow() { var r = q('mvi'); return r ? (r.getAttribute('data-mode') || 'page') : (st().mode || 'page'); }
