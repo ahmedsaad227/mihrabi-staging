@@ -563,13 +563,20 @@
       for (var j = 0; j < boxes.length; j++) {
         var b = boxes[j], nm = names[j];
         /* السورة الأولى في الصفحة اسمها فوق في كارتونة الفريم — جوّه الصفحة بنغطي
-           سطرها المطبوع بشكل فاضي بدل ما نكرر الاسم مرتين */
-        var body = (j === 0) ? '' : ('<b>' + esc(nm) + '</b>');
-        var kk = (j === 0) ? '0.7' : cartoucheFit(nm);
-        h += '<span class="ah-ct' + (j === 0 ? ' ah-ct-blank' : '') + '" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
+           سطرها المطبوع بمساحة من لون الورق نفسه، بدون إطار ولا ظل، عشان ميبقاش
+           فيه اسم بالخط العادي ولا كارتونة فاضية معلّقة */
+        if (j === 0) {
+          var px0 = Math.max(0, b.x0 - 5), px1 = Math.min(750, b.x1 + 5);
+          var py0 = Math.max(0, b.y0 - 2), py1 = Math.min(1195, b.y1 + 2);
+          h += '<span class="ah-cv" style="left:' + (px0 / 7.5).toFixed(2) + '%;top:' + (py0 / 11.95).toFixed(2) + '%;' +
+               'width:' + ((px1 - px0) / 7.5).toFixed(2) + '%;height:' + ((py1 - py0) / 11.95).toFixed(2) + '%;' +
+               'position:absolute;background:#fff;border:0;box-shadow:none;pointer-events:none"></span>';
+          continue;
+        }
+        h += '<span class="ah-ct" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
              'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - b.y0) / 11.95).toFixed(2) + '%;' +
-             '--bw:' + ((b.x1 - b.x0) / 750).toFixed(4) + ';--k:' + kk + '">' +
-             '<img src="cartouche-cream.png" alt="">' + body + '</span>';
+             '--bw:' + ((b.x1 - b.x0) / 750).toFixed(4) + ';--k:' + cartoucheFit(nm) + '">' +
+             '<img src="cartouche-cream.png" alt=""><b>' + esc(nm) + '</b></span>';
       }
       return '<div class="ah-plate">' + h + '</div>';
     }
