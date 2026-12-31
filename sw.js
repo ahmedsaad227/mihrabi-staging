@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD = 'b7c41f9d';
+const BUILD = 'c3e5a7b1';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v3';
 const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
@@ -15,29 +15,29 @@ const SHELL_FILES = [
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=b7c41f9d',
-  './improve22.js?v=b7c41f9d',
-  './improve23.js?v=b7c41f9d',
-  './improve25.js?v=b7c41f9d',
-  './improve26.js?v=b7c41f9d',
-  './improve27.js?v=b7c41f9d',
-  './improve28.js?v=b7c41f9d',
-  './textpage.js?v=b7c41f9d',
-  './improve28.js?v=b7c41f9d',
-  './improve29.js?v=b7c41f9d',
-  './improve31.js?v=b7c41f9d',
-  './improve32.js?v=b7c41f9d',
-  './improve33.js?v=b7c41f9d',
-  './improve34.js?v=b7c41f9d',
-  './data/stories-days.js?v=b7c41f9d',
-  './data/stories-cats.js?v=b7c41f9d',
-  './stories-hub.js?v=b7c41f9d',
-  './quran-v2/quran-v2.js?v=b7c41f9d',
-  './quran-img.js?v=b7c41f9d',
+  './app.js?v=c3e5a7b1',
+  './improve22.js?v=c3e5a7b1',
+  './improve23.js?v=c3e5a7b1',
+  './improve25.js?v=c3e5a7b1',
+  './improve26.js?v=c3e5a7b1',
+  './improve27.js?v=c3e5a7b1',
+  './improve28.js?v=c3e5a7b1',
+  './textpage.js?v=c3e5a7b1',
+  './improve28.js?v=c3e5a7b1',
+  './improve29.js?v=c3e5a7b1',
+  './improve31.js?v=c3e5a7b1',
+  './improve32.js?v=c3e5a7b1',
+  './improve33.js?v=c3e5a7b1',
+  './improve34.js?v=c3e5a7b1',
+  './data/stories-days.js?v=c3e5a7b1',
+  './data/stories-cats.js?v=c3e5a7b1',
+  './stories-hub.js?v=c3e5a7b1',
+  './quran-v2/quran-v2.js?v=c3e5a7b1',
+  './quran-img.js?v=c3e5a7b1',
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=b7c41f9d',
-  './quran-v2/quran-v2.css?v=b7c41f9d',
+  './tajweed-check.js?v=c3e5a7b1',
+  './quran-v2/quran-v2.css?v=c3e5a7b1',
 ];
 
 self.addEventListener('install', event => {

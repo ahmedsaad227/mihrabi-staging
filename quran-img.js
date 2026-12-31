@@ -402,7 +402,7 @@
         '#mvi[data-mode="flow"] .mvi-blk .mvi-pl>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fimg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fsu,#mvi[data-mode="flow"] .mvi-blk .ah-fpn{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font-family:\'Reem Kufi\',Cairo,sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;pointer-events:none;z-index:4;direction:rtl}' +
-        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:8.95%;height:4.75%;font-size:calc(8.72vw * var(--fs,1))}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:8.95%;height:4.75%;font-size:calc(8.05vw * var(--fs,1))}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fpn{top:86.35%;height:4.65%;font-size:7.86vw}' +
         '#mvi[data-mode="flow"] .mvi-blk .mvi-med,#mvi[data-mode="flow"] .mvi-blk .mvi-med span{display:none!important}' +
         '</style>' +
@@ -598,7 +598,7 @@
       var su = q('ah-su'), pn = q('ah-pn');
       if (su) su.textContent = 'سورة ' + surahName(first);
       if (pn) pn.textContent = ar(p);
-      fitCartouche(su, fw, 0.0405), fitCartouche(pn, fw, 0.0365);
+      fitCartouche(su, fw, 0.0372), fitCartouche(pn, fw, 0.0365);
     }
     window.addEventListener('resize', function () { try { frameFit(); } catch (e) { } });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { frameFit(); } catch (e) { } }, 250); });
