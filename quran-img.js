@@ -399,7 +399,7 @@
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
         '#mvi[data-mode="flow"] .mvi-blk{position:relative;aspect-ratio:672/1447!important;height:auto!important;overflow:hidden}' +
         '#mvi[data-mode="flow"] .mvi-blk .mvi-pl{position:absolute!important;left:1.0417%!important;top:14.2364%!important;width:97.7679%!important;height:71.3891%!important;line-height:0;overflow:hidden}' +
-        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fimg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fsu,#mvi[data-mode="flow"] .mvi-blk .ah-fpn{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font-family:\'Reem Kufi\',Cairo,sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;pointer-events:none;z-index:4;direction:rtl}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:8.95%;height:4.75%;font-size:calc(8.72vw * var(--fs,1))}' +
@@ -562,10 +562,14 @@
       var h = '';
       for (var j = 0; j < boxes.length; j++) {
         var b = boxes[j], nm = names[j];
-        h += '<span class="ah-ct" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
+        /* السورة الأولى في الصفحة اسمها فوق في كارتونة الفريم — جوّه الصفحة بنغطي
+           سطرها المطبوع بشكل فاضي بدل ما نكرر الاسم مرتين */
+        var body = (j === 0) ? '' : ('<b>' + esc(nm) + '</b>');
+        var kk = (j === 0) ? '0.7' : cartoucheFit(nm);
+        h += '<span class="ah-ct' + (j === 0 ? ' ah-ct-blank' : '') + '" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (b.y0 / 11.95).toFixed(2) + '%;' +
              'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - b.y0) / 11.95).toFixed(2) + '%;' +
-             '--bw:' + ((b.x1 - b.x0) / 750).toFixed(4) + ';--k:' + cartoucheFit(nm) + '">' +
-             '<img src="cartouche-cream.png" alt=""><b>' + esc(nm) + '</b></span>';
+             '--bw:' + ((b.x1 - b.x0) / 750).toFixed(4) + ';--k:' + kk + '">' +
+             '<img src="cartouche-cream.png" alt="">' + body + '</span>';
       }
       return '<div class="ah-plate">' + h + '</div>';
     }
@@ -2355,10 +2359,34 @@
       if (p<1 || p>TOTAL) return;
       if (st().mode==='page') turn(d); else advanceFlow(p);
     }
-    function autoPause() { st().autoRun=0; autoStopTimer(); keepAwake(false); stopFlowAuto(); save(); autoUI(); autoProg(); }
+    function autoPause() {
+      var v = st(); v.autoRun = 0; autoStopTimer(); keepAwake(false); stopFlowAuto();
+      /* الرجوع للوضع اللي كان فيه قبل التشغيل */
+      if (v.autoBack) { v.mode = v.autoBack; v.autoBack = 0; save();
+        try { setMode(); paint(); autoUI(); } catch (e) { }
+      } else { save(); autoUI(); }
+      autoProg();
+    }
     function autoPlay() {
-      var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0; save(); closeCard();
+      var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0;
+      /* التصفح التلقائي بيقلب على الوضع الرأسي ويكمّل سكرول من نفس المكان */
+      if (v.mode !== 'flow') { v.autoBack = v.mode || 'page'; v.mode = 'flow'; }
+      save(); closeCard();
       try { if (MIH._abOn && MIH.abStop) MIH.abStop(); } catch (e) { }
+      if (v.mode === 'flow') {
+        try {
+          setMode(); paint();
+          ensureFlow();
+          var p0 = page();
+          requestAnimationFrame(function () {
+            try {
+              var stage = flowBox(), fl = q('mvi-flow');
+              var t = fl && fl.querySelector('.mvi-blk[data-p="' + p0 + '"]');
+              if (stage && t) stage.scrollTop = Math.min(t.offsetTop, stage.scrollHeight - stage.clientHeight);
+            } catch (e2) { }
+          });
+        } catch (e) { }
+      }
       keepAwake(true); autoArm(); autoUI();
     }
     function autoToggleRun() { if (st().autoRun) autoPause(); else autoPlay(); }
