@@ -2509,7 +2509,16 @@
            animate: the pulse runs on the live node for this ayah, one frame later */
         var pulseSaved = function () {
           var live = null;
-          try { live = document.querySelector('.mvi-numhit[data-ayah="' + s2 + ':' + a2 + '"]'); } catch (eQ) { }
+          try {
+            /* two layers can hold a target for the same ayah: the fixed page layer and the
+               flow block. The pulse belongs on the one the reader is actually looking at. */
+            var cands = document.querySelectorAll('.mvi-numhit[data-ayah="' + s2 + ':' + a2 + '"]');
+            for (var ci = 0; ci < cands.length; ci++) {
+              var cr = cands[ci].getBoundingClientRect();
+              if (cr.width > 2 && cr.bottom > 0 && cr.top < window.innerHeight) { live = cands[ci]; break; }
+            }
+            if (!live && cands.length) live = cands[0];
+          } catch (eQ) { }
           if (!live) return;
           live.setAttribute('data-marked', '1');
           var glow = live.querySelector('.mvi-glow');
