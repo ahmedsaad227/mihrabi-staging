@@ -570,9 +570,10 @@
           var col = b[4] || '#ffffff';
           /* سطر الاسم لو في أول الصفحة، اللي فوقه ورق فاضي — الغطا يطلع لحد أول الصفحة
              عشان أي طرف حرف طالع فوق المربع يتغطى */
-          var cy0 = (b.y0 < 60) ? 0 : b.y0;
-          h += '<span class="ah-cv" style="left:' + (b.x0 / 7.5).toFixed(2) + '%;top:' + (cy0 / 11.95).toFixed(2) + '%;' +
-               'width:' + ((b.x1 - b.x0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - cy0) / 11.95).toFixed(2) + '%;' +
+          var topLine = b.y0 < 60;
+          var cx0 = topLine ? 0 : b.x0, cx1 = topLine ? 750 : b.x1, cy0 = topLine ? 0 : b.y0;
+          h += '<span class="ah-cv" style="left:' + (cx0 / 7.5).toFixed(2) + '%;top:' + (cy0 / 11.95).toFixed(2) + '%;' +
+               'width:' + ((cx1 - cx0) / 7.5).toFixed(2) + '%;height:' + ((b.y1 - cy0) / 11.95).toFixed(2) + '%;' +
                'position:absolute;background:' + col + ';border:0;box-shadow:none;pointer-events:none"></span>';
           continue;
         }
