@@ -490,7 +490,7 @@
       st.setProperty('--ah-ix', (fx + fw * FR_IN.x).toFixed(2) + 'px'); st.setProperty('--ah-iy', (fy + fh * FR_IN.y).toFixed(2) + 'px');
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
       var su = q('ah-su'), pn = q('ah-pn');
-      if (su) su.textContent = 'سورة ' + surahName(first) + (starts.length > 1 ? ' وغيرها' : '');
+      if (su) su.textContent = 'سورة ' + surahName(first);
       if (pn) pn.textContent = ar(p);
       fitCartouche(su, fw, 0.0405), fitCartouche(pn, fw, 0.0365);
     }
@@ -860,8 +860,7 @@
     function flowHTML() {
       var out = '';
       for (var p = 1; p <= TOTAL; p++) {
-        var inf0 = pageFacts(p), nm0 = surahName(inf0.s), multi = surahsStartingOn(p).length > 1;
-        var label = 'سورة ' + nm0 + (multi ? ' وغيرها' : '');
+        var label = 'سورة ' + surahName(pageFacts(p).s);
         out += '<div class="mvi-blk" data-p="' + p + '"><div class="mvi-pl"><img data-p="' + p + '" alt="' + esc(T('صفحة ' + p, 'Page ' + p)) + '"><div class="mvi-mk"></div></div>' +
           '<img class="ah-fimg" src="frame-ahmed-672.png" alt="" aria-hidden="true">' +
           '<span class="ah-fsu" style="--fs:' + cartoucheScale(label) + '">' + esc(label) + '</span>' +
