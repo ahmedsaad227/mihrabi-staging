@@ -92,20 +92,15 @@
     }
   }
 
-  /* 5. the build the reader is running */
-  function buildLine() {
-    var more = doc.querySelector('#app .more-wrap, #app [class*=more]');
-    if (!more) return;
-    if (doc.getElementById('mih35-build')) return;
-    var b = '';
-    try { b = (window.MIH_BUILD || (doc.querySelector('meta[name=mih-build]') || {}).content || ''); } catch (e) { }
-    if (!b) return;
-    var d = doc.createElement('div');
-    d.id = 'mih35-build';
-    d.textContent = (AR() ? 'النسخة ' : 'Build ') + b;
-    more.appendChild(d);
-  }
 
+  /* 5. a short haptic tick when the bottom bar is tapped: the bar answers the finger */
+  try {
+    doc.addEventListener('pointerdown', function (e) {
+      var n = e.target && e.target.closest ? e.target.closest('.nav .nav-btn') : null;
+      if (!n) return;
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { }
+    }, true);
+  } catch (e) { }
 
   /* 7. come back to where you were: every screen remembers its own scroll */
   var POS = {};
@@ -172,7 +167,6 @@
   function tick() {
     navH();
     try { azkar(); } catch (e) { }
-    try { buildLine(); } catch (e) { }
     onScroll();
   }
 
