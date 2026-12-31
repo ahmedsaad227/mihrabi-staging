@@ -456,6 +456,10 @@
       if (q('mvi')) setTimeout(autoProg, 0);
       var root = q('mvi'); if (!root) return;
       var p = page(), inf = pageFacts(p), v = st();
+      /* الوضع اللي على الشاشة هو الأصل: الحفظ ممكن يرجّع نسخة قديمة مكتوب فيها page،
+         وساعتها أي إعادة رسم (علامة، مفضلة، أي حاجة) كانت بترجّع القارئ لأول الصفحة */
+      var liveMode = root.getAttribute('data-mode');
+      if (liveMode && liveMode !== v.mode) v.mode = liveMode;
       root.setAttribute('data-mode', v.mode);
       try { frameFit(); } catch (eF) { }
       root.setAttribute('data-tint', v.tint);
@@ -479,7 +483,7 @@
       if (rn) rn.textContent = recName();
       var ap = q('mvi-aplay');
       if (ap) { var pl = MIH.ayahPlaying && MIH.ayahPlaying(); ap.textContent = (pl && !pl.paused) ? '\u23F8' : '\u25B6'; }
-      if (v.mode === 'flow') flowSync();
+      if (v.mode === 'flow') { flowSync(); holdFlowTop(); }
       paintMarks();
       if (root.__dw) drawDrawer();
     }
