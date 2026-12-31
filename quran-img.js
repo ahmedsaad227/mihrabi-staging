@@ -314,6 +314,10 @@
         '<div class="mvi-auto2" id="mvi-auto2">' +
         '<button class="a2-b" id="mvi-a2play" data-mvi="a2play" aria-label="' + esc(T('تشغيل التصفح التلقائي', 'Start auto-browse')) + '">\u25B6</button>' +
         '<button class="a2-b" id="mvi-a2set" data-mvi="a2set" aria-label="' + esc(T('مدة قراءة الجزء', 'Juz reading time')) + '">\u2699</button>' +
+        '<span class="a2-mini" id="mvi-a2mini" hidden>' +
+        '<button type="button" data-a2step="-1" aria-label="' + esc(T('أقل', 'Less')) + '">\u2212</button>' +
+        '<b id="mvi-a2minv">' + ar(30) + '</b>' +
+        '<button type="button" data-a2step="1" aria-label="' + esc(T('أكثر', 'More')) + '">+</button></span>' +
         '<button class="a2-b a2-stop" id="mvi-a2stop" data-mvi="a2stop" aria-label="' + esc(T('إيقاف التصفح التلقائي', 'Stop auto-browse')) + '">\u23F8</button>' +
         '</div>' +
         '<div class="mvi-bars" id="mvi-bars">' +
@@ -347,6 +351,10 @@
         '#mvi .mvi-auto2 .a2-b.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi .mvi-auto2 .a2-b:active{transform:scale(.96)}' +
         '#mvi .a2-b.a2-stop{display:none}' +
+        '#mvi .a2-mini{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 2px;border-radius:12px;border:1px solid #d9b45b66;background:rgba(18,34,52,.92);color:#F4E9CC;vertical-align:middle}' +
+        '#mvi .a2-mini[hidden]{display:none}' +
+        '#mvi .a2-mini button{width:26px;height:26px;border:0;border-radius:8px;background:#ffffff14;color:#F4E9CC;font:700 15px/1 Cairo,sans-serif;padding:0}' +
+        '#mvi .a2-mini b{min-width:22px;text-align:center;font:700 13px/1 Cairo,sans-serif;color:#FFF3DF}' +
         '#mvi .mvi-auto2.running #mvi-a2set,#mvi .mvi-auto2.running #mvi-a2play{display:none}' +
         '#mvi .mvi-auto2.running .a2-b.a2-stop{display:flex;background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi-a2sheet .a2s-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px}' +
@@ -1934,7 +1942,7 @@
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
         case 'a2play': autoToggleRun(); break;
-        case 'a2set': autoSheet(); break;
+        case 'a2set': a2MiniToggle(); break;
         case 'a2stop': autoPause(); break;
         case 'a-play': autoToggleRun(); break;
         case 'a-close': autoSet(false); break;
@@ -2106,6 +2114,7 @@
       /* nothing may sit over the page while it turns by itself */
       if (v.autoRun) { try { closeCard(); } catch (e2) { } }
       try { var bar = document.querySelector('#mvi .mvi-auto2'); if (bar) bar.classList.toggle('running', !!run); } catch (eB) { }
+      try { var mv = q('mvi-a2minv'); if (mv) mv.textContent = ar(autoMinPer()); if (run) a2MiniToggle(false); } catch (eC) { }
       var pb = q('mvi-a2play'), sb = q('mvi-a2set');
       if (pb) {
         pb.textContent = run ? '\u23F8' : '\u25B6';
@@ -2114,6 +2123,23 @@
       }
       if (sb) sb.setAttribute('aria-label', T('مدة قراءة الجزء: ' + ar(autoMinPer()) + ' دقيقة', 'Juz reading time: ' + autoMinPer() + ' min'));
     }
+    /* the juz time sits next to the gear as a small stepper: the page never gets covered */
+    function a2MiniToggle(force) {
+      var m = q('mvi-a2mini'); if (!m) return;
+      var show = (typeof force === 'boolean') ? force : !!m.hidden;
+      m.hidden = !show;
+      var v = q('mvi-a2minv'); if (v) v.textContent = ar(autoMinPer());
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#mvi-a2mini button[data-a2step]') : null;
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      var v = st(), step = +b.getAttribute('data-a2step');
+      v.autoMin = Math.min(60, Math.max(10, autoMinPer() + step)); save();
+      var lab = q('mvi-a2minv'); if (lab) lab.textContent = ar(v.autoMin);
+      autoUI();
+      if (v.autoRun) autoArm();
+    }, true);
     /* the juz duration: one sheet, 10..60 minutes, the choice is what the reader keeps */
     function autoSheet() {
       var old = q('mvi-a2sheet');
