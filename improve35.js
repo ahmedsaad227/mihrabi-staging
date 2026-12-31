@@ -39,7 +39,7 @@
     'html:root:root .topbar .icon-btn.acc-chip{width:auto !important;min-width:0 !important;max-width:none !important;flex:0 0 auto !important;padding:0 9px !important;gap:6px !important;overflow:hidden;white-space:nowrap}',
     'html:root:root .topbar .icon-btn.acc-chip>svg{width:20px !important;height:20px !important;min-width:20px !important;min-height:20px !important;flex:0 0 auto !important}',
     'html:root:root .topbar .icon-btn.acc-chip>.acc-nm{min-width:0 !important;min-height:0 !important;white-space:nowrap}',
-    '@media (max-width:400px){html body .topbar{gap:6px !important;padding-left:10px !important;padding-right:10px !important}html:root:root .topbar .brand{width:auto !important;min-width:0 !important;max-width:none !important;flex:1 1 40px !important;overflow:hidden}}'
+    '@media (max-width:400px){html body .topbar{gap:4px !important;padding-left:12px !important;padding-right:12px !important}}'
   ].join('\n');
   doc.head.appendChild(css);
 
