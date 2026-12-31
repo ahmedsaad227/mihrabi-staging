@@ -232,20 +232,36 @@
     }
     function setPlate(el, p, url) {
       if (!el || el.getAttribute('data-p') !== String(p)) return;
-      var key = el.__plateKey = (el.__plateKey || 0) + 1, tries = 0;
-      var note = el.parentElement && el.parentElement.querySelector('.mvi-plate-fail');
-      if (note) note.remove();
+      var key = el.__plateKey = (el.__plateKey || 0) + 1, tries = 0, timer = null;
       function valid() { return el.__plateKey === key && el.getAttribute('data-p') === String(p); }
-      var timer;
+      function note() { return document.querySelector('.mvi-plate-note'); }
+      function clearNote() { var n = note(); if (n) n.parentNode.removeChild(n); }
+      /* صفحة مش واصلة ما تسيبش الشاشة بيضا في صمت: علامة واضحة وسط الشاشة،
+         وإعادة محاولة تلقائية بفواصل بتطول لحد ما توصل، وتختفي لوحدها أول ما توصل */
+      function showNote() {
+        if (!valid() || note()) return;
+        var n = document.createElement('button');
+        n.type = 'button';
+        n.className = 'mvi-plate-note';
+        n.innerHTML = '<b>' + esc(T('الصفحة لم تصل بعد', 'The page has not arrived')) + '</b>' +
+          '<span>' + esc(T('بنحاول تاني… دوس لإعادة المحاولة دلوقتي', 'Retrying… tap to retry now')) + '</span>';
+        n.onclick = function () { tries = 0; clearTimeout(timer); failed(); };
+        document.body.appendChild(n);
+      }
       function failed() {
         clearTimeout(timer);
-        if (!valid() || !el.isConnected || el.naturalWidth) return;
-        if (tries++ === 0) { el.src = src(p) + '?retry=' + Date.now(); timer = setTimeout(failed, 10000); }
-        else showPlateFailure(el, p);
+        if (!valid() || !el.isConnected || el.naturalWidth) { clearNote(); return; }
+        tries++;
+        if (tries >= 2) showNote();
+        var delay = Math.min(15000, Math.round(700 * Math.pow(1.7, Math.min(7, tries - 1))));
+        timer = setTimeout(function () {
+          if (!valid() || !el.isConnected || el.naturalWidth) { clearNote(); return; }
+          el.src = src(p) + '?retry=' + Date.now() + '-' + tries;
+        }, delay);
       }
       el.onerror = failed;
-      el.onload = function () { clearTimeout(timer); if (!valid()) return; var n = el.parentElement.querySelector('.mvi-plate-fail'); if (n) n.remove(); paintMarks(); };
-      timer = setTimeout(failed, 10000);
+      el.onload = function () { clearTimeout(timer); tries = 0; if (!valid()) return; clearNote(); paintMarks(); };
+      timer = setTimeout(function () { if (!el.naturalWidth) failed(); }, 12000);
       el.src = url;
     }
     function putImg(el, p) {
@@ -403,7 +419,10 @@
         'font-size:calc(var(--ah-fh)*0.0265)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
         '#mvi.ah-framed .ah-su{z-index:1}' +
-        '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
+        '#mvi .mvi-plate-note,#mvi-plate-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 20px;border-radius:16px;border:1px solid #B8933F;background:#FBF3E2;color:#1E1206;font:inherit;text-align:center;box-shadow:0 10px 26px rgba(12,22,32,.28);cursor:pointer}' +
+        '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
+        '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
+'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
