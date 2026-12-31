@@ -49,7 +49,7 @@ function ready(){
   window.MIH_BOOT_READY=true;
   try{var c=document.getElementById('mih-guard-card');if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}
   try{sessionStorage.removeItem(KEY);}catch(e){}
-  try{var sp=document.getElementById('splash');if(sp&&sp.parentNode){var _t0=+(sp.getAttribute('data-t0')||0);var _wait=Math.max(0,700-(Date.now()-_t0));setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},_wait);}}catch(e){}
+  try{var sp=document.getElementById('splash');if(sp&&sp.parentNode){var _t0=+(sp.getAttribute('data-t0')||0);var _wait=Math.max(0,1800-(Date.now()-_t0));setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}},_wait);}}catch(e){}
 }
 window.MIH_GUARD_READY=ready;
 function say(t){try{var m=document.getElementById('boot-msg');if(m&&m.textContent!==t)m.textContent=t;}catch(e){}}
