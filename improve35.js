@@ -4,7 +4,9 @@
    3. a thin progress bar on every azkar card
    4. a «تم اليوم» tick on an azkar card that is finished
    5. the build the reader is actually running, at the foot of «المزيد»
-   6. double-tap zoom off on the app shell (a stray second tap no longer zooms) */
+   6. double-tap zoom off on the app shell (a stray second tap no longer zooms)
+   11. one back-to-top button only (the older one is retired)
+   12. the account chip in the header fits its icon and word instead of spilling off the edge */
 (function () {
   'use strict';
   if (window.__mih35) return; window.__mih35 = 1;
@@ -29,7 +31,15 @@
     /* 5. build line */
     '#mih35-build{margin:18px 6px 6px;text-align:center;font-size:11.5px;color:#cdbf9d;opacity:.85}',
     /* 6. no double-tap zoom, no accidental pinch on the shell */
-    'html{touch-action:manipulation}'
+    'html{touch-action:manipulation}',
+    /* 11. one back-to-top only: the old one from improve22 is retired */
+    '#mih-top{display:none !important}',
+    /* 12. the account chip holds an icon and a word, so it sizes to them instead of
+       squeezing both into a 35px icon box (the word was spilling off the screen edge) */
+    'html:root:root .topbar .icon-btn.acc-chip{width:auto !important;min-width:0 !important;max-width:none !important;flex:0 0 auto !important;padding:0 9px !important;gap:6px !important;overflow:hidden;white-space:nowrap}',
+    'html:root:root .topbar .icon-btn.acc-chip>svg{width:20px !important;height:20px !important;min-width:20px !important;min-height:20px !important;flex:0 0 auto !important}',
+    'html:root:root .topbar .icon-btn.acc-chip>.acc-nm{min-width:0 !important;min-height:0 !important;white-space:nowrap}',
+    '@media (max-width:400px){html body .topbar{gap:6px !important;padding-left:10px !important;padding-right:10px !important}html:root:root .topbar .brand{width:auto !important;min-width:0 !important;max-width:none !important;flex:1 1 40px !important;overflow:hidden}}'
   ].join('\n');
   doc.head.appendChild(css);
 
@@ -58,6 +68,8 @@
     return null;
   }
   function onScroll() {
+    var h = location.hash || '';
+    if (h.indexOf('mushaf') >= 0 || h.indexOf('#/quran') === 0) { top.classList.remove('on'); return; }
     var box = scrollBox();
     var y = box ? box.scrollTop : (window.scrollY || 0);
     if (y > 600) top.classList.add('on'); else top.classList.remove('on');
