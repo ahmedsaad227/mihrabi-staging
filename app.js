@@ -1,4 +1,4 @@
-window.MIH_BUILD='b450c09d';
+window.MIH_BUILD='eac2f661';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -7998,8 +7998,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   function ayah(s, a) {
     var q = (MIH.quran && MIH.quran.a) ? MIH.quran.a : [];
-    for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return q[i][0]; }
-    return '';
+    var su = (MIH.quran && MIH.quran.s) ? MIH.quran.s : [];
+    if (!q.length) return '';
+    /* data/quran.js holds one entry per ayah in mushaf order; older shapes held
+       [text, surah, ayah] triples. Read whichever one is loaded. */
+    var e0 = q[0];
+    if (e0 && typeof e0 === 'object' && e0[1] != null && e0[2] != null) {
+      for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return q[i][0] || ''; }
+      return '';
+    }
+    var idx = a - 1;
+    for (var k = 0; k < s - 1; k++) { idx += (su[k] && su[k][4]) || 0; }
+    var v = q[idx];
+    if (v == null) return '';
+    return typeof v === 'string' ? v : (Array.isArray(v) ? (v[0] || '') : (v.text || ''));
   }
   function surahName(s) {
     var list = (MIH.quran && MIH.quran.s) ? MIH.quran.s : [];
@@ -8395,8 +8407,20 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   }
   function ayah(s, a) {
     var q = (MIH.quran && MIH.quran.a) ? MIH.quran.a : [];
-    for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return q[i][0]; }
-    return '';
+    var su = (MIH.quran && MIH.quran.s) ? MIH.quran.s : [];
+    if (!q.length) return '';
+    /* data/quran.js holds one entry per ayah in mushaf order; older shapes held
+       [text, surah, ayah] triples. Read whichever one is loaded. */
+    var e0 = q[0];
+    if (e0 && typeof e0 === 'object' && e0[1] != null && e0[2] != null) {
+      for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return q[i][0] || ''; }
+      return '';
+    }
+    var idx = a - 1;
+    for (var k = 0; k < s - 1; k++) { idx += (su[k] && su[k][4]) || 0; }
+    var v = q[idx];
+    if (v == null) return '';
+    return typeof v === 'string' ? v : (Array.isArray(v) ? (v[0] || '') : (v.text || ''));
   }
   function surahName(s) { var l = (MIH.quran && MIH.quran.s) ? MIH.quran.s : []; return l[s - 1] ? l[s - 1][0] : ''; }
   function num(n) { return '<span class="num" dir="ltr" style="unicode-bidi:isolate">' + esc(String(n)) + '</span>'; }
