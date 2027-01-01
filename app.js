@@ -1,4 +1,4 @@
-window.MIH_BUILD='c68ab2f7';
+window.MIH_BUILD='391efe2a';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -16002,7 +16002,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   function css() {
     if (document.getElementById('m2-css')) return;
     var s = document.createElement('style'); s.id = 'm2-css';
-    s.textContent = '.m2{--bg:#FAF7EF;--card:#fff;--line:#E6DFCB;--ink:#17372B;--mut:#5B655F;--gold:#B8902F;--goldbg:#F6EBCB;--gr:#17503A;direction:rtl;background:var(--bg);color:var(--ink);padding:12px 12px 130px;border-radius:0;font-family:Cairo,sans-serif}' +
+    s.textContent = '.m2{--bg:#FAF7EF;--card:#fff;--line:#E6DFCB;--ink:#17372B;--mut:#5B655F;--gold:#B8902F;--goldbg:#F6EBCB;--gr:#17503A;direction:rtl;background:var(--bg);color:var(--ink);padding:12px 12px 150px;border-radius:0;font-family:Cairo,sans-serif}' +
       '[data-theme="dark"] .m2{--bg:#244B69;--card:#2D5877;--line:#3E6B8E;--ink:#F5F0E6;--mut:#B8C7D4;--gold:#D7B47A;--goldbg:#2D5877;--gr:#F5F0E6}' +
       '.m2 h1{font-size:24px;margin:6px 0 10px;text-align:center;color:var(--ink)}.m2 .m2-intro{background:var(--goldbg);border:1px solid var(--gold);border-radius:18px;padding:14px;margin:8px 0;line-height:1.8}' +
       '.m2 .m2-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}.m2 .m2-st{text-align:center;font-size:11px;line-height:1.3;white-space:nowrap;color:var(--ink);opacity:.66}.m2 .m2-st i{display:block;height:7px;border-radius:4px;background:var(--line);margin-bottom:6px}.m2 .m2-st.on{opacity:1;font-weight:700}.m2 .m2-st.on i{background:var(--gold)}.m2 .m2-st.done{opacity:.9}.m2 .m2-st.done i{background:var(--gr)}[data-theme="dark"] .m2 .m2-st.done i{background:#8FBFA4}' +
@@ -16010,7 +16010,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
       '.m2 label{display:block;font-weight:700;margin:10px 0 6px}.m2 input[type=number],.m2 select{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}' +
       '.m2 .m2-seg{display:flex;gap:8px}.m2 .m2-seg button{flex:0 0 auto;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700}.m2 .m2-seg button.on{background:var(--gr);color:#fff;border-color:var(--gr)}[data-theme="dark"] .m2 .m2-seg button.on{background:#F5F0E6;color:#244B69}' +
       '.m2 .m2-ack{background:var(--goldbg);border:1px solid var(--gold);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:flex-start;font-weight:700}.m2 .m2-ack input{width:24px;height:24px;flex:0 0 24px;margin-top:2px}' +
-      '.m2 .m2-nav{display:flex;gap:8px;margin-top:14px;position:static;background:var(--bg);padding:8px 0}.m2 .m2-btn{flex:1;padding:14px;border-radius:999px;border:0;background:var(--gr);color:#fff;font:inherit;font-weight:700;font-size:17px}[data-theme="dark"] .m2 .m2-btn{background:#F5F0E6;color:#244B69}.m2 .m2-btn.sec{flex:0 0 32%;background:transparent;color:var(--ink);border:1px solid var(--line)}.m2 .m2-btn[disabled]{opacity:.45}' +
+      '.m2 .m2-footbar{position:sticky;bottom:var(--nav-h,68px);z-index:15;background:var(--bg);margin-inline:-12px;padding:6px 12px 8px;border-top:1px solid var(--line)}.m2 .m2-nav{display:flex;gap:8px;margin-top:8px;position:static;background:var(--bg);padding:8px 0}.m2 .m2-btn{flex:1;padding:14px;border-radius:999px;border:0;background:var(--gr);color:#fff;font:inherit;font-weight:700;font-size:17px}[data-theme="dark"] .m2 .m2-btn{background:#F5F0E6;color:#244B69}.m2 .m2-btn.sec{flex:0 0 32%;background:transparent;color:var(--ink);border:1px solid var(--line)}.m2 .m2-btn[disabled]{opacity:.45}' +
       '.m2 .m2-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.m2 .m2-row:last-child{border:0}.m2 .m2-qty{display:flex;align-items:center;gap:10px}.m2 .m2-qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px}.m2 .m2-qty b{min-width:22px;text-align:center}' +
       '.m2 .m2-warn{background:var(--goldbg);border:1px solid var(--gold);border-radius:14px;padding:10px;margin:8px 0;line-height:1.7}.m2 .m2-err{color:#9B2C2C;font-weight:700;margin-top:8px}[data-theme="dark"] .m2 .m2-err{color:#FFB4A8}.m2 table{width:100%;border-collapse:collapse}.m2 td,.m2 th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}.m2 .m2-bl{color:var(--mut)}.m2 .m2-grp{font-size:11px;color:var(--mut);font-weight:400;display:block}.m2 .m2-ind td{font-size:13px;color:var(--mut);background:rgba(127,127,127,.06)}' +
       '.m2 .m2-tog{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.m2 .m2-tog input{width:22px;height:22px;flex:0 0 22px}.m2 details{margin:8px 0}.m2 .m2-ay{font-family:"Mihrabi Quran","Scheherazade New",serif;font-size:20px;line-height:2.2;margin:6px 0}.m2 .m2-foot{color:var(--mut);font-size:13px;line-height:1.8;text-align:center;margin-top:14px}';
@@ -16018,7 +16018,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   }
   function bar() { return '<div class="m2-bar" role="list">' + STEPS.map(function (n, i) { return '<div class="m2-st' + (i === S.step ? ' on' : i < S.step ? ' done' : '') + '" role="listitem"><i></i>' + n + '</div>'; }).join('') + '</div>'; }
   /* كل «التالي» مقفول بيقول ليه في نفس المكان، كل مرة */
-  function nav(canNext, nextLabel) { return (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + '<div class="m2-nav">' + (S.step > 0 ? '<button class="m2-btn sec" data-m2="back">رجوع</button>' : '') + '<button class="m2-btn" data-m2="next">' + (nextLabel || 'التالي') + ' ←</button></div>'; }
+  function nav(canNext, nextLabel) { return '<div class="m2-footbar">' + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + '<div class="m2-nav">' + (S.step > 0 ? '<button class="m2-btn sec" data-m2="back">رجوع</button>' : '') + '<button class="m2-btn" data-m2="next">' + (nextLabel || 'التالي') + ' ←</button></div></div>'; }
   function heirsFor() { return ORDER.filter(function (k) { return !(k === 'husband' && S.sex === 'm') && !(k === 'wife' && S.sex === 'f'); }); }
   function count() { return heirsFor().reduce(function (n, k) { return n + (S.h[k] || 0); }, 0); }
   function s0() {
@@ -16029,13 +16029,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
   }
   function s1() {
     function f(id, lab, v, hint) { return '<label for="' + id + '">' + lab + '</label><input id="' + id + '" type="number" min="0" step="any" inputmode="decimal" data-m2in="' + id + '" value="' + esc(v) + '" placeholder="0">' + (hint ? '<div class="m2-sub">' + hint + '</div>' : ''); }
-    return '<h2>التركة</h2><p class="m2-sub">اكتب القيم بأي عملة. يقدم تجهيز الميت والدين ثم الوصية في حدود الثلث ثم الميراث.</p><div class="m2-c">' + f('estate', 'قيمة التركة', S.estate, 'اختياري. بدونه تظهر الأنصبة كسورا فقط.') + f('funeral', 'تكاليف التجهيز والدفن', S.funeral) + f('debts', 'الديون', S.debts) + f('will', 'الوصية', S.will, 'الوصية لغير وارث في حدود ثلث الباقي، وما زاد يحتاج إجازة الورثة.') + '</div>' + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + nav(true);
+    return '<h2>التركة</h2><p class="m2-sub">اكتب القيم بأي عملة. يقدم تجهيز الميت والدين ثم الوصية في حدود الثلث ثم الميراث.</p><div class="m2-c">' + f('estate', 'قيمة التركة', S.estate, 'اختياري. بدونه تظهر الأنصبة كسورا فقط.') + f('funeral', 'تكاليف التجهيز والدفن', S.funeral) + f('debts', 'الديون', S.debts) + f('will', 'الوصية', S.will, 'الوصية لغير وارث في حدود ثلث الباقي، وما زاد يحتاج إجازة الورثة.') + '</div>' + nav(true);
   }
   function s2() {
     return '<h2>الورثة</h2><p class="m2-sub">اختر عدد كل وارث. تظهر فقط الأنواع الممكنة لهذا الجنس.</p>' + GROUPS.map(function (g) {
       var ks = g[1].filter(function (k) { return heirsFor().indexOf(k) > -1; }); if (!ks.length) return '';
       return '<div class="m2-c"><b>' + g[0] + '</b>' + ks.map(function (k) { var v = S.h[k] || 0; return '<div class="m2-row"><span>' + esc(E.labels[k]) + '</span><span class="m2-qty"><button data-m2="dec" data-k="' + k + '" aria-label="إنقاص ' + esc(E.labels[k]) + '">−</button><b id="m2n-' + k + '">' + v + '</b><button data-m2="inc" data-k="' + k + '" aria-label="زيادة ' + esc(E.labels[k]) + '">+</button></span></div>'; }).join('') + '</div>';
-    }).join('') + (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + nav(count() > 0);
+    }).join('') + nav(count() > 0);
   }
   function s3() {
     function tog(k, lab, sub) { return '<label class="m2-tog"><input type="checkbox" data-m2in="' + k + '"' + (S[k] ? ' checked' : '') + '><span><b>' + lab + '</b><div class="m2-sub">' + sub + '</div></span></label>'; }
