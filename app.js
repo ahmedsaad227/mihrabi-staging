@@ -1,4 +1,4 @@
-window.MIH_BUILD='e4352ac1';
+window.MIH_BUILD='f07d940c';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -24048,6 +24048,20 @@ window.mihTapOk = function (btn, on) {
   document.addEventListener('touchmove', onMove, { capture: true, passive: false });
   document.addEventListener('touchend', onEnd, { capture: true, passive: false });
   document.addEventListener('touchcancel', onEnd, { capture: true, passive: false });
+
+  /* زرار اللغة في الهيدر: الدوسة باللمس كانت بتضيع قبل ما توصل للكليك،
+     فاللمسة بتعمل نفس الكليك اللي شغال أصلاً — مش منطق تاني، نفس الهاندلر */
+  document.addEventListener('touchend', function (e) {
+    try {
+      var b = e.target && e.target.closest ? e.target.closest('.lang-tg[data-action="lang-toggle"]') : null;
+      if (!b) return;
+      var now = Date.now();
+      if (b.__tg && now - b.__tg < 600) return;
+      b.__tg = now;
+      try { e.preventDefault(); } catch (e0) { }
+      b.click();
+    } catch (e1) { }
+  }, { capture: true, passive: false });
 
   /* ---------- state, boot, build ---------- */
   var fixing = 0;

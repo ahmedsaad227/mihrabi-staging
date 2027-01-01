@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD='e4352ac1';
+const BUILD='f07d940c';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v4';
 /* the folder that actually exists on the pages host; p62b was a 404 for every plate */
@@ -62,24 +62,9 @@ self.addEventListener('activate', event => {
     /* the old retirement worker's leftovers, if any */
     await Promise.all(keys.filter(k => k !== PLATES && (k === 'mihrabi-shell' || /^mihrabi-v\d+-b[0-9a-f]+$/.test(k))).map(k => caches.delete(k)));
     await self.clients.claim();
-    /* the plates are what make the mushaf work with no network. They are stored here, after the
-       app has had time to load and in small paced batches, so a first visit is not drowned by 604
-       downloads at once; already-stored plates are skipped, so a new build never re-downloads them */
-    await new Promise(r => setTimeout(r, 9000));
-    const cache = await caches.open(PLATES);
-    for (let n = 1; n <= 604; n += 8) {
-      const batch = [];
-      for (let k = n; k < n + 8 && k <= 604; k++) batch.push(k);
-      await Promise.all(batch.map(async k => {
-        const url = PLATE_BASE + String(k).padStart(3, '0') + '.jpg';
-        try {
-          if (await cache.match(url)) return;
-          const res = await fetch(url, { mode: 'cors' });
-          if (res && res.ok) await cache.put(url, res.clone());
-        } catch (e) { /* offline: the next activation fills it */ }
-      }));
-      await new Promise(r => setTimeout(r, 180));
-    }
+    /* ما فيش تحميل جماعي للصفحات: ٦٠٤ صور مرة واحدة كانت بتجمّد التطبيق دقايق على الموبايل.
+       الصفحة بتتخزن لما تتعرض فعلاً (شوف plateFromCache)، وقبلها وبعدها شوية بس.
+       التحميل الكامل بيبقى لما المستخدم يطلبه بنفسه عبر store-plates. */
   })());
 });
 
