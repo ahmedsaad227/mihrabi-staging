@@ -24,9 +24,11 @@
     '#mih31-sheet .body{padding:12px 16px;font-size:13.5px;line-height:1.75}',
     '#mih31-sheet .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(18,34,52,.12)}',
     '#mih31-sheet .kv b{font-weight:600}',
-    '#mih31-sheet .kv span{opacity:.8;font-variant-numeric:tabular-nums}',
-    '#mih31-sheet .ok{color:#1c7c54;font-weight:600}',
-    '#mih31-sheet .no{color:#a33;font-weight:600}',
+    /* tabular-nums كانت بتخلي الأرقام العربية تتراكب فوق بعضها (اتقريت كأنها مكتوبة مرتين)،
+       والأخضر الغامق على أزرق الشيت مش مقروء. بنشيل الخاصية وبنفتح اللون. */
+    '#mih31-sheet .kv span{opacity:.95}',
+    '#mih31-sheet .ok{color:#9FE3B8;font-weight:600}',
+    '#mih31-sheet .no{color:#FFB4A8;font-weight:600}',
     '#mih31-sheet .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
     '#mih31-sheet .act button{flex:1 1 46%;padding:10px 12px;border-radius:12px;border:1px solid rgba(215,180,122,.6);background:rgba(215,180,122,.14);font:inherit;font-size:13px;color:inherit;cursor:pointer}',
     '#mih31-sheet .act button.danger{border-color:rgba(170,50,50,.4);background:rgba(170,50,50,.08)}',

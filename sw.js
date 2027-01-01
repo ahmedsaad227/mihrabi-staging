@@ -3,7 +3,7 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD='e437cc34';
+const BUILD='038c6f07';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v4';
 /* the folder that actually exists on the pages host; p62b was a 404 for every plate */
