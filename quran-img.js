@@ -2784,6 +2784,8 @@
       function numHit(e) {
         /* بس على زر الرقم المطبوع؛ دوسة على صفحة مش بيفتح منيو */
         if (!(e.target && e.target.closest && e.target.closest('.mvi-numhit'))) return;
+        /* الضغط المطوّل بيفتح المنيو، ما يعملش علامة كمان */
+        if (lpFired) return;
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
         /* أثناء التصفح التلقائي الرقم مش هدف، وكذلك الـclick اللي بييجي بعد دوسة الإيقاف */
