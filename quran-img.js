@@ -1135,7 +1135,21 @@
       }
       return '<div class="mvi-flow" id="mvi-flow">' + out + '</div>';
     }
-    var FIO = null;
+    var FIO = null, WARMED = {};
+    /* الصفحة اللي جاية بتتفكّ (decode) قبل ما تبان: بدل ما تفضل بيضا وهي بتتفك */
+    function warmPlate(p) {
+      if (!p || p < 1 || p > TOTAL || WARMED[p]) return;
+      WARMED[p] = 1;
+      try {
+        getURL(p).then(function (u) {
+          var im = new Image();
+          try { im.decoding = 'async'; } catch (e1) { }
+          im.src = u;
+          if (im.decode) { try { im.decode().catch(function () { }); } catch (e2) { } }
+        }).catch(function () { });
+      } catch (e) { }
+    }
+    MIH.__warmPlate = warmPlate;
     function flowBind() {
       var stage = flowBox(), flow = q('mvi-flow');
       if (!stage || !flow) return;
@@ -1143,7 +1157,7 @@
       if (FIO) { try { FIO.disconnect(); } catch (e) { } }
       if (window.IntersectionObserver) {
         FIO = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) { var p = +e.target.getAttribute('data-p'); if (!e.target.__got) { e.target.__got = 1; var im = e.target.querySelector('img'); if (im) putImg(im, p); } } });
+          es.forEach(function (e) { if (e.isIntersecting) { var p = +e.target.getAttribute('data-p'); if (!e.target.__got) { e.target.__got = 1; var im = e.target.querySelector('img'); if (im) putImg(im, p); } warmPlate(p + 1); warmPlate(p + 2); } });
         }, { root: stage, rootMargin: '900px 0px' });
         var b = flow.querySelectorAll('.mvi-blk'); for (var i = 0; i < b.length; i++) FIO.observe(b[i]);
       } else {
@@ -2569,6 +2583,8 @@
       flowRunOn = false;
       if (flowAutoRaf != null) { try { cancelAnimationFrame(flowAutoRaf); } catch (e) { } flowAutoRaf = null; }
     }
+    var autoOn = 0;        /* حقيقة "التصفح شغال": متغير محلي، لأن كائن الحالة بيتبدّل بالحفظ ويبقى قديم */
+    var lastTapAt = 0;     /* الدوسة الواحدة بتوصل من أكتر من مسار (touchend + click): تتحسب مرة */
     var flowKeepTop = 0;   /* المكان اللي وقف عنده القارئ، بيفضل صح حتى لو الفلو اتبنى تاني */
     var tapPaused = 0;     /* إيقاف بالدوس: الدوسة اللي بعدها تكمّل من نفس المكان */
     var tapPausedAt = 0;
@@ -2659,6 +2675,7 @@
     }
     MIH.mviZoomStep = zoomStep;
     function autoPause() {
+      autoOn = 0; try { q('mvi').setAttribute('data-auto', 'off'); } catch (eA0) { }
       var v = st();
       v.mode = modeNow();
       try { var sbP = flowBox(); if (sbP) flowKeepTop = sbP.scrollTop; } catch (eKP) { }
@@ -2669,6 +2686,7 @@
       holdFlowTop();
     }
     function autoPlay() {
+      autoOn = 1; try { q('mvi').setAttribute('data-auto', 'on'); } catch (eA1) { }
       var v = st(); v.auto = 1; v.autoRun = 1; v.autoBar = 0;
       var wasFlow = modeNow() === 'flow';
       /* التصفح التلقائي بيقلب على الوضع الرأسي ويكمّل سكرول من نفس المكان */
@@ -2853,8 +2871,9 @@
         if (e.target && e.target.closest && e.target.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab')) return;
         if (!e.changedTouches.length) return;
         var t = e.changedTouches[0];
+        var nowT = Date.now(); if (nowT - lastTapAt < 400) return; lastTapAt = nowT;
         var stop = function () { try { e.stopPropagation(); } catch (e0) { } try { e.preventDefault(); } catch (e1) { } };
-        if (st().autoRun) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
+        if (autoOn || st().autoRun) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
         if (!tapPaused) return;
         stop();
         var hh = hitTest(t.clientX, t.clientY);
