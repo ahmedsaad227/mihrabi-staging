@@ -697,10 +697,7 @@
     function frameFit() {
       var root = q('mvi'); if (!root) return;
       root.classList.add('ah-framed');
-      /* في الوضع الأفقي الصفحة ملفوفة ٩٠° (rotation على #mvi)، فالصندوق اللي بنقيسه
-         هو صندوق العنصر بعد اللف: عرضه = ارتفاع الشاشة، وارتفاعه = عرض الشاشة */
-      var rot = document.documentElement.getAttribute('data-mp-rot') === '1';  /* بيتظبط من mih.mpLayout في improve35 */
-      var vb = visibleBox(), vw = rot ? vb.h : vb.w, vh = rot ? vb.w : vb.h;
+      var vb = visibleBox(), vw = vb.w, vh = vb.h;
       var st = root.style;
       st.setProperty('--ah-vh', vh + 'px');
       /* الصفحة بتاخد العرض كله — مفيش فراغ يمين ولا شمال. الشرايط بتاخد اللي فضل،
@@ -2394,11 +2391,8 @@
         if (x0 != null && e.touches.length === 1) {
           var t2 = e.touches[0], dx = t2.clientX-x0, dy = t2.clientY-y0;
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
-            var rot2 = document.documentElement.getAttribute('data-mp-rot') === '1';
-            moved = true;
-            axis = rot2 ? (Math.abs(dy) > Math.abs(dx) ? 'y' : 'x') : (Math.abs(dx) > Math.abs(dy) ? 'x' : 'y');
-            closeCard();
-            if (st().mode==='page' && (axis==='x' || rot2)) { var d0 = rot2 ? dy : dx; warmPlate(page() + (d0<0 ? 1 : -1)); }
+            moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
+            if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
             if (st().mode==='flow' && st().autoRun) autoPause();
           }
 
@@ -2414,11 +2408,7 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          var rot3 = document.documentElement.getAttribute('data-mp-rot') === '1';
-          if (st().mode === 'page' && rot3 && axis === 'y' && Math.abs(dy) > 45 && !turning) {
-            /* الصفحة ملفوفة: الحركة لأعلى/لأسفل على الشاشة هي «يمين/شمال» على الورقة */
-            turn(-dy * TURN_DIR > 0 ? 1 : -1);
-          } else if (st().mode === 'page' && !rot3 && axis === 'x' && Math.abs(dx) > 45 && !turning) {
+          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
           return;
