@@ -1,4 +1,4 @@
-window.MIH_BUILD='447eb4c0';
+window.MIH_BUILD='62e26b50';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -25962,10 +25962,17 @@ window.MP_NOFIT = 1;
   MIH.assistantMount = function () {
     var host = document.getElementById('openmind-assistant');
     if (!host || mounted) return;
+    /* الخدمة بتاخد وقت في أول فتح (cold start)، والشاشة ما تفضلش فاضية في السكات */
+    try {
+      if (!host.querySelector('[data-ai-wait]') && !host.querySelector('iframe')) {
+        host.innerHTML = '<div data-ai-wait style="padding:22px 12px;text-align:center;font-size:13.5px;opacity:.8">' + MIH.esc(MIH.isAr() ? 'بنجهّز المساعد…' : 'Getting the assistant ready…') + '</div>';
+      }
+    } catch (eW) { }
     function mount() {
       try {
         if (!window.OPENMINDAssistant || !window.OPENMINDAssistant.mount) throw new Error('no-assistant');
-        window.OPENMINDAssistant.mount({ target: '#openmind-assistant', height: 560 });
+        try { var ph = host.querySelector('[data-ai-wait]'); if (ph) ph.remove(); } catch (ePh) { }
+        window.OPENMINDAssistant.mount({ target: '#openmind-assistant', height: Math.max(560, Math.round(window.innerHeight * 0.82)) });
         mounted = true;
       } catch (e) {
         /* a clean empty state, never an error box and never a broken app */
@@ -26575,5 +26582,46 @@ window.MP_NOFIT = 1;
       } catch (e2) { }
       Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
     }).catch(function () { });
+  } catch (e) { }
+})();
+
+
+/* ---------- شاشة بياناتها لسه ما وصلتش: تقول «بنجهّز» مش صفر ----------
+   الصفر ادّعاء. طول ما الملف في الطريق إحنا مش عارفين العدد، فما نكتبش صفر. */
+(function () {
+  try {
+    var MIH = window.MIH; if (!MIH || !MIH.views) return;
+    function T(ar, en) { return MIH.isAr() ? ar : en; }
+    function waitCard(msg) {
+      return '<div class="view"><div class="section-head"><div><h1 class="h1">' + MIH.esc(msg) + '</h1></div></div>' +
+        '<div class="card" data-loading="1"><div class="row-sub">' + MIH.esc(T('بنجهّز الصفحة…', 'Getting this page ready…')) + '</div></div></div>';
+    }
+    function need(globs, files) {
+      var missing = globs.filter(function (g) { return !window[g]; });
+      if (!missing.length) return false;
+      var n = files.length;
+      files.forEach(function (f) {
+        var sc = document.createElement('script');
+        sc.src = f; sc.async = true;
+        sc.onload = sc.onerror = function () { if (--n <= 0) { try { MIH.render(); } catch (e) { } } };
+        document.head.appendChild(sc);
+      });
+      return true;
+    }
+    var _az = MIH.views.azkar;
+    if (_az) MIH.views.azkar = function () {
+      if (need(['MIH_AZKAR'], ['data/azkar.js'])) return waitCard(T('الأذكار', 'Adhkar'));
+      return _az.apply(this, arguments);
+    };
+    var _lib = MIH.views.library;
+    if (_lib) MIH.views.library = function () {
+      if (need(['MIH_AZKAR'], ['data/azkar.js'])) return waitCard(T('المكتبة', 'Library'));
+      return _lib.apply(this, arguments);
+    };
+    var _hd = MIH.views.hadith;
+    if (_hd) MIH.views.hadith = function () {
+      if (need(['MIH_HADITH'], ['data/hadith.js'])) return waitCard(T('الحديث النبوي', 'Hadith'));
+      return _hd.apply(this, arguments);
+    };
   } catch (e) { }
 })();
