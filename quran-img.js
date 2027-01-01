@@ -784,6 +784,34 @@
       }
       st.setProperty('--ah-iw', pw.toFixed(2) + 'px'); st.setProperty('--ah-ih', ph.toFixed(2) + 'px');
       st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
+      /* الأزرار العايمة (الترس والتشغيل) عمرها ما تقع على كلمة:
+         في الأفقي بتقف في الهامش الكريمي على جنب الصفحة، وفي الرأسي في الشريط تحت الصفحة */
+      try {
+        var bar = q('mvi-auto2');
+        if (bar) {
+          var stl = bar.style;
+          stl.left = ''; stl.right = ''; stl.top = ''; stl.bottom = ''; stl.width = '';
+          stl.transform = ''; stl.flexDirection = ''; stl.justifyContent = '';
+          stl.paddingInlineEnd = ''; stl.paddingInlineStart = '';
+          if (vw > vh) {
+            var rm = vw - (px + pw), lm = px;
+            if (rm >= 96) { stl.left = 'auto'; stl.right = '0px'; stl.width = Math.floor(rm) + 'px'; }
+            else if (lm >= 96) { stl.left = '0px'; stl.right = 'auto'; stl.width = Math.floor(lm) + 'px'; }
+            stl.top = '50%'; stl.bottom = 'auto'; stl.transform = 'translateY(-50%)';
+            stl.flexDirection = 'column'; stl.gap = '14px';
+          } else {
+            var bandB = vh - (py + ph);
+            stl.bottom = (bandB >= 62 ? Math.round((bandB - 56) / 2) + 4 : 4) + 'px';
+            stl.top = 'auto'; stl.transform = '';
+            stl.flexDirection = 'row'; stl.gap = '14px';
+            /* في الرأسي الشريط تحت الصفحة فيه رقم الصفحة في النص: الأزرار بتقف على اليمين
+               فما تغطّيش الرقم ولا أي كلمة */
+            stl.justifyContent = 'flex-end';
+            stl.paddingInlineEnd = '16px';
+            stl.paddingInlineStart = '0px';
+          }
+        }
+      } catch (eBar) { }
       var p = page(), first = pageFacts(p).s, starts = surahsStartingOn(p);
       try {
         var fit = q('mvi-fit');
