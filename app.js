@@ -1,4 +1,4 @@
-window.MIH_BUILD='f5cf38d1';
+window.MIH_BUILD='9f8e5a51';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -16017,7 +16017,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     document.head.appendChild(s);
   }
   function bar() { return '<div class="m2-bar" role="list">' + STEPS.map(function (n, i) { return '<div class="m2-st' + (i === S.step ? ' on' : i < S.step ? ' done' : '') + '" role="listitem"><i></i>' + n + '</div>'; }).join('') + '</div>'; }
-  function nav(canNext, nextLabel) { return '<div class="m2-nav">' + (S.step > 0 ? '<button class="m2-btn sec" data-m2="back">رجوع</button>' : '') + '<button class="m2-btn" data-m2="next"' + (canNext ? '' : ' disabled') + '>' + (nextLabel || 'التالي') + ' ←</button></div>'; }
+  /* كل «التالي» مقفول بيقول ليه في نفس المكان، كل مرة */
+  function nav(canNext, nextLabel) { return (S.err ? '<div class="m2-err" role="alert">' + S.err + '</div>' : '') + '<div class="m2-nav">' + (S.step > 0 ? '<button class="m2-btn sec" data-m2="back">رجوع</button>' : '') + '<button class="m2-btn" data-m2="next">' + (nextLabel || 'التالي') + ' ←</button></div>'; }
   function heirsFor() { return ORDER.filter(function (k) { return !(k === 'husband' && S.sex === 'm') && !(k === 'wife' && S.sex === 'f'); }); }
   function count() { return heirsFor().reduce(function (n, k) { return n + (S.h[k] || 0); }, 0); }
   function s0() {
@@ -16187,10 +16188,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { computeT
     else if (a === 'meback') { S.example = false; save(); MIH.render(); try { window.scrollTo(0, 0); } catch (x) { } }
     else if (a === 'reset') { S = { step: 0, sex: 'm', madh: 'shafii', ack: false, estate: '', debts: '', funeral: '', will: '', h: {}, radd: null, pregnancy: false, missing: false, khuntha: false, scen: '', err: '' }; go(0); }
     else if (a === 'next') {
-      if (S.step === 0 && !S.ack) return;
+      if (S.step === 0 && !S.ack) { S.err = 'علّم المربع فوق أولًا (المرجعية الشرعية)، وبعدها «التالي» بيشتغل.'; save(); MIH.render(); return; }
       if (S.step === 1) { var bad = ['estate', 'funeral', 'debts', 'will'].filter(function (x) { return S[x] !== '' && !(parseFloat(S[x]) >= 0); }); if (bad.length) { S.err = 'اكتب أرقاما صحيحة غير سالبة.'; save(); MIH.render(); return; } }
-      if (S.step === 2 && !count()) return;
-      if (S.step === 3 && !(S.scen && S.radd !== null)) return;
+      if (S.step === 2 && !count()) { S.err = 'اختر وارثًا واحدًا على الأقل بالـ + اللي جنب الاسم.'; save(); MIH.render(); return; }
+      if (S.step === 3 && !(S.scen && S.radd !== null)) {
+        S.err = !S.scen ? 'اختر نوع المسألة أولًا.' : 'أجب عن سؤال الباقي: يرد على أصحاب الفروض، ولا يرد؟';
+        save(); MIH.render(); return;
+      }
       go(S.step + 1);
     }
   });
@@ -23852,7 +23856,8 @@ window.mihTapOk = function (btn, on) {
     window.__mpOpen = null;
   }
 
-  function layout() { return ls('mih.mpLayout', 'h'); }
+  /* الافتراضي هو اللي بيشوفه دلوقتي (راسي). «الأفقي» اختيار صريح بيلف الصفحة ٩٠° */
+  function layout() { return ls('mih.mpLayout', 'v'); }
   function paper() { return ls('mih.mpPaper', '#FFFCF7'); }
   function dark() {
     try {
@@ -23955,6 +23960,7 @@ window.mihTapOk = function (btn, on) {
     if (a === 'close') { close(); return; }
     if (a === 'layout') {
       lset('mih.mpLayout', v);
+      try { if (window.mihApplyRot) window.mihApplyRot(); } catch (e0) { }
       try { MIH.state.pageMode = (v === 'v') ? 'text' : 'image'; MIH.save && MIH.save(); } catch (e) { }
       document.documentElement.setAttribute('data-mp-layout', v);
       setTimeout(function () {
