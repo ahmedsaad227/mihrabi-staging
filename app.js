@@ -1,4 +1,4 @@
-window.MIH_BUILD='f07d940c';
+window.MIH_BUILD='447eb4c0';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -20605,14 +20605,28 @@ document.addEventListener('click', function (e) {
   /* ---------- data readers ---------- */
   function verse(s, a) {
     var q = (MIH.quran && MIH.quran.a) ? MIH.quran.a : [];
-    for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return { ar: q[i][0], en: q[i][3] || '' }; }
-    return null;
+    var su = (MIH.quran && MIH.quran.s) ? MIH.quran.s : [];
+    if (!q.length) return null;
+    var e0 = q[0];
+    /* النص في data/quran.js صف واحد لكل آية بترتيب المصحف؛ الشكل القديم كان [نص، سورة، آية] */
+    if (e0 && typeof e0 === 'object' && e0[1] != null && e0[2] != null) {
+      for (var i = 0; i < q.length; i++) { if (q[i][1] === s && q[i][2] === a) return { ar: q[i][0], en: q[i][3] || '' }; }
+      return null;
+    }
+    var idx = a - 1;
+    for (var k = 0; k < s - 1; k++) { idx += (su[k] && su[k][4]) || 0; }
+    var v = q[idx];
+    if (v == null) return null;
+    var ar = typeof v === 'string' ? v : (Array.isArray(v) ? (v[0] || '') : (v.text || ''));
+    return ar ? { ar: ar, en: '' } : null;
   }
   function surahName(s) { var l = (MIH.quran && MIH.quran.s) ? MIH.quran.s : []; return l[s - 1] ? l[s - 1][0] : ''; }
   var _hp = null;
   function hajjPassages() {
-    if (_hp) return _hp;
-    var m = window.MIH_MINHAJ || { passages: [] };
+    var m = window.MIH_MINHAJ;
+    /* ما نcacheش نتيجة فاضية: النص بيتحمّل بعد أول رسم، والكاش الفاضي كان بيمنعه يظهر خالص */
+    if (!m) return [];
+    if (_hp && _hp.length) return _hp;
     _hp = (m.passages || []).filter(function (p) { return p.b === 7; });
     return _hp;
   }
@@ -20793,7 +20807,12 @@ document.addEventListener('click', function (e) {
     var counter = s.counter ? '<button class="btn hj-wide" data-action="nav" data-to="#/hajj/counter/' + s.counter + '">' + esc(s.counter === 'tawaf' ? L('افتح عداد الطواف', 'Open the tawaf counter') : L('افتح عداد السعي', 'Open the sa\u2019i counter')) + '</button>' : '';
     return '<div class="view hj">' + head(stepName(s), L('الخطوة ' + pgNum(i + 1) + ' من ' + pgNum(list.length), 'Step ' + (i + 1) + ' of ' + list.length), back) +
       ruknTag(s) + counter +
-      verseBlock(s.verses) + dhikrBlock(s.dhikr) + minhajBlock(s.mn) + missingBlock(s.miss) +
+      (function () {
+        var body = verseBlock(s.verses) + dhikrBlock(s.dhikr) + minhajBlock(s.mn);
+        if (body) return body + missingBlock(s.miss);
+        return '<div class="card hj-card"><div class="hj-h">' + esc(L('الخطوة دي لسه من غير نص موثق', 'This step has no sourced text yet')) + '</div>' +
+          '<div class="hj-src">' + esc(L('مفيش في بيانات التطبيق نص من مصدر مسمّى للخطوة دي، ومش هنكتبها من الذاكرة. هتتضاف لما يتوفر مصدر موثق.', 'The app has no named-source text for this step, and it will not be written from memory. It will be added when a verified source is available.')) + '</div></div>' + missingBlock(s.miss);
+      })() +
       '<button class="btn hj-wide' + (on ? ' btn-ghost' : '') + '" data-hj="done" data-id="' + id + '" aria-pressed="' + on + '">' + esc(on ? L('تم. دوس تراجع', 'Done. Tap to undo') : L('الخطوة دي تمت', 'Mark this step done')) + '</button>' +
       '<div class="hj-pn">' + (i > 0 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i - 1].id + '">' + esc(L('السابقة', 'Previous')) + '</button>' : '<span></span>') +
       (i < list.length - 1 ? '<button class="chip" data-action="nav" data-to="#/hajj/step/' + list[i + 1].id + '">' + esc(L('التالية', 'Next')) + '</button>' : '') + '</div></div>';
@@ -21134,8 +21153,23 @@ document.addEventListener('click', function (e) {
   }
 
   /* ---------- router entry ---------- */
+  /* نصوص الحج بتيجي من الأذكار والمنهاج؛ بنحمّلهم وقت الحاجة بس (المنهاج كبير) */
+  function ensureHajjData() {
+    var missing = [];
+    if (!window.MIH_AZKAR) missing.push('data/azkar.js');
+    if (!window.MIH_MINHAJ) missing.push('data/minhaj.js');
+    if (!missing.length) return;
+    var n = missing.length;
+    missing.forEach(function (f) {
+      var sc = document.createElement('script');
+      sc.src = f; sc.async = true;
+      sc.onload = sc.onerror = function () { if (--n === 0) { try { MIH.render(); } catch (e) { } } };
+      document.head.appendChild(sc);
+    });
+  }
   MIH.views.hajj = function (parts) {
     parts = parts || [];
+    ensureHajjData();
     var a = parts[0] || '';
     if (a === 'umrah') return vUmrah();
     if (a === 'hajj') return vHajj();
