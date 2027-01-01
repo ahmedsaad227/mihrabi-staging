@@ -726,8 +726,16 @@
       st.setProperty('--ah-vh', vh + 'px');
       /* الصفحة بتاخد العرض كله — مفيش فراغ يمين ولا شمال. الشرايط بتاخد اللي فضل،
          والزخرفة اللي فوق وتحت بتخرج برّه حدود الشاشة (زخرفة، مش نص) */
+      /* الشريطين العلوي والسفلي لازم يفضل فيهم مكان لاسم السورة والجزء والحزب،
+         وإلا بيتقصّوا على شاشة قصيرة زي ٣٢٠×٥٦٨. أقل ارتفاع شريط ٥٦ بكسل،
+         والصفحة بتصغر بالقد اللي يحقق ده وبتفضل في النص. */
+      var MINBAND = 56;
       var pw = vw, ph = pw / PAGE_ASPECT;
       if (ph > vh - 40) { ph = vh - 40; pw = ph * PAGE_ASPECT; }
+      if ((vh - ph) / 2 < MINBAND && vh > MINBAND * 2 + 120) {
+        ph = vh - MINBAND * 2; pw = ph * PAGE_ASPECT;
+        if (pw > vw) { pw = vw; ph = pw / PAGE_ASPECT; }
+      }
       var px = (vw - pw) / 2, py = (vh - ph) / 2, bt = py, bb = vh - py - ph;
       var fw = vw, fh = vh;
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
