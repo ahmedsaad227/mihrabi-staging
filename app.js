@@ -1,4 +1,4 @@
-window.MIH_BUILD='62e26b50';
+window.MIH_BUILD='e0331f48';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -26596,8 +26596,18 @@ window.MP_NOFIT = 1;
       return '<div class="view"><div class="section-head"><div><h1 class="h1">' + MIH.esc(msg) + '</h1></div></div>' +
         '<div class="card" data-loading="1"><div class="row-sub">' + MIH.esc(T('بنجهّز الصفحة…', 'Getting this page ready…')) + '</div></div></div>';
     }
+    /* الملف بيبدأ كـstub فاضي (window.MIH_X = window.MIH_X || [])، فالوجود مش دليل على
+       إن البيانات وصلت: لازم يكون فيه عناصر فعلاً، وإلا الصفر اللي بيظهر ادّعاء كاذب */
+    function ready(g) {
+      var v = window[g];
+      if (!v) return false;
+      if (Object.prototype.toString.call(v) === '[object Array]') return v.length > 0;
+      if (v.nawawi || v.qudsi) return (v.nawawi || []).length + (v.qudsi || []).length > 0;
+      if (v.passages) return (v.passages || []).length > 0;
+      return true;
+    }
     function need(globs, files) {
-      var missing = globs.filter(function (g) { return !window[g]; });
+      var missing = globs.filter(function (g) { return !ready(g); });
       if (!missing.length) return false;
       var n = files.length;
       files.forEach(function (f) {
@@ -26608,20 +26618,31 @@ window.MP_NOFIT = 1;
       });
       return true;
     }
-    var _az = MIH.views.azkar;
-    if (_az) MIH.views.azkar = function () {
-      if (need(['MIH_AZKAR'], ['data/azkar.js'])) return waitCard(T('الأذكار', 'Adhkar'));
-      return _az.apply(this, arguments);
-    };
-    var _lib = MIH.views.library;
-    if (_lib) MIH.views.library = function () {
-      if (need(['MIH_AZKAR'], ['data/azkar.js'])) return waitCard(T('المكتبة', 'Library'));
-      return _lib.apply(this, arguments);
-    };
-    var _hd = MIH.views.hadith;
-    if (_hd) MIH.views.hadith = function () {
-      if (need(['MIH_HADITH'], ['data/hadith.js'])) return waitCard(T('الحديث النبوي', 'Hadith'));
-      return _hd.apply(this, arguments);
-    };
+    /* ملفات improve22/23 بتلف نفس الشاشات بعدنا، فلازم نلف بعدهم: بنعيد التركيب
+       عند DOMContentLoaded وload وبعد ثانية، والعلامة بتمنع اللف المكرر */
+    function wrapOne(name, glob, file, title) {
+      var cur = MIH.views[name];
+      if (!cur || cur.__loadGuard) return;
+      var wrapped = function () {
+        if (need([glob], [file])) return waitCard(title);
+        return cur.apply(this, arguments);
+      };
+      wrapped.__loadGuard = 1;
+      MIH.views[name] = wrapped;
+    }
+    function install() {
+      wrapOne('azkar', 'MIH_AZKAR', 'data/azkar.js', T('الأذكار', 'Adhkar'));
+      wrapOne('library', 'MIH_AZKAR', 'data/azkar.js', T('المكتبة', 'Library'));
+      wrapOne('hadith', 'MIH_HADITH', 'data/hadith.js', T('الحديث النبوي', 'Hadith'));
+    }
+    install();
+    /* أول رسم بيحصل قبل ما نلف الدوال، فلو إحنا على شاشة بياناتها لسه ما وصلتش
+       بنعيد الرسم مرة بعد التركيب علشان تبان شاشة الانتظار بدل قايمة فاضية */
+    try {
+      if (/^#\/(azkar|library|hadith)\b/.test(location.hash) && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e0) { } }, 0);
+    } catch (eR) { }
+    try { document.addEventListener('DOMContentLoaded', install); } catch (e1) { }
+    try { window.addEventListener('load', install); } catch (e2) { }
+    setTimeout(install, 300); setTimeout(install, 1200);
   } catch (e) { }
 })();
