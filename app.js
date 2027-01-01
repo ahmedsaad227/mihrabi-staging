@@ -1,4 +1,4 @@
-window.MIH_BUILD='0fe1efb0';
+window.MIH_BUILD='e4352ac1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -4943,6 +4943,45 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   /* ---------- settings hub: sections -> rows -> sub-pages ---------- */
   MIH.settingsHub = function (sub) {
     var ar = MIH.isAr();
+    /* صفحة اللغة: خيارات حقيقية، مش قايمة الإعدادات العامة تحت عنوان اللغة */
+    if ((sub && sub[0] === 'lang') || /^#\/settings\/lang\b/.test(location.hash)) {
+      var lcur = MIH.lang();
+      var lbtn = (MIH.langs || []).map(function (l) {
+        return '<button class="chip' + (l[0] === lcur ? ' on' : '') + '" data-action="lang" data-v="' + l[0] + '" aria-pressed="' + (l[0] === lcur) + '">' + MIH.esc(l[1]) + '</button>';
+      }).join('');
+      /* كروت تانية بتتحقن في نفس الصفحة بعد الرسم، فبنرفع كارت اللغة لفوق بعده */
+      /* كروت تانية بتتحقن في نفس الصفحة بعد الرسم؛ صفحة اللغة تفضل خيارات اللغة بس */
+      [60, 400, 1200].forEach(function (ms) {
+        setTimeout(function () {
+          try {
+            var el = document.getElementById('lang-opts'), v = document.querySelector('.view');
+            if (!el || !v) return;
+            Array.prototype.forEach.call(v.children, function (c) {
+              if (c !== el && c.className && c.className.indexOf('section-head') < 0) c.parentNode.removeChild(c);
+            });
+            if (v.children[1] !== el) v.insertBefore(el, v.children[1] || null);
+          } catch (e) { }
+        }, ms);
+      });
+      /* وفي ناس بتحقن كروت تانية بعد كده كمان: نمسحها وهي بتيجي، بعدد محدود */
+      try {
+        var tries = 0;
+        var mo = new MutationObserver(function () {
+          if (tries++ > 40 || !/^#\/settings\/lang\b/.test(location.hash)) { mo.disconnect(); return; }
+          var v2 = document.querySelector('.view'), el2 = document.getElementById('lang-opts');
+          if (!v2 || !el2) return;
+          Array.prototype.forEach.call(v2.children, function (c) {
+            if (c !== el2 && c.className && c.className.indexOf('section-head') < 0) c.parentNode.removeChild(c);
+          });
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+        setTimeout(function () { try { mo.disconnect(); } catch (e) { } }, 4000);
+      } catch (eMO) { }
+      return '<div class="view"><div class="section-head"><div><h1 class="h1">' + MIH.esc(ar ? 'اللغة' : 'Language') + '</h1>' +
+        '<p class="sub">' + MIH.esc(ar ? 'اختار لغة واجهة التطبيق' : 'Choose the app language') + '</p></div></div>' +
+        '<div class="card" id="lang-opts"><div class="lang-list" style="display:flex;flex-wrap:wrap;gap:8px">' + lbtn + '</div>' +
+        '<p class="note mt-16">' + MIH.esc(ar ? 'القرآن والحديث بيفضلوا بنصهم الأصلي مهما كانت اللغة.' : 'The Quran and hadith keep their original text whatever the language.') + '</p></div></div>';
+    }
     var tmp = document.createElement('div'); tmp.innerHTML = MIH.views.settings();
     function fieldOf(root, sel) { var e = root.querySelector(sel); return e ? (e.closest('.field') || e) : null; }
     var cards = tmp.querySelectorAll('.card');
@@ -8732,10 +8771,22 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var esc = MIH.esc;
   var H = window.MIH_HADITH || { nawawi: [], qudsi: [] };
 
+  /* أول كلمات الحديث كعنوان للسطر، مقطوعة على آخر كلمة كاملة - من نص الحديث نفسه */
+  function lead(s) {
+    var t = String(s || '').replace(/^[\s\u00ab\u00bb"']+/, '').replace(/\s+/g, ' ').trim();
+    var w = t.split(' '), out = '';
+    for (var i = 0; i < w.length && i < 8; i++) {
+      if ((out ? out + ' ' : '').length + w[i].length > 46) break;
+      out = (out ? out + ' ' : '') + w[i];
+    }
+    return out ? out + ' …' : '';
+  }
   function block(list, id) {
     var rows = list.map(function (h) {
+      var ld = lead(h.ar);
       return '<details class="card hadith-item">' +
-        '<summary><span class="hadith-num">' + esc(MIH.t('hadithNum')) + ' <span class="num">' + h.n + '</span></span></summary>' +
+        '<summary>' + (ld ? '<span class="hadith-lead" style="display:block;font-weight:700;line-height:1.5;margin:0 0 6px">' + esc(ld) + '</span>' : '') +
+        '<span class="hadith-num" style="font-size:12px;opacity:.75">' + esc(MIH.t('hadithNum')) + ' <span class="num">' + h.n + '</span></span></summary>' +
         '<div class="hadith-ar">' + esc(h.ar) + '</div>' +
         '<div class="hadith-en" dir="ltr">' + esc(h.en) + '</div>' +
         '</details>';
