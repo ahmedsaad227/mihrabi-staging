@@ -1,4 +1,4 @@
-window.MIH_BUILD='f9c2e4b8';
+window.MIH_BUILD='9d3c7e21';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -7922,7 +7922,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       /* source-format note: the Tanzil download carries the opening basmala on the first line of every surah except 9,
          while the app's stored text keeps only numbered ayat. Shown here as a separate unnumbered opening, display only:
          surah 1 has it as verse 1 (no extra line), surah 9 has none, and the stored Quran text is never modified. */
-      if (r.a === 1 && r.s !== 1 && r.s !== 9) { var b = MIH.ayahOf(1, 1); if (b) bas = '<div class="sto2-basmala ar-text" dir="rtl">' + esc(b[0]) + '</div><div class="sto2-lab">البسملة سطر افتتاح غير مرقم كما في مصدر تنزيل، وليست آية من السورة</div>'; }
+      if (r.a === 1 && r.s !== 1 && r.s !== 9) { var bt = (window.MIH_QURAN && window.MIH_QURAN.b) ? window.MIH_QURAN.b[r.s] : null; if (bt) bas = '<div class="sto2-basmala ar-text" dir="rtl">' + esc(bt) + '</div><div class="sto2-lab">البسملة سطر افتتاح غير مرقم كما في مصدر تنزيل، وليست آية من السورة</div>'; }
       blocks += '<div class="sto2-lab">' + esc(refAr(r)) + '</div>' + bas + '<div class="sto2-q ar-text" dir="rtl">' + esc(txt.join(' ')) + '</div>'; });
     var fav = S0.fav.indexOf(s.id) > -1, pos = S0.pos[s.id] || 0;
     S0.last = s.id; put(S0);
