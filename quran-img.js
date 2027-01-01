@@ -696,6 +696,10 @@
         /* سقف مضمون: الشارة عمرها ما تبدأ أكبر من إنها تخرج من خانتها، وبعد كده
            القياس بيصغّرها لو لسه محتاجة */
         var cap = slot * ((el === jz || el === hb) ? 0.26 : 0.30);
+        /* السقف كمان بيتحدد بارتفاع الشريط: في الأفقي الشريط رفيع والعرض واسع،
+           فقياس على العرض لوحده بيطلّع خط يقصّه الشريط من فوق */
+        var hCap = (el.clientHeight || 0) * 0.78;
+        if (hCap > 0) cap = Math.min(cap, hCap);
         el.style.setProperty('font-size', cap.toFixed(1) + 'px', 'important');
         for (var it = 0; it < 6; it++) {
           void el.offsetWidth;
