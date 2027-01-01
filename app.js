@@ -1,4 +1,4 @@
-window.MIH_BUILD='5ea61803';
+window.MIH_BUILD='eac2f661';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -8732,22 +8732,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
   var esc = MIH.esc;
   var H = window.MIH_HADITH || { nawawi: [], qudsi: [] };
 
-  /* أول كلمات الحديث كعنوان للسطر، مقطوعة على آخر كلمة كاملة - من نص الحديث نفسه */
-  function lead(s) {
-    var t = String(s || '').replace(/^[\s\u00ab\u00bb"']+/, '').replace(/\s+/g, ' ').trim();
-    var w = t.split(' '), out = '';
-    for (var i = 0; i < w.length && i < 8; i++) {
-      if ((out ? out + ' ' : '').length + w[i].length > 46) break;
-      out = (out ? out + ' ' : '') + w[i];
-    }
-    return out ? out + ' …' : '';
-  }
   function block(list, id) {
     var rows = list.map(function (h) {
-      var ld = lead(h.ar);
       return '<details class="card hadith-item">' +
-        '<summary>' + (ld ? '<span class="hadith-lead" style="display:block;font-weight:700;line-height:1.5;margin:0 0 6px">' + esc(ld) + '</span>' : '') +
-        '<span class="hadith-num" style="font-size:12px;opacity:.75">' + esc(MIH.t('hadithNum')) + ' <span class="num">' + h.n + '</span></span></summary>' +
+        '<summary><span class="hadith-num">' + esc(MIH.t('hadithNum')) + ' <span class="num">' + h.n + '</span></span></summary>' +
         '<div class="hadith-ar">' + esc(h.ar) + '</div>' +
         '<div class="hadith-en" dir="ltr">' + esc(h.en) + '</div>' +
         '</details>';
