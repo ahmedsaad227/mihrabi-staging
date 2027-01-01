@@ -1,4 +1,4 @@
-window.MIH_BUILD='54098cd4';
+window.MIH_BUILD='748c4a7e';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23959,9 +23959,10 @@ window.mihTapOk = function (btn, on) {
   function act(a, v) {
     if (a === 'close') { close(); return; }
     if (a === 'layout') {
+      /* الاختيار بيتخزن وبيوصل للمحرّك الحقيقي (#mvi)، مش لمسار قديم ميت:
+         الرأسي والأفقي بيقروا نفس القيمة من التخزين عند كل رسم */
       lset('mih.mpLayout', v);
-      try { if (window.mihApplyRot) window.mihApplyRot(); } catch (e0) { }
-      try { MIH.state.pageMode = (v === 'v') ? 'text' : 'image'; MIH.save && MIH.save(); } catch (e) { }
+      try { MIH.state.mpLayout = v; MIH.save && MIH.save(); } catch (e) { }
       document.documentElement.setAttribute('data-mp-layout', v);
       setTimeout(function () {
         try { if (MIH.render) { MIH.render(); return; } } catch (e) { }

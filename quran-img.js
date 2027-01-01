@@ -712,6 +712,12 @@
        وvisualViewport هو اللي بيقوله. الفريم بيغطي المستطيل ده بالحرف، والصفحة بتتظبط
        جوّاه كاملة — ولا حرف بيتقص */
     var PAGE_ASPECT = 750 / 1195;
+    var PAPER = '#F7F1E4';   /* ورق الفريم: بيستخدم لملء الجنبين في الأفقي */
+    /* الوضع اللي اختاره من القايمة (رأسي/أفقي) — بيتقرأ من التخزين عند كل رسم،
+       فالصفحة بتفتح على اللي اختاره حتى بعد قفل التطبيق وفتحه */
+    function layoutPref() { try { return localStorage.getItem('mih.mpLayout') === 'h' ? 'h' : 'v'; } catch (e) { return 'v'; } }
+    /* مؤقت قلب الصفحة التلقائي في مكان واحد: الرقم بالسكندات، وصفر = مقفول */
+    var AUTO_TURN_SECONDS = 10;
     function visibleBox() {
       var vv = window.visualViewport;
       var w = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 360);
@@ -730,9 +736,11 @@
          وإلا بيتقصّوا على شاشة قصيرة زي ٣٢٠×٥٦٨. أقل ارتفاع شريط ٥٦ بكسل،
          والصفحة بتصغر بالقد اللي يحقق ده وبتفضل في النص. */
       var MINBAND = 56;
+      /* الصفحة بتتقاس على العرض في الرأسي. في الأفقي بتتقاس على الارتفاع كامل،
+         والشريطين بيفضلوا رقيقين — الصفحة نفسها ما بتتقصّش في الحالتين */
       var pw = vw, ph = pw / PAGE_ASPECT;
       if (ph > vh - 40) { ph = vh - 40; pw = ph * PAGE_ASPECT; }
-      if ((vh - ph) / 2 < MINBAND && vh > MINBAND * 2 + 120) {
+      if (vw <= vh && (vh - ph) / 2 < MINBAND && vh > MINBAND * 2 + 120) {
         ph = vh - MINBAND * 2; pw = ph * PAGE_ASPECT;
         if (pw > vw) { pw = vw; ph = pw / PAGE_ASPECT; }
       }
@@ -790,6 +798,7 @@
          وإلا شارة الجزء بتعدي حدود خانتها وتتقص على حرف الشاشة */
       try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { fitFrameLabels(fw); } catch (eF2) { } }); } catch (eF1) { }
       setTimeout(function () { try { fitFrameLabels(fw); } catch (eF3) { } }, 800);
+      try { autoTurnApply(); } catch (eAT2) { }
     }
     var vvTimer = null;
     function vvAgain() { clearTimeout(vvTimer); vvTimer = setTimeout(function () { try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { } }, 120); }
@@ -1210,7 +1219,10 @@
     }
     var FIO = null, WARMED = {};
     /* الصفحة اللي جاية بتتفكّ (decode) قبل ما تبان: بدل ما تفضل بيضا وهي بتتفك */
-    function warmPlate(p) {
+    /* تحميل مسبق صامت لصفحة (مش بيرجّع حاجة). الاسم القديم كان warmPlate وكان
+       بيغطي على warmPlate الحقيقي اللي بيرجّع الصفحة الجاهزة، فـturn() كانت
+       بتلاقي undefined وترجع من غير ما تقلب — يعني السحب ما كانش بيقلب صفحة. */
+    function warmAhead(p) {
       if (!p || p < 1 || p > TOTAL || WARMED[p]) return;
       WARMED[p] = 1;
       try {
@@ -1222,7 +1234,7 @@
         }).catch(function () { });
       } catch (e) { }
     }
-    MIH.__warmPlate = warmPlate;
+    MIH.__warmPlate = warmAhead;
     function flowBind() {
       var stage = flowBox(), flow = q('mvi-flow');
       if (!stage || !flow) return;
@@ -1230,7 +1242,7 @@
       if (FIO) { try { FIO.disconnect(); } catch (e) { } }
       if (window.IntersectionObserver) {
         FIO = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) { var p = +e.target.getAttribute('data-p'); if (!e.target.__got) { e.target.__got = 1; var im = e.target.querySelector('img'); if (im) putImg(im, p); } warmPlate(p + 1); warmPlate(p + 2); } });
+          es.forEach(function (e) { if (e.isIntersecting) { var p = +e.target.getAttribute('data-p'); if (!e.target.__got) { e.target.__got = 1; var im = e.target.querySelector('img'); if (im) putImg(im, p); } warmAhead(p + 1); warmAhead(p + 2); } });
         }, { root: stage, rootMargin: '900px 0px' });
         var b = flow.querySelectorAll('.mvi-blk'); for (var i = 0; i < b.length; i++) FIO.observe(b[i]);
       } else {
@@ -1937,7 +1949,6 @@
         mRow('d-audio', T('الصوتيات', 'Audio'), 'listen', reciter) +
         mRow('d-trans', T('الترجمة', 'Translation'), 'text', trName) +
         mSwitch('d-night', T('الوضع الليلي', 'Night mode'), nightOn()) +
-        mSwitch('d-newplate', T('الإصدار الجديد للمصحف', 'New mushaf edition'), !!q('mvi-tx')) +
         '<h4>' + esc(T('المزيد', 'More')) + '</h4>' +
         mRow('d-marks', T('العلامات', 'Bookmarks'), 'marks') +
         mRow('d-tint', T('لون مصحفك', 'Page surround'), 'text', tintName(v.tint)) +
@@ -2369,9 +2380,6 @@
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-plate':
           st().mode = 'page'; save(); closeDrawer(); setMode(); paint(); break;
-        case 'd-newplate':
-          if (q('mvi-tx')) { closeTextMode(); } else { openTextMode(); }
-          paint(); drawDrawer(); break;
         case 'd-mode-flow':
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
@@ -2546,6 +2554,19 @@
        minutes per juz / 20 pages is the pace; the turn itself is the same paper
        turn as a swipe, so nothing new can hitch. */
     var autoT = null;
+    /* قلب الصفحة التلقائي: صفحة كل AUTO_TURN_SECONDS ثانية، ومقفول إلا لو st().autoTurn = 1.
+       الرقم في مكان واحد فوق، وما فيش رقم تاني في المشروع. */
+    var autoTurnT = null;
+    function autoTurnStop() { if (autoTurnT) { clearInterval(autoTurnT); autoTurnT = null; } }
+    function autoTurnApply() {
+      autoTurnStop();
+      var on = !!(st().autoTurn) && AUTO_TURN_SECONDS > 0;
+      if (!on) return;
+      autoTurnT = setInterval(function () {
+        try { if (!q('mvi')) { autoTurnStop(); return; } autoAdvance(1); } catch (eAT) { }
+      }, AUTO_TURN_SECONDS * 1000);
+    }
+    MIH.mviAutoTurn = function (on) { st().autoTurn = on ? 1 : 0; save(); autoTurnApply(); };
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 60) ? m : 30; }
     function autoPerPage() { return Math.max(4, Math.round(autoMinPer() * 60 / 20)); }
     function autoUI() {
