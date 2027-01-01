@@ -1,4 +1,4 @@
-window.MIH_BUILD='0ec86028';
+window.MIH_BUILD='e437cc34';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -950,6 +950,14 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
     if (!MIH.state.tm12Mig) { MIH.state.time24 = false; MIH.state.tm12Mig = 1; try { MIH.save(); } catch (e) { } }
     return window.PrayerTimes.fmt(h, !MIH.state.time24, MIH.lang());
   };
+  /* ص/م وحدها بتتقري غلط على الشاشة (اتقريت «م» في ١١:٥٨ ص)، فبنكتب الكلمة كاملة */
+  MIH.fmtWord = function (h) {
+    if (isNaN(h)) return '—';
+    var total = Math.round(h * 60), hh = Math.floor(total / 60) % 24, mm = total % 60;
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    var suf = MIH.lang() === 'ar' ? (hh < 12 ? 'صباحًا' : 'مساءً') : (hh < 12 ? 'AM' : 'PM');
+    return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + suf;
+  };
   MIH.nextPrayer = function () {
     var now = MIH.cityNow();
     var nowMin = now.h * 60 + now.mi + now.s / 60;
@@ -1391,10 +1399,10 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
           '<span class="pill">' + (np.tomorrow ? esc(t('day')) + ' +1' : esc(t('today'))) + '</span>' +
         '</div>' +
         '<div class="hero-count" id="hero-count">' + MIH.countdown(np) + '</div>' +
-        '<div class="hero-at num">' + esc(t('at')) + ' ' + MIH.fmt(np.at) + '</div>' +
+        '<div class="hero-at num">' + esc(t('at')) + ' ' + MIH.fmtWord(np.at) + '</div>' +
         '<div class="hero-meta">' +
           '<span>' + cityName + '</span>' +
-          '<span><b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep"></span><b>' + esc(MIH.gregLabel(now)) + '</b></span>' +
+          '<span><b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep">·</span><b>' + esc(MIH.gregLabel(now)) + '</b></span>' +
         '</div>' +
       '</div>' +
 
@@ -1555,7 +1563,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
     return '<div class="view">' +
       '<div class="section-head" style="margin-top:14px"><div><h1 class="h1">' + esc(t('prayer')) + '</h1>' +
-        '<p class="sub">' + esc(MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en) + ' · <b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep"></span><b>' + esc(MIH.gregLabel(now)) + '</b></p></div>' + seg + '</div>' +
+        '<p class="sub">' + esc(MIH.isAr() ? MIH.state.city.ar : MIH.state.city.en) + ' · <b>' + esc(MIH.hijriLabel(now)) + '</b><span class="np-datesep">·</span><b>' + esc(MIH.gregLabel(now)) + '</b></p></div>' + seg + '</div>' +
       content +
       '<div class="section-head"><h2 class="h2">' + esc(t('methods')) + '</h2></div>' +
       '<div class="card">' +

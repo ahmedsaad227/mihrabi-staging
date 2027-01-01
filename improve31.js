@@ -189,17 +189,32 @@
     openSheet('فحص الملفات', function (body) {
       body.innerHTML = '<div class="kv"><b>جارٍ الفحص…</b><span></span></div>';
       var FILES = ['index.html', 'version.json', 'app.js', 'improve31.js', 'improve33.js', 'quran-img.js', 'data/stories.js', 'data/quran-text.js', 'audio/adhan-alharam-makki.mp3'];
+      /* الفحص كان بينزّل الملفات كلها — وفيهم صوت ٦٤٫٩ ميجا — فكان بيقعد دقايق على سطر واحد
+         والناس تحسبه هنج. دلوقتي بنسأل عن الحجم بس (HEAD، ولو مفيش Content-Length طلب بايت واحد)
+         وبنكتب كل ملف أول ما يخلص، فالشاشة بتتحرك. */
       (async function () {
         var rows = [], bad = 0;
+        function draw(cur) {
+          body.innerHTML = '<div class="kv"><b>جارٍ الفحص… ' + n(cur) + ' من ' + n(FILES.length) + '</b><span></span></div>' + kv(rows);
+        }
+        draw(0);
         for (var i = 0; i < FILES.length; i++) {
           var f = FILES[i], ok = false, bytes = 0;
           try {
-            var r = await fetch(f + '?chk=' + Date.now(), { cache: 'no-store' });
-            ok = r.ok;
-            try { var b = await r.clone().blob(); bytes = b.size; } catch (e) { }
+            var r = await fetch(f + '?chk=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+            ok = r.ok; bytes = parseInt(r.headers.get('content-length') || '0', 10) || 0;
           } catch (e) { ok = false; }
-          if (!ok || !bytes) bad++;
-          rows.push([f, ok && bytes ? '<span class="ok">' + n(bytes) + ' بايت</span>' : '<span class="no">ناقص</span>']);
+          if (ok && !bytes) {
+            try {
+              var r2 = await fetch(f + '?chk=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-0' } });
+              var cr = r2.headers.get('content-range') || '';
+              bytes = parseInt((cr.split('/')[1] || '0'), 10) || 0;
+              ok = r2.ok;
+            } catch (e2) { }
+          }
+          if (!ok) bad++;
+          rows.push([f, ok ? '<span class="ok">' + (bytes ? n(bytes) + ' بايت' : 'موجود') + '</span>' : '<span class="no">ناقص</span>']);
+          draw(i + 1);
         }
         body.innerHTML = kv(rows) + '<div class="body" style="padding:10px 0 0;font-size:12.5px;opacity:.75">' +
           (bad ? ('<span class="no">' + n(bad) + ' ملف مش سليم</span> — التطبيق مش مكتمل، أعد التثبيت.') : '<span class="ok">كل الملفات سليمة</span> — التطبيق كامل.') + '</div>';

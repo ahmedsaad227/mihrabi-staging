@@ -10,7 +10,35 @@
   function DAYS() { return (window.MIH_DAYS || {}).days || []; }
   function CATS() { return (window.MIH_CATS || {}).cats || []; }
   function META() { return (window.MIH_DAYS || {}).meta || (window.MIH_CATS || {}).meta || {}; }
-  function S() { var s; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = {}; } s.done = s.done || []; return s; }
+  function S() { var s; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = {}; } s.done = s.done || []; s.fav = s.fav || []; return s; }
+  function norm(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); }
+  function dayByN(n) { var a = DAYS(); for (var i = 0; i < a.length; i++) if (a[i].d === n) return a[i]; return null; }
+  /* البحث: على الأيام (العنوان، القصة، المرجع، العمل، السؤال) وعلى الأقسام ومدخلاتها */
+  function hits(q) {
+    var nq = norm(q).trim(); if (!nq) return '';
+    var out = [];
+    DAYS().forEach(function (e) {
+      if (norm(e.title + ' ' + e.story + ' ' + (e.ref || '') + ' ' + (e.act || '') + ' ' + (e.q || '')).indexOf(nq) > -1)
+        out.push('<a class="soh-row" href="#/stories/day/' + e.d + '"><span class="soh-d">' + esc(ar(e.d)) + '</span><span><b>' + esc(e.title) + '</b><i>' + esc('اليوم ' + ar(e.d) + (e.ref ? ' · ' + e.ref : '')) + '</i></span></a>');
+    });
+    CATS().forEach(function (c, i) {
+      var own = norm(c.name).indexOf(nq) > -1;
+      var ents = (c.entries || []).filter(function (x) { return norm(x.title + ' ' + (x.text || '') + ' ' + (x.lesson || '')).indexOf(nq) > -1; });
+      if (own || ents.length)
+        out.push('<a class="soh-row" href="#/stories/cat/' + i + '"><span class="soh-d">' + esc(ar(i + 1)) + '</span><span><b>' + esc(c.name) + '</b><i>' + esc(ar(ents.length || c.entries.length) + ' مدخل') + '</i></span></a>');
+    });
+    return out.length ? out.join('') : '<p class="soh-note">مفيش نتائج لـ«' + esc(q) + '»</p>';
+  }
+  function favBlock() {
+    var fav = S().fav, rows = fav.map(dayByN).filter(Boolean).map(function (e) {
+      return '<a class="soh-row" href="#/stories/day/' + e.d + '"><span class="soh-d">★</span><span><b>' + esc(e.title) + '</b><i>' + esc('اليوم ' + ar(e.d)) + '</i></span></a>';
+    }).join('');
+    return rows ? '<div class="soh-lbl">المفضلة</div>' + rows : '';
+  }
+  function contBlock() {
+    var s = S(), e = s.last && dayByN(s.last.d); if (!e) return '';
+    return '<div class="soh-lbl">تابع القراءة</div><a class="soh-row" href="#/stories/day/' + e.d + '"><span class="soh-d">▶</span><span><b>' + esc(e.title) + '</b><i>' + esc('اليوم ' + ar(e.d) + ' — وقفت هنا') + '</i></span></a>';
+  }
   function put(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function isDone(d) { return S().done.indexOf(d) > -1; }
   function css() {
@@ -43,7 +71,10 @@
       '.soh-pn{display:flex;gap:8px;margin:14px 0}' +
       '.soh-pn a{flex:1;text-align:center;text-decoration:none;color:inherit;border:1px solid rgba(127,127,127,.3);border-radius:14px;padding:11px;font-size:13.5px}' +
       '.soh-st{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid currentColor;color:#B08D4F;margin-inline-start:8px;vertical-align:middle}' +
-      '.soh-note{font-size:12px;opacity:.62;line-height:1.7;margin:10px 0 0}';
+      '.soh-note{font-size:12px;opacity:.62;line-height:1.7;margin:10px 0 0}' +
+      '.soh-fav{margin:10px 0 2px}.soh-fav button{font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer}' +
+      '.soh-fav button.on{background:#B08D4F;border-color:#B08D4F;color:#fff}' +
+      '.soh-lbl{font-size:12px;font-weight:700;opacity:.6;margin:14px 0 4px}';
     document.head.appendChild(st);
   }
   function head(t, sub) { css(); return '<div class="soh"><a class="soh-back" href="#/stories">‹ القسم</a><h1 class="soh-h">' + esc(t) + '</h1>' + (sub ? '<p class="soh-sub">' + esc(sub) + '</p>' : ''); }
@@ -59,6 +90,9 @@
       '<a class="soh-tile" href="#/stories/days"><span class="soh-n">' + esc(ar(done) + ' / ' + ar(days.length)) + '</span><b>٣٠ يوم قصة وعمل</b><span>' + esc('قصة كل يوم، دليلها بمرجعه، سؤال للنقاش، وتطبيق بعلامة تُحفظ.') + '</span></a>' +
       '<a class="soh-tile" href="#/stories/cats"><span class="soh-n">' + esc(ar(cats.length) + ' قسمًا · ' + ar(entries) + ' مدخل') + '</span><b>الأقسام</b><span>' + esc('ملخصات مختصرة لجميع الأقسام، مع العبرة وحالة كل قصة.') + '</span></a>' +
       '</div>' +
+      '<input id="soh-q" class="input" type="search" placeholder="ابحث في القصص والأقسام" value="" style="width:100%;margin:12px 0 4px" autocomplete="off">' +
+      '<div id="soh-hits"></div>' +
+      contBlock() + favBlock() +
       '<a class="soh-row" href="#/stories/lib"><b>المكتبة الحالية</b><i>' + esc('قصص من نور المنشورة قبل كده — زي ما هي، من غير حذف.') + '</i></a>' +
       '<p class="soh-note">' + esc('المصدر: ' + (META().source || '')) + '</p>' +
       '</div>';
@@ -80,8 +114,10 @@
     var days = DAYS(), e = null, i;
     for (i = 0; i < days.length; i++) if (days[i].d === n) e = days[i];
     if (!e) return head('اليوم غير موجود') + '<p class="soh-sub">ارجع لقائمة الأيام.</p></div>';
-    var on = isDone(e.d);
+    var on = isDone(e.d), fav = S().fav.indexOf(e.d) > -1;
+    try { var s0 = S(); s0.last = { d: e.d, at: Date.now() }; put(s0); } catch (eL) { }
     var h = head('اليوم ' + ar(e.d) + ': ' + e.title);
+    h += '<div class="soh-fav"><button type="button" data-day-fav="' + e.d + '" aria-pressed="' + (fav ? 'true' : 'false') + '" class="' + (fav ? 'on' : '') + '">' + (fav ? '★ في المفضلة' : '☆ أضف للمفضلة') + '</button></div>';
     h += '<div class="soh-card">';
     h += '<div class="soh-lbl">القصة</div><p class="soh-txt">' + esc(e.story) + '</p>';
     if (e.ayah) {
@@ -138,7 +174,22 @@
   };
 
   /* العلامة بتتحفظ بالضغط على التطبيق نفسه، والصف بيفضل مكانه */
+  document.addEventListener('input', function (e) {
+    var q = e.target && e.target.id === 'soh-q' ? e.target : null; if (!q) return;
+    var box = document.getElementById('soh-hits'); if (box) box.innerHTML = hits(q.value);
+  });
   document.addEventListener('click', function (e) {
+    var fv = e.target && e.target.closest ? e.target.closest('[data-day-fav]') : null;
+    if (fv) {
+      var dn = parseInt(fv.getAttribute('data-day-fav'), 10), sf = S(), k = sf.fav.indexOf(dn);
+      if (k > -1) sf.fav.splice(k, 1); else sf.fav.push(dn);
+      put(sf);
+      var onf = sf.fav.indexOf(dn) > -1;
+      fv.className = onf ? 'on' : ''; fv.setAttribute('aria-pressed', onf ? 'true' : 'false');
+      fv.textContent = onf ? '★ في المفضلة' : '☆ أضف للمفضلة';
+      try { MIH.toast && MIH.toast(onf ? 'اتضافت للمفضلة' : 'اتشالت من المفضلة'); } catch (err2) { }
+      return;
+    }
     var el = e.target && e.target.closest ? e.target.closest('[data-day-done]') : null;
     if (!el) return;
     var d = parseInt(el.getAttribute('data-day-done'), 10);
