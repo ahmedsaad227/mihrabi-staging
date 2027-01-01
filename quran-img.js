@@ -429,11 +429,11 @@
         '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0345);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.20);height:calc(var(--ah-bt)*0.62);left:calc(var(--ah-fw)*0.324);right:calc(var(--ah-fw)*0.313);font-size:calc(var(--ah-bt)*0.52)}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.20);height:calc(var(--ah-bt)*0.62);left:calc(var(--ah-fw)*0.30);right:calc(var(--ah-fw)*0.30);font-size:calc(var(--ah-bt)*0.52)}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-vh) - var(--ah-bb) + var(--ah-bb)*0.20);height:calc(var(--ah-bb)*0.60);font-size:calc(var(--ah-bb)*0.54)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-bt)*0.22);height:calc(var(--ah-bt)*0.56);display:flex;align-items:center;' +
         'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
-        'width:auto;padding:0 calc(var(--ah-bt)*0.16);justify-content:center;background:#F3E4C2;border-radius:999px;' +
+        'width:calc(var(--ah-fw)*0.27);max-width:calc(var(--ah-fw)*0.27);box-sizing:border-box;overflow:hidden;padding:0 calc(var(--ah-bt)*0.05);justify-content:center;background:#F3E4C2;border-radius:999px;' +
         'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
         'font-size:calc(var(--ah-bt)*0.34)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
@@ -528,6 +528,24 @@
     }
     /* the cartouche is a fixed cream shape: the word has to sit inside it, so the size
        is the largest that still fits this page's name - big, but never spilling over */
+    /* نص أي شارة بيتقاس على عرض خانته بالظبط، فمستحيل يتعدى حدوده أو يزحم اللي جنبه */
+    function fitPill(el, boxW, maxPx) {
+      try { window.__fp = (window.__fp || []); window.__fp.push([el ? el.id : 'null', Math.round(boxW), Math.round(maxPx)]); } catch (e0) { }
+      if (!el || !(boxW > 0)) return;
+      var txt = el.textContent || '';
+      var cv = fitPill._c || (fitPill._c = document.createElement('canvas'));
+      var ctx = cv.getContext('2d');
+      function measure(px) { ctx.font = '700 ' + px.toFixed(1) + 'px "Reem Kufi", Cairo, sans-serif'; return ctx.measureText(txt).width; }
+      var avail = boxW * 0.86;
+      var size = Math.min(maxPx || 40, boxW * 0.9);
+      var w = measure(size);
+      if (w > avail && w > 0) size = size * avail / w;
+      size = Math.max(10, size);
+      el.style.fontSize = size.toFixed(1) + 'px';
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+        try { var w2 = measure(parseFloat(el.style.fontSize) || size); if (w2 > avail && w2 > 0) el.style.fontSize = Math.max(10, (parseFloat(el.style.fontSize) || size) * avail / w2).toFixed(1) + 'px'; } catch (e) { }
+      });
+    }
     function fitCartouche(el, fw, ratio) {
       if (!el) return;
       var avail = fw * 0.45 * 0.92, max = Math.max(14, (fw / 0.4645) * ratio);
@@ -666,13 +684,19 @@
     function fitFrameLabels(fw) {
       var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
       if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
-      var box = fw ? fw * 0.363 : (su ? su.clientWidth : 0);
-      if (!box) return;
+      if (!fw) return;
       [su, pn, jz, hb].forEach(function (el) {
         if (!el) return;
         el.style.fontSize = '';
-        var lim = (el === su || el === pn) ? (box * 0.78) : (box * 0.72);
+        /* كل شارة بتتقاس على عرض خانتها هي، مش على خانة واحدة للكل:
+           السورة ورقم الصفحة ٤٠٪ من العرض، والجزء والحزب ٢٧٪ لكل واحد */
+        var slot = (el === jz || el === hb) ? (fw * 0.27) : (fw * 0.40);
+        var lim = slot * 0.86;
         if (!lim) return;
+        /* سقف مضمون: الشارة عمرها ما تبدأ أكبر من إنها تخرج من خانتها، وبعد كده
+           القياس بيصغّرها لو لسه محتاجة */
+        var cap = slot * ((el === jz || el === hb) ? 0.26 : 0.30);
+        el.style.setProperty('font-size', cap.toFixed(1) + 'px', 'important');
         for (var it = 0; it < 6; it++) {
           void el.offsetWidth;
           var w = 0;
@@ -752,8 +776,12 @@
       } catch (eC) { }
 
       frameText(p, fw);
-      var su = q('ah-su'), pn = q('ah-pn');
-      fitCartouche(su, fw, 0.0372), fitCartouche(pn, fw, 0.0365);
+      var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hz = q('ah-hz');
+      fitFrameLabels(fw);
+      /* الخط بيوصل بعد أول رسم، والنص بيبقى أعرض بعده: لازم قياس تاني بعد ما يحمّل،
+         وإلا شارة الجزء بتعدي حدود خانتها وتتقص على حرف الشاشة */
+      try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { fitFrameLabels(fw); } catch (eF2) { } }); } catch (eF1) { }
+      setTimeout(function () { try { fitFrameLabels(fw); } catch (eF3) { } }, 800);
     }
     var vvTimer = null;
     function vvAgain() { clearTimeout(vvTimer); vvTimer = setTimeout(function () { try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { } }, 120); }
@@ -932,14 +960,39 @@
       return {w:iw,h:ih,x:Math.max(0,(iw-w)/2),y:Math.max(0,(ih-h)/2),min:fitHeight ? fitWhole / fitHeight : 1};
     }
     function viewScale() { return Number(st().plateZoom) || 0; } /* default to the complete framed page */
+    /* الحبر في السكن مش في النص: كل صفحة فيها هامش شمال أقل من اليمين (١٤.٦ مقابل ٢٥.١
+       في المتوسط على ٦٠٤ صفحات). من غير تصحيح، النص بيبان مايل شمال وملزوق في الحد.
+       التصحيح: نزحزح الصورة لليمين بمقدار فرق الهامشين، ونكبّرها بنسبة صغيرة عشان
+       الحد الشمال يفضل متغطي وما يظهرش فراغ. الحساب من جدول القياس لكل صفحة. */
+    function inkFix(p, box) {
+      loadCrop();
+      var b = CROP && CROP[String(p)];
+      if (!b || !box || !box.w) return { dx: 0, k: 1 };
+      var nw = natSize(p).w || 750;
+      var c = box.w / nw;
+      var d = c * (b[2] - b[0]) / 2;          /* قد إيه الحبر بعيد عن نص الصورة */
+      if (!isFinite(d) || Math.abs(d) < 0.2) return { dx: 0, k: 1 };
+      var k = box.w / Math.max(1, box.w - 2 * Math.abs(d));
+      if (!isFinite(k) || k > 1.25) return { dx: 0, k: 1 };
+      return { dx: d * k, k: k };
+    }
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
       var box = pageSize(stage,p,viewScale());
       img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
-      var pan = 'translate3d(' + (-box.x * clamp(v.plateX || 0,-1,1)) + 'px,' + (-box.y * clamp(v.plateY || 0,-1,1)) + 'px,0)';
+      var panX = -box.x * clamp(v.plateX || 0,-1,1), panY = -box.y * clamp(v.plateY || 0,-1,1);
+      var ink = (viewScale() === 0) ? inkFix(p, box) : { dx: 0, k: 1 };
+      /* التصحيح بيتحسب حوالين مركز الصورة، والقاعدة الافتراضية بتحسب من الركن،
+         فلازم نثبّت المركز هنا وإلا النزح يتضاعف في اتجاه واحد */
+      if (ink.k !== 1) img.style.setProperty('transform-origin', '50% 50%', 'important');
+      else img.style.removeProperty('transform-origin');
+      var tx = panX + ink.dx;
+      var tr = 'translate3d(' + tx.toFixed(2) + 'px,' + panY.toFixed(2) + 'px,0)' + (ink.k !== 1 ? ' scale(' + ink.k.toFixed(5) + ')' : '');
       var crop = plateCrop(p, img, box);
-      img.style.transform = crop ? crop + ' ' + pan : pan;
+      /* القاعدة في الستايل بتفرض transform:none على صورة الصفحة بـ!important،
+         فالنزح والتصحيح لازم يتكتبوا بنفس الأولوية وإلا بيتلغوا */
+      img.style.setProperty('transform', crop ? crop + ' ' + tr : tr, 'important');
     }
     /* ---- the printed page fills the paper it is drawn on ----
        Some plates carry a wide white margin of their own (page 1 and 2 are the extreme:
@@ -1243,7 +1296,15 @@
     }
 
     /* ---------------- bookmarks drawn on the plate ---------------- */
-    function natSize(p) { return p <= 2 ? { w: 843, h: 1140 } : { w: 807, h: 1205 }; }
+    /* المقاس الحقيقي للصفحة هو مقاس الملف اللي وصل، مش رقم مكتوب من زمان.
+       اللوحات القديمة كانت 807×1205 واللي بنستخدمها 750×1195، والقاعدة الثابتة
+       كانت بتخلي الصندوق أعرض من الصورة، فالصورة بتترسم جواه بشريط فراغ على الجنبين. */
+    function natSize(p) {
+      var a = q('mvi-img'), b = q('mvi-img2');
+      if (a && +a.getAttribute('data-p') === p && a.naturalWidth) return { w: a.naturalWidth, h: a.naturalHeight };
+      if (b && +b.getAttribute('data-p') === p && b.naturalWidth) return { w: b.naturalWidth, h: b.naturalHeight };
+      return { w: 750, h: 1195 };
+    }
     /* marks saved from the ayah sheet live in their own map: fold them in once so the plate
        draws the same ring for them */
     function adoptSheetMarks() {
