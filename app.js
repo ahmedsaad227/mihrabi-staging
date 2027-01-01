@@ -1,4 +1,4 @@
-window.MIH_BUILD='e0331f48';
+window.MIH_BUILD='0ec86028';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -26602,47 +26602,92 @@ window.MP_NOFIT = 1;
       var v = window[g];
       if (!v) return false;
       if (Object.prototype.toString.call(v) === '[object Array]') return v.length > 0;
+      if (v.s && Object.prototype.toString.call(v.s) === '[object Array]') return v.s.length > 0;
       if (v.nawawi || v.qudsi) return (v.nawawi || []).length + (v.qudsi || []).length > 0;
       if (v.passages) return (v.passages || []).length > 0;
       return true;
     }
-    function need(globs, files) {
-      var missing = globs.filter(function (g) { return !ready(g); });
+    /* كل شاشة والملفات اللي أرقامها بتظهر منها */
+    var NEEDS = {
+      azkar: { g: ['MIH_AZKAR'], f: ['data/azkar.js'], t: function () { return T('الأذكار', 'Adhkar'); } },
+      library: { g: ['MIH_QURAN', 'MIH_AZKAR', 'MIH_HADITH'], f: ['data/quran.js', 'data/azkar.js', 'data/hadith.js'], t: function () { return T('المكتبة', 'Library'); } },
+      hadith: { g: ['MIH_HADITH'], f: ['data/hadith.js'], t: function () { return T('الحديث النبوي', 'Hadith'); } }
+    };
+    var asked = {};
+    function need(spec) {
+      var missing = spec.g.filter(function (g) { return !ready(g); });
       if (!missing.length) return false;
-      var n = files.length;
-      files.forEach(function (f) {
+      spec.f.forEach(function (f) {
+        if (asked[f]) return;
+        asked[f] = 1;
         var sc = document.createElement('script');
         sc.src = f; sc.async = true;
-        sc.onload = sc.onerror = function () { if (--n <= 0) { try { MIH.render(); } catch (e) { } } };
+        sc.onload = sc.onerror = function () { try { MIH.render(); } catch (e) { } };
         document.head.appendChild(sc);
       });
       return true;
     }
-    /* ملفات improve22/23 بتلف نفس الشاشات بعدنا، فلازم نلف بعدهم: بنعيد التركيب
-       عند DOMContentLoaded وload وبعد ثانية، والعلامة بتمنع اللف المكرر */
-    function wrapOne(name, glob, file, title) {
-      var cur = MIH.views[name];
-      if (!cur || cur.__loadGuard) return;
+    function here() {
+      var m = /^#\/(azkar|library|hadith)\b/.exec(window.location.hash || '');
+      return m ? NEEDS[m[1]] : null;
+    }
+    function wrapOne(name) {
+      var cur = MIH.views[name], spec = NEEDS[name];
+      if (!cur || cur.__loadGuard) return false;
       var wrapped = function () {
-        if (need([glob], [file])) return waitCard(title);
+        if (need(spec)) return waitCard(spec.t());
         return cur.apply(this, arguments);
       };
       wrapped.__loadGuard = 1;
       MIH.views[name] = wrapped;
+      return true;
     }
-    function install() {
-      wrapOne('azkar', 'MIH_AZKAR', 'data/azkar.js', T('الأذكار', 'Adhkar'));
-      wrapOne('library', 'MIH_AZKAR', 'data/azkar.js', T('المكتبة', 'Library'));
-      wrapOne('hadith', 'MIH_HADITH', 'data/hadith.js', T('الحديث النبوي', 'Hadith'));
+    /* improve22/23 بيركّبوا نسخة الشاشة ويرسموا في نفس اللحظة، فمهما لفينا الدالة بدالهم
+       بيفضل فريم فيه صفر. فبنمسك الرسم نفسه: بعد ما يرسم بنستبدل الشاشة في نفس التاسك،
+       فالصفر ما بيتصوّرش ولا مرة. */
+    var stacks = 0;
+    function patchRender() {
+      var cur = MIH.render;
+      if (!cur || cur.__mihTop || stacks >= 6) return;
+      var patched = function () {
+        var out = cur.apply(this, arguments);
+        try {
+          var spec = here();
+          if (spec && need(spec)) {
+            var app = document.getElementById('app');
+            var v = app && app.querySelector('.view');
+            if (v) v.outerHTML = waitCard(spec.t());
+          }
+        } catch (e0) { }
+        return out;
+      };
+      patched.__mihTop = 1;
+      MIH.render = patched; stacks++;
     }
+    /* الطريق اللي بيسيب الصفر فعلاً مش عن طريق MIH.render: بنراقب #app نفسه.
+       مراقب الطفرات بيتنادى قبل الرسم، فالشاشة بتتبدل قبل ما الصفر يتصوّر. */
+    function fixDom() {
+      var spec = here(); if (!spec) return;
+      if (!need(spec)) return;
+      var app = document.getElementById('app'); if (!app) return;
+      var v = app.querySelector('.view');
+      if (v && !v.querySelector('[data-loading]')) v.outerHTML = waitCard(spec.t());
+    }
+    function install() { wrapOne('azkar'); wrapOne('library'); wrapOne('hadith'); patchRender(); fixDom(); }
     install();
-    /* أول رسم بيحصل قبل ما نلف الدوال، فلو إحنا على شاشة بياناتها لسه ما وصلتش
-       بنعيد الرسم مرة بعد التركيب علشان تبان شاشة الانتظار بدل قايمة فاضية */
     try {
-      if (/^#\/(azkar|library|hadith)\b/.test(location.hash) && MIH.render) setTimeout(function () { try { MIH.render(); } catch (e0) { } }, 0);
-    } catch (eR) { }
+      var appEl = document.getElementById('app');
+      if (appEl && window.MutationObserver) new MutationObserver(function () { try { fixDom(); } catch (e6) { } }).observe(appEl, { childList: true });
+    } catch (e5) { }
+    /* improve22/23 بيتأخروا على الشبكة البطيئة (شوفناه بعد ٢٧ ثانية)، فاللف بيعيد نفسه
+       كل ١٢٠ms لحد ما البيانات توصل */
+    var guardTimer = setInterval(function () {
+      install();
+      if (ready('MIH_AZKAR') && ready('MIH_HADITH') && ready('MIH_QURAN')) { clearInterval(guardTimer); guardTimer = null; }
+    }, 120);
+    setTimeout(function () { if (guardTimer) { clearInterval(guardTimer); guardTimer = null; } }, 300000);
     try { document.addEventListener('DOMContentLoaded', install); } catch (e1) { }
     try { window.addEventListener('load', install); } catch (e2) { }
-    setTimeout(install, 300); setTimeout(install, 1200);
+    try { if (here()) setTimeout(function () { try { MIH.render(); } catch (e3) { } }, 0); } catch (e4) { }
   } catch (e) { }
 })();
