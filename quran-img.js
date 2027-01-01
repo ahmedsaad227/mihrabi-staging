@@ -1528,8 +1528,9 @@
       return hit ? {r:hit,near:true} : null;
     }
     function hitTest(cx, cy) {
-      var v = st(), p = page();
-      if (v.mode === 'flow') {
+      /* الوضع الحقيقي من الـDOM: الحالة المحفوظة بتفضل مكتوب فيها page بعد الإيقاف */
+      var v = st(), p = page(), rootM = q('mvi'), dmode = rootM && rootM.getAttribute('data-mode');
+      if ((dmode || v.mode) === 'flow') {
         var stage = flowBox(), flow = q('mvi-flow'); if (!stage || !flow) return null;
         var blk = flow.querySelectorAll('.mvi-blk');
         for (var i = 0; i < blk.length; i++) {
@@ -2781,6 +2782,8 @@
          mushaf swallows some gestures), so the pointer and touch endings are handled too,
          with one debounce so a tap never bookmarks twice. */
       function numHit(e) {
+        /* بس على زر الرقم المطبوع؛ دوسة على صفحة مش بيفتح منيو */
+        if (!(e.target && e.target.closest && e.target.closest('.mvi-numhit'))) return;
         var h = e.target && e.target.closest ? e.target.closest('.mvi-numhit') : null;
         if (!h) return;
         /* أثناء التصفح التلقائي الرقم مش هدف، وكذلك الـclick اللي بييجي بعد دوسة الإيقاف */
@@ -2852,19 +2855,52 @@
          ووقفة بالدوس = أي دوسة تكمّل، ودوسة على آية = منيوها. مرحلة الالتقاط عشان
          مفيش هاندلر تاني يخطف الدوسة أو يرجّع الصفحة لأولها */
       var fcap = { x: 0, y: 0, moved: false, t: 0 };
+      var lpT = 0, lpFired = 0;
       document.addEventListener('touchstart', function (e) {
         var r0 = q('mvi');
         if (!r0 || r0.getAttribute('data-mode') !== 'flow' || e.touches.length !== 1) { fcap.t = 0; return; }
         fcap = { x: e.touches[0].clientX, y: e.touches[0].clientY, moved: false, t: Date.now() };
+        /* الضغط المطوّل على آية (والقارئ واقف) بيفتح منيو الآية.
+           الدوسة العادية بقت تعمل حاجة واحدة بس: إيقاف أو تكملة */
+        clearTimeout(lpT); lpFired = 0;
+        lpT = setTimeout(function () {
+          if (!fcap.t || fcap.moved) return;
+          if (autoOn || st().autoRun) return;
+          /* الأول بيانات السطور للصفحة اللي تحت الإصبع، وبعدها أرقام السطر المطبوعة */
+          var h0 = hitTest(fcap.x, fcap.y);
+          if (h0 && !h0.outside && h0.s != null) {
+            lpFired = 1; fcap.t = 0;
+            TAPX = fcap.x; TAPY = fcap.y;
+            openCard(h0.s, h0.a, h0.p);
+            return;
+          }
+          var cands = document.querySelectorAll('#mvi-flow .mvi-numhit'), best = null, bestD = 1e9;
+          for (var ci = 0; ci < cands.length; ci++) {
+            var cr = cands[ci].getBoundingClientRect();
+            if (!cr.width) continue;
+            var dyc = Math.abs(fcap.y - (cr.top + cr.height / 2));
+            if (dyc > 46) continue;
+            var d2 = dyc + Math.abs(fcap.x - (cr.left + cr.width / 2)) * 0.12;
+            if (d2 < bestD) { bestD = d2; best = cands[ci]; }
+          }
+          if (!best) return;
+          var ay = (best.getAttribute('data-ayah') || '').split(':');
+          if (!ay.length || !ay[0]) return;
+          lpFired = 1; fcap.t = 0;
+          TAPX = fcap.x; TAPY = fcap.y;
+          openCard(parseInt(ay[0], 10), parseInt(ay[1], 10), page());
+        }, 520);
       }, true);
       document.addEventListener('touchmove', function (e) {
         if (!fcap.t || !e.touches.length) return;
         var t = e.touches[0];
-        if (Math.abs(t.clientX - fcap.x) > 10 || Math.abs(t.clientY - fcap.y) > 10) fcap.moved = true;
+        if (Math.abs(t.clientX - fcap.x) > 10 || Math.abs(t.clientY - fcap.y) > 10) { fcap.moved = true; clearTimeout(lpT); }
       }, true);
       document.addEventListener('touchend', function (e) {
         if (!fcap.t) return;
         var started = fcap.t; fcap.t = 0;
+        clearTimeout(lpT);
+        if (lpFired) { lpFired = 0; return; }
         if (fcap.moved || Date.now() - started > 900) return;
         var r0 = q('mvi');
         if (!r0 || r0.getAttribute('data-mode') !== 'flow') return;
@@ -2873,25 +2909,13 @@
         var t = e.changedTouches[0];
         var nowT = Date.now(); if (nowT - lastTapAt < 400) return; lastTapAt = nowT;
         var stop = function () { try { e.stopPropagation(); } catch (e0) { } try { e.preventDefault(); } catch (e1) { } };
+        /* دوسة واحدة = فعل واحد. البطاقة المفتوحة بتتقفل والتصفح بيكمّل من نفس المكان،
+           وده اللي أحمد طلبه في الفويس: إيقاف، وبعدها تكملة */
+        if (CARD) { stop(); closeCard(); tapPaused = 0; tapPausedAt = Date.now(); autoPlay(); holdFlowTop(); return; }
         if (autoOn || st().autoRun) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
         if (!tapPaused) return;
         stop();
-        var hh = hitTest(t.clientX, t.clientY);
-        tapPaused = 0;
-        if (hh && !hh.outside && hh.s != null) {
-          if (hh.rosette) {
-            var hadM = isFav(hh.s, hh.a);
-            toggleFav(hh.s, hh.a);
-            S.lastRead = { s: hh.s, a: hh.a, at: Date.now() };
-            save(); paintMarks();
-            try { MIH.toast && MIH.toast(hadM ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (eTM) { }
-            return;
-          }
-          TAPX = t.clientX; TAPY = t.clientY;
-          openCard(hh.s, hh.a, hh.p);
-          holdFlowTop();   /* المنيو ما يرجّعش القارئ لأول الصفحة */
-          return;
-        }
+        tapPaused = 0; tapPausedAt = Date.now();
         autoPlay(); holdFlowTop();
       }, true);
       document.addEventListener('touchstart', function (e) {
@@ -2907,48 +2931,6 @@
           /* سحب بإيده = إيقاف مؤقت، والزر بيبان متوقف */
           if (st().autoRun) autoPause();
         }
-      }, true);
-      document.addEventListener('touchend', function (e) {
-        if (fTx == null) return;
-        var r1 = q('mvi'); if (!r1 || r1.getAttribute('data-mode') !== 'flow') { fTx = null; return; }
-        if (!e.changedTouches.length) { fTx = null; return; }
-        var t = e.changedTouches[0], mv = fMoved; fTx = null;
-        if (mv) return;
-        /* الدوس على الصفحة أثناء التصفح = إيقاف مؤقت في نفس المكان، مش خروج من الرأسي
-           ولا رجوع لأول الصفحة — وبيتقرأ قبل طبقة الأرقام */
-        if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) { fTx = null; return; }
-        var h = hitTest(t.clientX, t.clientY);
-        if (h && !h.outside && h.s != null) {
-          if (h.rosette) {
-            var hadMark = isFav(h.s, h.a);
-            toggleFav(h.s, h.a);
-            S.lastRead = { s: h.s, a: h.a, at: Date.now() };
-            save(); paintMarks();
-            try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (eT) { }
-            return;
-          }
-          TAPX = t.clientX; TAPY = t.clientY;
-          tapPaused = 0;
-          openCard(h.s, h.a, h.p);
-          return;
-        }
-        if (tapPaused) { tapPaused = 0; autoPlay(); holdFlowTop(); return; }
-        /* the printed numbers sit on their own line, so the nearest one is the line the
-           finger landed on - no coordinate-space guesswork needed */
-        var cands = document.querySelectorAll('#mvi-flow .mvi-numhit'), best = null, bestD = 1e9;
-        for (var ci = 0; ci < cands.length; ci++) {
-          var cr = cands[ci].getBoundingClientRect();
-          if (!cr.width) continue;
-          var dyc = Math.abs(t.clientY - (cr.top + cr.height / 2));
-          if (dyc > 46) continue;
-          var d2 = dyc + Math.abs(t.clientX - (cr.left + cr.width / 2)) * 0.12;
-          if (d2 < bestD) { bestD = d2; best = cands[ci]; }
-        }
-        if (!best) { if (CARD) closeCard(); return; }
-        var ay = (best.getAttribute('data-ayah') || '').split(':');
-        if (!ay.length || !ay[0]) return;
-        TAPX = t.clientX; TAPY = t.clientY;
-        openCard(parseInt(ay[0], 10), parseInt(ay[1], 10), page());
       }, true);
       document.addEventListener('click', numHit, true);
       document.addEventListener('pointerup', numHit, true);
