@@ -245,6 +245,18 @@
         n.className = 'mvi-plate-note';
         n.innerHTML = '<b>' + esc(T('الصفحة لم تصل بعد', 'The page has not arrived')) + '</b>' +
           '<span>' + esc(T('بنحاول تاني… دوس لإعادة المحاولة دلوقتي', 'Retrying… tap to retry now')) + '</span>';
+        /* نقول السبب الحقيقي: ملف مش موجود ولا السيرفر رفض الطلب ولا الاتصال اتقطع */
+        try {
+          fetch(el.currentSrc || el.src, { cache: 'no-store' }).then(function (r) {
+            var sp = n.querySelector('span'); if (!sp) return;
+            var st = r.status;
+            sp.textContent = st === 404 ? T('ملف الصفحة مش موجود على السيرفر', 'That page file is not on the server')
+              : (st === 429 || st === 403) ? T('السيرفر رفض الطلب — بنحاول تاني', 'The server refused the request - retrying')
+              : T('بنحاول تاني… دوس لإعادة المحاولة دلوقتي', 'Retrying… tap to retry now');
+          }).catch(function () {
+            var sp = n.querySelector('span'); if (sp) sp.textContent = T('الاتصال اتقطع — بنحاول تاني', 'Connection dropped - retrying');
+          });
+        } catch (e) { }
         n.onclick = function () { tries = 0; clearTimeout(timer); failed(); };
         document.body.appendChild(n);
       }
@@ -438,13 +450,13 @@
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-band{display:none}' +
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
-        '#mvi[data-mode="flow"] .mvi-blk{position:relative;aspect-ratio:672/1447!important;height:auto!important;overflow:hidden}' +
-        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl{position:absolute!important;left:1.0417%!important;top:14.2364%!important;width:97.7679%!important;height:71.3891%!important;line-height:0;overflow:hidden}' +
-        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl>img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}' +
-        '#mvi[data-mode="flow"] .mvi-blk .ah-fimg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}' +
+        '#mvi[data-mode="flow"] .mvi-blk{position:relative;aspect-ratio:672/1343!important;height:auto!important;padding:0!important;overflow:hidden}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl{position:absolute!important;left:0!important;top:11.384%!important;width:100%!important;height:76.86%!important;line-height:0;overflow:hidden}' +
+        '#mvi[data-mode="flow"] .mvi-blk .mvi-pl>img{width:100%!important;height:100%!important;object-fit:cover!important;display:block}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fimg{display:block;position:absolute;left:0;right:0;top:-3.943%;width:100%;height:107.664%;pointer-events:none;z-index:3}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-fsu,#mvi[data-mode="flow"] .mvi-blk .ah-fpn{display:flex;position:absolute;left:0;right:0;align-items:center;justify-content:center;font-family:\'Reem Kufi\',Cairo,sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;pointer-events:none;z-index:4;direction:rtl}' +
-        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:8.95%;height:4.75%;font-size:calc(8.05vw * var(--fs,1))}' +
-        '#mvi[data-mode="flow"] .mvi-blk .ah-fpn{top:86.35%;height:4.65%;font-size:7.86vw}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fsu{top:5.692%;height:5.114%;font-size:calc(8.05vw * var(--fs,1))}' +
+        '#mvi[data-mode="flow"] .mvi-blk .ah-fpn{top:89.024%;height:5.006%;font-size:7.86vw}' +
         '#mvi[data-mode="flow"] .mvi-blk .mvi-med,#mvi[data-mode="flow"] .mvi-blk .mvi-med span{display:none!important}' +
         '</style>' +
         '</div>';
@@ -1266,7 +1278,7 @@
           if (r.bottom < top - 200 || r.top > top + h + 200) continue;
           var layer = blk[i].querySelector('.mvi-mk');
           if (layer) { var im = blk[i].querySelector('img'), p0 = +blk[i].getAttribute('data-p');
-            if (positionMarkLayer(layer, im, p0, layer.parentElement, true)) dots(layer, p0, im); }
+            if (positionMarkLayer(layer, im, p0, layer.parentElement, true, 'cover')) dots(layer, p0, im); }
         }
         try { flowNumberHits(); } catch (eNH) { }
         return;
@@ -1279,6 +1291,17 @@
       if (positionMarkLayer(layer2, img, page(), stage2, false)) dots(layer2, page(), img);
     }
     function visiblePlate() { var cell = q(curCell ? 'mvi-c1' : 'mvi-c0'); return cell && cell.querySelector('img'); }
+    /* الصفحة المرسومة فعلاً: contain بيسيب فراغ على الجنب، cover بيقص الجنب ويملأ الإطار */
+    function drawnRect(img, p, mode) {
+      if (!img) return null;
+      var r = img.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      var n = natSize(p);
+      if (!n || !n.w || !n.h) return r;
+      var k = (mode === 'cover') ? Math.max(r.width / n.w, r.height / n.h) : Math.min(r.width / n.w, r.height / n.h);
+      if (!k) return r;
+      return { left: r.left + (r.width - n.w * k) / 2, top: r.top + (r.height - n.h * k) / 2, width: n.w * k, height: n.h * k };
+    }
     function plateRect(img, p, contain) {
       if (!img) return null;
       var r = img.getBoundingClientRect();
@@ -1288,9 +1311,10 @@
       var w = n.w * ratio, h = n.h * ratio;
       return {left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h};
     }
-    function positionMarkLayer(layer, img, p, parent, contain) {
+    function positionMarkLayer(layer, img, p, parent, contain, fit) {
       var ir = plateRect(img, p, contain);
       if (!ir) return false;
+      if (fit) { var rf = drawnRect(img, p, fit); if (rf) ir = rf; }
       /* in landscape the plate is drawn letterboxed inside its element: the element box is
          wider than the printed page, so a layer sized to the element put the ayah wash and the
          bookmark rings out in the empty sides. Measure the drawn page, not the element. */
@@ -1537,7 +1561,7 @@
           var r = blk[i].getBoundingClientRect();
           if (cy >= r.top && cy <= r.bottom) {
             var im = blk[i].querySelector('img'), pp = +blk[i].getAttribute('data-p'), nn = natSize(pp);
-            var ir = plateRect(im, pp, true);
+            var ir = drawnRect(im, pp, 'cover');
             if (!ir || cx < ir.left || cx > ir.left + ir.width || cy < ir.top || cy > ir.top + ir.height) return null;
             return wrap(pp, resolveTap(pp, (cx - ir.left) / ir.width * nn.w, (cy - ir.top) / ir.height * nn.h));
           }
@@ -1640,7 +1664,7 @@
         var blk = root.querySelector('.mvi-blk[data-p="' + p0 + '"]');
         img = blk && blk.querySelector('img');
       }
-      var frame = plateRect(img, p0, flow), origin = root.getBoundingClientRect();
+      var frame = flow ? drawnRect(img, p0, 'cover') : plateRect(img, p0, flow), origin = root.getBoundingClientRect();
       var scaleX = root.offsetWidth / origin.width || 1, scaleY = root.offsetHeight / origin.height || 1;
       var mark = pageAyahs(p0).filter(function (r) { return r.s === s && r.a === a; })[0];
       if (mark && mark.x != null && frame) {
@@ -3015,6 +3039,7 @@
       page: function () { return page(); },
       state: function () { return st(); },
       hit: function (x, y) { return hitTest(x, y); },
+      card: function () { return CARD; },
       zoom: function (z, x, y) { zoomTo(z, x, y); return st().mode === 'page' ? viewScale() : st().zoom; }
     };
     try {

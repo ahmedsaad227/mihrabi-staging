@@ -3,10 +3,13 @@
    that is never versioned (a plate never changes). A new build installs, takes over at once and
    drops the previous shell, so the phone can never be pinned to an old copy; the plates survive
    the change, so he does not download them again. */
-const BUILD='eac2f661';
+const BUILD='0fe1efb0';
 const SHELL = 'mih-shell-' + BUILD;
 const PLATES = 'mih-plates-v4';
-const PLATE_BASE = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/p62b/';
+/* the folder that actually exists on the pages host; p62b was a 404 for every plate */
+const PAGES_HOST = 'https://ahmedsaad227.github.io/mihrabi-mushaf-pages/';
+const PLATE_DIR = 'p/';
+const PLATE_BASE = PAGES_HOST + PLATE_DIR;
 const SHELL_FILES = [
   './',
   './index.html',
@@ -15,29 +18,29 @@ const SHELL_FILES = [
   './data/plate-crop-v1.json',
   './data/rub.js',
   './data/quran-text.js',
-  './app.js?v=e4a7c2f9',
-  './improve22.js?v=e4a7c2f9',
-  './improve23.js?v=e4a7c2f9',
-  './improve25.js?v=e4a7c2f9',
-  './improve26.js?v=e4a7c2f9',
-  './improve27.js?v=e4a7c2f9',
-  './improve28.js?v=e4a7c2f9',
-  './textpage.js?v=e4a7c2f9',
-  './improve28.js?v=e4a7c2f9',
-  './improve29.js?v=e4a7c2f9',
-  './improve31.js?v=e4a7c2f9',
-  './improve32.js?v=e4a7c2f9',
-  './improve33.js?v=e4a7c2f9',
-  './improve34.js?v=e4a7c2f9',
-  './data/stories-days.js?v=e4a7c2f9',
-  './data/stories-cats.js?v=e4a7c2f9',
-  './stories-hub.js?v=e4a7c2f9',
-  './quran-v2/quran-v2.js?v=e4a7c2f9',
-  './quran-img.js?v=e4a7c2f9',
+  './app.js?v=' + BUILD,
+  './improve22.js?v=' + BUILD,
+  './improve23.js?v=' + BUILD,
+  './improve25.js?v=' + BUILD,
+  './improve26.js?v=' + BUILD,
+  './improve27.js?v=' + BUILD,
+  './improve28.js?v=' + BUILD,
+  './textpage.js?v=' + BUILD,
+  './improve28.js?v=' + BUILD,
+  './improve29.js?v=' + BUILD,
+  './improve31.js?v=' + BUILD,
+  './improve32.js?v=' + BUILD,
+  './improve33.js?v=' + BUILD,
+  './improve34.js?v=' + BUILD,
+  './data/stories-days.js?v=' + BUILD,
+  './data/stories-cats.js?v=' + BUILD,
+  './stories-hub.js?v=' + BUILD,
+  './quran-v2/quran-v2.js?v=' + BUILD,
+  './quran-img.js?v=' + BUILD,
   './tajweed-engine.js',
   './corrector.js',
-  './tajweed-check.js?v=e4a7c2f9',
-  './quran-v2/quran-v2.css?v=e4a7c2f9',
+  './tajweed-check.js?v=' + BUILD,
+  './quran-v2/quran-v2.css?v=' + BUILD,
 ];
 
 self.addEventListener('install', event => {

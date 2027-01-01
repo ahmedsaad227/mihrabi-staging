@@ -1,4 +1,4 @@
-window.MIH_BUILD='eac2f661';
+window.MIH_BUILD='0fe1efb0';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -25870,7 +25870,8 @@ window.MP_NOFIT = 1;
         mounted = true;
       } catch (e) {
         /* a clean empty state, never an error box and never a broken app */
-        host.innerHTML = '<div style="padding:22px 12px;text-align:center;font-size:13.5px;opacity:.75">المساعد مش متاح دلوقتي — تحقق من الاتصال بالإنترنت.</div>';
+        /* ما نلومش الإنترنت وهو سليم: اللي بيفشل هو تحميل خدمة المساعد نفسها */
+        host.innerHTML = '<div style="padding:22px 12px;text-align:center;font-size:13.5px;opacity:.75">تعذر فتح المساعد. جرّب تحدّث الصفحة، ولو فضل مقفول ابعت لنا.</div>';
         try { console.warn('[assistant] mount failed:', (e && e.message) || e); } catch (e2) { }
       }
     }
@@ -26443,3 +26444,37 @@ window.MP_NOFIT = 1;
   window.addEventListener('load', function () { setTimeout(paint, 1200); });
 })();
 
+
+/* ---------------- self-heal: never run an old build ----------------
+   لو النسخة اللي على السيرفر غير النسخة اللي الأبلكيشن شغال بيها، يمسح الشل القديم من
+   الكاش ويلغي تسجيل الـservice worker ويعمل ريفريش مرة واحدة. الجارد بيمنع أي لوب. */
+(function () {
+  try {
+    if (!window.fetch || !window.MIH_BUILD) return;
+    var GUARD = 'mih.healed.' + window.MIH_BUILD;
+    try { if (sessionStorage.getItem(GUARD)) return; } catch (eG) { return; }
+    fetch('version.json?cb=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var live = j && (j.build || j.version);
+      if (!live || live === window.MIH_BUILD) return;
+      try { sessionStorage.setItem(GUARD, '1'); } catch (eS) { }
+      var jobs = [];
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+            return Promise.all(rs.map(function (r) { return r.unregister(); }));
+          }).catch(function () { }));
+        }
+      } catch (e1) { }
+      try {
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function (ks) {
+            return Promise.all(ks.filter(function (k) {
+              return k === 'mihrabi-shell' || k.indexOf('mih-shell') === 0;
+            }).map(function (k) { return caches.delete(k); }));
+          }).catch(function () { }));
+        }
+      } catch (e2) { }
+      Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+    }).catch(function () { });
+  } catch (e) { }
+})();
