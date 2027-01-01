@@ -450,7 +450,8 @@
       totX += Math.abs(dx); totY += Math.abs(dy);
       if (!paused && totX + totY > 12) {
         paused = 1;
-        try { if (MIH.mviAutoOn && MIH.mviAutoOn() && MIH.mviAutoStop) MIH.mviAutoStop(); } catch (er) { }
+        /* مش إيقاف: وقفة تحت الصباع، والتصفح بيكمل أول ما يرفع من المكان اللي سابه */
+        try { if (MIH.mviAutoOn && MIH.mviAutoOn() && MIH.mviAutoHold) MIH.mviAutoHold(true); } catch (er) { }
       }
       var b1 = bd(); if (!b1) return;
       var canV = b1.scrollHeight > b1.clientHeight + 2, canH = b1.scrollWidth > b1.clientWidth + 2;
@@ -464,7 +465,11 @@
         if (e.cancelable) e.preventDefault(); e.stopPropagation();
       }
     }, { capture: true, passive: false });
-    window.addEventListener('touchend', function (e) { if (!e.touches || e.touches.length < 2) d0 = 0; }, { capture: true, passive: true });
+    window.addEventListener('touchend', function (e) {
+      if (!e.touches || e.touches.length < 2) d0 = 0;
+      /* رفع الصباع: التصفح يكمل من المكان اللي سابه */
+      try { if (MIH.mviAutoHold && MIH.mviAutoOn && MIH.mviAutoOn()) MIH.mviAutoHold(false); } catch (eu) { }
+    }, { capture: true, passive: true });
   }
   function countdown() {
     var el = document.getElementById('tx-cd'); if (!el) return;

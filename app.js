@@ -1,4 +1,4 @@
-window.MIH_BUILD='4b7e2c19';
+window.MIH_BUILD='9c31ad7e';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -23431,6 +23431,11 @@ window.mihTapOk = function (btn, on) {
   }, true);
   /* 2. the first uncaught error, on screen, so a phone can report what a desktop cannot */
   function bar(msg) {
+    /* شريط أحمر للمطور بس. أي طلب في الخلفية يفشل مش مشكلة القارئ، وما ينفعش
+       يطلع له شريط فوق الصفحة. بيتسجل في الكونسول وفي MIH.__rej، والرسم
+       مقفول إلا لو المطور شغل MIH._dbg. */
+    try { if (window.console && console.warn) console.warn('[mih] ' + msg); } catch (e0) { }
+    try { if (!(window.MIH && window.MIH._dbg)) return; } catch (eD) { return; }
     try {
       var d = document.getElementById('mih-err');
       if (!d) {
@@ -23449,6 +23454,11 @@ window.mihTapOk = function (btn, on) {
   });
   window.addEventListener('unhandledrejection', function (ev) {
     var r = (ev && ev.reason) || {};
+    try {
+      var L = (window.MIH && (window.MIH.__rej = window.MIH.__rej || [])) || [];
+      L.push({ msg: String((r && r.message) || r), name: (r && r.name) || '', t: Date.now() });
+      while (L.length > 20) L.shift();
+    } catch (eR) { }
     bar('REJ ' + (r.message || r));
   });
   /* 3. the build he is actually running, and whether a touch reaches the page at all.

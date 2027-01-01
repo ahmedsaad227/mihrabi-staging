@@ -447,6 +447,10 @@
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
+        /* الأفقي: الصفحة بتاخد العرض كله وبتبقى أطول من الشاشة، فبتتقرأ بالسكرول جوّه نافذتها */
+        '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-fit{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}' +
+        '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell{inset:0 0 auto 0!important;height:var(--ah-ph)!important}' +
+        '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell img{width:100%!important;height:100%!important;object-fit:fill!important}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-band{display:none}' +
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
@@ -751,12 +755,54 @@
       /* الصفحة بتتقاس على العرض في الرأسي. في الأفقي بتتقاس على الارتفاع كامل،
          والشريطين بيفضلوا رقيقين — الصفحة نفسها ما بتتقصّش في الحالتين */
       var pw = vw, ph = pw / PAGE_ASPECT;
-      if (ph > vh - 40) { ph = vh - 40; pw = ph * PAGE_ASPECT; }
-      if (vw <= vh && (vh - ph) / 2 < MINBAND && vh > MINBAND * 2 + 120) {
-        ph = vh - MINBAND * 2; pw = ph * PAGE_ASPECT;
-        if (pw > vw) { pw = vw; ph = pw / PAGE_ASPECT; }
+      var land = vw > vh;
+      if (land) {
+        /* في الأفقي الصفحة بتاخد العرض كله (ما عدا عمود الأزرار)، وارتفاعها بيطلع
+           أطول من الشاشة، فبتتقرأ بالسكرول جوّه نافذتها بدل ما تتصغّر لتنطبق */
+        var CTRL = Math.max(56, Math.round(vw * 0.095));
+        pw = Math.max(160, vw - CTRL);
+        ph = pw / PAGE_ASPECT;
+        try { root.classList.add('ah-scroll'); } catch (eSC) { }
+      } else {
+        try { root.classList.remove('ah-scroll'); } catch (eSC2) { }
+        ['mvi-c0', 'mvi-c1'].forEach(function (id) {
+          var c = q(id); if (!c) return; c.style.removeProperty('height'); c.style.removeProperty('width');
+          var im = c.querySelector('img');
+          if (im) { im.style.removeProperty('width'); im.style.removeProperty('height'); im.style.removeProperty('object-fit'); }
+        });
+        if (ph > vh - 40) { ph = vh - 40; pw = ph * PAGE_ASPECT; }
+        if (vw <= vh && (vh - ph) / 2 < MINBAND && vh > MINBAND * 2 + 120) {
+          ph = vh - MINBAND * 2; pw = ph * PAGE_ASPECT;
+          if (pw > vw) { pw = vw; ph = pw / PAGE_ASPECT; }
+        }
       }
       var px = (vw - pw) / 2, py = (vh - ph) / 2, bt = py, bb = vh - py - ph;
+      if (land) {
+        /* النافذة: عرض الصفحة كامل، وارتفاعها هو اللي بين الشريطين، والباقي بالسكرول */
+        /* الشريطين بنفس مقاس الرأسي اللي اتقبل: ٥٦ بكسل، عشان الكارتو والرقم يفضلوا
+           بحجمهم المقروء. الصفحة تاخد اللي بينهم، ولو قلّ يبقى أقل — الشريط مش بيتصغّر */
+        var band = Math.min(MINBAND, Math.max(30, Math.round(vh * 0.155)));
+        var GAPTOP = 26;
+        bt = band; bb = band;
+        px = 0; py = bt + GAPTOP;
+        st.setProperty('--ah-ph', ph.toFixed(2) + 'px');
+        st.setProperty('--ah-ih', Math.max(60, vh - bt - bb - GAPTOP).toFixed(2) + 'px');
+        /* الارتفاع بيتكتب inline بـ!important: قاعدة الستايل بتفرض height:100% على الخلية
+           ومحدش يقدر يغلبها من ورقة ستايل، فالخانة بتاخد طول الصفحة كله والسكرول يشتغل */
+        /* التكبير في الأفقي بيكبّر عرض الصفحة: أكتر من ١٠٠٪ بتزيد عن النافذة،
+           فبتتسحب أفقيًا، والسحب الأفقي ساعتها بيتحرك مش بيقلب الصفحة */
+        var zL = Math.max(0.6, Math.min(2, Number((S.mvi || {}).zoom) || 1));
+        var pwz = pw * zL, phz = ph * zL;
+        ['mvi-c0', 'mvi-c1'].forEach(function (id) {
+          var c = q(id); if (!c) return;
+          c.style.setProperty('height', phz.toFixed(2) + 'px', 'important');
+          c.style.setProperty('width', pwz.toFixed(2) + 'px', 'important');
+          var im = c.querySelector('img');
+          if (im) { im.style.setProperty('width', '100%', 'important'); im.style.setProperty('height', '100%', 'important'); im.style.setProperty('object-fit', 'fill', 'important'); }
+        });
+        var fitL = q('mvi-fit');
+        if (fitL) fitL.style.setProperty('touch-action', zL > 1.001 ? 'pan-x pan-y' : 'pan-y', 'important');
+      }
       var fw = vw, fh = vh;
       st.setProperty('--ah-fw', fw.toFixed(2) + 'px'); st.setProperty('--ah-fh', fh.toFixed(2) + 'px');
       st.setProperty('--ah-bt', bt.toFixed(2) + 'px'); st.setProperty('--ah-bb', bb.toFixed(2) + 'px');
@@ -790,7 +836,8 @@
         bB.style.width = (IMG_W * sx).toFixed(2) + 'px'; bB.style.height = (IMG_H * syB).toFixed(2) + 'px';
         bB.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bB.style.top = (-WINB * syB).toFixed(2) + 'px';
       }
-      st.setProperty('--ah-iw', pw.toFixed(2) + 'px'); st.setProperty('--ah-ih', ph.toFixed(2) + 'px');
+      st.setProperty('--ah-iw', pw.toFixed(2) + 'px');
+      st.setProperty('--ah-ih', (land ? Math.max(60, vh - bt - bb) : ph).toFixed(2) + 'px');
       st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
       /* الأزرار العايمة (الترس والتشغيل) عمرها ما تقع على كلمة:
          في الأفقي بتقف في الهامش الكريمي على جنب الصفحة، وفي الرأسي في الشريط تحت الصفحة */
@@ -802,9 +849,9 @@
           stl.transform = ''; stl.flexDirection = ''; stl.justifyContent = '';
           stl.paddingInlineEnd = ''; stl.paddingInlineStart = '';
           if (vw > vh) {
-            var rm = vw - (px + pw), lm = px;
-            if (rm >= 96) { stl.left = 'auto'; stl.right = '0px'; stl.width = Math.floor(rm) + 'px'; }
-            else if (lm >= 96) { stl.left = '0px'; stl.right = 'auto'; stl.width = Math.floor(lm) + 'px'; }
+            var rm = vw - (px + pw), lm = px, need = land ? 44 : 96;
+            if (rm >= need) { stl.left = 'auto'; stl.right = '0px'; stl.width = Math.floor(rm) + 'px'; }
+            else if (lm >= need) { stl.left = '0px'; stl.right = 'auto'; stl.width = Math.floor(lm) + 'px'; }
             stl.top = '50%'; stl.bottom = 'auto'; stl.transform = 'translateY(-50%)';
             stl.flexDirection = 'column'; stl.gap = '14px';
           } else {
@@ -1036,6 +1083,15 @@
     function fitImg(img, p) {
       var stage = q('mvi-stage'), v = st();
       if (!stage || !img || v.mode !== 'page' || !p) return;
+      var scrollMode = false;
+      try { scrollMode = !!(q('mvi') && q('mvi').classList.contains('ah-scroll')); } catch (eSM) { }
+      if (scrollMode) {
+        /* الصفحة في الأفقي بتتملى عرض النافذة وارتفاعها بالسكرول: مفيش قص ولا نزح،
+           لأن الصورة هي الصندوق نفسه */
+        img.style.width = '100%'; img.style.height = '100%';
+        img.style.setProperty('transform', 'none', 'important');
+        return;
+      }
       var box = pageSize(stage,p,viewScale());
       img.style.width = box.w + 'px'; img.style.height = box.h + 'px';
       var panX = -box.x * clamp(v.plateX || 0,-1,1), panY = -box.y * clamp(v.plateY || 0,-1,1);
@@ -2510,8 +2566,8 @@
       stage.addEventListener('touchstart', function (e) {
         if (e.target.closest && e.target.closest('.mvi-plate-fail')) { x0 = null; return; }
         if (e.touches.length === 2) { x0 = null; closeCard(); if (st().mode==='flow' && st().autoRun) autoPause(); pinch = dist(e.touches); pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
-        interruptedFlow = st().mode==='flow' && !!autoFlowFrame;
-        if (interruptedFlow) autoPause();
+        interruptedFlow = st().mode==='flow' && (!!autoFlowFrame || !!st().autoRun);
+        if (interruptedFlow) { flowHold = true; }   /* مش إيقاف: وقفة تحت الصباع وبس */
         var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; moved = false; axis = '';
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
@@ -2535,12 +2591,14 @@
           if (!moved && Math.max(Math.abs(dx),Math.abs(dy)) > 9) {
             moved = true; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; closeCard();
             if (st().mode==='page' && axis==='x') warmPlate(page() + (dx<0 ? 1 : -1));
-            if (st().mode==='flow' && st().autoRun) autoPause();
+            if (st().mode==='flow' && st().autoRun) { flowHold = true; gestureHeld = true; }
           }
 
         }
       }, { passive: false });
       stage.addEventListener('touchend', function (e) {
+        /* رفع الصباع = التصفح يكمّل من المكان اللي سابه */
+        if (flowHold && !e.touches.length) { flowHold = false; fLastY = null; setTimeout(function () { gestureHeld = false; }, 400); try { var sbR = flowBox(); if (sbR && window.__MIH_AUTO) window.__MIH_AUTO.resumeTop = Math.round(sbR.scrollTop); } catch (eRH) { } }
         /* a tap that landed on the printed number belongs to the number, not to the words
            under it: the element's own click handler bookmarks it */
         if (e.target && e.target.closest && e.target.closest('.mvi-numhit')) return;
@@ -2550,7 +2608,9 @@
         var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
         x0 = null;
         if (moved) {
-          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning) {
+          var canPanX = false;
+          try { var fX = q('mvi-fit'); canPanX = !!(fX && fX.scrollWidth > fX.clientWidth + 2); } catch (ePX) { }
+          if (st().mode === 'page' && axis === 'x' && Math.abs(dx) > 45 && !turning && !canPanX) {
             turn(dx * TURN_DIR > 0 ? 1 : -1);
           }
           return;
@@ -2791,6 +2851,9 @@
     }
     /* الوضع الحقيقي هو اللي على الشاشة، مش اللي في الحالة (الحالة بتتبدّل بالحفظ وتبقى قديمة) */
     function modeNow() { var r = q('mvi'); return r ? (r.getAttribute('data-mode') || 'page') : (st().mode || 'page'); }
+    /* لما صباعه يلمس الصفحة والتصفح شغال: الحركة التلقائية بتتوقف مكانها، الصفحة بتمشي
+       مع الصباع، وأول ما يرفع الصباع بيكمل من المكان اللي سابه — مش من مكانه القديم */
+    var flowHold = false, gestureHeld = false;
     function startFlowScroll() {
       stopFlowScroll();
       var stage = flowBox();
@@ -2804,6 +2867,13 @@
         if (!flowRunOn || !flowOn || !stage.isConnected) { flowAutoRaf = null; return; }
         if (!last) last = ts;
         var dt = Math.min(0.12, (ts - last) / 1000); last = ts;
+        if (flowHold) {
+          /* الصباع على الصفحة: العداد ما بيحركش حاجة، والسكرول بتاع الصباع هو اللي بيمشي */
+          pos = stage.scrollTop;
+          flowAutoRaf = requestAnimationFrame(step);
+          return;
+        }
+        if (Math.abs(stage.scrollTop - pos) > 2) pos = stage.scrollTop;
         /* one page of scrolling is the distance between two page blocks, not the block's
            own box: that distance is what the reader sees move */
         var blk = stage.querySelector('.mvi-blk[data-p="' + page() + '"]');
@@ -2864,12 +2934,15 @@
       var j = d === 0 ? 1 : Math.max(0, Math.min(ZOOM_STEPS.length - 1, best + d));
       v.zoom = ZOOM_STEPS[j]; save();
       try { applyFlowZoom(); } catch (eZ) { }
+      /* في الأفقي التكبير بيعيد حساب عرض الصفحة، فلازم إعادة رسم فورًا */
+      try { if (v.mode === 'page') frameFit(); } catch (eZF) { }
       try { var lv = q('mvi-zoomv'); if (lv) lv.textContent = Math.round(v.zoom * 100) + '%'; } catch (eZ2) { }
       drawDrawer();
       return v.zoom;
     }
     MIH.mviZoomStep = zoomStep;
     function autoPause() {
+      try { (window.__pauseStacks = window.__pauseStacks || []).push(String(new Error().stack || '').split('\n').slice(1,5).join(' | ')); } catch (ePS) { }
       autoOn = 0; try { q('mvi').setAttribute('data-auto', 'off'); } catch (eA0) { }
       var v = st();
       v.mode = modeNow();
@@ -2933,6 +3006,8 @@
     MIH.mviCurrentPage = function () { return page(); };
     MIH.mviAutoPlay = function () { autoPlay(); };
     MIH.mviAutoStop = function () { autoPause(); };
+    /* وقفة تحت الصباع: الحركة تقف، والحالة تفضل شغالة، وبترجع تكمل لوحدها */
+    MIH.mviAutoHold = function (on) { flowHold = !!on; if (on) gestureHeld = true; else setTimeout(function () { gestureHeld = false; }, 400); };
     MIH.mviAutoPause = function () { autoPause(); };
     MIH.mviAutoToggle = function () { autoToggleRun(); };
     function autoSet(on) {
@@ -3108,7 +3183,7 @@
         /* دوسة واحدة = فعل واحد. البطاقة المفتوحة بتتقفل والتصفح بيكمّل من نفس المكان،
            وده اللي أحمد طلبه في الفويس: إيقاف، وبعدها تكملة */
         if (CARD) { stop(); closeCard(); tapPaused = 0; tapPausedAt = Date.now(); autoPlay(); holdFlowTop(); return; }
-        if (autoOn || st().autoRun) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
+        if ((autoOn || st().autoRun) && !gestureHeld) { stop(); autoPause(); tapPaused = 1; tapPausedAt = Date.now(); holdFlowTop(); return; }
         if (!tapPaused) return;
         stop();
         tapPaused = 0; tapPausedAt = Date.now();
@@ -3119,13 +3194,27 @@
         if (!r0 || r0.getAttribute('data-mode') !== 'flow' || e.touches.length !== 1) { fTx = null; return; }
         fTx = e.touches[0].clientX; fTy = e.touches[0].clientY; fMoved = false;
       }, true);
+      var fLastY = null;
       document.addEventListener('touchmove', function (e) {
         if (fTx == null || !e.touches.length) return;
         var t = e.touches[0];
+        /* الصفحة تمشي مع الصباع: أي حركة رأسية وهو حاطط صبعه بتتحول سكرول مباشر،
+           والعداد موقوف — فاللي بيمشي هو الصباع بس */
+        if (flowHold) {
+          try {
+            var fh = flowBox();
+            if (fh) {
+              if (fLastY == null) fLastY = t.clientY;
+              var dyH = t.clientY - fLastY;
+              fLastY = t.clientY;
+              if (dyH) { fh.scrollTop = fh.scrollTop - dyH; if (e.cancelable) e.preventDefault(); }
+            }
+          } catch (eFH) { }
+        }
         if (Math.abs(t.clientX - fTx) > 10 || Math.abs(t.clientY - fTy) > 10) {
           fMoved = true;
-          /* سحب بإيده = إيقاف مؤقت، والزر بيبان متوقف */
-          if (st().autoRun) autoPause();
+          /* سحب بإيده = وقفة تحت الصباع مش إيقاف: التصفح بيكمل أول ما يرفع */
+          if (st().autoRun) { flowHold = true; gestureHeld = true; }
         }
       }, true);
       document.addEventListener('click', numHit, true);
