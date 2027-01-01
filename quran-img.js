@@ -721,7 +721,15 @@
        فالصفحة بتفتح على اللي اختاره حتى بعد قفل التطبيق وفتحه */
     function layoutPref() { try { return localStorage.getItem('mih.mpLayout') === 'h' ? 'h' : 'v'; } catch (e) { return 'v'; } }
     /* مؤقت قلب الصفحة التلقائي في مكان واحد: الرقم بالسكندات، وصفر = مقفول */
-    var AUTO_TURN_SECONDS = 10;
+    /* قلب الصفحة التلقائي: هو اللي يظبط العداد. الافتراضي ١٠ ثوانٍ، والاختيار بيتحفظ
+       مع بقية حالة القارئ، فيرجع زي ما سيبه. */
+    var AUTO_TURN_DEFAULT = 10;
+    var AUTO_TURN_CHOICES = [5, 10, 15, 20, 30, 60];
+    function autoTurnSec() {
+      var s = +st().autoTurnSec;
+      if (!(s >= 3)) s = AUTO_TURN_DEFAULT;
+      return Math.max(3, Math.min(300, Math.round(s)));
+    }
     function visibleBox() {
       var vv = window.visualViewport;
       var w = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 360);
@@ -1970,6 +1978,8 @@
         '</div>' +
         mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-autoturn', T('قلب الصفحة التلقائي', 'Auto page-turn'), 'auto',
+          (v.autoTurn ? T('يعمل', 'On') : T('متوقف', 'Off')) + ' \u00b7 ' + ar(autoTurnSec()) + ' ' + T('ث', 's')) +
         mRow('d-index', T('الفهرس', 'Index'), 'index') +
         mRow('d-search', T('البحث', 'Search'), 'search') +
         '<h4>' + esc(T('التحفيظ', 'Memorisation')) + '</h4>' +
@@ -2209,6 +2219,26 @@
         '<button data-mvi="autotog"><span>' + esc(on ? T('إيقاف', 'Stop') : T('ابدأ', 'Start')) + '</span><i>' + (on ? '\u23F8' : '\u25B6') + '</i></button>' +
         '</div><div class="mvi-hint">' + esc(T('ينتقل بالصفحات وحدها في الوضع الرأسي. المس الشاشة لإيقافه.', 'Scrolls the vertical view on its own. Tap the screen to stop.')) + '</div>');
     }
+    /* قلب الصفحة التلقائي: مفتاح ومدة، والاتنين بإيده ومحفوظين. */
+    function sheetAutoTurn() {
+      var on = !!st().autoTurn, sec = autoTurnSec();
+      var html = '<div class="mvi-list">' +
+        '<button data-mvi="attog"><span>' + esc(on ? T('إيقاف', 'Stop') : T('ابدأ', 'Start')) + '</span><i>' + (on ? '\u23F8' : '\u25B6') + '</i></button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px">';
+      for (var i = 0; i < AUTO_TURN_CHOICES.length; i++) {
+        var c = AUTO_TURN_CHOICES[i], sel = c === sec;
+        html += '<button data-mvi="atset" data-s="' + c + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
+          'style="padding:11px 6px;border-radius:14px;border:1px solid ' + (sel ? '#d9b45b' : '#ffffff1a') + ';' +
+          'background:' + (sel ? '#d9b45b' : '#ffffff0d') + ';color:' + (sel ? '#122234' : '#f4efe2') + ';' +
+          'font:inherit;font-size:14px;font-weight:' + (sel ? '700' : '400') + ';cursor:pointer">' +
+          esc(ar(c) + ' ' + T('ثانية', 'sec')) + '</button>';
+      }
+      html += '</div><div class="mvi-hint">' +
+        esc(T('يقلب الصفحة وحده كل المدة اللي تختارها، ويفضل مضبوط زي ما سيبه لو خرجت ورجعت. أوقفه من هنا في أي وقت.',
+          'Turns the page by itself at the interval you pick, and stays set the way you left it when you come back. Stop it here any time.')) + '</div>';
+      sheet2(T('قلب الصفحة التلقائي', 'Auto page-turn'), html);
+    }
     var TAFSIR, tafsirPending;
     function loadTafsir() {
       if (TAFSIR) return Promise.resolve(TAFSIR);
@@ -2416,6 +2446,9 @@
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
+        case 'd-autoturn': sheetAutoTurn(); break;
+        case 'attog': st().autoTurn = st().autoTurn ? 0 : 1; save(); autoTurnApply(); try { drawDrawer(); } catch (eATd) { } sheetAutoTurn(); break;
+        case 'atset': st().autoTurnSec = +b.getAttribute('data-s') || AUTO_TURN_DEFAULT; save(); autoTurnApply(); sheetAutoTurn(); break;
         case 'aset': autoPause(); st().auto = 1; st().autoBar = 1; save(); autoUI(); setTimeout(autoUI,300); break;
         case 'atog': autoToggleRun(); break;
         case 'a2play': autoToggleRun(); break;
@@ -2588,15 +2621,30 @@
     var autoT = null;
     /* قلب الصفحة التلقائي: صفحة كل AUTO_TURN_SECONDS ثانية، ومقفول إلا لو st().autoTurn = 1.
        الرقم في مكان واحد فوق، وما فيش رقم تاني في المشروع. */
-    var autoTurnT = null;
-    function autoTurnStop() { if (autoTurnT) { clearInterval(autoTurnT); autoTurnT = null; } }
+    var autoTurnT = null, autoTurnSig = '', autoTurnGen = 0;
+    function autoTurnStop() { if (autoTurnT) { clearTimeout(autoTurnT); autoTurnT = null; } autoTurnSig = ''; }
+    /* الرسم بينادي الدالة دي كل ما يعيد الرسم، فلو كل نداء يبدأ عداد جديد العداد عمره ما يوصل.
+       بنسجل الإعداد اللي شغال، ومانعملش حاجة لو هو نفسه. */
     function autoTurnApply() {
+      var on = !!st().autoTurn, sec = autoTurnSec();
+      var sig = on ? 'on:' + sec : 'off';
+      if (autoTurnT && sig === autoTurnSig) return;
       autoTurnStop();
-      var on = !!(st().autoTurn) && AUTO_TURN_SECONDS > 0;
       if (!on) return;
-      autoTurnT = setInterval(function () {
-        try { if (!q('mvi')) { autoTurnStop(); return; } autoAdvance(1); } catch (eAT) { }
-      }, AUTO_TURN_SECONDS * 1000);
+      autoTurnSig = sig;
+      var gen = ++autoTurnGen;
+      function arm() {
+        autoTurnT = setTimeout(function () {
+          if (gen !== autoTurnGen) return;
+          autoTurnT = null;
+          try {
+            if (!q('mvi') || !st().autoTurn) { autoTurnStop(); return; }
+            if (st().mode === 'page') autoAdvance(1);   /* العداد ده للصفحة، مش للسكرول */
+          } catch (eAT) { }
+          if (gen === autoTurnGen) arm();
+        }, sec * 1000);
+      }
+      arm();
     }
     MIH.mviAutoTurn = function (on) { st().autoTurn = on ? 1 : 0; save(); autoTurnApply(); };
     function autoMinPer() { var m = st().autoMin; return (m >= 10 && m <= 60) ? m : 30; }
