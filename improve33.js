@@ -74,3 +74,34 @@
   setInterval(function () { try { mountMore(); mountAzkar(); fixStories(); } catch (e) { } }, 700);
   window.addEventListener('hashchange', function () { setTimeout(function () { try { mountMore(); mountAzkar(); fixStories(); } catch (e) { } }, 300); });
 })();
+
+
+/* ---- إضافة: حديث اليوم على الرئيسية ----
+   بطاقة تختار حديثًا من الأربعين النووية بحسب يوم السنة، بنصه كما هو من data/hadith.js
+   ومن غير أي تصرف في النص. */
+(function () {
+  var MIH = window.MIH; if (!MIH) return;
+  MIH.hadithOfDayCard = function () {
+    try {
+      var list = ((window.MIH_HADITH || {}).nawawi) || [];
+      if (!list.length) return '';
+      var d = new Date();
+      var day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 86400000);
+      var h = list[day % list.length];
+      var txt = String(h.ar || '').replace(/\s+/g, ' ').trim();
+      var short = txt.length > 190 ? txt.slice(0, 190).replace(/\s+\S*$/, '') + '\u2026' : txt;
+      var ar = MIH.isAr();
+      return '<div class="section-head"><h2 class="h2">' + MIH.esc(ar ? 'حديث اليوم' : 'Hadith of the day') + '</h2>' +
+        '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/hadith">' + MIH.esc(ar ? 'كل الأحاديث' : 'All') + '</button></div>' +
+        '<a class="card" href="#/hadith" style="display:block;text-decoration:none;color:inherit">' +
+        '<div class="row-sub">' + MIH.esc(ar ? ('الحديث ' + h.n + ' · الأربعون النووية') : ('Hadith ' + h.n)) + '</div>' +
+        '<p style="margin:8px 0 0;font-size:15px;line-height:1.95">' + MIH.esc(short) + '</p>' +
+        '<div class="rowflex" style="justify-content:space-between;align-items:center;margin-top:10px;gap:8px">' +
+        '<span class="row-sub">' + MIH.esc(ar ? 'اقرأ الحديث كاملًا' : 'Read in full') + ' \u2039</span>' +
+        '<span style="display:flex;gap:6px">' +
+        '<button class="btn btn-sm btn-ghost" data-x="favhad" data-n="' + h.n + '" aria-label="' + MIH.esc(ar ? 'حفظ في المفضلة' : 'Save') + '">' + (MIH.xIsFav && MIH.xIsFav(h.n) ? '\u2605' : '\u2606') + '</button>' +
+        '<button class="btn btn-sm btn-ghost" data-x="copyhad" data-t="' + MIH.esc(txt) + '" aria-label="' + MIH.esc(ar ? 'نسخ الحديث' : 'Copy') + '">' + MIH.esc(ar ? 'نسخ' : 'Copy') + '</button>' +
+        '</span></div></a>';
+    } catch (e) { return ''; }
+  };
+})();

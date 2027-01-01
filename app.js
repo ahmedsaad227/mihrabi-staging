@@ -1,4 +1,4 @@
-window.MIH_BUILD='038c6f07';
+window.MIH_BUILD='f5cf38d1';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -1407,6 +1407,8 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
       '</div>' +
 
       (MIH.weatherCard ? MIH.weatherCard() : '') +
+      (MIH.hadithOfDayCard ? MIH.hadithOfDayCard() : '') +
+      (MIH.homeExtras ? MIH.homeExtras() : '') +
 
       '<div class="section-head"><h2 class="h2">' + esc(t('todayTimes')) + '</h2>' +
         '<button class="btn btn-sm btn-ghost" data-action="nav" data-to="#/prayer">' + esc(t('month')) + '</button></div>' +
