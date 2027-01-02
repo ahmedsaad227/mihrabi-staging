@@ -390,6 +390,10 @@
         '#mvi .mvi-auto2{display:flex;align-items:center;justify-content:center;gap:16px;padding:5px 0 7px;flex:0 0 auto;position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:9}' +
         '#mvi .mvi-auto2 .a2-b{width:44px;height:44px;border-radius:50%;border:1px solid #d9b45b66;background:rgba(18,34,52,.9);color:#f4efe2;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}' +
         '#mvi .mvi-auto2 .a2-b.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
+        /* الأفقي: التشغيل والإعدادات في صفين كاملين، والسهمين جانب بعض */
+        '#mvi.ah-scroll .mvi-auto2 > #mvi-a2play,#mvi.ah-scroll .mvi-auto2 > #mvi-a2set{grid-column:1 / -1;width:36px;height:36px;font-size:14px}' +
+        '#mvi.ah-scroll #mvi-larrows{grid-column:1 / -1;flex-direction:row;gap:8px;width:auto;height:auto}' +
+        '#mvi.ah-scroll #mvi-larrows .a2-b{width:24px;height:24px;font-size:12px}' +
         '#mvi .mvi-auto2 .a2-b:active{transform:scale(.96)}' +
         '#mvi .a2-b.a2-stop{display:none}' +
         '#mvi .a2-mini{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 2px;border-radius:12px;border:1px solid #d9b45b66;background:rgba(18,34,52,.92);color:#F4E9CC;vertical-align:middle}' +
@@ -410,6 +414,9 @@
         '#mvi-a2sheet .a2s-g button{padding:9px 0;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:#F4E9CC;font:700 13px/1 Cairo,sans-serif}' +
         '#mvi-a2sheet .a2s-g button.on{background:#A2804F;border-color:#D7B47A;color:#FFF3DF}' +
         '#mvi.no-fab .mvi-fab{display:none}' +
+        /* ☰ بيخف بحركة ناعمة بدوسة على الصفحة، ويرجع بدوسة تانية أو بدوسة على مكانه */
+        '#mvi .mvi-fab{transition:opacity .22s ease,transform .22s ease}' +
+        '#mvi.fab-away .mvi-fab{opacity:0;transform:translateY(-8px);pointer-events:none}' +
         /* خط التقدم الذهبي ٣px فوق */
         '#mvi .mvi-aprog{position:absolute!important;top:0!important;bottom:auto!important;left:0!important;width:100%!important;height:3px!important;background:rgba(255,255,255,.14);z-index:6;pointer-events:none;border-radius:0}' +
         '#mvi .mvi-aprog i{display:block;height:100%;background:#d9b45b;border-radius:0}' +
@@ -463,6 +470,15 @@
         /* the paper-coloured patch that covers a printed surah name must invert with the
            page, or it stays a white block on the night page */
         'html[data-theme="dark"] #mvi.ah-framed[data-mode="page"] .ah-cv{filter:invert(1) hue-rotate(180deg) contrast(.9) brightness(.95)!important}' +
+        /* علامة الحفظ: لسان في شريط الفريم بره الصفحة، ومفيش أي علامة فوق رقم الآية */
+        '#mvi .mvi-numhit[data-marked="1"] .mvi-glow{display:none!important}' +
+        '#mvi-mkbar{position:absolute;left:14px;bottom:30px;display:flex;align-items:center;gap:6px;z-index:7;pointer-events:none;direction:rtl}' +
+        '#mvi-mkbar img{width:18px;height:18px;display:block}' +
+        '#mvi-mkbar b{font-size:13px;font-weight:600;color:#122234;white-space:nowrap}' +
+        /* في الأفقي الصفحة بتاخد العرض كله والشريط السفلي واقع فوقها، فاللسان بيقعد في
+           العمود الكريم على اليمين تحت الأزرار — بره الصفحة تمامًا */
+        '#mvi.ah-scroll #mvi-mkbar{left:auto;right:6px;top:36px;bottom:auto;font-size:10.5px}' +
+        '#mvi.ah-framed[data-mode="flow"] #mvi-mkbar{display:none}' +
         'html[data-theme="dark"] #mvi .mvi-stage{background:#0E1A24!important}' +
         'html[data-theme="dark"] #mvi.ah-framed .mvi-fit{background:#0E1A24!important}' +
         /* تعتيم الشاشة جوّه القارئ: طبقة سوداء شفافة فوق كل حاجة، محفوظة مع حالته */
@@ -686,6 +702,31 @@
       for (var i = 0; i < t.length; i++) { if (t[i][1] <= p) r = t[i]; else break; }
       return r ? { hizb: r[4], juz: r[5] } : null;
     }
+    /* ---------------- علامة الحفظ: لسان صغير في شريط الفريم، بره صفحة المصحف ---------------- */
+    /* The page itself has no free space: every line band fills the text width and the gaps are
+       smaller than a marker. So the bookmark is a small tab in the app's own bottom strip, next
+       to the printed page number, naming the ayah it belongs to. It never touches the page. */
+    function markTab(p) {
+      var host = q('ah-fr'); if (!host) return;
+      var el = q('mvi-mkbar');
+      var rows = pageAyahs(p), bm = S.bookmarks || [], last = null, count = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r.x == null) continue;
+        if (bm.some(function (b) { return b.s === r.s && b.a === r.a; })) { last = r; count++; }
+      }
+      if (!last) { if (el) el.style.display = 'none'; return; }
+      if (!el) {
+        el = document.createElement('span');
+        el.id = 'mvi-mkbar';
+        el.setAttribute('aria-hidden', 'true');
+        host.appendChild(el);
+      }
+      el.style.display = '';
+      var label = T('آية ', 'Ayah ') + ar(last.a) + (count > 1 ? T(' (+' + ar(count - 1) + ')', ' (+' + (count - 1) + ')') : '');
+      var h = '<img src="hifz-medallion-256.png" alt=""><b>' + esc(label) + '</b>';
+      if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+    }
     function frameText(p, fw) {
       var inf = pageInfo(p), hz = hizbOfPage(p);
       if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
@@ -694,6 +735,8 @@
       if (pn) pn.textContent = ar(p);
       if (jz) jz.textContent = T('الجزء ' + ar(hz ? hz.juz : inf.j), 'Juz ' + (hz ? hz.juz : inf.j));
       if (hb) hb.textContent = T('الحزب ' + ar(hz ? hz.hizb : inf.j * 2), 'Hizb ' + (hz ? hz.hizb : inf.j * 2));
+      /* the bookmark tab lives in this strip, outside the page: keep it in step */
+      try { markTab(p); } catch (eMK) { }
       /* the name may never outgrow its cartouche: measured, not guessed */
       fitFrameLabels(fw);
       /* something repaints the labels right after a page change, so fit again once the
@@ -797,12 +840,14 @@
         /* النافذة: عرض الصفحة كامل، وارتفاعها هو اللي بين الشريطين، والباقي بالسكرول */
         /* الشريطين بنفس مقاس الرأسي اللي اتقبل: ٥٦ بكسل، عشان الكارتو والرقم يفضلوا
            بحجمهم المقروء. الصفحة تاخد اللي بينهم، ولو قلّ يبقى أقل — الشريط مش بيتصغّر */
-        var band = Math.min(MINBAND, Math.max(30, Math.round(vh * 0.155)));
-        var GAPTOP = 26;
+        /* الفريم بس هو اللي بيرفّع في الأفقي: الشريطين فوق وتحت بيرقّوا، والصفحة والكلام
+           زي ما هما بالظبط (عرض الصفحة والتكبير ما اتغيروش)، والمساحة المتاحة للصفحة تزيد */
+        var band = Math.min(44, Math.max(24, Math.round(vh * 0.18)));
+        var GAPTOP = 0, GAPBOT = 0;
         bt = band; bb = band;
         px = 0; py = bt + GAPTOP;
         st.setProperty('--ah-ph', ph.toFixed(2) + 'px');
-        st.setProperty('--ah-ih', Math.max(60, vh - bt - bb - GAPTOP).toFixed(2) + 'px');
+        st.setProperty('--ah-ih', Math.max(60, vh - bt - bb - GAPTOP - GAPBOT).toFixed(2) + 'px');
         /* الارتفاع بيتكتب inline بـ!important: قاعدة الستايل بتفرض height:100% على الخلية
            ومحدش يقدر يغلبها من ورقة ستايل، فالخانة بتاخد طول الصفحة كله والسكرول يشتغل */
         /* التكبير في الأفقي بيكبّر عرض الصفحة: أكتر من ١٠٠٪ بتزيد عن النافذة،
@@ -810,7 +855,7 @@
         /* في الافقي الخط أكبر افتراضيًا: الصفحة بتزيد عن عرض الشاشة ٤٠٪، فالسطر بيكبر
            والسحب الجانبي بيتحرك فيها. اللي عايز العرض الكامل بيرجّعها من القائمة */
         var bigL = !((S.mvi || {}).landBig === 0);
-        var zL = Math.max(0.6, Math.min(3, (bigL ? 1.4 : 1) * (Number((S.mvi || {}).zoom) || 1)));
+        var zL = Math.max(0.6, Math.min(3, (bigL ? 1.51 : 1) * (Number((S.mvi || {}).zoom) || 1)));
         var pwz = pw * zL, phz = ph * zL;
         ['mvi-c0', 'mvi-c1'].forEach(function (id) {
           var c = q(id); if (!c) return;
@@ -840,8 +885,27 @@
         if (root.getAttribute('data-mode') === 'flow') {
           ['top', 'inset-inline-start', 'width', 'height', 'border-radius'].forEach(function (k) { fab.style.removeProperty(k); });
         } else {
-          fab.style.setProperty('top', (bt + 8).toFixed(1) + 'px', 'important');
-          fab.style.setProperty('inset-inline-start', '8px', 'important');
+          if (land) {
+            /* في الأفقي الزرار ما يقفش على الكلام: بيروح تحت عمود الأزرار على اليمين */
+            /* ☰ في العمود اليمين تحت صف الأسهم، بمسافة ١٢ بكسل — بره الصفحة تمامًا */
+            var fs = 28;
+            var barR = q('mvi-auto2');
+            var barTop = barR ? barR.getBoundingClientRect().top : (vh / 2);
+            var barBot = barR ? barR.getBoundingClientRect().bottom : (vh / 2);
+            var topPx = Math.round(barBot + 12);
+            if (topPx + fs > vh - 4) topPx = Math.max(Math.round(barBot + 6), vh - 4 - fs);
+            fab.style.setProperty('top', topPx + 'px', 'important');
+            fab.style.setProperty('bottom', 'auto', 'important');
+            fab.style.setProperty('inset-inline-start', 'auto', 'important');
+            fab.style.setProperty('left', 'auto', 'important');
+            fab.style.setProperty('right', '12px', 'important');
+            fab.style.setProperty('width', fs + 'px', 'important');
+            fab.style.setProperty('height', fs + 'px', 'important');
+            fab.style.setProperty('font-size', '15px', 'important');
+          } else {
+            fab.style.setProperty('top', (bt + 8).toFixed(1) + 'px', 'important');
+            fab.style.setProperty('inset-inline-start', '8px', 'important');
+          }
           fab.style.setProperty('width', '36px', 'important');
           fab.style.setProperty('height', '36px', 'important');
           fab.style.setProperty('border-radius', '12px', 'important');
@@ -875,12 +939,45 @@
           stl.left = ''; stl.right = ''; stl.top = ''; stl.bottom = ''; stl.width = '';
           stl.transform = ''; stl.flexDirection = ''; stl.justifyContent = '';
           stl.paddingInlineEnd = ''; stl.paddingInlineStart = '';
+          stl.display = ''; stl.gridTemplateColumns = ''; stl.justifyItems = '';
           if (vw > vh) {
             var rm = vw - (px + pw), lm = px, need = land ? 44 : 96;
             if (rm >= need) { stl.left = 'auto'; stl.right = '0px'; stl.width = Math.floor(rm) + 'px'; }
             else if (lm >= need) { stl.left = '0px'; stl.right = 'auto'; stl.width = Math.floor(lm) + 'px'; }
             stl.top = '50%'; stl.bottom = 'auto'; stl.transform = 'translateY(-50%)';
-            stl.flexDirection = 'column'; stl.gap = '14px';
+            /* العمود بقى قصير: الأزرار الكبيرة فوق بعض، والسهمين ‹ › في صف واحد جانب بعض
+               بدل ما ياخدوا أربع صفوف على شاشة صغيرة */
+            stl.display = 'grid'; stl.gridTemplateColumns = '24px 24px';
+            stl.gridTemplateRows = '34px 34px 26px';
+            stl.justifyItems = 'center'; stl.alignItems = 'center';
+            stl.gap = '6px'; stl.padding = '0';
+            /* السهمين ‹ › في صف واحد بدل عمود، والأزرار الكبيرة أصغر شوية: العمود بيقصر */
+            var ar2 = q('mvi-larrows');
+            if (ar2) {
+              ar2.style.setProperty('flex-direction', 'row', 'important');
+              ar2.style.setProperty('gap', '6px', 'important');
+              ar2.style.setProperty('width', 'auto', 'important');
+              ar2.style.setProperty('height', 'auto', 'important');
+              ar2.style.setProperty('grid-column', '1 / -1', 'important');
+              ar2.style.setProperty('padding', '0', 'important');
+              ar2.style.setProperty('min-height', '0', 'important');
+              [].forEach.call(ar2.querySelectorAll('.a2-b'), function (b2) {
+                b2.style.setProperty('width', '22px', 'important');
+                b2.style.setProperty('height', '22px', 'important');
+                b2.style.setProperty('font-size', '11px', 'important');
+                b2.style.setProperty('padding', '0', 'important');
+                b2.style.setProperty('line-height', '1', 'important');
+              });
+            }
+            var pg2 = q('mvi-a2play'), sg2 = q('mvi-a2set');
+            [pg2, sg2].forEach(function (b3) {
+              if (!b3) return;
+              b3.style.setProperty('width', '32px', 'important');
+              b3.style.setProperty('height', '32px', 'important');
+              b3.style.setProperty('font-size', '13px', 'important');
+              b3.style.setProperty('padding', '0', 'important');
+              b3.style.setProperty('line-height', '1', 'important');
+            });
           } else {
             var bandB = vh - (py + ph);
             stl.bottom = (bandB >= 62 ? Math.round((bandB - 56) / 2) + 4 : 4) + 'px';
@@ -2535,12 +2632,64 @@
         '<button data-mvi="trset" data-t="pickthall" class="' + (cur === 'pickthall' ? 'on' : '') + '"><span>محمد مارماديوك بكثال</span><i>Marmaduke Pickthall (d. 1936)</i></button>' +
         '</div><div class="mvi-hint">' + esc(T('الترجمتان ملك عام، ونُشرتا قبل انقضاء مدة الحماية.', 'Both translations are public domain.')) + '</div>');
     }
+    /* ---------------- نزّل صوت السورة من جوّه المصحف ---------------- */
+    /* The reader streams per-ayah audio; keeping a surah on the device uses the library's own
+       per-surah source (the same one the reciters page downloads), never a new one. */
+    function libReciterForAudio() {
+      var cur = (S && S.ayahReciter) || 'ar.alafasy', list = MIH.ayahReciters || [], row = null;
+      for (var i = 0; i < list.length; i++) if (list[i][0] === cur) { row = list[i]; break; }
+      var lib = window.MIH_RECITERS || [];
+      function key(x) {
+        return String(x || '').toLowerCase().replace(/[`'\u2019\u02bc\u0640]/g, '').replace(/[^a-z\u0600-\u06FF]+/g, ' ').trim();
+      }
+      var want = row ? key(row[3]) : '';
+      if (want) for (var j = 0; j < lib.length; j++) if (key(lib[j].en) === want) return lib[j];
+      for (var k = 0; k < lib.length; k++) if (lib[k].id === 5) return lib[k];
+      return null;
+    }
     function sheetAudio() {
-      var list = MIH.ayahReciters || [], cur = S.ayahReciter || 'ar.alafasy', html = '<div class="mvi-list">';
+      var list = MIH.ayahReciters || [], cur = S.ayahReciter || 'ar.alafasy';
+      var s = pageInfo(page()).s, rec = libReciterForAudio();
+      var rid = rec ? rec.id : null;
+      var onDev = !!(rid && MIH.dlHas && MIH.dlHas(rid, s));
+      var recName = rec ? (rec.ar || rec.en || '') : '';
+      var html = '<div class="mvi-list"><button data-mvi="dla" id="mvi-dla" class="' + (onDev ? 'on' : '') + '">' +
+        '<span>' + esc(T('نزّل صوت السورة', 'Download this surah\u2019s audio')) + '</span>' +
+        '<i id="mvi-dla-s">' + esc(onDev ? T('على جهازك', 'On your device') : surahName(s)) + '</i></button></div>' +
+        '<div class="mvi-hint" id="mvi-dla-h">' + esc(T('سورة ', 'Surah ') + surahName(s) + T(' بصوت ', ' read by ') + recName +
+          T(' — تتحفظ على جهازك وتشتغل بدون نت. نفس مصدر الصوت اللي في المكتبة، ومفيش حاجة بتخرج من المصحف.',
+            ' — kept on your device and plays without internet. Same audio source as the library; you stay in the reader.')) + '</div>' +
+        '<div class="mvi-list">';
       list.forEach(function (r) {
         html += '<button data-mvi="recset" data-r="' + esc(r[0]) + '" class="' + (r[0] === cur ? 'on' : '') + '"><span>' + esc(r[2]) + '</span><i>' + esc(r[3] || '') + '</i></button>';
       });
-      sheet2(T('الصوتيات', 'Audio'), html + '</div>');
+      var w = sheet2(T('الصوتيات', 'Audio'), html + '</div>');
+      var btn = w.querySelector('#mvi-dla'), sub = w.querySelector('#mvi-dla-s');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (!rid || !MIH.dlSurah) { toast(T('القارئ ده مش في المكتبة', 'That reciter is not in the library')); return; }
+        if (btn.dataset.busy === '1') return;
+        if (MIH.dlHas(rid, s)) {
+          MIH.dlDelete(rid, s).then(function () {
+            btn.classList.remove('on'); if (sub) sub.textContent = surahName(s);
+            toast(T('اتمسحت من جهازك', 'Removed from your device'));
+          }).catch(function () { toast(T('معرفناش نمسحها', 'Could not remove it')); });
+          return;
+        }
+        btn.dataset.busy = '1';
+        if (sub) sub.textContent = T('بننزل', 'Downloading') + ' 0%';
+        MIH.dlSurah(rid, s, function (pct) { if (sub) sub.textContent = T('بننزل', 'Downloading') + ' ' + ar(pct) + '%'; })
+          .then(function () {
+            btn.dataset.busy = '0'; btn.classList.add('on');
+            if (sub) sub.textContent = T('على جهازك', 'On your device');
+            toast(T('اتنزلت على جهازك — تشتغل بدون نت', 'Saved on your device - works without internet'));
+          })
+          .catch(function (e) {
+            btn.dataset.busy = '0';
+            var why = MIH.dlReason ? MIH.dlReason(e) : T('التنزيل ما كملش', 'The download did not finish');
+            if (sub) sub.textContent = why;
+          });
+      });
     }
     function sheetTint() {
       var cur = st().tint, html = '<div class="mvi-tints">';
@@ -2730,6 +2879,24 @@
       if (MIH.playAyah) MIH.playAyah(s, a);
     }
     function toggleBars() { var r = q('mvi'); if (r) r.classList.toggle('no-bars'); }
+    /* ☰: ظاهر في الأول، وأول دوسة على الصفحة تخفيه، والدوسة اللي بعدها ترجّعه.
+       مستمعين إضافيين بس — مفيش stopPropagation ولا preventDefault، فمسار الدوسة
+       والتصفح التلقائي ما بيتلمسوش. ولو القائمة مفتوحة بيفضل زي ما هو. */
+    (function () {
+      var last = 0;
+      function setAway(on) { var r = q('mvi'); if (r) r.classList[on ? 'add' : 'remove']('fab-away'); }
+      function onTap(e) {
+        var r = q('mvi');
+        if (!r || r.getAttribute('data-mode') !== 'page') return;
+        if (r.__dw) { setAway(false); return; }
+        var t = e.target;
+        if (t && t.closest && t.closest('#mvi-dw,.mvi-top,.mvi-bars,#mvi-menu2,#mvi-card,.mvi-auto2,#mvi-a2,.mvi-sheet,#mvi-veil,#mvi-fab,.ah-fr,#mvi-numlayer')) return;
+        var now = Date.now(); if (now - last < 260) return; last = now;
+        setAway(!r.classList.contains('fab-away'));
+      }
+      document.addEventListener('touchend', function (e) { if (e.changedTouches && e.changedTouches.length) onTap(e); }, true);
+      document.addEventListener('click', function (e) { if (e.detail) onTap(e); }, true);
+    })();
 
     /* ---------------- clicks ---------------- */
     function onClick(e) {

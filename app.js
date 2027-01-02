@@ -1,4 +1,4 @@
-window.MIH_BUILD='5f2c81ba';
+window.MIH_BUILD='b7d4a91c';
 /* lang-fr-tr.js */
 /* MIHRABI — machine-translated UI strings: French, Turkish.
    Marked in-app as machine translation pending human review. */
@@ -601,7 +601,7 @@ window.MIH_RECITERS = [{"id":1,"ar":"عبدالله عواد الجهني","en":
 
   var DEFAULTS = {
     lang: 'ar',
-    theme: 'dark',
+    theme: 'light',
     city: { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', auto: false },
     method: 'Egypt',
     madhab: 'shafi',
@@ -17047,7 +17047,9 @@ MIH.mpSuraFrame=function(s){var m=String(o(s)).match(/<span class="mp-sura-name"
 
   function applyTheme() {
     var th = MIH.state.theme;
-    var dark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    /* the app opens on the normal page: 'auto' no longer follows the system scheme; the
+       night page is only what the reader turns on himself, and it stays on once he does */
+    var dark = th === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? '#2D5877' : '#F8F4EC');
