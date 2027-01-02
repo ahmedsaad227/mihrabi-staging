@@ -990,6 +990,104 @@
         });
       }
     }
+    /* ---------------- الانتقال لصفحة برقم ---------------- */
+    function sheetGoPage() {
+      var p = page();
+      var html = '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px">' +
+        '<input id="mvi-gp-in" type="tel" inputmode="numeric" value="' + p + '" aria-label="' + esc(T('رقم الصفحة', 'Page number')) + '" ' +
+        'style="flex:1;padding:13px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff0d;color:#f4efe2;font:inherit;font-size:19px;text-align:center">' +
+        '<button id="mvi-gp-go" style="padding:13px 18px;border-radius:12px;border:0;background:#d9b45b;color:#122234;font:inherit;font-weight:700">' + esc(T('اذهب', 'Go')) + '</button>' +
+        '</div><div class="mvi-hint">' + esc(T('اكتب رقم الصفحة من ١ إلى ٦٠٤ — نفس ترقيم المصحف الورقي.', 'Type a page number from 1 to 604 - the same numbering as the printed mushaf.')) + '</div>';
+      var w = sheet2(T('انتقل لصفحة', 'Go to page'), html);
+      var inp = w.querySelector('#mvi-gp-in'), go = w.querySelector('#mvi-gp-go');
+      function run() {
+        var raw = String((inp && inp.value) || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, '');
+        var n = parseInt(raw, 10);
+        if (!(n >= 1 && n <= TOTAL)) { toast(T('رقم غير صحيح', 'Not a valid page')); return; }
+        closeSheet2(); closeDrawer(1); goPage(n);
+      }
+      if (go) go.addEventListener('click', run);
+      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+    }
+    /* ---------------- البحث جوّه السورة اللي هو فيها ---------------- */
+    function surahAyahPages(s) {
+      var out = [], lo = firstPageOfSurah(s), hi = s < 114 ? firstPageOfSurah(s + 1) - 1 : TOTAL;
+      for (var p = lo; p <= hi; p++) {
+        var rows = pageAyahs(p) || [];
+        for (var i = 0; i < rows.length; i++) { var r = rows[i]; if (r && r.s === s) out.push({ a: r.a, p: p }); }
+      }
+      return out;
+    }
+    function ssKey(x) {
+      var s = String(x || '');
+      try { s = (MIH.loose || function (v) { return v; })(s); } catch (e) { }
+      return s.replace(/[\u0627\u0623\u0625\u0622\u0671]/g, '').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function sheetSurahSearch() {
+      var s = pageInfo(page()).s;
+      var html = '<div style="display:flex;gap:8px;margin:10px 0 6px">' +
+        '<input id="mvi-ss-in" type="search" placeholder="' + esc(T('كلمة في سورة ', 'A word in ') + surahName(s)) + '" ' +
+        'style="flex:1;padding:13px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff0d;color:#f4efe2;font:inherit;font-size:15px">' +
+        '<button id="mvi-ss-go" style="padding:13px 16px;border-radius:12px;border:0;background:#d9b45b;color:#122234;font:inherit;font-weight:700">' + esc(T('ابحث', 'Find')) + '</button>' +
+        '</div><div id="mvi-ss-res" class="mvi-list"></div>';
+      var w = sheet2(T('البحث جوّه السورة', 'Search in this surah') + ' · ' + surahName(s), html);
+      var inp = w.querySelector('#mvi-ss-in'), btn = w.querySelector('#mvi-ss-go'), res = w.querySelector('#mvi-ss-res');
+      function run() {
+        var q0 = (inp && inp.value || '').trim();
+        if (!q0) { if (res) res.innerHTML = '<div class="mvi-hint">' + esc(T('اكتب كلمة الأول.', 'Type a word first.')) + '</div>'; return; }
+        var nq = ssKey(q0);
+        if (!nq) { if (res) res.innerHTML = '<div class="mvi-hint">' + esc(T('اكتب كلمة الأول.', 'Type a word first.')) + '</div>'; return; }
+        var hits = [], list = surahAyahPages(s), seen = {};
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i], txt = '';
+          try { var row = MIH.ayahOf(s, it.a); txt = row ? row[0] : ''; } catch (e) { }
+          if (!txt) continue;
+          if (ssKey(txt).indexOf(nq) < 0) continue;
+          if (seen[it.a]) continue; seen[it.a] = 1;
+          hits.push({ a: it.a, p: it.p, t: txt });
+          if (hits.length >= 40) break;
+        }
+        if (!res) return;
+        if (!hits.length) { res.innerHTML = '<div class="mvi-hint">' + esc(T('مفيش آية فيها الكلمة دي في السورة.', 'No ayah in this surah has that word.')) + '</div>'; return; }
+        res.innerHTML = hits.map(function (h) {
+          return '<button data-mvi="go" data-p="' + h.p + '"><span>' + esc('آية ' + ar(h.a) + ' · ' + h.t.slice(0, 70)) + '</span><i>' + esc(T('صفحة ', 'p. ') + ar(h.p)) + '</i></button>';
+        }).join('');
+      }
+      if (btn) btn.addEventListener('click', run);
+      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+    }
+    /* ---------------- مشاركة الصفحة المطبوعة كصورة ---------------- */
+    function sharePageImage() {
+      var p = page(), inf = pageInfo(p);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = img.naturalWidth; cv.height = img.naturalHeight + 92;
+          var g = cv.getContext('2d');
+          g.fillStyle = '#FBF6EC'; g.fillRect(0, 0, cv.width, cv.height);
+          g.drawImage(img, 0, 0);
+          g.fillStyle = '#122234';
+          g.textAlign = 'center';
+          g.font = '600 ' + Math.round(cv.width * 0.045) + 'px serif';
+          g.fillText('سورة ' + surahName(inf.s) + ' · صفحة ' + ar(p), cv.width / 2, cv.height - 34);
+          cv.toBlob(function (blob) {
+            if (!blob) { toast(T('تعذّر تجهيز الصورة', 'Could not make the image')); return; }
+            var f = new File([blob], 'mihrabi-page-' + p + '.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) {
+              navigator.share({ files: [f], title: T('صفحة ', 'Page ') + ar(p) }).catch(function () { });
+            } else {
+              var u = URL.createObjectURL(blob), a = document.createElement('a');
+              a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+              toast(T('اتحفظت الصورة على جهازك', 'The image was saved to your device'));
+            }
+          }, 'image/png');
+        } catch (e) { toast(T('تعذّر تجهيز الصورة', 'Could not make the image')); }
+      };
+      img.onerror = function () { toast(T('الصفحة مش محمّلة، جرّب تاني', 'The page is not loaded, try again')); };
+      img.src = src(p);
+    }
     /* ---------------- ورد الصفحات اليومي: يختار عدد صفحات ويتابع إنجازه النهاردة ---------------- */
     function wirdDay() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
     function wirdState() {
@@ -2229,6 +2327,9 @@
         '</div>' +
         mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-gopage', T('انتقل لصفحة', 'Go to page'), 'index', ar(p)) +
+        mRow('d-ssearch', T('البحث جوّه السورة', 'Search in this surah'), 'search', surahName(pageInfo(p).s)) +
+        mRow('d-sharepage', T('مشاركة الصفحة كصورة', 'Share the page as an image'), 'book') +
         mRow('d-pwird', T('ورد الصفحات', 'Daily pages'), 'book', (function () { try { var w0 = wirdState(); return w0.target ? ar(w0.pages.length) + ' / ' + ar(w0.target) : ar(w0.pages.length); } catch (e) { return ''; } })()) +
         mRow('d-istg', T('عدّاد الاستغفار', 'Istighfar counter'), 'marks', ar((function(){ try { return istgState().n; } catch(e){ return 0; } })())) +
         mRow('d-dim', T('سطوع الشاشة', 'Screen brightness'), 'text', Math.round((Number(v.dim) || 0) * 100) + '%') +
@@ -2702,6 +2803,9 @@
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
+        case 'd-gopage': sheetGoPage(); break;
+        case 'd-ssearch': sheetSurahSearch(); break;
+        case 'd-sharepage': closeDrawer(); setTimeout(function () { sharePageImage(); }, 120); break;
         case 'd-pwird': sheetWird(); break;
         case 'wset': st().pwird = st().pwird || {}; wirdState().target = +b.getAttribute('data-n') || 0; save(); sheetWird(); break;
         case 'd-istg': sheetIstighfar(); break;
