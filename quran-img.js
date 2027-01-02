@@ -462,14 +462,13 @@
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
 '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.272)}' +
-        '#mvi.ah-framed .mvi-fab{width:36px;height:36px;top:calc(var(--ah-bt) + 8px);inset-inline-start:8px;font-size:17px;border-radius:12px;z-index:8}' +
+        /* ☰ جوّه شريط الفريم فوق، على الميدالية اليمين — مكان مالوش كلام قرآن، وكان واقف
+           على أول سطر وبيغطي أول كلمة في الصفحات اللي مفيهاش بسملة */
+        '#mvi.ah-framed .mvi-fab{width:32px;height:32px;top:calc((var(--ah-bt) - 32px)/2);inset-inline-start:6px;font-size:15px;border-radius:11px;z-index:8}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.272)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
-        /* أحمد: الورق أكبر شوية — بنقص الهامش الكريمي اللي حوالين الحبر، ١٫٢٪ من كل جهة
-           (٧٫٥ بكسل من ٧٥٠)، وده أقل من أصغر هامش مقيس في المصحف (١٠ بكسل شمال)، فولا كلمة
-           بتتقص. الصورة والطبقات اللي فوقها في نفس الخانة، فكلهم بيكبروا مع بعض. */
-        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:102%!important;height:102%!important;margin:-1%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important}' +
+        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
         /* الأفقي: الصفحة بتاخد العرض كله وبتبقى أطول من الشاشة، فبتتقرأ بالسكرول جوّه نافذتها */
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-fit{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}' +
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell{inset:0 0 auto 0!important;height:var(--ah-ph)!important}' +
@@ -932,12 +931,29 @@
             fab.style.setProperty('height', fs + 'px', 'important');
             fab.style.setProperty('font-size', '15px', 'important');
           } else {
-            fab.style.setProperty('top', (bt + 8).toFixed(1) + 'px', 'important');
+            /* ☰ جوّه شريط الفريم فوق، وحدّه السفلي ٨ بكسل فوق أول صورة الصفحة —
+               ما يغطيش ولا كلمة، ولو الشريط قصير بيطلع لفوق بدل ما ينزل على الورق */
+            var fsP = 32;
+            /* المرجع هو حد الصورة نفسه (py) مش الشريط: في ٣٢٠ الشريط أطول من الفراغ
+               فوق الورق، فالاعتماد على الشريط بينزّل الزرار على أول سطر */
+            if (py - 16 - fsP < 2) fsP = Math.max(20, Math.round(py - 18));
+            var topP = Math.max(2, py - 16 - fsP);
+            fab.style.setProperty('top', topP.toFixed(1) + 'px', 'important');
             fab.style.setProperty('inset-inline-start', '8px', 'important');
+            fab.style.setProperty('width', fsP + 'px', 'important');
+            fab.style.setProperty('height', fsP + 'px', 'important');
+            /* القاعدة العامة بتفرض حد أدنى للمس ٤٤ بكسل، وmin-height بيغلب height،
+               فالصندوق كان بيطلع ٤٨ وأنا بحسبه ٣٢ */
+            fab.style.setProperty('min-width', fsP + 'px', 'important');
+            fab.style.setProperty('min-height', fsP + 'px', 'important');
+            fab.style.setProperty('font-size', '15px', 'important');
+            fab.style.setProperty('border-radius', '11px', 'important');
           }
-          fab.style.setProperty('width', '36px', 'important');
-          fab.style.setProperty('height', '36px', 'important');
-          fab.style.setProperty('border-radius', '12px', 'important');
+          if (land) {
+            fab.style.setProperty('width', '36px', 'important');
+            fab.style.setProperty('height', '36px', 'important');
+            fab.style.setProperty('border-radius', '12px', 'important');
+          }
         }
       }
       /* الشريطين بيتقصّوا من صورة الفريم نفسها: صف اسم السورة فوق، وصف رقم الصفحة تحت،
