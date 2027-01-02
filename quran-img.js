@@ -458,6 +458,12 @@
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell{inset:0 0 auto 0!important;height:var(--ah-ph)!important}' +
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell img{width:100%!important;height:100%!important;object-fit:fill!important}' +
         '#mvi.ah-framed[data-mode="flow"] .mvi-blk{content-visibility:auto;contain-intrinsic-size:auto 620px}' +
+        /* وضع ليلي لصفحة المصحف: الورق يبقى داكن والحبر فاتح، والنص يفضل مقروء */
+        'html[data-theme="dark"] #mvi.ah-framed[data-mode="page"] .mvi-cell img{filter:invert(1) hue-rotate(180deg) contrast(.9) brightness(.95)!important}' +
+        'html[data-theme="dark"] #mvi .mvi-stage{background:#0E1A24!important}' +
+        'html[data-theme="dark"] #mvi.ah-framed .mvi-fit{background:#0E1A24!important}' +
+        /* تعتيم الشاشة جوّه القارئ: طبقة سوداء شفافة فوق كل حاجة، محفوظة مع حالته */
+        '#mvi-dim{position:fixed;inset:0;background:#000;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .15s}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-band{display:none}' +
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
@@ -904,6 +910,7 @@
       try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { fitFrameLabels(fw); } catch (eF2) { } }); } catch (eF1) { }
       setTimeout(function () { try { fitFrameLabels(fw); } catch (eF3) { } }, 800);
       try { autoTurnApply(); } catch (eAT2) { }
+      try { dimApply(); } catch (eDim) { }
     }
     var vvTimer = null;
     function vvAgain() { clearTimeout(vvTimer); vvTimer = setTimeout(function () { try { if (q('mvi')) { frameFit(); refreshFlowCartouches(); } } catch (e) { } }, 120); }
@@ -937,7 +944,70 @@
         '<div class="mvi-flowwrap" id="mvi-flowwrap"></div>';
       putImg(q('mvi-img'), p);
       applyZoom();
+      /* دوسة مزدوجة على الصفحة = تكبير، وتانية = رجوع. مستقلة عن هاندلر السحب
+         عشان ما تتلخبطش مع فتح منيو الآية أو التقليب */
+      (function () {
+        var stg = q('mvi-stage'); if (!stg || stg.__dblZoom) return;
+        stg.__dblZoom = 1;
+        stg.addEventListener('dblclick', function (e) {
+          clearTimeout(tapDeferT); tapDeferT = 0;
+          try { dblZoomToggle(e.clientX, e.clientY); } catch (eDC) { }
+        }, { passive: true });
+        stg.addEventListener('touchend', function (e) {
+          if (e.touches.length || !e.changedTouches || !e.changedTouches.length) return;
+          var now = Date.now();
+          if (now - (stg.__dt || 0) < 420) {
+            stg.__dt = 0;
+            clearTimeout(tapDeferT); tapDeferT = 0;
+            try { dblZoomToggle(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } catch (eDZ2) { }
+          } else stg.__dt = now;
+        }, { passive: true });
+      })();
       setTimeout(warmAround,0);
+    }
+    /* ---------------- تعتيم الشاشة (سطوع القارئ) ---------------- */
+    function dimApply() {
+      var d = document.getElementById('mvi-dim');
+      if (!d) { d = document.createElement('div'); d.id = 'mvi-dim'; document.body.appendChild(d); }
+      var v = Math.max(0, Math.min(0.7, Number((S.mvi || {}).dim) || 0));
+      d.style.opacity = String(v);
+    }
+    MIH.mviDim = function (v) { S.mvi = S.mvi || {}; S.mvi.dim = Math.max(0, Math.min(0.7, Number(v) || 0)); save(); dimApply(); return S.mvi.dim; };
+    function sheetDim() {
+      var v = Math.round((Number((S.mvi || {}).dim) || 0) * 100);
+      var html = '<div style="display:flex;align-items:center;gap:10px;margin:6px 0 4px">' +
+        '<span style="font-size:13px;color:#e8d7a8">' + esc(T('أقل', 'Less')) + '</span>' +
+        '<input id="mvi-dim-r" type="range" min="0" max="70" step="5" value="' + v + '" style="flex:1" aria-label="' + esc(T('سطوع الشاشة', 'Screen brightness')) + '">' +
+        '<span style="font-size:13px;color:#e8d7a8">' + esc(T('أكثر', 'More')) + '</span>' +
+        '</div><div class="mvi-hint" id="mvi-dim-v">' + esc(T('تعتيم ', 'Dim ') + ar(v) + '%') + '</div>' +
+        '<div class="mvi-hint">' + esc(T('بيعتّم الشاشة جوّه المصحف بس، ومحفوظ زي ما سيبه.', 'Dims the screen inside the reader only, and stays the way you leave it.')) + '</div>';
+      var w = sheet2(T('سطوع الشاشة', 'Screen brightness'), html);
+      var r = w.querySelector('#mvi-dim-r');
+      if (r) {
+        r.addEventListener('input', function () {
+          var val = +r.value; MIH.mviDim(val / 100);
+          var lab = w.querySelector('#mvi-dim-v'); if (lab) lab.textContent = T('تعتيم ', 'Dim ') + ar(val) + '%';
+        });
+      }
+    }
+    /* التكبير بلمسة مزدوجة: في الرأسي حوالين مكان الدوسة، وفي الأفقي خطوة تكبير */
+    function dblZoomToggle(cx, cy) {
+      try { window.__d2 = (window.__d2 || 0) + 1; } catch (e0) { }
+      var stage = q('mvi-stage'); if (!stage || st().mode !== 'page') return;
+      var landD = false;
+      try { landD = q('mvi').classList.contains('ah-scroll'); } catch (eLD) { }
+      if (landD) {
+        var vd = st(); vd.zoom = (Number(vd.zoom) || 1) > 1.05 ? 1 : 1.5; save();
+        try { frameFit(); } catch (eFD) { }
+        try { var lvD = q('mvi-zoomv'); if (lvD) lvD.textContent = Math.round(vd.zoom * 100) + '%'; } catch (eFL) { }
+        return;
+      }
+      if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+        var vz = st(); vz.plateZoom = 0; vz.plateX = 0; vz.plateY = 0; save();
+        applyZoom(); paintMarks(); return;
+      }
+      var mnD = pageSize(stage, page(), 0).min || 1;
+      zoomTo(Math.min(3, mnD * 2.2), cx, cy);
     }
     /* flow is built the first time he opens it, then kept: switching modes must not
        rebuild 604 blocks while he watches */
@@ -2089,6 +2159,7 @@
         '</div>' +
         mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-dim', T('سطوع الشاشة', 'Screen brightness'), 'text', Math.round((Number(v.dim) || 0) * 100) + '%') +
         mRow('d-landbig', T('نص أكبر في الافقي', 'Larger landscape text'), 'text',
           (v.landBig === 0 ? T('العرض الكامل', 'Full width') : T('أكبر ٤٠٪', '+40%'))) +
         mRow('d-autoturn', T('قلب الصفحة التلقائي', 'Auto page-turn'), 'auto',
@@ -2232,7 +2303,7 @@
       w.classList.add('on');
       w.style.transform = 'none';
       requestAnimationFrame(function () { w.classList.add('on'); w.style.transform = 'none'; });
-      setTimeout(function () { if (w.isConnected) { w.classList.add('on'); w.style.transform = 'none'; } }, 260);
+      setTimeout(function () { if (w.isConnected) { w.classList.add('on'); w.style.transform = 'none'; } }, 380);
       return w;
     }
     function closeSheet2() { var s = q('mvi-sheet'); if (s) s.remove(); }
@@ -2559,6 +2630,7 @@
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
+        case 'd-dim': sheetDim(); break;
         case 'd-landbig': st().landBig = (st().landBig === 0 ? 1 : 0); save(); try { frameFit(); } catch (eLB) { } try { drawDrawer(); } catch (eLB2) { } break;
         case 'd-autoturn': sheetAutoTurn(); break;
         case 'attog': st().autoTurn = st().autoTurn ? 0 : 1; save(); autoTurnApply(); try { drawDrawer(); } catch (eATd) { } sheetAutoTurn(); break;
@@ -2677,7 +2749,6 @@
       stage.addEventListener('touchend', function (e) {
         /* رفع الصباع = التصفح يكمّل من المكان اللي سابه */
         if (flowHold && !e.touches.length) { flowHold = false; fLastY = null; setTimeout(function () { gestureHeld = false; }, 400); }
-        if (!e.touches.length) { fLastX = null; }
         try { var sbR = flowBox(); if (sbR && window.__MIH_AUTO) window.__MIH_AUTO.resumeTop = Math.round(sbR.scrollTop); } catch (eRH) { }
         /* a tap that landed on the printed number belongs to the number, not to the words
            under it: the element's own click handler bookmarks it */
@@ -2697,17 +2768,29 @@
           return;
         }
         if (interruptedFlow) return;
-        /* double tap anywhere on the page: back to the whole framed page from any zoom */
+        /* دوسة مزدوجة: تكبّر الصفحة، ودوسة مزدوجة تانية ترجّعها لحجمها.
+           في الرأسي بتكبر مكان الدوسة، وفي الأفقي بترفع التكبير خطوة (١ ← ١٫٥). */
         var nowT = Date.now();
-        if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
-          if (nowT - (stage.__lastTap || 0) < 320) {
-            stage.__lastTap = 0;
-            var vv = st(); vv.plateZoom = 0; vv.plateX = 0; vv.plateY = 0; save();
-            applyZoom(); paintMarks();
-            return;
-          }
-          stage.__lastTap = nowT;
+        if (nowT - (stage.__lastTap || 0) < 320) {
+          stage.__lastTap = 0;
+          clearTimeout(tapDeferT); tapDeferT = 0;
+          try {
+            var landD = q('mvi').classList.contains('ah-scroll');
+            if (landD) {
+              var vd = st(); vd.zoom = (Number(vd.zoom) || 1) > 1.05 ? 1 : 1.5; save();
+              try { frameFit(); } catch (eFD) { }
+              try { var lvD = q('mvi-zoomv'); if (lvD) lvD.textContent = Math.round(vd.zoom * 100) + '%'; } catch (eFL) { }
+            } else if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
+              var vz = st(); vz.plateZoom = 0; vz.plateX = 0; vz.plateY = 0; save();
+              applyZoom(); paintMarks();
+            } else {
+              var mnD = pageSize(stage, page(), 0).min || 1;
+              zoomTo(Math.min(3, mnD * 2.2), t.clientX, t.clientY);
+            }
+          } catch (eDZ) { }
+          return;
         }
+        stage.__lastTap = nowT;
         /* only a run that is actually going takes the tap as a pause: checking the switch
            meant that once auto-browse had been used, no tap could open the ayah menu again */
         if (st().autoRun) { return; }
@@ -2750,8 +2833,12 @@
         }
         /* a tap that stopped auto-scroll must not also open the ayah card */
         if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
-        TAPX = t.clientX; TAPY = t.clientY;
-        openCard(h.s, h.a, h.p);
+        /* منيو الآية بيتأخر لحظة: دوسة تانية ورا بعضها معناها تكبير، مش فتح المنيو */
+        clearTimeout(tapDeferT);
+        tapDeferT = setTimeout(function () {
+          TAPX = t.clientX; TAPY = t.clientY;
+          openCard(h.s, h.a, h.p);
+        }, 380);
       }, { passive: true });
       stage.addEventListener('touchcancel', function () { x0 = null; pinch = 0; save(); }, { passive: true });
     }
@@ -2920,7 +3007,7 @@
       if (flowAutoRaf != null) { try { cancelAnimationFrame(flowAutoRaf); } catch (e) { } flowAutoRaf = null; }
     }
     var autoOn = 0;        /* حقيقة "التصفح شغال": متغير محلي، لأن كائن الحالة بيتبدّل بالحفظ ويبقى قديم */
-    var lastTapAt = 0;     /* الدوسة الواحدة بتوصل من أكتر من مسار (touchend + click): تتحسب مرة */
+    var lastTapAt = 0, tapDeferT = 0;     /* الدوسة الواحدة بتوصل من أكتر من مسار (touchend + click): تتحسب مرة */
     var flowKeepTop = 0;   /* المكان اللي وقف عنده القارئ، بيفضل صح حتى لو الفلو اتبنى تاني */
     var tapPaused = 0;     /* إيقاف بالدوس: الدوسة اللي بعدها تكمّل من نفس المكان */
     var tapPausedAt = 0;
