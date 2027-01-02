@@ -484,13 +484,14 @@
         '#mvi .mvi-numhit[data-marked="1"] .mvi-glow{display:none!important}' +
         /* المرجعية على الرقم نفسه: الرقم المطبوع بيتغطى بورق الصفحة، ومكانه بيقعد مصحف
            صغير (كحلي/ذهبي مطفي) بنفس الحجم — ما بيغطيش كلمة ولا بيزحزح سطر */
-        '.mvi-numhit .mvi-bk{display:none!important;position:absolute;left:50%;top:74%;width:46%;height:46%;transform:translate(-50%,-50%);pointer-events:none;color:#122234;z-index:2}' +
-        '.mvi-numhit .mvi-bk svg{width:100%;height:100%;display:block}' +
+        '.mvi-numhit .mvi-bk{display:none!important;position:absolute;left:50%;top:72%;width:60%;height:60%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;background:url(bookmark-medallion.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}' +
+        
         '.mvi-numhit[data-marked="1"] .mvi-bk{display:block!important}' +
-        '.mvi-numhit[data-marked="1"]::before{content:"";position:absolute;left:50%;top:74%;width:60%;height:60%;transform:translate(-50%,-50%);border-radius:50%;z-index:1;' +
+        '.mvi-numhit[data-marked="1"]::before{content:"";position:absolute;left:50%;top:72%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;z-index:1;' +
           'background:radial-gradient(circle,#FAF3E1 0 56%,rgba(250,243,225,.95) 72%,rgba(250,243,225,0) 100%)}' +
+        'html[data-theme="dark"] .mvi-numhit .mvi-bk{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}' +
         'html[data-theme="dark"] .mvi-numhit[data-marked="1"]::before{background:radial-gradient(circle,#1C1913 0 56%,rgba(28,25,19,.95) 72%,rgba(28,25,19,0) 100%)}' +
-        'html[data-theme="dark"] .mvi-numhit .mvi-bk{color:#E9DCBB}' +
+        
         '#mvi-mkbar{position:absolute;left:14px;bottom:30px;display:flex;align-items:center;gap:6px;z-index:7;pointer-events:none;direction:rtl}' +
         '#mvi-mkbar img{width:18px;height:18px;display:block}' +
         '#mvi-mkbar b{font-size:13px;font-weight:600;color:#122234;white-space:nowrap}' +
@@ -794,24 +795,26 @@
       try { bt = parseFloat(getComputedStyle(fr).getPropertyValue('--ah-bt')) || 0; } catch (eBT) { bt = 0; }
       if (!(bt > 0)) return false;
       /* حدود الكارتونة الكريمية: ٠.٢٧٢ من كل ناحية، والداخل المتاح للسطر كله */
-      var pad = fw * 0.262, inner = fw - pad * 2;
+      var pad = fw * 0.272, inner = fw - pad * 2;
       if (!(inner > 24)) return false;
-      var gap = Math.max(2, Math.round(fw * 0.007));
-      var visW = Math.round(fw * 0.0580);
-      var namePx = Math.min(bt * 0.44, fw * 0.048);
-      var labPx = namePx * 0.66;
+      /* ☰ مش في السطر: هو على طرف الشريط اليمين فوق الميدالية، فما بياخدش من عرض
+         الكارتونة. اسم السورة بيقعد بحجمه اللي أحمد وافق عليه، والجزء والحزب
+         هما اللي بيصغروا لو السطر زحم — وفيه ٨ بكسل على الأقل بين الاسم وكل لابل */
+      var gapMin = Math.max(9, Math.round(fw * 0.0262));
+      var namePx = Math.min(bt * 0.44, fw * 0.0505);
       var st = su.textContent || '', jt = jz.textContent || '', ht = hb.textContent || '';
-      var nW = headW(st, namePx), jW = headW(jt, labPx), hW = headW(ht, labPx);
-      var avail = inner - visW - gap * 3;
-      var tw = nW + jW + hW;
-      if (tw > avail && tw > 0) {
-        var k = avail / tw;
-        nW *= k; jW *= k; hW *= k; namePx *= k; labPx *= k;
-      }
+      /* قياس الكانفس بيقل شوية عن اللي بيترسم (التشكيل بيوسّع)، فبناخد هامش ٣٪ */
+      var nW = headW(st, namePx) * 1.03 + 1;
+      var labPx0 = namePx * 0.66;
+      var jW0 = headW(jt, labPx0), hW0 = headW(ht, labPx0);
+      var room = inner - nW - gapMin * 2;
+      var kk = ((jW0 + hW0) > room && (jW0 + hW0) > 0) ? room / (jW0 + hW0) : 1;
+      var labPx = labPx0 * kk, jW = jW0 * kk, hW = hW0 * kk;
       var rightEdge = fw - pad, leftEdge = pad;
       var xJz = rightEdge - jW;
-      var xFab = xJz - gap - visW;
-      var xName = xFab - gap - nW;
+      var gapNow = Math.max(gapMin, (inner - nW - jW - hW) / 2);
+      var xName = leftEdge + hW + gapNow;
+      var xHz = leftEdge;
       var labH = Math.max(18, bt * 0.34), cy = bt * 0.50 + labH / 2;
       su.style.setProperty('font-size', namePx.toFixed(1) + 'px', 'important');
       jz.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
@@ -824,12 +827,14 @@
       hb.style.setProperty('right', 'auto', 'important');
       hb.style.setProperty('width', (Math.ceil(hW) + 2) + 'px', 'important');
       hb.style.setProperty('max-width', (Math.ceil(hW) + 2) + 'px', 'important');
-      su.style.setProperty('right', (fw - (xName + nW)).toFixed(1) + 'px', 'important');
-      su.style.setProperty('left', 'auto', 'important');
-      su.style.setProperty('width', (Math.ceil(nW) + 2) + 'px', 'important');
+      su.style.setProperty('right', 'auto', 'important');
+      su.style.setProperty('left', xName.toFixed(1) + 'px', 'important');
+      su.style.setProperty('width', Math.ceil(nW) + 'px', 'important');
       var fab = q('mvi-fab');
       if (fab) {
         var touch = 44;
+        var visW = Math.round(fw * 0.0631);
+        var cxFab = fw - Math.max(6, fw * 0.015) - touch / 2;
         fab.style.setProperty('width', touch + 'px', 'important');
         fab.style.setProperty('height', touch + 'px', 'important');
         fab.style.setProperty('min-width', touch + 'px', 'important');
@@ -837,11 +842,11 @@
         fab.style.setProperty('border-radius', '0', 'important');
         fab.style.setProperty('font-size', Math.max(11, Math.round(visW * 0.64)) + 'px', 'important');
         var rr = visW / 2, rg = rr + 1.5;
-        fab.style.setProperty('background-image', 'radial-gradient(circle at 50% 50%,rgba(18,34,52,.92) 0 ' + rr.toFixed(1) + 'px,rgba(217,180,91,.55) ' + rr.toFixed(1) + 'px ' + rg.toFixed(1) + 'px,rgba(0,0,0,0) ' + rg.toFixed(1) + 'px)', 'important');
-        fab.style.setProperty('left', (xFab - (touch - visW) / 2).toFixed(1) + 'px', 'important');
+        fab.style.setProperty('background-image', 'radial-gradient(circle at 50% 50%,rgba(18,34,52,.94) 0 ' + rr.toFixed(1) + 'px,rgba(217,180,91,.75) ' + rr.toFixed(1) + 'px ' + rg.toFixed(1) + 'px,rgba(0,0,0,0) ' + rg.toFixed(1) + 'px)', 'important');
+        fab.style.setProperty('left', (cxFab - touch / 2).toFixed(1) + 'px', 'important');
         fab.style.setProperty('right', 'auto', 'important');
         fab.style.setProperty('inset-inline-start', 'auto', 'important');
-        fab.style.setProperty('top', (cy - touch / 2).toFixed(1) + 'px', 'important');
+        fab.style.setProperty('top', ((bt - touch) / 2).toFixed(1) + 'px', 'important');
       }
       return true;
     }
@@ -2050,8 +2055,8 @@
     function inTextPage() {
       try { return !!(window.MIH_TEXT_PAGE && document.body && document.body.classList.contains('txpage-on')); } catch (e) { return false; }
     }
-    /* مصحف مفتوح صغير: كحلي بحرف ذهبي — علامة المرجعية على رقم الآية */
-    var BOOK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.35 6.35C9.95 5.3 8.1 4.78 6 4.78H3.7c-.45 0-.8.35-.8.8v9.7c0 .45.35.8.8.8H6c2.1 0 3.95.52 5.35 1.57V6.35z" fill="currentColor"/><path d="M12.65 6.35C14.05 5.3 15.9 4.78 18 4.78h2.3c.45 0 .8.35.8.8v9.7c0 .45-.35.8-.8.8H18c-2.1 0-3.95.52-5.35 1.57V6.35z" fill="currentColor"/><path d="M12 6.9v11.2" stroke="#B8933F" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
+    /* علامة المرجعية: ميدالية ذهبية فيها مصحف مفتوح (أصل شفاف في الأصول) */
+    var BOOK_HTML = '';
     var NUMHIT = 34;   /* px of target on screen, about 56 natural px */
     function numberHits(p, img) {
       var host0 = document.getElementById('mvi-numlayer');
@@ -2104,7 +2109,7 @@
         html += '<button type="button" class="mvi-numhit" data-marked="' + (isMarked ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px">' +
-          '<b class="mvi-bk" aria-hidden="true">' + BOOK_SVG + '</b></button>';
+          '<b class="mvi-bk" aria-hidden="true"></b></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
@@ -2135,7 +2140,7 @@
           html += '<button type="button" class="mvi-numhit" data-marked="' + (mk0 ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
             '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto">' +
-            '<b class="mvi-bk" aria-hidden="true">' + BOOK_SVG + '</b></button>';
+            '<b class="mvi-bk" aria-hidden="true"></b></button>';
         }
         if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
       }
