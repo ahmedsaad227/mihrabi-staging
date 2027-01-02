@@ -457,6 +457,7 @@
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-fit{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}' +
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell{inset:0 0 auto 0!important;height:var(--ah-ph)!important}' +
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell img{width:100%!important;height:100%!important;object-fit:fill!important}' +
+        '#mvi.ah-framed[data-mode="flow"] .mvi-blk{content-visibility:auto;contain-intrinsic-size:auto 620px}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-fr{display:none}' +
         '#mvi.ah-framed[data-mode="flow"] .ah-band{display:none}' +
         '#mvi .mvi-blk .ah-fimg,#mvi .mvi-blk .ah-fsu,#mvi .mvi-blk .ah-fpn{display:none}' +
