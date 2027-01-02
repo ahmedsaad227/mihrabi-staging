@@ -141,6 +141,7 @@
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
         GEO = j.pages;
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
+
         if (q('mvi')) paint();
         /* the two opening pages are so heavily ornamented that the base dataset could not
            register bands there. Their bands are registered separately and merged in. */
@@ -442,24 +443,33 @@
         '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0345);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.20);height:calc(var(--ah-bt)*0.62);left:calc(var(--ah-fw)*0.30);right:calc(var(--ah-fw)*0.30);font-size:calc(var(--ah-bt)*0.52)}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.50);height:max(18px,calc(var(--ah-bt)*0.34));left:calc(var(--ah-fw)*0.39);right:calc(var(--ah-fw)*0.39);font-size:calc(var(--ah-bt)*0.44)}' +
+        /* الجزء والحزب: سطر صغير ذهبي جوّه كارتوش اسم السورة، تحت الاسم — مفيش صناديق على الفريم */
+        '#mvi.ah-framed .ah-js{display:none!important}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-vh) - var(--ah-bb) + var(--ah-bb)*0.20);height:calc(var(--ah-bb)*0.60);font-size:calc(var(--ah-bb)*0.54)}' +
-        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-bt)*0.22);height:calc(var(--ah-bt)*0.56);display:flex;align-items:center;' +
-        'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
-        'width:calc(var(--ah-fw)*0.27);max-width:calc(var(--ah-fw)*0.27);box-sizing:border-box;overflow:hidden;padding:0 calc(var(--ah-bt)*0.05);justify-content:center;background:#F3E4C2;border-radius:999px;' +
-        'box-shadow:0 0 0 1px rgba(122,96,52,.45),0 1px 3px rgba(30,24,12,.35);' +
-        'font-size:calc(var(--ah-bt)*0.34)}' +
+        '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-bt)*0.50);height:max(18px,calc(var(--ah-bt)*0.34));display:flex;align-items:center;' +
+        'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:600;color:#8A6A2A;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
+        'width:calc(var(--ah-fw)*0.10);max-width:calc(var(--ah-fw)*0.10);box-sizing:border-box;overflow:hidden;padding:0;justify-content:center;' +
+        /* كارتوش مصغّر بنفس منحنى كارتوش رقم الصفحة: مستطيل بحد ذهبي رفيع وطرف مدبب صغير
+           من الناحيتين، وورق الصفحة الكريمي جوّه — معلومات ثانوية، أهدى حاجة في الشريط */
+        /* الجزء والحزب على الميداليتين الزرقاوين على جنب الكارتوش: حبر كريمي بظل خفيف،
+           مش شريحة بيضا فوق الزخرفة — الكتابة تتقرا والزخرفة تفضل باينة */
+        /* جوّه الكارتونة الكريمية نفسها: حبر غامق على ورق الصفحة، زي اسم السورة بالظبط */
+        'font-size:calc(var(--ah-bt)*0.24);color:#1E1206;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
         '#mvi.ah-framed .ah-su{z-index:1}' +
         '#mvi .mvi-plate-note,#mvi-plate-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 20px;border-radius:16px;border:1px solid #B8933F;background:#FBF3E2;color:#1E1206;font:inherit;text-align:center;box-shadow:0 10px 26px rgba(12,22,32,.28);cursor:pointer}' +
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
-'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.030)}' +
+'#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.272)}' +
         '#mvi.ah-framed .mvi-fab{width:36px;height:36px;top:calc(var(--ah-bt) + 8px);inset-inline-start:8px;font-size:17px;border-radius:12px;z-index:8}' +
-        '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.030)}' +
+        '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.272)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
-        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;margin:0!important}' +
+        /* أحمد: الورق أكبر شوية — بنقص الهامش الكريمي اللي حوالين الحبر، ١٫٢٪ من كل جهة
+           (٧٫٥ بكسل من ٧٥٠)، وده أقل من أصغر هامش مقيس في المصحف (١٠ بكسل شمال)، فولا كلمة
+           بتتقص. الصورة والطبقات اللي فوقها في نفس الخانة، فكلهم بيكبروا مع بعض. */
+        '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell img,#mvi.ah-framed[data-mode="page"] .mvi-cell img{width:102%!important;height:102%!important;margin:-1%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important}' +
         /* الأفقي: الصفحة بتاخد العرض كله وبتبقى أطول من الشاشة، فبتتقرأ بالسكرول جوّه نافذتها */
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-fit{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}' +
         '#mvi.ah-framed[data-mode="page"].ah-scroll .mvi-cell{inset:0 0 auto 0!important;height:var(--ah-ph)!important}' +
@@ -475,6 +485,14 @@
         '#mvi-mkbar{position:absolute;left:14px;bottom:30px;display:flex;align-items:center;gap:6px;z-index:7;pointer-events:none;direction:rtl}' +
         '#mvi-mkbar img{width:18px;height:18px;display:block}' +
         '#mvi-mkbar b{font-size:13px;font-weight:600;color:#122234;white-space:nowrap}' +
+        /* رأسي: اللسان لازم يتقري على الفريم الزخرفي — شيب فاتح صغير وظل يفصله عن الرسومات،
+           والرقم مكتوب جنب الميدالية، والحجم أكبر من النقطة اللي كانت بتغرق في الزخرفة */
+        /* اللسان قاعد على الفريم مش على الورقة، فالخلفية الكريمي تفضل زي ما هي في الليل كمان */
+        '#mvi.ah-framed:not(.ah-scroll) #mvi-mkbar{left:auto;right:14px;bottom:calc((var(--ah-bb) - 36px)/2);z-index:9;gap:7px;' +
+          'background:rgba(247,241,228,.97);border:1px solid rgba(184,134,43,.8);border-radius:999px;' +
+          'padding:5px 9px 5px 7px;box-shadow:0 2px 9px rgba(6,14,24,.38)}' +
+        '#mvi.ah-framed:not(.ah-scroll) #mvi-mkbar img{width:24px;height:24px}' +
+        '#mvi.ah-framed:not(.ah-scroll) #mvi-mkbar b{font-size:14px;font-weight:700;color:#1B2B3A;line-height:1}' +
         /* في الأفقي الصفحة بتاخد العرض كله والشريط السفلي واقع فوقها، فاللسان بيقعد في
            العمود الكريم على اليمين تحت الأزرار — بره الصفحة تمامًا */
         '#mvi.ah-scroll #mvi-mkbar{left:auto;right:6px;top:36px;bottom:auto;font-size:10.5px}' +
@@ -729,6 +747,12 @@
     }
     function frameText(p, fw) {
       var inf = pageInfo(p), hz = hizbOfPage(p);
+      /* المعلومتين تحت اسم السورة في الكارتوش، مش على الفريم */
+      try {
+        var suEl = q('ah-su'), js = q('ah-js');
+        if (suEl && !js) { js = document.createElement('div'); js.className = 'ah-js'; js.id = 'ah-js'; js.setAttribute('aria-hidden', 'true'); suEl.parentNode.insertBefore(js, suEl.nextSibling); }
+        if (js) js.textContent = T('الجزء ' + ar(hz ? hz.juz : inf.j), 'Juz ' + (hz ? hz.juz : inf.j)) + ' · ' + T('الحزب ' + ar(hz ? hz.hizb : inf.j * 2), 'Hizb ' + (hz ? hz.hizb : inf.j * 2));
+      } catch (eJS) { }
       if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
       var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
       if (su) su.textContent = 'سورة ' + surahName(inf.s);
@@ -753,12 +777,12 @@
         el.style.fontSize = '';
         /* كل شارة بتتقاس على عرض خانتها هي، مش على خانة واحدة للكل:
            السورة ورقم الصفحة ٤٠٪ من العرض، والجزء والحزب ٢٧٪ لكل واحد */
-        var slot = (el === jz || el === hb) ? (fw * 0.27) : (fw * 0.40);
+        var slot = (el === jz || el === hb) ? (fw * 0.10) : (fw * 0.22);
         var lim = slot * 0.86;
         if (!lim) return;
         /* سقف مضمون: الشارة عمرها ما تبدأ أكبر من إنها تخرج من خانتها، وبعد كده
            القياس بيصغّرها لو لسه محتاجة */
-        var cap = slot * ((el === jz || el === hb) ? 0.26 : 0.30);
+        var cap = slot * ((el === jz || el === hb) ? 0.42 : 0.42);
         /* السقف كمان بيتحدد بارتفاع الشريط: في الأفقي الشريط رفيع والعرض واسع،
            فقياس على العرض لوحده بيطلّع خط يقصّه الشريط من فوق */
         var hCap = (el.clientHeight || 0) * 0.78;
@@ -836,13 +860,18 @@
         }
       }
       var px = (vw - pw) / 2, py = (vh - ph) / 2, bt = py, bb = vh - py - ph;
+      /* رأسي: الشريطين أنحف من الفراغ اللي بيسيبه الورق — الشريط مش لازم ياخد كل الفراغ */
+      if (!land) {
+        var bandCap = Math.round(vh * 0.095);
+        if (bt > bandCap) { bt = bandCap; bb = bandCap; }
+      }
       if (land) {
         /* النافذة: عرض الصفحة كامل، وارتفاعها هو اللي بين الشريطين، والباقي بالسكرول */
         /* الشريطين بنفس مقاس الرأسي اللي اتقبل: ٥٦ بكسل، عشان الكارتو والرقم يفضلوا
            بحجمهم المقروء. الصفحة تاخد اللي بينهم، ولو قلّ يبقى أقل — الشريط مش بيتصغّر */
         /* الفريم بس هو اللي بيرفّع في الأفقي: الشريطين فوق وتحت بيرقّوا، والصفحة والكلام
            زي ما هما بالظبط (عرض الصفحة والتكبير ما اتغيروش)، والمساحة المتاحة للصفحة تزيد */
-        var band = Math.min(44, Math.max(24, Math.round(vh * 0.18)));
+        var band = Math.min(32, Math.max(18, Math.round(vh * 0.13)));
         var GAPTOP = 0, GAPBOT = 0;
         bt = band; bb = band;
         px = 0; py = bt + GAPTOP;
@@ -916,16 +945,22 @@
       var IMG_W = 672, IMG_H = 1447;
       var WINT = FR_IN.y * IMG_H, WINB = (FR_IN.y + FR_IN.h) * IMG_H;
       var sx = vw / (IMG_W * FR_IN.w);
-      var TOPROW = WINT - 100, BOTROW = 74;
-      var syT = bt / TOPROW, syB = bb / BOTROW;
+      /* الزخرفة ما بتتسحقش: الصورة بتترسم بمقياس واحد أفقي ورأسي (sx)، والشريط بياخد
+         شريحة منها بالارتفاع اللي عايزينه — القص بدل التمدد */
+      var syT = sx, syB = sx;
+      var sliceT = bt / sx, sliceB = bb / sx;
       var bT = q('ah-bt-i'), bB = q('ah-bb-i');
       if (bT) {
         bT.style.width = (IMG_W * sx).toFixed(2) + 'px'; bT.style.height = (IMG_H * syT).toFixed(2) + 'px';
-        bT.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bT.style.top = (-100 * syT).toFixed(2) + 'px';
+        bT.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px';
+        bT.style.top = (-(WINT - Math.min(sliceT, WINT)) * syT).toFixed(2) + 'px';
       }
       if (bB) {
+        /* الحد الذهبي السفلي للفريم لازم يقع على حد الشاشة: نافذة القص بتتزحزح ٢٠ بكسل
+           لتحت، فالحد يبقى آخر حاجة والميدالية وصف الزخرفة اللي تحته ما يبانوش مقطوعين */
+        var shiftB = 20 / (syB || 1);
         bB.style.width = (IMG_W * sx).toFixed(2) + 'px'; bB.style.height = (IMG_H * syB).toFixed(2) + 'px';
-        bB.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bB.style.top = (-WINB * syB).toFixed(2) + 'px';
+        bB.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bB.style.top = (-(WINB - shiftB) * syB).toFixed(2) + 'px';
       }
       st.setProperty('--ah-iw', pw.toFixed(2) + 'px');
       st.setProperty('--ah-ih', (land ? Math.max(60, vh - bt - bb) : ph).toFixed(2) + 'px');
