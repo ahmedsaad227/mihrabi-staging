@@ -140,6 +140,7 @@
       fetch('data/framed-ayahs-v1.json').then(function (r) { if (!r.ok) throw new Error('Geometry unavailable'); return r.json(); }).then(function (j) {
         if (!j || !j.pages || Object.keys(j.pages).length !== TOTAL) return;
         GEO = j.pages;
+        GROWS = {};
         Object.keys(GEO).forEach(function (p) { GEO[p].rows.forEach(function (r) { GEP[r[0] + ':' + r[1]] = +p; }); });
 
         if (q('mvi')) paint();
@@ -153,6 +154,7 @@
             GEO[p] = row;
             delete GROWS[p];
           });
+          GROWS = {};
           if (q('mvi')) paint();
         }).catch(function () { });
       }).catch(function () { /* use the framed rosette index when offline before first download */ }).then(function () { geometryLoading = false; });
