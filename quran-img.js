@@ -484,10 +484,10 @@
         '#mvi .mvi-numhit[data-marked="1"] .mvi-glow{display:none!important}' +
         /* المرجعية على الرقم نفسه: الرقم المطبوع بيتغطى بورق الصفحة، ومكانه بيقعد مصحف
            صغير (كحلي/ذهبي مطفي) بنفس الحجم — ما بيغطيش كلمة ولا بيزحزح سطر */
-        '.mvi-numhit .mvi-bk{display:none!important;position:absolute;left:50%;top:72%;width:60%;height:60%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;background:url(bookmark-medallion.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}' +
+        '.mvi-numhit .mvi-bk{display:none!important;position:absolute;left:50%;top:50%;width:60%;height:60%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;background:url(bookmark-medallion.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}' +
         
         '.mvi-numhit[data-marked="1"] .mvi-bk{display:block!important}' +
-        '.mvi-numhit[data-marked="1"]::before{content:"";position:absolute;left:50%;top:72%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;z-index:1;' +
+        '.mvi-numhit[data-marked="1"]::before{content:"";position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;z-index:1;' +
           'background:radial-gradient(circle,#FAF3E1 0 56%,rgba(250,243,225,.95) 72%,rgba(250,243,225,0) 100%)}' +
         'html[data-theme="dark"] .mvi-numhit .mvi-bk{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}' +
         'html[data-theme="dark"] .mvi-numhit[data-marked="1"]::before{background:radial-gradient(circle,#1C1913 0 56%,rgba(28,25,19,.95) 72%,rgba(28,25,19,0) 100%)}' +
@@ -495,6 +495,9 @@
         '#mvi-mkbar{position:absolute;left:14px;bottom:30px;display:flex;align-items:center;gap:6px;z-index:7;pointer-events:none;direction:rtl}' +
         '#mvi-mkbar img{width:18px;height:18px;display:block}' +
         '#mvi-mkbar b{font-size:13px;font-weight:600;color:#122234;white-space:nowrap}' +
+        /* الآية اللي بيتدوس على سطرها بتتظلل بإطار ذهبي رفيع على شكلها على السطور (موكاب ج) */
+        '.mvi-hl-band{position:absolute;display:block;box-sizing:border-box;pointer-events:none;border:1.3px solid rgba(176,138,56,.9);border-radius:999px}' +
+        'html[data-theme="dark"] .mvi-hl-band{border-color:rgba(215,180,122,.95)}' +
         /* رأسي: اللسان لازم يتقري على الفريم الزخرفي — شيب فاتح صغير وظل يفصله عن الرسومات،
            والرقم مكتوب جنب الميدالية، والحجم أكبر من النقطة اللي كانت بتغرق في الزخرفة */
         /* اللسان قاعد على الفريم مش على الورقة، فالخلفية الكريمي تفضل زي ما هي في الليل كمان */
@@ -800,35 +803,52 @@
       /* ☰ مش في السطر: هو على طرف الشريط اليمين فوق الميدالية، فما بياخدش من عرض
          الكارتونة. اسم السورة بيقعد بحجمه اللي أحمد وافق عليه، والجزء والحزب
          هما اللي بيصغروا لو السطر زحم — وفيه ٨ بكسل على الأقل بين الاسم وكل لابل */
-      var gapMin = Math.max(9, Math.round(fw * 0.0262));
       var namePx = Math.min(bt * 0.44, fw * 0.0505);
       var st = su.textContent || '', jt = jz.textContent || '', ht = hb.textContent || '';
       /* قياس الكانفس بيقل شوية عن اللي بيترسم (التشكيل بيوسّع)، فبناخد هامش ٣٪ */
       var nW = headW(st, namePx) * 1.03 + 1;
-      var labPx0 = namePx * 0.66;
-      var jW0 = headW(jt, labPx0), hW0 = headW(ht, labPx0);
-      var room = inner - nW - gapMin * 2;
-      var kk = ((jW0 + hW0) > room && (jW0 + hW0) > 0) ? room / (jW0 + hW0) : 1;
-      var labPx = labPx0 * kk, jW = jW0 * kk, hW = hW0 * kk;
       var rightEdge = fw - pad, leftEdge = pad;
-      var xJz = rightEdge - jW;
-      var gapNow = Math.max(gapMin, (inner - nW - jW - hW) / 2);
-      var xName = leftEdge + hW + gapNow;
-      var xHz = leftEdge;
-      var labH = Math.max(18, bt * 0.34), cy = bt * 0.50 + labH / 2;
+      /* الجزء والحزب: بلاطة كريمية على طرفي الشريط عند الميداليتين. ☰ قاعد على
+         الميدالية اليمين بنفس مركزها، فالبلاطة بتقف جوّه الميدالية ناحية الكارتونة،
+         وبينها وبين دايرة ☰ ٤ بكسل على الأقل — الاتنين كاملين وواضحين. */
+      var touch = 44;
+      var visW = Math.round(fw * 0.0631);
+      var cxFab = fw - Math.max(6, fw * 0.015) - touch / 2;
+      var plateR = cxFab - visW / 2 - 3;              /* حد البلاطة اليمين */
+      var plateL = fw - plateR;                       /* وحد البلاطة الشمال */
+      var room = Math.min(plateR - (rightEdge + 3), (leftEdge - 3) - plateL);
+      if (!(room > 20)) room = Math.max(0, rightEdge - plateR);
+      /* الجزء والحزب بنفس الحجم بالظبط: بنقيس الأعرض فيهم ونصغّر الاتنين مع بعض */
+      var labPx = Math.min(16, Math.max(10, bt * 0.34));
+      var need = function (px) { return Math.max(headW(jt, px), headW(ht, px)) * 1.03 + 9; };
+      var guard0 = 0;
+      while (labPx > 9 && need(labPx) > room && guard0++ < 30) labPx -= 0.5;
+      var pw = Math.ceil(need(labPx)), ph = Math.max(15, Math.round(labPx * 1.32));
+      var cy = bt / 2;
       su.style.setProperty('font-size', namePx.toFixed(1) + 'px', 'important');
       jz.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
       hb.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
-      jz.style.setProperty('right', (fw - rightEdge).toFixed(1) + 'px', 'important');
-      jz.style.setProperty('left', 'auto', 'important');
-      jz.style.setProperty('width', (Math.ceil(jW) + 2) + 'px', 'important');
-      jz.style.setProperty('max-width', (Math.ceil(jW) + 2) + 'px', 'important');
-      hb.style.setProperty('left', leftEdge.toFixed(1) + 'px', 'important');
+      var plateCss = function (el) {
+        el.style.setProperty('background', '#FFFCF7', 'important');
+        el.style.setProperty('border', '1px solid rgba(176,138,56,.62)', 'important');
+        el.style.setProperty('border-radius', '5px', 'important');
+        el.style.setProperty('box-shadow', '0 1px 1px rgba(60,40,10,.12)', 'important');
+        el.style.setProperty('color', '#1E1206', 'important');
+        el.style.setProperty('text-shadow', 'none', 'important');
+        el.style.setProperty('height', ph + 'px', 'important');
+        el.style.setProperty('top', (cy - ph / 2).toFixed(1) + 'px', 'important');
+        el.style.setProperty('width', pw + 'px', 'important');
+        el.style.setProperty('max-width', pw + 'px', 'important');
+        el.style.setProperty('padding', '0', 'important');
+        el.style.setProperty('overflow', 'hidden', 'important');
+      };
+      plateCss(jz); plateCss(hb);
+      jz.style.setProperty('left', (plateR - pw).toFixed(1) + 'px', 'important');
+      jz.style.setProperty('right', 'auto', 'important');
+      hb.style.setProperty('left', plateL.toFixed(1) + 'px', 'important');
       hb.style.setProperty('right', 'auto', 'important');
-      hb.style.setProperty('width', (Math.ceil(hW) + 2) + 'px', 'important');
-      hb.style.setProperty('max-width', (Math.ceil(hW) + 2) + 'px', 'important');
       su.style.setProperty('right', 'auto', 'important');
-      su.style.setProperty('left', xName.toFixed(1) + 'px', 'important');
+      su.style.setProperty('left', (leftEdge + Math.max(0, (inner - nW) / 2)).toFixed(1) + 'px', 'important');
       su.style.setProperty('width', Math.ceil(nW) + 'px', 'important');
       var fab = q('mvi-fab');
       if (fab) {
@@ -2004,6 +2024,16 @@
       layer2.style.visibility = '';
       if (positionMarkLayer(layer2, img, page(), stage2, false)) dots(layer2, page(), img);
     }
+    /* الآية المظللة: دوسة على أي حتة في السطر بتظلل الآية اللي تحته وتفضل، ودوسة
+       على الورق الفاضي بتشيلها. رقم الآية مش بيلغيها: دوسة الرقم علامة مرجعية بس. */
+    function setHl(p, s, a) {
+      var v = st(), cur = v.hl;
+      if (!p) { if (!cur) return; v.hl = null; save(); try { paintMarks(); } catch (e) { } return; }
+      if (cur && +cur.p === +p && cur.s === s && cur.a === a) return;
+      v.hl = { p: +p, s: s, a: a };
+      save();
+      try { paintMarks(); } catch (e2) { }
+    }
     function visiblePlate() { var cell = q(curCell ? 'mvi-c1' : 'mvi-c0'); return cell && cell.querySelector('img'); }
     /* الصفحة المرسومة فعلاً: contain بيسيب فراغ على الجنب، cover بيقص الجنب ويملأ الإطار */
     function drawnRect(img, p, mode) {
@@ -2106,10 +2136,17 @@
         if (hy >= ly) y = Math.max(ly, Math.min(y, hy)); else y = Math.max(half, Math.min(y, window.innerHeight - half));
         var isMarked = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
         /* no ring around the number: the rosette itself glows (see .mvi-numhit::after) */
+        /* الميدالية بنفس قطر الروزيت المطبوعة (٣٤ بكسل على اللوحة) ومتمركزة على مركزها
+           بالظبط — مش أوسع منه فما تغطيش كلمة جنبه، ومش متزحلقة عنه */
+        var kPlate = Math.min(ir.width / nn.w, ir.height / nn.h) || (ir.width / nn.w) || 0;
+        var bkPx = (41 * kPlate / z);
+        /* مركز الروزيت المطبوع مش مركز النقطة المسجّلة: قياس دائرة الزخرفة على ٦٦ روزيت
+           طلّع (+٤، −٣) بكسل لوحة وقطر ٣٦ — الميدالية بتتزحلق على المركز الحقيقي */
+        var bkOx = (3.5 * kPlate / z), bkOy = (3.5 * kPlate / z);
         html += '<button type="button" class="mvi-numhit" data-marked="' + (isMarked ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px">' +
-          '<b class="mvi-bk" aria-hidden="true"></b></button>';
+          '<b class="mvi-bk" aria-hidden="true" style="width:' + bkPx.toFixed(1) + 'px;height:' + bkPx.toFixed(1) + 'px;margin-left:' + bkOx.toFixed(1) + 'px;margin-top:' + bkOy.toFixed(1) + 'px"></b></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
@@ -2137,10 +2174,13 @@
           var nn = (r.space === 'framed') ? nF : n;
           var lx = (r.x / nn.w * 100).toFixed(3), ly = (r.y / nn.h * 100).toFixed(3);
           var mk0 = (S.bookmarks || []).some(function (b) { return b.s === r.s && b.a === r.a; });
+          var irb = img.getBoundingClientRect();
+          var kb = (irb.width && irb.height) ? Math.max(irb.width / nn.w, irb.height / nn.h) : 0;
+          var bkb = 41 * kb, bkox = 3.5 * kb, bkoy = 3.5 * kb;
           html += '<button type="button" class="mvi-numhit" data-marked="' + (mk0 ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
             '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto">' +
-            '<b class="mvi-bk" aria-hidden="true"></b></button>';
+            '<b class="mvi-bk" aria-hidden="true" style="width:' + bkb.toFixed(1) + 'px;height:' + bkb.toFixed(1) + 'px;margin-left:' + bkox.toFixed(1) + 'px;margin-top:' + bkoy.toFixed(1) + 'px"></b></button>';
         }
         if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
       }
@@ -2208,6 +2248,19 @@
         });
         html += '<i class="mvi-bookmark-ring' + (st().marks ? ' colored' : '') + '" data-ayah="' + r.s + ':' + r.a + '" style="left:' + (r.x / n.w * 100).toFixed(2) + '%;top:' + (r.y / n.h * 100).toFixed(2) + '%"></i>';
       });
+      /* الآية المظللة: إطار رفيع على كل سطر من سطورها، من غير أي تعبئة فوق الحروف */
+      var hlv = st().hl;
+      if (hlv && +hlv.p === p) {
+        var hrows = pageAyahs(p);
+        for (var hi = 0; hi < hrows.length; hi++) {
+          var hr = hrows[hi];
+          if (hr.s !== hlv.s || hr.a !== hlv.a) continue;
+          for (var hk = 0; hk < hr.bands.length; hk++) {
+            var hb = hr.bands[hk];
+            html += '<b class="mvi-hl-band" aria-hidden="true" style="left:' + (hb[0]/n.w*100).toFixed(4) + '%;top:' + (hb[1]/n.h*100).toFixed(4) + '%;width:' + (hb[2]/n.w*100).toFixed(4) + '%;height:' + (hb[3]/n.h*100).toFixed(4) + '%"></b>';
+          }
+        }
+      }
       html = selBands(n) + html;
       /* the printed number gets a real element of its own: 28x28 natural px of transparent
          target centred on the rosette, so a finger tap lands on the number and not on the
@@ -3327,6 +3380,7 @@
           /* a tap on the paper, away from the printed lines, shows or hides the one control
              the reader has: the menu button */
           var r0 = q('mvi'); if (r0) r0.classList.toggle('no-fab');
+          setHl(null, 0, 0);
           return;
         }
         /* the number is a bookmark toggle and nothing else; the menu comes from the
@@ -3340,6 +3394,8 @@
           try { MIH.toast && MIH.toast(hadMark ? T('أُزيلت العلامة', 'Bookmark removed') : T('حُفظت الآية في العلامات', 'Ayah bookmarked')); } catch (e) { }
           return;
         }
+        /* الإطار الذهبي بيقعد على الآية اللي تحت الصباع، والدوسة اللي بعدها بتنقله */
+        setHl(h.p, h.s, h.a);
         /* a tap that stopped auto-scroll must not also open the ayah card */
         if (window.__mihAutoStoppedAt && Date.now() - window.__mihAutoStoppedAt < 600) { window.__mihAutoStoppedAt = 0; return; }
         /* منيو الآية بيتأخر لحظة: دوسة تانية ورا بعضها معناها تكبير، مش فتح المنيو */
