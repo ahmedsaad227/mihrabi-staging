@@ -1049,19 +1049,18 @@
       (function () {
         var stg = q('mvi-stage'); if (!stg || stg.__dblZoom) return;
         stg.__dblZoom = 1;
-        stg.addEventListener('dblclick', function (e) {
-          clearTimeout(tapDeferT); tapDeferT = 0;
-          try { dblZoomToggle(e.clientX, e.clientY); } catch (eDC) { }
-        }, { passive: true });
-        stg.addEventListener('touchend', function (e) {
-          if (e.touches.length || !e.changedTouches || !e.changedTouches.length) return;
-          var now = Date.now();
-          if (now - (stg.__dt || 0) < 420) {
-            stg.__dt = 0;
+        /* the double tap is heard on the document, not on the stage: the reader rebuilds
+           the stage when it re-fits, and a listener on the replaced node never fires again
+           (that is what swallowed the first double tap in portrait). */
+        if (!document.__mihDblDoc) {
+          document.__mihDblDoc = 1;
+          document.addEventListener('dblclick', function (e) {
+            var t = e.target;
+            if (!t || !t.closest || !t.closest('#mvi')) return;
             clearTimeout(tapDeferT); tapDeferT = 0;
-            try { dblZoomToggle(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } catch (eDZ2) { }
-          } else stg.__dt = now;
-        }, { passive: true });
+            try { dblZoomToggle(e.clientX, e.clientY); } catch (eDC) { }
+          }, { passive: true });
+        }
       })();
       setTimeout(warmAround,0);
     }
@@ -1258,7 +1257,11 @@
     }
     /* التكبير بلمسة مزدوجة: في الرأسي حوالين مكان الدوسة، وفي الأفقي خطوة تكبير */
     function dblZoomToggle(cx, cy) {
-      window.__mihDblAt = Date.now();
+      /* the double tap arrives from more than one path (touch detection and the browser's
+         own dblclick). One lock so a single double tap toggles exactly once. */
+      var nowD0 = Date.now();
+      if (nowD0 - (window.__mihDblAt || 0) < 500) return;
+      window.__mihDblAt = nowD0;
       clearTimeout(tapDeferT); tapDeferT = 0;
       try { if (CARD) closeCard(); } catch (eCD) { }
       var stage = q('mvi-stage'); if (!stage || st().mode !== 'page') return;
@@ -2715,11 +2718,25 @@
         '<button data-mvi="dl" data-w="juz" data-n="' + inf.j + '"><span>' + esc(T('هذا الجزء', 'This juz')) + '</span><i>' + esc(juzName(inf.j)) + '</i></button>' +
         '<button data-mvi="dl" data-w="surah" data-n="' + inf.s + '"><span>' + esc(T('هذه السورة', 'This surah')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
         '<button data-mvi="dl" data-w="all" data-n="0"><span>' + esc(T('المصحف كله', 'The whole mushaf')) + '</span><i>' + esc(T('٦٠٤ صفحة', '604 pages')) + '</i></button>' +
+        '<button data-mvi="dlaudio" data-n="' + inf.s + '"><span>' + esc(T('نزّل صوت السورة', 'Download this surah audio')) + '</span><i>' + esc(surahName(inf.s)) + '</i></button>' +
         (d.state === 'running' ? '<button data-mvi="dlstop"><span>' + esc(T('إيقاف التنزيل', 'Stop')) + '</span><i>' + esc(ar(d.got) + ' / ' + ar(d.total)) + '</i></button>' : '') +
         '</div>' +
         '<div class="mvi-hint">' + esc(T('المحفوظ: ', 'Saved: ') + dlSummary() + '. ' +
           T('الصور تُخزن على جهازك، فتقرأ بدون إنترنت.', 'Pages are kept on your device and read without a connection.')) + '</div>';
       sheet2(T('تنزيل الصفحات', 'Download pages'), body);
+    }
+    /* البند الثامن: تنزيل صوت السورة من جوّه المصحف، بنفس مصدر المكتبة (مشاري العفاسي = ٥،
+       وهو نفس قارئ التلاوة الافتراضي). الحالة بتظهر في نفس المكان: جارٍ / على جهازك / فشل. */
+    function dlAudio(n) {
+      var set = function (t) { var e = q('dl-a-state'); if (e) e.textContent = t; };
+      sheet2(T('صوت السورة', 'Surah audio'),
+        '<div class="mvi-list"><div id="dl-a-state" class="mvi-hint">' + esc(T('جارٍ بدء التنزيل…', 'Starting…')) + '</div></div>' +
+        '<div class="mvi-hint">' + esc(T('المصدر: نفس مصدر المكتبة (مشاري راشد العفاسي)، والصوت يتخزن على جهازك ويشتغل بدون إنترنت.', 'Source: the library source (Mishari Rashid al-Afasy). The audio is kept on your device and plays offline.')) + '</div>');
+      if (!MIH.dlSurah) { set(T('التنزيل مش متاح في النسخة دي.', 'Download is not available in this build.')); return; }
+      set(T('جارٍ التنزيل…', 'Downloading…'));
+      MIH.dlSurah(5, n, function (pct) { set(T('جارٍ التنزيل ', 'Downloading ') + ar(Math.round(pct || 0)) + '٪'); })
+        .then(function () { set(T('على جهازك ✓ — تشتغل بدون إنترنت', 'On your device ✓ — plays offline')); })
+        .catch(function (e) { set(T('فشل التنزيل: ', 'Download failed: ') + ((e && e.message) ? e.message : T('سبب غير معروف', 'unknown'))); });
     }
     function sheetAuto() {
       var v = st(), on = !!v.auto;
@@ -3025,6 +3042,7 @@
         case 'hifz-play': MIH.playAyah && MIH.playAyah(+b.getAttribute('data-s'), +b.getAttribute('data-a')); closeSheet2(); closeDrawer(); break;
         case 'dl': dlRun(b.getAttribute('data-w'), +b.getAttribute('data-n')); closeSheet2(); sheetDl(); break;
         case 'dlstop': dlStop(); closeSheet2(); sheetDl(); break;
+        case 'dlaudio': dlAudio(+b.getAttribute('data-n')); break;
         case 'autotog': autoSet(!st().auto); closeSheet2(); break;
         case 'goin':
           var inp = q('mvi-pin'); var v2 = inp ? parseInt(inp.value, 10) : 0;
@@ -3123,20 +3141,7 @@
         if (nowT - (stage.__lastTap || 0) < 320) {
           stage.__lastTap = 0;
           clearTimeout(tapDeferT); tapDeferT = 0;
-          try {
-            var landD = q('mvi').classList.contains('ah-scroll');
-            if (landD) {
-              var vd = st(); vd.zoom = (Number(vd.zoom) || 1) > 1.05 ? 1 : 1.5; save();
-              try { frameFit(); } catch (eFD) { }
-              try { var lvD = q('mvi-zoomv'); if (lvD) lvD.textContent = Math.round(vd.zoom * 100) + '%'; } catch (eFL) { }
-            } else if (viewScale() > (pageSize(stage, page(), 0).min || 1) + 0.02) {
-              var vz = st(); vz.plateZoom = 0; vz.plateX = 0; vz.plateY = 0; save();
-              applyZoom(); paintMarks();
-            } else {
-              var mnD = pageSize(stage, page(), 0).min || 1;
-              zoomTo(Math.min(3, mnD * 2.2), t.clientX, t.clientY);
-            }
-          } catch (eDZ) { }
+          try { dblZoomToggle(t.clientX, t.clientY); } catch (eDZ) { }
           return;
         }
         stage.__lastTap = nowT;
