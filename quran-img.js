@@ -443,13 +443,13 @@
         '#mvi[data-mode="flow"] .mvi-blk .ah-plate{height:100%}' +
         '#mvi[data-mode="flow"] .mvi-blk .ah-ct b{font-size:calc(100vw * var(--bw,0.25) * var(--k,0.7))}' +
         '#mvi.ah-framed .ah-su,#mvi.ah-framed .ah-pn{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:700;color:#1E1206;font-size:calc(var(--ah-fh)*0.0345);letter-spacing:0;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
-        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.50);height:max(18px,calc(var(--ah-bt)*0.34));left:calc(var(--ah-fw)*0.39);right:calc(var(--ah-fw)*0.39);font-size:calc(var(--ah-bt)*0.44)}' +
+        '#mvi.ah-framed .ah-su{top:calc(var(--ah-bt)*0.50);height:max(18px,calc(var(--ah-bt)*0.34));left:calc(var(--ah-fw)*0.39);right:calc(var(--ah-fw)*0.39);font-size:calc(var(--ah-bt)*0.44);font-family:Cairo,\'Reem Kufi\',sans-serif;font-weight:700}' +
         /* الجزء والحزب: سطر صغير ذهبي جوّه كارتوش اسم السورة، تحت الاسم — مفيش صناديق على الفريم */
         '#mvi.ah-framed .ah-js{display:none!important}' +
         '#mvi.ah-framed .ah-pn{top:calc(var(--ah-vh) - var(--ah-bb) + var(--ah-bb)*0.20);height:calc(var(--ah-bb)*0.60);font-size:calc(var(--ah-bb)*0.54)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{position:absolute;top:calc(var(--ah-bt)*0.50);height:max(18px,calc(var(--ah-bt)*0.34));display:flex;align-items:center;' +
-        'font-family:\'Reem Kufi\',\'Cairo\',sans-serif;font-weight:600;color:#8A6A2A;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
-        'width:calc(var(--ah-fw)*0.10);max-width:calc(var(--ah-fw)*0.10);box-sizing:border-box;overflow:hidden;padding:0;justify-content:center;' +
+        'font-family:Cairo,\'Reem Kufi\',sans-serif;font-weight:700;color:#8A6A2A;line-height:1;white-space:nowrap;direction:rtl;pointer-events:none;z-index:2;' +
+        'box-sizing:border-box;overflow:hidden;padding:0;justify-content:center;' +
         /* كارتوش مصغّر بنفس منحنى كارتوش رقم الصفحة: مستطيل بحد ذهبي رفيع وطرف مدبب صغير
            من الناحيتين، وورق الصفحة الكريمي جوّه — معلومات ثانوية، أهدى حاجة في الشريط */
         /* الجزء والحزب على الميداليتين الزرقاوين على جنب الكارتوش: حبر كريمي بظل خفيف،
@@ -462,9 +462,10 @@
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
 '#mvi.ah-framed .ah-jz{right:calc(var(--ah-fw)*0.272)}' +
-        /* ☰ جوّه شريط الفريم فوق، على الميدالية اليمين — مكان مالوش كلام قرآن، وكان واقف
-           على أول سطر وبيغطي أول كلمة في الصفحات اللي مفيهاش بسملة */
-        '#mvi.ah-framed .mvi-fab{width:32px;height:32px;top:calc((var(--ah-bt) - 32px)/2);inset-inline-start:6px;font-size:15px;border-radius:11px;z-index:8}' +
+        /* ☰ جوّه الكارتونة اليمين، عند الحد الداخلي لمربّع الجزء: منطقة لمس ٤٤×٤٤
+           شفافة، والدايرة البصرية ٣٠ جوّاها — فما بتزحمش النص وما بتغطيهوش */
+        '#mvi.ah-framed .mvi-fab{width:44px;height:44px;min-width:44px;min-height:44px;top:0;inset-inline-start:auto;right:auto;left:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#F4EFE2;font-size:18px;line-height:1;z-index:8;' +
+        'background-image:radial-gradient(circle at 50% 50%,rgba(18,34,52,.92) 0 13.5px,rgba(217,180,91,.55) 13.5px 15px,rgba(0,0,0,0) 15px)}' +
         '#mvi.ah-framed .ah-hz{left:calc(var(--ah-fw)*0.272)}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-fit{position:absolute!important;left:var(--ah-ix)!important;top:var(--ah-iy)!important;width:var(--ah-iw)!important;height:var(--ah-ih)!important;display:block!important;z-index:4!important}' +
         '#mvi.ah-framed[data-mode="page"] .mvi-stage:not(.is-zoom) .mvi-cell,#mvi.ah-framed[data-mode="page"] .mvi-cell{position:absolute!important;inset:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;height:100%!important}' +
@@ -481,6 +482,15 @@
         'html[data-theme="dark"] #mvi.ah-framed[data-mode="page"] .ah-cv{filter:invert(1) hue-rotate(180deg) contrast(.9) brightness(.95)!important}' +
         /* علامة الحفظ: لسان في شريط الفريم بره الصفحة، ومفيش أي علامة فوق رقم الآية */
         '#mvi .mvi-numhit[data-marked="1"] .mvi-glow{display:none!important}' +
+        /* المرجعية على الرقم نفسه: الرقم المطبوع بيتغطى بورق الصفحة، ومكانه بيقعد مصحف
+           صغير (كحلي/ذهبي مطفي) بنفس الحجم — ما بيغطيش كلمة ولا بيزحزح سطر */
+        '.mvi-numhit .mvi-bk{display:none!important;position:absolute;left:50%;top:74%;width:46%;height:46%;transform:translate(-50%,-50%);pointer-events:none;color:#122234;z-index:2}' +
+        '.mvi-numhit .mvi-bk svg{width:100%;height:100%;display:block}' +
+        '.mvi-numhit[data-marked="1"] .mvi-bk{display:block!important}' +
+        '.mvi-numhit[data-marked="1"]::before{content:"";position:absolute;left:50%;top:74%;width:60%;height:60%;transform:translate(-50%,-50%);border-radius:50%;z-index:1;' +
+          'background:radial-gradient(circle,#FAF3E1 0 56%,rgba(250,243,225,.95) 72%,rgba(250,243,225,0) 100%)}' +
+        'html[data-theme="dark"] .mvi-numhit[data-marked="1"]::before{background:radial-gradient(circle,#1C1913 0 56%,rgba(28,25,19,.95) 72%,rgba(28,25,19,0) 100%)}' +
+        'html[data-theme="dark"] .mvi-numhit .mvi-bk{color:#E9DCBB}' +
         '#mvi-mkbar{position:absolute;left:14px;bottom:30px;display:flex;align-items:center;gap:6px;z-index:7;pointer-events:none;direction:rtl}' +
         '#mvi-mkbar img{width:18px;height:18px;display:block}' +
         '#mvi-mkbar b{font-size:13px;font-weight:600;color:#122234;white-space:nowrap}' +
@@ -767,11 +777,82 @@
       try { requestAnimationFrame(function () { fitFrameLabels(fw); }); } catch (eRA) { }
       try { setTimeout(function () { fitFrameLabels(fw); }, 220); } catch (eST) { }
     }
+    /* سطر الفريم: الجزء ☰ اسم السورة الحزب — كله بفونت واحد. خط Reem Kufi بيرسم
+       ح بنقطة تحتها فتتقرا ج (و«الحزب» بتطلع «الجزب»)، فالسطر كله على Cairo.
+       الجزء والحزب بنفس الحجم بالظبط، أصغر من اسم السورة، والزرار ☰ جوّه الكارتونة
+       عند الحد الداخلي لمربّع الجزء. */
+    var HEAD_FF = 'Cairo, "Reem Kufi", sans-serif';
+    function headW(t, px) {
+      var cv = headW._c || (headW._c = document.createElement('canvas'));
+      var ctx = cv.getContext('2d');
+      ctx.font = '700 ' + px.toFixed(1) + 'px ' + HEAD_FF;
+      return ctx.measureText(t || '').width;
+    }
+    function layoutFrameRow(fw, su, jz, hb) {
+      var fr = q('ah-fr'); if (!fr || !su || !jz || !hb) return false;
+      var bt = 0;
+      try { bt = parseFloat(getComputedStyle(fr).getPropertyValue('--ah-bt')) || 0; } catch (eBT) { bt = 0; }
+      if (!(bt > 0)) return false;
+      /* حدود الكارتونة الكريمية: ٠.٢٧٢ من كل ناحية، والداخل المتاح للسطر كله */
+      var pad = fw * 0.262, inner = fw - pad * 2;
+      if (!(inner > 24)) return false;
+      var gap = Math.max(2, Math.round(fw * 0.007));
+      var visW = Math.round(fw * 0.0580);
+      var namePx = Math.min(bt * 0.44, fw * 0.048);
+      var labPx = namePx * 0.66;
+      var st = su.textContent || '', jt = jz.textContent || '', ht = hb.textContent || '';
+      var nW = headW(st, namePx), jW = headW(jt, labPx), hW = headW(ht, labPx);
+      var avail = inner - visW - gap * 3;
+      var tw = nW + jW + hW;
+      if (tw > avail && tw > 0) {
+        var k = avail / tw;
+        nW *= k; jW *= k; hW *= k; namePx *= k; labPx *= k;
+      }
+      var rightEdge = fw - pad, leftEdge = pad;
+      var xJz = rightEdge - jW;
+      var xFab = xJz - gap - visW;
+      var xName = xFab - gap - nW;
+      var labH = Math.max(18, bt * 0.34), cy = bt * 0.50 + labH / 2;
+      su.style.setProperty('font-size', namePx.toFixed(1) + 'px', 'important');
+      jz.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
+      hb.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
+      jz.style.setProperty('right', (fw - rightEdge).toFixed(1) + 'px', 'important');
+      jz.style.setProperty('left', 'auto', 'important');
+      jz.style.setProperty('width', (Math.ceil(jW) + 2) + 'px', 'important');
+      jz.style.setProperty('max-width', (Math.ceil(jW) + 2) + 'px', 'important');
+      hb.style.setProperty('left', leftEdge.toFixed(1) + 'px', 'important');
+      hb.style.setProperty('right', 'auto', 'important');
+      hb.style.setProperty('width', (Math.ceil(hW) + 2) + 'px', 'important');
+      hb.style.setProperty('max-width', (Math.ceil(hW) + 2) + 'px', 'important');
+      su.style.setProperty('right', (fw - (xName + nW)).toFixed(1) + 'px', 'important');
+      su.style.setProperty('left', 'auto', 'important');
+      su.style.setProperty('width', (Math.ceil(nW) + 2) + 'px', 'important');
+      var fab = q('mvi-fab');
+      if (fab) {
+        var touch = 44;
+        fab.style.setProperty('width', touch + 'px', 'important');
+        fab.style.setProperty('height', touch + 'px', 'important');
+        fab.style.setProperty('min-width', touch + 'px', 'important');
+        fab.style.setProperty('min-height', touch + 'px', 'important');
+        fab.style.setProperty('border-radius', '0', 'important');
+        fab.style.setProperty('font-size', Math.max(11, Math.round(visW * 0.64)) + 'px', 'important');
+        var rr = visW / 2, rg = rr + 1.5;
+        fab.style.setProperty('background-image', 'radial-gradient(circle at 50% 50%,rgba(18,34,52,.92) 0 ' + rr.toFixed(1) + 'px,rgba(217,180,91,.55) ' + rr.toFixed(1) + 'px ' + rg.toFixed(1) + 'px,rgba(0,0,0,0) ' + rg.toFixed(1) + 'px)', 'important');
+        fab.style.setProperty('left', (xFab - (touch - visW) / 2).toFixed(1) + 'px', 'important');
+        fab.style.setProperty('right', 'auto', 'important');
+        fab.style.setProperty('inset-inline-start', 'auto', 'important');
+        fab.style.setProperty('top', (cy - touch / 2).toFixed(1) + 'px', 'important');
+      }
+      return true;
+    }
     function fitFrameLabels(fw) {
       var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
       if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
       if (!fw) return;
-      [su, pn, jz, hb].forEach(function (el) {
+      var framed = false, row = false;
+      try { var m0 = q('mvi'); framed = !!(m0 && m0.classList && m0.classList.contains('ah-framed')); } catch (eFR) { framed = false; }
+      if (framed) { try { row = layoutFrameRow(fw, su, jz, hb); } catch (eRW) { row = false; } }
+      [pn, row ? null : su, row ? null : jz, row ? null : hb].forEach(function (el) {
         if (!el) return;
         el.style.fontSize = '';
         /* كل شارة بتتقاس على عرض خانتها هي، مش على خانة واحدة للكل:
@@ -912,6 +993,10 @@
       if (fab) {
         if (root.getAttribute('data-mode') === 'flow') {
           ['top', 'inset-inline-start', 'width', 'height', 'border-radius'].forEach(function (k) { fab.style.removeProperty(k); });
+        } else if (root.classList && root.classList.contains('ah-framed')) {
+          /* ☰ جوّه كارتونة الجزء في سطر الفريم: layoutFrameRow هو اللي بيحطّه،
+             فمينفعش frameFit يكتب فوقه */
+          try { layoutFrameRow(fw, q('ah-su'), q('ah-jz'), q('ah-hz')); } catch (eFB) { }
         } else {
           if (land) {
             /* في الأفقي الزرار ما يقفش على الكلام: بيروح تحت عمود الأزرار على اليمين */
@@ -1965,6 +2050,8 @@
     function inTextPage() {
       try { return !!(window.MIH_TEXT_PAGE && document.body && document.body.classList.contains('txpage-on')); } catch (e) { return false; }
     }
+    /* مصحف مفتوح صغير: كحلي بحرف ذهبي — علامة المرجعية على رقم الآية */
+    var BOOK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.35 6.35C9.95 5.3 8.1 4.78 6 4.78H3.7c-.45 0-.8.35-.8.8v9.7c0 .45.35.8.8.8H6c2.1 0 3.95.52 5.35 1.57V6.35z" fill="currentColor"/><path d="M12.65 6.35C14.05 5.3 15.9 4.78 18 4.78h2.3c.45 0 .8.35.8.8v9.7c0 .45-.35.8-.8.8H18c-2.1 0-3.95.52-5.35 1.57V6.35z" fill="currentColor"/><path d="M12 6.9v11.2" stroke="#B8933F" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
     var NUMHIT = 34;   /* px of target on screen, about 56 natural px */
     function numberHits(p, img) {
       var host0 = document.getElementById('mvi-numlayer');
@@ -2017,7 +2104,7 @@
         html += '<button type="button" class="mvi-numhit" data-marked="' + (isMarked ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
           esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + ((x - NUMHIT / 2) / z).toFixed(1) +
           'px;top:' + ((y - NUMHIT / 2) / z).toFixed(1) + 'px;width:' + SIZE.toFixed(1) + 'px;height:' + SIZE.toFixed(1) + 'px">' +
-          '<i class="mvi-glow" aria-hidden="true"></i></button>';
+          '<b class="mvi-bk" aria-hidden="true">' + BOOK_SVG + '</b></button>';
       }
       if (host.__h !== html) { host.innerHTML = html; host.__h = html; }
     }
@@ -2048,7 +2135,7 @@
           html += '<button type="button" class="mvi-numhit" data-marked="' + (mk0 ? 1 : 0) + '" data-ayah="' + r.s + ':' + r.a + '" aria-label="' +
             esc(T('رقم الآية ', 'Ayah number ') + ar(r.a)) + '" style="left:' + lx + '%;top:' + ly +
             '%;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:auto">' +
-            '<i class="mvi-glow" aria-hidden="true"></i></button>';
+            '<b class="mvi-bk" aria-hidden="true">' + BOOK_SVG + '</b></button>';
         }
         if (wrap.__h !== html) { wrap.innerHTML = html; wrap.__h = html; }
       }
