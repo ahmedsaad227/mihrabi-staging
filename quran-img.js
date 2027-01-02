@@ -458,6 +458,11 @@
         'font-size:calc(var(--ah-bt)*0.24);color:#1E1206;text-shadow:0 1px 0 rgba(255,255,255,.35)}' +
         '#mvi.ah-framed .ah-jz,#mvi.ah-framed .ah-hz{z-index:3}' +
         '#mvi.ah-framed .ah-su{z-index:1}' +
+        /* الحقل الداخلي للميداليتين بيتفضّى كريمي بالماسك اللي على مقاس الفريم الأصلي،
+           والحد الذهبي والزخرفة اللي برّه بيفضلوا زي ما هم */
+        '#mvi.ah-framed .ah-fld{position:absolute;display:none;pointer-events:none;background:#FFFFFF;z-index:1;' +
+        '-webkit-mask-image:url(medallion-field-mask.png);mask-image:url(medallion-field-mask.png);' +
+        '-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}' +
         '#mvi .mvi-plate-note,#mvi-plate-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 20px;border-radius:16px;border:1px solid #B8933F;background:#FBF3E2;color:#1E1206;font:inherit;text-align:center;box-shadow:0 10px 26px rgba(12,22,32,.28);cursor:pointer}' +
         '#mvi .mvi-plate-note b,#mvi-plate-note b{font-size:14.5px}' +
         '#mvi .mvi-plate-note span,#mvi-plate-note span{font-size:12px;opacity:.75}' +
@@ -768,7 +773,7 @@
       } catch (eJS) { }
       if (!fw) { var fr0 = q('ah-fr'); fw = fr0 ? fr0.clientWidth : 0; }
       var su = q('ah-su'), pn = q('ah-pn'), jz = q('ah-jz'), hb = q('ah-hz');
-      if (su) su.textContent = 'سورة ' + surahName(inf.s);
+      if (su) su.textContent = 'سُورَةُ ' + surahName(inf.s);
       if (pn) pn.textContent = ar(p);
       if (jz) jz.textContent = T('الجزء ' + ar(hz ? hz.juz : inf.j), 'Juz ' + (hz ? hz.juz : inf.j));
       if (hb) hb.textContent = T('الحزب ' + ar(hz ? hz.hizb : inf.j * 2), 'Hizb ' + (hz ? hz.hizb : inf.j * 2));
@@ -808,48 +813,64 @@
       /* قياس الكانفس بيقل شوية عن اللي بيترسم (التشكيل بيوسّع)، فبناخد هامش ٣٪ */
       var nW = headW(st, namePx) * 1.03 + 1;
       var rightEdge = fw - pad, leftEdge = pad;
-      /* الجزء والحزب: بلاطة كريمية على طرفي الشريط عند الميداليتين. ☰ قاعد على
-         الميدالية اليمين بنفس مركزها، فالبلاطة بتقف جوّه الميدالية ناحية الكارتونة،
-         وبينها وبين دايرة ☰ ٤ بكسل على الأقل — الاتنين كاملين وواضحين. */
-      var touch = 44;
-      var visW = Math.round(fw * 0.0631);
-      var cxFab = fw - Math.max(6, fw * 0.015) - touch / 2;
-      var plateR = cxFab - visW / 2 - 3;              /* حد البلاطة اليمين */
-      var plateL = fw - plateR;                       /* وحد البلاطة الشمال */
-      var room = Math.min(plateR - (rightEdge + 3), (leftEdge - 3) - plateL);
-      if (!(room > 20)) room = Math.max(0, rightEdge - plateR);
-      /* الجزء والحزب بنفس الحجم بالظبط: بنقيس الأعرض فيهم ونصغّر الاتنين مع بعض */
-      var labPx = Math.min(16, Math.max(10, bt * 0.34));
-      var need = function (px) { return Math.max(headW(jt, px), headW(ht, px)) * 1.03 + 9; };
-      var guard0 = 0;
-      while (labPx > 9 && need(labPx) > room && guard0++ < 30) labPx -= 0.5;
-      var pw = Math.ceil(need(labPx)), ph = Math.max(15, Math.round(labPx * 1.32));
-      var cy = bt / 2;
+      /* الجزء والحزب جوه حقل الميدالية اللي اتفضّى كريمي بالماسك: Cairo 700 أسود،
+         متوسط على مركز الحقل بالظبط، ومقاسه ٣٫٨٧٪ من عرض الصفحة (٢٦px عند ٦٧٢).
+         المركز بيتقاس من موضع شريحة الفريم المرسومة فعلاً، مش من رقم محسوب. */
+      var fldRx = fw * 0.8616, fldRy = bt * 0.5, fldLx = fw * 0.1362, fldLy = bt * 0.5;
+      try {
+        var bti = q('ah-bt-i');
+        if (bti && bti.getBoundingClientRect().width) {
+          var r1 = bti.getBoundingClientRect(), r2 = fr.getBoundingClientRect();
+          var kx = r1.width / 672, ky = r1.height / 1447;
+          fldRx = (r1.left - r2.left) + 579 * kx; fldRy = (r1.top - r2.top) + 162.5 * ky;
+          fldLx = (r1.left - r2.left) + 91.5 * kx; fldLy = fldRy;
+        }
+      } catch (eFLD2) { }
+      var nameCx = fw * 0.5, nameCy = fldRy;
+      try {
+        var bti2 = q('ah-bt-i');
+        if (bti2 && bti2.getBoundingClientRect().width) {
+          var r3 = bti2.getBoundingClientRect(), r4 = fr.getBoundingClientRect();
+          nameCx = (r3.left - r4.left) + 336 * (r3.width / 672);
+          nameCy = (r3.top - r4.top) + 162.5 * (r3.height / 1447);
+        }
+      } catch (eNMC) { }
+      var labPx = Math.min(22, Math.max(12.4, fw * 0.0387));
+      if (fw <= 330) labPx = Math.max(labPx, 14);
       su.style.setProperty('font-size', namePx.toFixed(1) + 'px', 'important');
-      jz.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
-      hb.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
-      var plateCss = function (el) {
-        el.style.setProperty('background', '#FFFCF7', 'important');
-        el.style.setProperty('border', '1px solid rgba(176,138,56,.62)', 'important');
-        el.style.setProperty('border-radius', '5px', 'important');
-        el.style.setProperty('box-shadow', '0 1px 1px rgba(60,40,10,.12)', 'important');
-        el.style.setProperty('color', '#1E1206', 'important');
+      var fieldCss = function (el, cx, cy) {
+        el.style.setProperty('font-size', labPx.toFixed(1) + 'px', 'important');
+        el.style.setProperty('font-family', 'Cairo, sans-serif', 'important');
+        el.style.setProperty('font-weight', '700', 'important');
+        el.style.setProperty('color', '#141A24', 'important');
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('border', '0', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
         el.style.setProperty('text-shadow', 'none', 'important');
-        el.style.setProperty('height', ph + 'px', 'important');
-        el.style.setProperty('top', (cy - ph / 2).toFixed(1) + 'px', 'important');
-        el.style.setProperty('width', pw + 'px', 'important');
-        el.style.setProperty('max-width', pw + 'px', 'important');
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.setProperty('width', 'auto', 'important');
+        el.style.setProperty('max-width', 'none', 'important');
         el.style.setProperty('padding', '0', 'important');
-        el.style.setProperty('overflow', 'hidden', 'important');
+        el.style.setProperty('line-height', '1.05', 'important');
+        el.style.setProperty('left', cx.toFixed(1) + 'px', 'important');
+        el.style.setProperty('right', 'auto', 'important');
+        el.style.setProperty('top', cy.toFixed(1) + 'px', 'important');
+        el.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+        el.style.setProperty('white-space', 'nowrap', 'important');
       };
-      plateCss(jz); plateCss(hb);
-      jz.style.setProperty('left', (plateR - pw).toFixed(1) + 'px', 'important');
-      jz.style.setProperty('right', 'auto', 'important');
-      hb.style.setProperty('left', plateL.toFixed(1) + 'px', 'important');
-      hb.style.setProperty('right', 'auto', 'important');
+      fieldCss(jz, fldRx, fldRy); fieldCss(hb, fldLx, fldLy);
+      /* اسم السورة متوسّط على مركز كارتونته بالظبط (أفقياً ورأسياً) */
       su.style.setProperty('right', 'auto', 'important');
-      su.style.setProperty('left', (leftEdge + Math.max(0, (inner - nW) / 2)).toFixed(1) + 'px', 'important');
-      su.style.setProperty('width', Math.ceil(nW) + 'px', 'important');
+      su.style.setProperty('left', nameCx.toFixed(1) + 'px', 'important');
+      su.style.setProperty('top', nameCy.toFixed(1) + 'px', 'important');
+      su.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+      su.style.setProperty('width', 'auto', 'important');
+      su.style.setProperty('height', 'auto', 'important');
+      su.style.setProperty('white-space', 'nowrap', 'important');
+      su.style.setProperty('line-height', '1.05', 'important');
+      su.style.setProperty('overflow', 'visible', 'important');
+      su.style.setProperty('min-height', '0', 'important');
+      su.style.setProperty('padding', '0', 'important');
       var fab = q('mvi-fab');
       if (fab) {
         var touch = 44;
@@ -1093,6 +1114,20 @@
         bB.style.width = (IMG_W * sx).toFixed(2) + 'px'; bB.style.height = (IMG_H * syB).toFixed(2) + 'px';
         bB.style.left = (-IMG_W * FR_IN.x * sx).toFixed(2) + 'px'; bB.style.top = (-(WINB - shiftB) * syB).toFixed(2) + 'px';
       }
+      /* الماسك بنفس هندسة شريحة الفريم بالظبط، ومراكز الحقلين على مقياس ٦٧٢×١٤٤٧ */
+      try {
+        var fldEl = q('ah-fld');
+        if (fldEl && bT) {
+          fldEl.style.display = 'block';
+          fldEl.style.width = bT.style.width; fldEl.style.height = bT.style.height;
+          fldEl.style.left = bT.style.left; fldEl.style.top = bT.style.top;
+          var bl = parseFloat(bT.style.left) || 0, bt0 = parseFloat(bT.style.top) || 0;
+          st.setProperty('--ah-fldr-x', (bl + 579 * sx).toFixed(1) + 'px');
+          st.setProperty('--ah-fldr-y', (bt0 + 162.5 * syT).toFixed(1) + 'px');
+          st.setProperty('--ah-fldl-x', (bl + 91.5 * sx).toFixed(1) + 'px');
+          st.setProperty('--ah-fldl-y', (bt0 + 162.5 * syT).toFixed(1) + 'px');
+        }
+      } catch (eFLD) { }
       st.setProperty('--ah-iw', pw.toFixed(2) + 'px');
       st.setProperty('--ah-ih', (land ? Math.max(60, vh - bt - bb) : ph).toFixed(2) + 'px');
       st.setProperty('--ah-ix', px.toFixed(2) + 'px'); st.setProperty('--ah-iy', py.toFixed(2) + 'px');
@@ -1202,7 +1237,7 @@
         '<div class="mvi-cell" id="mvi-c1"><img id="mvi-img2" alt=""></div>' +
         '<div class="mvi-mk" id="mvi-mk"></div>' +
         '</div>' +
-        '<div class="ah-band ah-band-top" id="ah-bt" aria-hidden="true"><img id="ah-bt-i" src="frame-ahmed-672.png" alt=""></div>' +
+        '<div class="ah-band ah-band-top" id="ah-bt" aria-hidden="true"><img id="ah-bt-i" src="frame-ahmed-672.png" alt=""><i class="ah-fld" id="ah-fld" aria-hidden="true"></i></div>' +
         '<div class="ah-band ah-band-bot" id="ah-bb" aria-hidden="true"><img id="ah-bb-i" src="frame-ahmed-672.png" alt=""></div>' +
         '<div class="ah-fr" id="ah-fr" aria-hidden="true"><img src="frame-ahmed-672.png" alt="">' +
         '<span class="ah-jz" id="ah-jz"></span><span class="ah-su" id="ah-su"></span>' +
