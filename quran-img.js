@@ -55,7 +55,7 @@
       return v;
     }
     function page() { var p = parseInt(st().page, 10) || 1; return p >= 1 && p <= TOTAL ? p : 1; }
-    function setPage(p) { p = Math.max(1, Math.min(TOTAL, p)); st().page = p; S.mushafImgPage = p; save(); }
+    function setPage(p) { p = Math.max(1, Math.min(TOTAL, p)); st().page = p; S.mushafImgPage = p; save(); try { wirdMark(p); } catch (eW) { } }
 
     /* ---------------- page facts, from the app's own tables ---------------- */
     function pageInfo(p) {
@@ -989,6 +989,44 @@
           var lab = w.querySelector('#mvi-dim-v'); if (lab) lab.textContent = T('تعتيم ', 'Dim ') + ar(val) + '%';
         });
       }
+    }
+    /* ---------------- ورد الصفحات اليومي: يختار عدد صفحات ويتابع إنجازه النهاردة ---------------- */
+    function wirdDay() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+    function wirdState() {
+      S.mvi = S.mvi || {};
+      var w = S.mvi.pwird;
+      if (!w || w.day !== wirdDay()) { w = S.mvi.pwird = { day: wirdDay(), target: (w && w.target) || 0, pages: [] }; }
+      if (!(w.target > 0)) w.target = 0;
+      if (!w.pages || !w.pages.length) w.pages = [];
+      return w;
+    }
+    /* كل صفحة يفتحها بتتحسب مرة واحدة في ورد النهاردة */
+    function wirdMark(p) {
+      try {
+        var w = wirdState(); p = +p;
+        if (!(p >= 1 && p <= TOTAL)) return;
+        if (w.pages.indexOf(p) >= 0) return;
+        w.pages.push(p); save();
+      } catch (e) { }
+    }
+    function sheetWird() {
+      var w = wirdState(), n = w.pages.length, tgt = w.target;
+      var html = '<div style="text-align:center;padding:4px 0 8px">' +
+        '<div style="font-size:34px;font-weight:700;color:#f4efe2">' + (tgt ? ar(n) + ' / ' + ar(tgt) : ar(n)) + '</div>' +
+        '<div style="font-size:12.5px;color:#b8c7d4;margin-top:4px">' +
+        esc(tgt ? T('صفحة من ورد النهاردة', 'pages of today\'s wird') : T('صفحة اتقرأت النهاردة', 'pages read today')) + '</div>' +
+        (tgt ? '<div style="height:8px;border-radius:6px;background:#ffffff22;margin:12px 4px 0;overflow:hidden">' +
+          '<i style="display:block;height:100%;width:' + Math.min(100, Math.round(n / tgt * 100)) + '%;background:#d9b45b"></i></div>' : '') +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px">';
+      [1, 2, 3, 5, 10, 20].forEach(function (c) {
+        var sel = c === tgt;
+        html += '<button data-mvi="wset" data-n="' + c + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
+          'style="padding:11px 6px;border-radius:14px;border:1px solid ' + (sel ? '#d9b45b' : '#ffffff1a') + ';background:' + (sel ? '#d9b45b' : '#ffffff0d') + ';color:' + (sel ? '#122234' : '#f4efe2') + ';font:inherit;font-size:14px;font-weight:' + (sel ? '700' : '400') + '">' +
+          esc(ar(c) + ' ' + T('صفحة', 'page')) + '</button>';
+      });
+      html += '</div><div class="mvi-hint">' + esc(T('اختار عدد الصفحات اللي عايز تقراها النهاردة، وكل صفحة تفتحها بتتضاف لوحدها. بيتصفّر مع يوم جديد.', 'Pick how many pages you want today; every page you open counts itself. It resets with a new day.')) + '</div>';
+      sheet2(T('ورد الصفحات', 'Daily pages'), html);
     }
     /* ---------------- عدّاد الاستغفار: مستقل، لمسة = واحدة، ومحفوظ ---------------- */
     function istgState() {
@@ -2191,6 +2229,7 @@
         '</div>' +
         mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-pwird', T('ورد الصفحات', 'Daily pages'), 'book', (function () { try { var w0 = wirdState(); return w0.target ? ar(w0.pages.length) + ' / ' + ar(w0.target) : ar(w0.pages.length); } catch (e) { return ''; } })()) +
         mRow('d-istg', T('عدّاد الاستغفار', 'Istighfar counter'), 'marks', ar((function(){ try { return istgState().n; } catch(e){ return 0; } })())) +
         mRow('d-dim', T('سطوع الشاشة', 'Screen brightness'), 'text', Math.round((Number(v.dim) || 0) * 100) + '%') +
         mRow('d-landbig', T('نص أكبر في الافقي', 'Larger landscape text'), 'text',
@@ -2663,6 +2702,8 @@
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
+        case 'd-pwird': sheetWird(); break;
+        case 'wset': st().pwird = st().pwird || {}; wirdState().target = +b.getAttribute('data-n') || 0; save(); sheetWird(); break;
         case 'd-istg': sheetIstighfar(); break;
         case 'd-dim': sheetDim(); break;
         case 'd-landbig': st().landBig = (st().landBig === 0 ? 1 : 0); save(); try { frameFit(); } catch (eLB) { } try { drawDrawer(); } catch (eLB2) { } break;
