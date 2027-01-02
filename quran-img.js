@@ -853,7 +853,9 @@
       var fab = q('mvi-fab');
       if (fab) {
         var touch = 44;
-        var visW = Math.round(fw * 0.0631);
+        /* الدايرة لازم تدخل جوّه مربّع اللمس ٤٤: في الأفقي العرض أكبر فالحساب القديم
+           كان بيطلّع دايرة ٥٦ مقصوصة، فبتتقري مربّع بزوايا مدورة */
+        var visW = Math.min(34, Math.round(fw * 0.0631));
         var cxFab = fw - Math.max(6, fw * 0.015) - touch / 2;
         fab.style.setProperty('width', touch + 'px', 'important');
         fab.style.setProperty('height', touch + 'px', 'important');
@@ -947,7 +949,8 @@
       if (land) {
         /* في الأفقي الصفحة بتاخد العرض كله (ما عدا عمود الأزرار)، وارتفاعها بيطلع
            أطول من الشاشة، فبتتقرأ بالسكرول جوّه نافذتها بدل ما تتصغّر لتنطبق */
-        var CTRL = Math.max(56, Math.round(vw * 0.095));
+        /* الأزرار بقت شريط تحت زي الرأسي، فمفيش عمود على اليمين: الصفحة تاخد العرض كله */
+        var CTRL = 0;
         pw = Math.max(160, vw - CTRL);
         ph = pw / PAGE_ASPECT;
         try { root.classList.add('ah-scroll'); } catch (eSC) { }
@@ -976,7 +979,7 @@
            بحجمهم المقروء. الصفحة تاخد اللي بينهم، ولو قلّ يبقى أقل — الشريط مش بيتصغّر */
         /* الفريم بس هو اللي بيرفّع في الأفقي: الشريطين فوق وتحت بيرقّوا، والصفحة والكلام
            زي ما هما بالظبط (عرض الصفحة والتكبير ما اتغيروش)، والمساحة المتاحة للصفحة تزيد */
-        var band = Math.min(32, Math.max(18, Math.round(vh * 0.13)));
+        var band = Math.min(84, Math.max(64, Math.round(vh * 0.18)));
         var GAPTOP = 0, GAPBOT = 0;
         bt = band; bb = band;
         px = 0; py = bt + GAPTOP;
@@ -988,7 +991,7 @@
            فبتتسحب أفقيًا، والسحب الأفقي ساعتها بيتحرك مش بيقلب الصفحة */
         /* في الافقي الخط أكبر افتراضيًا: الصفحة بتزيد عن عرض الشاشة ٤٠٪، فالسطر بيكبر
            والسحب الجانبي بيتحرك فيها. اللي عايز العرض الكامل بيرجّعها من القائمة */
-        var bigL = !((S.mvi || {}).landBig === 0);
+        var bigL = !!((S.mvi || {}).landBig === 1);
         var zL = Math.max(0.6, Math.min(3, (bigL ? 1.51 : 1) * (Number((S.mvi || {}).zoom) || 1)));
         var pwz = pw * zL, phz = ph * zL;
         ['mvi-c0', 'mvi-c1'].forEach(function (id) {
@@ -1101,7 +1104,7 @@
           stl.transform = ''; stl.flexDirection = ''; stl.justifyContent = '';
           stl.paddingInlineEnd = ''; stl.paddingInlineStart = '';
           stl.display = ''; stl.gridTemplateColumns = ''; stl.justifyItems = '';
-          if (vw > vh) {
+          if (false && vw > vh) {
             var rm = vw - (px + pw), lm = px, need = land ? 44 : 96;
             if (rm >= need) { stl.left = 'auto'; stl.right = '0px'; stl.width = Math.floor(rm) + 'px'; }
             else if (lm >= need) { stl.left = '0px'; stl.right = 'auto'; stl.width = Math.floor(lm) + 'px'; }
@@ -1140,7 +1143,7 @@
               b3.style.setProperty('line-height', '1', 'important');
             });
           } else {
-            var bandB = vh - (py + ph);
+            var bandB = (vw > vh) ? bb : (vh - (py + ph));
             stl.bottom = (bandB >= 62 ? Math.round((bandB - 56) / 2) + 4 : 4) + 'px';
             stl.top = 'auto'; stl.transform = '';
             stl.flexDirection = 'row'; stl.gap = '14px';
