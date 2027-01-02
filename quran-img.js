@@ -460,6 +460,9 @@
         '#mvi.ah-framed[data-mode="flow"] .mvi-blk{content-visibility:auto;contain-intrinsic-size:auto 620px}' +
         /* وضع ليلي لصفحة المصحف: الورق يبقى داكن والحبر فاتح، والنص يفضل مقروء */
         'html[data-theme="dark"] #mvi.ah-framed[data-mode="page"] .mvi-cell img{filter:invert(1) hue-rotate(180deg) contrast(.9) brightness(.95)!important}' +
+        /* the paper-coloured patch that covers a printed surah name must invert with the
+           page, or it stays a white block on the night page */
+        'html[data-theme="dark"] #mvi.ah-framed[data-mode="page"] .ah-cv{filter:invert(1) hue-rotate(180deg) contrast(.9) brightness(.95)!important}' +
         'html[data-theme="dark"] #mvi .mvi-stage{background:#0E1A24!important}' +
         'html[data-theme="dark"] #mvi.ah-framed .mvi-fit{background:#0E1A24!important}' +
         /* تعتيم الشاشة جوّه القارئ: طبقة سوداء شفافة فوق كل حاجة، محفوظة مع حالته */
