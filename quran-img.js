@@ -990,9 +990,41 @@
         });
       }
     }
+    /* ---------------- عدّاد الاستغفار: مستقل، لمسة = واحدة، ومحفوظ ---------------- */
+    function istgState() {
+      S.mvi = S.mvi || {};
+      var t = new Date(); var day = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate();
+      var o = S.mvi.istg;
+      if (!o || o.day !== day) { o = S.mvi.istg = { day: day, n: 0, total: (o && o.total) || 0 }; }
+      return o;
+    }
+    function sheetIstighfar() {
+      var o = istgState();
+      var html = '<div style="text-align:center;padding:6px 0 2px">' +
+        '<div style="font-size:15px;color:#e8d7a8;line-height:1.9">' + esc(T('أستغفر الله وأتوب إليه', 'I seek Allah\'s forgiveness and turn to Him')) + '</div>' +
+        '<div id="mvi-istg-n" style="font-size:44px;font-weight:700;color:#f4efe2;margin:10px 0 2px">' + ar(o.n) + '</div>' +
+        '<div style="font-size:12px;color:#b8c7d4" id="mvi-istg-t">' + esc(T('النهاردة · الإجمالي ', 'Today · total ') + ar(o.total)) + '</div>' +
+        '</div>' +
+        '<button id="mvi-istg-tap" style="width:100%;padding:26px;border-radius:22px;border:1px solid #d9b45b66;background:#1f5a4a;color:#f4efe2;font:inherit;font-size:19px;font-weight:700;margin:12px 0">' +
+        esc(T('دوسة = استغفار', 'Tap = one')) + '</button>' +
+        '<div class="mvi-list"><button id="mvi-istg-reset"><span>' + esc(T('ابدأ من جديد', 'Start over')) + '</span><i>' + esc(T('النهاردة', 'Today')) + '</i></button></div>';
+      var w = sheet2(T('عدّاد الاستغفار', 'Istighfar counter'), html);
+      var n = w.querySelector('#mvi-istg-n'), tot = w.querySelector('#mvi-istg-t');
+      function paint() {
+        var o2 = istgState();
+        if (n) n.textContent = ar(o2.n);
+        if (tot) tot.textContent = T('النهاردة · الإجمالي ', 'Today · total ') + ar(o2.total);
+      }
+      var btn = w.querySelector('#mvi-istg-tap');
+      if (btn) btn.addEventListener('click', function () { var o2 = istgState(); o2.n++; o2.total++; save(); paint(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { } });
+      var rs = w.querySelector('#mvi-istg-reset');
+      if (rs) rs.addEventListener('click', function () { var o2 = istgState(); o2.n = 0; save(); paint(); });
+    }
     /* التكبير بلمسة مزدوجة: في الرأسي حوالين مكان الدوسة، وفي الأفقي خطوة تكبير */
     function dblZoomToggle(cx, cy) {
-      try { window.__d2 = (window.__d2 || 0) + 1; } catch (e0) { }
+      window.__mihDblAt = Date.now();
+      clearTimeout(tapDeferT); tapDeferT = 0;
+      try { if (CARD) closeCard(); } catch (eCD) { }
       var stage = q('mvi-stage'); if (!stage || st().mode !== 'page') return;
       var landD = false;
       try { landD = q('mvi').classList.contains('ah-scroll'); } catch (eLD) { }
@@ -2159,6 +2191,7 @@
         '</div>' +
         mRow('d-plate', T('المصحف', 'Mushaf'), 'book', T('صفحة ' + ar(p), 'Page ' + p)) +
         mRow('d-auto', T('التصفح التلقائي', 'Auto-browse'), 'auto', autoOn ? T('يعمل', 'On') : T('متوقف', 'Off')) +
+        mRow('d-istg', T('عدّاد الاستغفار', 'Istighfar counter'), 'marks', ar((function(){ try { return istgState().n; } catch(e){ return 0; } })())) +
         mRow('d-dim', T('سطوع الشاشة', 'Screen brightness'), 'text', Math.round((Number(v.dim) || 0) * 100) + '%') +
         mRow('d-landbig', T('نص أكبر في الافقي', 'Larger landscape text'), 'text',
           (v.landBig === 0 ? T('العرض الكامل', 'Full width') : T('أكبر ٤٠٪', '+40%'))) +
@@ -2630,6 +2663,7 @@
           st().mode = st().mode === 'flow' ? 'page' : 'flow';
           save(); closeCard(); setMode(); paint(); drawDrawer(); break;
         case 'd-auto': closeDrawer(); if (st().autoRun) autoPause(); else autoSet(true); break;
+        case 'd-istg': sheetIstighfar(); break;
         case 'd-dim': sheetDim(); break;
         case 'd-landbig': st().landBig = (st().landBig === 0 ? 1 : 0); save(); try { frameFit(); } catch (eLB) { } try { drawDrawer(); } catch (eLB2) { } break;
         case 'd-autoturn': sheetAutoTurn(); break;
@@ -2808,6 +2842,18 @@
            handler used to run too and shut the menu the same tap had just opened */
         var rootNow = q('mvi');
         if (rootNow && rootNow.getAttribute('data-mode') === 'flow') return;
+        /* دوسة على حرف الصفحة = تقليب: الشمال اللي بعده، واليمين اللي قبله */
+        try {
+          var frE = q('mvi-fit');
+          if (frE && !turning) {
+            var rrE = frE.getBoundingClientRect(), EDGE = Math.max(26, Math.min(48, rrE.width * 0.09));
+            if (t.clientY >= rrE.top && t.clientY <= rrE.bottom) {
+              /* الصفحة الجديدة بتدخل من الشمال، فحرف الشمال = اللي بعده */
+              if (t.clientX <= rrE.left + EDGE) { turn(TURN_DIR > 0 ? 1 : -1); return; }
+              if (t.clientX >= rrE.right - EDGE) { turn(TURN_DIR > 0 ? -1 : 1); return; }
+            }
+          }
+        } catch (eED) { }
         var h = hitTest(t.clientX, t.clientY);
         if (h && h.outside) { closeCard(); return; }
         /* a tap that is on no ayah is a tap on the page, not on the menu: it puts the card
@@ -2836,6 +2882,7 @@
         /* منيو الآية بيتأخر لحظة: دوسة تانية ورا بعضها معناها تكبير، مش فتح المنيو */
         clearTimeout(tapDeferT);
         tapDeferT = setTimeout(function () {
+          if (Date.now() - (window.__mihDblAt || 0) < 700) return;   /* دوسة مزدوجة = تكبير، مش منيو */
           TAPX = t.clientX; TAPY = t.clientY;
           openCard(h.s, h.a, h.p);
         }, 380);
